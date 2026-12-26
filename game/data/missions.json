@@ -124,6 +124,12 @@
    "look": "man_formal",
    "seed": 149,
    "near": "@gate"
+  },
+  "Marudhu": {
+   "place": "mumbai",
+   "look": "man_lungi",
+   "seed": 151,
+   "near": "food#0"
   }
  },
  "missions": [
@@ -1589,6 +1595,272 @@
      "lines": [
       "You made it? You are breathing like a pressure cooker.",
       "Tomorrow you get up ten minutes earlier. I say that to myself too, every day."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "031",
+   "title": "The Yellow Box",
+   "reward": 1600,
+   "steps": [
+    {
+     "type": "talk",
+     "objective": "Go to Marudhu, the angry cook",
+     "place": "mumbai",
+     "npc": "Marudhu",
+     "lines": [
+      "You! With the empty hands! My rider ran away with my cousin's daughter, and the curry does not walk alone!",
+      "Take the yellow box. On the motorbike you STAND. If you sit, the sauce comes out. If the sauce comes out, I come out!",
+      "Then the train, then the sea. He sits in a boat and cries for his food. Why are you still here?"
+     ]
+    },
+    {
+     "type": "scene",
+     "scene": "box_ride",
+     "objective": "Take the yellow motorbike and ride standing",
+     "place": "mumbai",
+     "at": "@box#bike"
+    },
+    {
+     "type": "scene",
+     "scene": "train_race",
+     "objective": "The road is full. Ride beside the train and press [E] at an open door",
+     "place": "mumbai",
+     "at": "@train",
+     "police": false
+    },
+    {
+     "type": "scene",
+     "scene": "box_dance",
+     "objective": "Climb to the roof and dance",
+     "place": "mumbai"
+    },
+    {
+     "type": "scene",
+     "scene": "train_home",
+     "objective": "The train slows down. Climb down and step off with [F]",
+     "place": "mumbai"
+    },
+    {
+     "type": "scene",
+     "scene": "box_swim",
+     "objective": "Swim to the boat with the box",
+     "place": "mumbai",
+     "at": "@box#sea"
+    },
+    {
+     "type": "say",
+     "objective": "Answer the phone",
+     "place": "mumbai",
+     "npc": "Marudhu",
+     "lines": [
+      "He says it was hot. HOT! After a train and the sea!",
+      "Tomorrow you come at six. No, I do not ask. I am a cook, I tell."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "032",
+   "title": "One Take",
+   "reward": 1900,
+   "steps": [
+    {
+     "type": "say",
+     "objective": "Answer the phone",
+     "place": "chennai",
+     "npc": "Director Balu",
+     "lines": [
+      "Hero! I am Balu, the greatest director that nobody knows. My driver has a cold and my film has a red car.",
+      "One take, through the market, two police jeeps behind you. The boxes are paper, the fruit is paid. Come before the light goes!"
+     ]
+    },
+    {
+     "type": "scene",
+     "scene": "red_chase",
+     "objective": "Get into the red car",
+     "place": "chennai",
+     "at": "@red"
+    },
+    {
+     "type": "say",
+     "objective": "Answer the phone",
+     "place": "chennai",
+     "npc": "Director Balu",
+     "lines": [
+      "Fantastic! Only one small thing. I ordered two jeeps for the film. They come tomorrow.",
+      "So... those two were not from me. Run, hero, run! I keep the camera on!"
+     ]
+    },
+    {
+     "type": "escape",
+     "objective": "The police were real. Lose them",
+     "place": "chennai",
+     "stars": 2
+    },
+    {
+     "type": "say",
+     "objective": "Answer the phone",
+     "place": "chennai",
+     "npc": "Director Balu",
+     "lines": [
+      "I spoke with the inspector. He wants a role with two sentences and a moustache.",
+      "Your money is there. The film comes out on Friday. Which Friday, that nobody knows."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "033",
+   "title": "Scammed",
+   "reward": 1700,
+   "steps": [
+    {
+     "type": "say",
+     "objective": "Answer the phone",
+     "place": "delhi",
+     "npc": "Harpreet",
+     "lines": [
+      "You are in Delhi again and you do not call me? I have a table for us tonight, a good one!",
+      "Until then eat nothing in the street. You hear me? Nothing."
+     ]
+    },
+    {
+     "type": "scene",
+     "scene": "delhi_food",
+     "objective": "You are hungry, and that cart smells good",
+     "place": "delhi",
+     "at": "@delhi#cart"
+    },
+    {
+     "type": "scene",
+     "scene": "delhi_lift",
+     "objective": "Drive to the restaurant in the rain and stop there",
+     "place": "delhi",
+     "at": "@delhi#door",
+     "to": "hotel#0"
+    },
+    {
+     "type": "choose",
+     "objective": "The dinner was good. The bill comes",
+     "place": "delhi",
+     "key": "delhi_bill",
+     "npc": "Harpreet",
+     "at": "hotel#0",
+     "text": "Your card is empty, my friend. Every rupee went away one hour ago. To a food cart!",
+     "options": [
+      {
+       "t": "I pay with what I have in my pocket",
+       "k": "paid",
+       "pay": -300,
+       "deed": 2,
+       "reply": "And I pay the rest. Now we find that cook who cooks with card numbers."
+      },
+      {
+       "t": "I wash the plates tonight",
+       "k": "plates",
+       "deed": 1,
+       "reply": "Ha! They have a machine for that. I pay, and you catch him."
+      },
+      {
+       "t": "We run",
+       "k": "ran",
+       "deed": -3,
+       "reply": "With my knees? No. I pay. You run, but behind him!"
+      }
+     ]
+    },
+    {
+     "type": "chase",
+     "objective": "The man from the cart is here, with your card. Catch him!",
+     "place": "delhi",
+     "at": "grocery#0"
+    },
+    {
+     "type": "escape",
+     "objective": "He cried for the police. Lose them, then explain",
+     "place": "delhi",
+     "stars": 2
+    },
+    {
+     "type": "say",
+     "objective": "Answer the phone",
+     "place": "delhi",
+     "npc": "Harpreet",
+     "lines": [
+      "The bank has stopped it. In his bag were ninety cards, brother. Ninety stomachs.",
+      "Lesson one of Delhi: the cheap plate is the costly plate."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "034",
+   "title": "Surviving Delhi",
+   "reward": 2100,
+   "steps": [
+    {
+     "type": "say",
+     "objective": "Answer the phone",
+     "place": "delhi",
+     "npc": "Harpreet",
+     "lines": [
+      "My aunt has a room free. Small, but the fan works. Mostly.",
+      "Sleep there. Tomorrow is the night of lights, and nobody is alone on that night."
+     ]
+    },
+    {
+     "type": "scene",
+     "scene": "delhi_room",
+     "objective": "Find the room in the narrow lane",
+     "place": "delhi",
+     "at": "@delhi#room"
+    },
+    {
+     "type": "talk",
+     "objective": "Farida needs somebody with quick feet. Meet her",
+     "place": "delhi",
+     "npc": "Farida",
+     "lines": [
+      "Good morning, you smell of burnt bread. Good, then you are one of us now.",
+      "The oil, the lamps, the flowers: everything is still in the market, and my scooter has no driver."
+     ]
+    },
+    {
+     "type": "drive",
+     "vehicle": "any",
+     "objective": "Take a scooter, or anything with wheels, to the market",
+     "place": "delhi",
+     "to": "grocery#1",
+     "radius": 18,
+     "time": 300
+    },
+    {
+     "type": "collect",
+     "objective": "Pick up the boxes with lamps and flowers",
+     "place": "delhi",
+     "at": "grocery#1",
+     "item": "box",
+     "count": 5,
+     "radius": 20,
+     "time": 150
+    },
+    {
+     "type": "scene",
+     "scene": "delhi_lights",
+     "objective": "Go to the square",
+     "place": "delhi",
+     "at": "@delhi#yard"
+    },
+    {
+     "type": "say",
+     "objective": "Answer the phone",
+     "place": "delhi",
+     "npc": "Harpreet",
+     "lines": [
+      "I saw you dance. The whole street saw you dance. My aunt has filmed it three times.",
+      "You came with an empty card and you go with a full street. That is how one survives Delhi."
      ]
     }
    ]

@@ -146,7 +146,7 @@ func _over() -> void:
 	if pin != Vector2.INF:
 		var s := to(pin); var a := here(); if not inside(pin): over.draw_dashed_line(to(a), s, Color(Style.CREAM, 0.8), 2.0, 9.0)
 		if absf(s.x) + absf(s.y) < 20000.0: Signs.pin(over, s, 13.0); _name(Style.font(true, 800), s + Vector2(8, -25), pin_name, 19, Style.CREAM, taken, false, true)
-	var m: Vector3 = main.missions.marker; if m != Vector3.INF: over.draw_circle(to(_home + Vector2(m.x, m.z) / _sc), 9, Style.VERM, false, 3)
+	var m: Vector3 = main.missions.marker; if m != Vector3.INF: over.draw_circle(to(_home + Vector2(m.x, m.z) / _sc), 9, Style.VERM, false, 3); MapView.mission_mark(over, main, to(_home + Vector2(m.x, m.z) / _sc), 1.15)
 	var c := to(here()); var fly: bool = main.player.vehicle is Aeroplane; if fly: over.draw_circle(c, 11, Style.INK); over.draw_circle(c, 9, Style.CREAM); _plane(c, 1.0, PI - main.player.vehicle.rotation.y, Style.VERM)
 	else: Signs.me(over, c, PI - main.player.heading)
 	var bar := 120.0; var real := bar / z * _sc / 1000.0; var step := pow(10, floorf(log(real) / log(10))); step *= 5.0 if real / step >= 5 else (2.0 if real / step >= 2 else 1.0); var w := bar * step / real; var o := Vector2(20, size.y - 20); over.draw_line(o, o + Vector2(w, 0), Style.INK, 7); over.draw_line(o, o + Vector2(w, 0), Style.CREAM, 3); _name(f, o + Vector2(w, 0), "%d km" % step if step >= 1 else "%d m" % (step * 1000), 15, Style.CREAM, taken, false, true)

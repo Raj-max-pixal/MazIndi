@@ -15,6 +15,7 @@ var z0 := DOOR_Z
 var out := 0.0                      # how far the body leans out
 var sitting := false
 var ducked := false
+var dance := ""                     # what is danced on the roof
 var hop := 0.0
 var bars := {}                      # line -> [distance along it]
 var stats := {"caught": 0, "ducked": 0, "hit": 0, "roof": 0.0, "jumped": 0}
@@ -79,7 +80,7 @@ func reach() -> Array:
 func catch_(q: Array) -> void:
 	var P: Player = main.player; _from = P.global_position; if P.vehicle:
 		var v := P.vehicle; var sp := v.speed; P.leave_vehicle(); v.speed = sp * 0.6; v.push = v.basis.x * -float(q[2]) * 1.5; v.tipped = 1.0; stats.jumped += 1; Sfx.play("swing", -3, 0.8)
-	T = q[0]; c = q[1]; side = q[2]; z0 = q[3]; at = Vector3(FOOT.x * side, FOOT.y, z0); st = "door"; out = 1.0; _t = 0.0; sitting = false; ducked = false; stats.caught += 1; GameState.count("train_door"); Sfx.play("hit", -10, 1.3); _hold(true); GameState.toast.emit("You have the rail!" if T.speed > 1.0 else "In the open door", "Hold tight. The wind is strong out here." if T.speed > 1.0 else "The best seat costs nothing.")
+	dance = ""; T = q[0]; c = q[1]; side = q[2]; z0 = q[3]; at = Vector3(FOOT.x * side, FOOT.y, z0); st = "door"; out = 1.0; _t = 0.0; sitting = false; ducked = false; stats.caught += 1; GameState.count("train_door"); Sfx.play("hit", -10, 1.3); _hold(true); GameState.toast.emit("You have the rail!" if T.speed > 1.0 else "In the open door", "Hold tight. The wind is strong out here." if T.speed > 1.0 else "The best seat costs nothing.")
 func _hold(yes: bool) -> void:
 	var P: Player = main.player; P.riding = self if yes else null; P.velocity = Vector3.ZERO; P.resting = []; P.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF if yes else Node.PHYSICS_INTERPOLATION_MODE_INHERIT; P._col.disabled = yes; P._emote = ""; P.rig.hold(""); P.rig.act = ""; P.rig.arm_override = {}; P.rig.override_w = 0.0; P.rig.sit = 0.0; P.rig.cross = 0.0; P.rig.crouch = 0.0; P.rig.speed = 0.0; P.rig.airborne = 0.0; P.rig.position = Vector3.ZERO; P.reset_physics_interpolation(); if yes: main.arms.take(""); P.cam._want = 4.4
 	else: P.cam.follow_player()
@@ -113,7 +114,8 @@ func tick() -> bool:
 			elif GameInput.just("vehicle"): let_go()
 		"roof":
 			h.say_prompt(("[E]  Stand up" if sitting else "[E]  Sit down") + "   hold [C]  head down   " + ("[F]  Down to the door" if absf(absf(at.z) - DOOR_Z) < 2.2 else "[WASD] walk") if _ahead > T.speed * 4.5 else "LOW BRIDGE!   hold [C]  head down")
-			if GameInput.just("interact"): sitting = not sitting
+			if GameInput.just("emote"): var D := Moves.DANCES.keys(); dance = D[randi() % D.size()] if dance == "" else ""; sitting = false
+			if GameInput.just("interact"): sitting = not sitting; dance = ""
 			elif GameInput.just("vehicle") and absf(absf(at.z) - DOOR_Z) < 2.2: st = "down"; sitting = false; _t = 0.0; _from = at; side = signf(at.x) if at.x != 0 else 1.0; z0 = signf(at.z) * DOOR_Z
 	return true
 func _process(dt: float) -> void:
@@ -132,7 +134,7 @@ func _process(dt: float) -> void:
 			var u := smoothstep(0.0, 1.0, minf(_t / 1.7, 1.0)); var b := u if st == "climb" else 1.0 - u; var hang := Vector3(side * 1.74, 0.74, z0); var edge := Vector3(side * 1.62, 2.55, z0); var up := Vector3(side * 0.75, roof_y(0.75), z0 - signf(z0) * 0.3)
 			at = hang.lerp(edge, minf(b / 0.6, 1.0)) if b < 0.6 else edge.lerp(up, (b - 0.6) / 0.4); _yaw = -side * PI / 2; r.act = "climb"; r.crouch = 0.3 if b < 0.6 else 0.8; P.global_position = car * at
 			if _t >= 1.7: st = "roof" if st == "climb" else "door"; _t = 0.5; out = 0.25
-		"roof": low = _roof(dt, car); P.global_position = car * at + Vector3.UP * hop
+		"roof": low = _roof(dt, car); r.act = dance; P.global_position = car * at + Vector3.UP * hop
 	P.heading = wrapf(cy + _yaw, -PI, PI); var bas := Basis(Vector3.UP, P.heading) * Basis(Vector3.RIGHT, tilt + 0.02 * sin(_t * 7.0) * wind); r.basis = bas; r.position = Vector3(0, sin(_t * 9.0) * 0.008 * wind, 0)
 	r.sit = move_toward(r.sit, 1.0 if sitting else 0.0, dt * 3.0); r.cross = r.sit if st == "roof" else 0.0; r.position.y += (-0.80 if st == "roof" else -0.36) * r.sit
 	if _lay > 0: _lay -= dt; r.down = 1.0; r.basis = Basis(Vector3.UP, P.heading) * Basis(Vector3.RIGHT, PI / 2); r.position.y = 0.22
@@ -148,6 +150,7 @@ func _roof(dt: float, car: Transform3D) -> bool:
 	stats.roof += dt; var P: Player = main.player; var mv := GameInput.move_vector(); var low: bool = GameInput.held("crouch"); if sitting or _lay > 0: mv = Vector2.ZERO
 	var d := Vector3(mv.x, 0, mv.y).rotated(Vector3.UP, P.cam.yaw); d = car.basis.inverse() * d; d.y = 0
 	var v := (1.3 if low else (3.4 if GameInput.running() else 1.7)) * minf(d.length(), 1.0)
+	if d.length() > 0.1 or low or _lay > 0: dance = ""
 	if d.length() > 0.1: _yaw = lerp_angle(_yaw, atan2(d.x, d.z), 1 - exp(-9 * dt)); at += d.normalized() * v * dt; P.rig.speed = v
 	if absf(at.x) > 1.12: at.x = signf(at.x) * 1.12; if v > 0.5 and int(_t * 2) % 6 == 0: P.rig.lean = 0.3 * signf(at.x)
 	else: P.rig.lean = 0.0

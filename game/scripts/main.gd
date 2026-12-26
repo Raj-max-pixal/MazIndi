@@ -196,6 +196,10 @@ func show_film() -> void:
 	if not World.P: return
 	menu.close(); var o := Opening.new(); add_child(o); o.finished.connect(func(): menu.open("main")); o.play(World.P); opening = o
 var opening: Opening
+var trailer: Trailer
+## The trailer: before a new game, and from the credits. then: what follows when it ends or is skipped.
+func show_trailer(then := Callable()) -> void:
+	menu.close(); menu.show_loading(false); var o := Trailer.new(); add_child(o); o.finished.connect(func(): if then.is_valid(): then.call() else: menu.open("credits")); trailer = o; o.play(self)
 var photo := PhotoMode.new()
 var dive := Dive.new()
 var tutor := Tutor.new()
@@ -216,7 +220,7 @@ func to_menu() -> void: save(); _load_then(open_menu)
 func new_game(at := "chennai") -> void:
 	if Saves.ok(GameState.PATH): DirAccess.copy_absolute(GameState.PATH, GameState.PATH + ".bak2")
 	if not Settings.v.taught and Settings.persist: teach = true
-	GameState.reset(); GameState.place = at; _enter()
+	GameState.reset(); GameState.place = at; _load_then(func(): show_trailer(_play) if Settings.v.opening and Settings.persist and not Web.on() else _play())
 func continue_game() -> void:
 	if Saves.rescue(): hud.toast("Your saved game was broken", "The game went back to its own copy from a little earlier.")
 	if GameState.load_game(): _enter()

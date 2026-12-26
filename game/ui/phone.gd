@@ -22,6 +22,7 @@ var _slide := 0.0
 var _player := AudioStreamPlayer.new()
 var _find := Control.new()
 var _flash := ColorRect.new()
+var _hello := ColorRect.new()          # the start picture, once in every game
 var _busy := false
 
 static func msg(from: String, text: String) -> void: GameState.mail.push_front([from, text, GameState.day, GameState.hour]); while GameState.mail.size() > 30: GameState.mail.pop_back()
@@ -32,6 +33,7 @@ func _ready() -> void:
 	_bar.position = Vector2(26, 12); _body.add_child(_bar); _page.position = Vector2(20, 48); _page.size = Vector2(W - 40, H - 100); _page.add_theme_constant_override("separation", 6); _body.add_child(_page)
 	var h := HBoxContainer.new(); h.alignment = BoxContainer.ALIGNMENT_CENTER; h.position = Vector2(20, H - 42); h.size = Vector2(W - 40, 34); _body.add_child(h); for q in [["Back", _back], ["Home", func(): show_app("")], ["Close", close]]: var b := Style.button(q[0], 15, q[1]); h.add_child(b)
 	_root.add_child(_find); _find.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); _find.mouse_filter = Control.MOUSE_FILTER_IGNORE; _find.hide(); _find.draw.connect(_draw_finder); _root.add_child(_flash); _flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); _flash.color = Color(1, 1, 1, 0); _flash.mouse_filter = Control.MOUSE_FILTER_IGNORE; _root.hide()
+	_hello.color = Color("0f0a12"); _hello.position = Vector2(11, 40); _hello.size = Vector2(W - 22, H - 84); _hello.mouse_filter = Control.MOUSE_FILTER_IGNORE; _body.add_child(_hello); var lg := Menu._logo(250); _hello.add_child(lg); lg.position = Vector2(29, 130)
 	GameState.toast.connect(func(a, b): if a in ["Salary account opened", "Rent paid", "You lost the house", "Promoted!"]: msg("Bank" if a.begins_with("Sal") else "Notice", "%s. %s" % [a, b]))
 ## Friends whose number you have write and call by themselves, about once in half a day.
 var _hr := -1
@@ -64,7 +66,8 @@ func _hand(up: bool) -> void: var P: Player = main.player; if P.vehicle == null 
 func _back() -> void: show_app("") if app != "" else close()
 func _process(dt: float) -> void:
 	_slide = move_toward(_slide, 1.0 if on and not shooting else 0.0, dt * 5.0); var k := 1 - pow(1 - _slide, 3); _body.offset_top = -(H + 18) * k; _body.offset_bottom = _body.offset_top + H; _body.visible = _slide > 0; if not on and _slide <= 0 and _flash.color.a <= 0: _root.hide()
-	_flash.color.a = move_toward(_flash.color.a, 0, dt * 3); if not on: _friends(dt); return
+	_flash.color.a = move_toward(_flash.color.a, 0, dt * 3); if on and _slide >= 1.0 and _hello.visible: _hello.modulate.a -= minf(dt, 0.05) * (0.25 if _hello.modulate.a > 0.8 else 3.0); _hello.visible = _hello.modulate.a > 0.01
+	if not on: _friends(dt); return
 	_bar.text = "%02d:%02d          %s          5G   %d%%" % [int(GameState.hour), int(fmod(GameState.hour, 1) * 60), World.P.head.name.left(12), 100]
 	if shooting: _shoot_keys(); return
 	if Engine.get_process_frames() - _since < 2: return      # the key that took it out must not put it away again

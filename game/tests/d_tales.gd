@@ -1,0 +1,19 @@
+extends "res://tests/pic_night.gd"
+## Pictures of the new missions. --part=box | red | delhi
+func _go(id: String, i: int) -> void: var M: Missions = main.missions; for k in M.data.missions.size(): if M.data.missions[k].id == id: GameState.mission = k; GameState.step = i
+func _w(t: float) -> void: await get_tree().create_timer(t).timeout
+func p_red() -> void:
+	await _start("chennai", 16.0); var C: RedChase = main.tales.red; var P: Player = main.player; P.teleport(C.spot("") + Vector3(2.5, 0.3, 0), 0.0); await _w(4.0); _go("032", 1); main.missions.begin(); await _w(1.5); P.enter_vehicle(C.car); await _w(0.5)
+	GameInput.virtual = {"forward": 1.0}; await _w(1.2); var f := C.car.global_basis.z; var r := C.car.global_basis.x; var c := C.car.global_position; _look(c + f * 7.0 + r * 2.4 + Vector3.UP * 1.4, c + Vector3.UP * 0.8, 55); await _w(0.4); await shot("d_red_start"); GameInput.virtual = {}
+	var a := C.at(95.0); _look(a[0] - a[1] * 12.0 + Vector3.UP * 2.2, a[0] + a[1] * 25.0 + Vector3.UP * 0.6, 60); await _w(3.0); await shot("d_red_market")
+func p_delhi() -> void:
+	await _start("delhi", 20.0); var D: DelhiDays = main.tales.days; var P: Player = main.player; var y := D.spot("yard"); P.teleport(y + Vector3(0, 0.3, 3), 0.0); await _w(5.0); GameState.hour = 20.0; main.sky.update(); D.begin({"scene": "delhi_lights"}); await _w(1.0); for i in 6: D._light_(i)
+	for i in 4: main.fair.fireworks(y + Vector3(-20 + i * 12, 0, -30)); await _w(0.25)
+	for c in D._dancers: c.animate(0.5)
+	_look(y + Vector3(7.5, 4.2, 9.5), y + Vector3(0, 1.4, -1), 62); await _w(0.4); await shot("d_lights"); D.stop()
+	var p := D.spot("cart"); GameState.hour = 13.0; main.sky.update(); P.teleport(p + Vector3(0, 0.3, 3), 0.0); await _w(4.0); D.begin({"scene": "delhi_food"}); await _w(1.0); var X: Transform3D = D.cart.global_transform; _look(X * Vector3(1.6, 1.8, 3.6), X * Vector3(0, 1.0, 0), 50); await shot("d_cart")
+	main.life.go_in({"t": "rented", "rk": "rented", "n": "", "p": [p.x, p.y, p.z], "yaw": 0.0}); await _w(1.0); var o: Vector3 = main.life.room.position; P.rig.hide(); _look(o + Vector3(1.9, 1.75, 2.1), o + Vector3(-0.6, 0.7, -1.2), 72); await _w(0.3); await shot("d_room")
+func p_box() -> void:
+	await _start("mumbai", 9.0); var B: BoxRider = main.tales.box; var P: Player = main.player; P.teleport(B.spot("bike") + Vector3(1.5, 0.3, 0), 0.0); await _w(4.0); _go("031", 1); main.missions.begin(); await _w(1.5); P.enter_vehicle(B.bike); GameInput.virtual = {"forward": 1.0, "stance": 1.0}; await _w(2.0); var b := B.bike.global_transform; _look(b * Vector3(2.6, 1.8, -3.4), b * Vector3(0, 1.1, 0.8), 50); await _w(0.2); await shot("d_box_ride"); GameInput.virtual = {}; P.leave_vehicle()
+	B._find(); P.teleport(B._land, 0.0); await _w(4.0); GameState.step = 5; main.missions.begin(); await _w(1.0); var c := B.boat.global_position; P.teleport(c + (B._land - c).normalized() * 6.0, 0.0); await _w(1.5); var d := (B._land - c).normalized(); var e := c + d * 11.0 + d.cross(Vector3.UP) * 3.0; e.y = Sea.height(c) + 1.6; _look(e, c + Vector3.UP * 0.8, 50); await _w(0.4); await shot("d_box_boat")
+	_go("031", 0); await _w(0.1)
