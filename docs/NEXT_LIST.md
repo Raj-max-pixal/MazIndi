@@ -116,7 +116,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [~] Old road: potholes, patches, oil marks, cracks, broken edge, dry leaves, paper; autos and bikes going past **Potholes, patches, cracks, leaves; no broken edge.**
 - [~] Hero 2: white vest with sweat, strong arms, blue jeans, watch, short beard **White cotton tee and jeans; no real vest without sleeves yet.**
 **Beach**
-- [ ] Orange-pink sunset, sun path on the water, birds, rocky hill with small houses, palms
+- [~] Orange-pink sunset, sun path on the water, birds, rocky hill with small houses, palms **The sun makes a path on the water at sunrise and sunset; no rocky hill with houses.**
 - [x] Wooden lifeguard tower, red-white umbrella, deck chairs, yellow surfboard, carved wooden name board **On the beach, with chairs you can lie in.**
 - [~] Sand with footprints; waves that come in, foam in lace patterns, wet sand, water going back **Footprints in sand are done.**
 - [ ] Fight with body and legs: rush in, push, knee, front kick; first man falls on sand, second falls back into the waves; both stay down holding themselves
@@ -126,8 +126,8 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 **Bus**
 - [~] Private bus, green with white, yellow and purple waves; big white Tamil name on the glass (invented name), stickers, red and green route boards, yellow number plate, garland, large mirrors **Waves, name, garland, stickers and boards. Large mirrors still to check.**
 - [x] Running beside the coming bus, mission line "Reach the bus" **Story mission Reach the Bus: run beside it, jump on at the back door, ride, get off.**
-- [ ] Crowd: men in white shirts and dhotis, yellow shirt, women in saris, students with bags; fruit cart with a red umbrella, blue umbrella, tea stalls
-- [ ] Banner with many invented faces on a stall roof, tall mast light, large tree, metal barriers
+- [~] Crowd: men in white shirts and dhotis, yellow shirt, women in saris, students with bags; fruit cart with a red umbrella, blue umbrella, tea stalls **At every bus stand with bays: people waiting, sitting and walking, a fruit cart with a red umbrella, a tea stall with a blue one. No students with bags of their own.**
+- [~] Banner with many invented faces on a stall roof, tall mast light, large tree, metal barriers **Mast light and barriers stand at the bus stands; the banner with faces is missing.**
 - [~] Hero 4: grey flowered shirt with rolled sleeves, green backpack that bounces, blue jeans, watch **Shirt and jeans in the shop; backpack exists, it does not bounce.**
 **Temple**
 - [x] Gate on two carved pillars painted green, pink, blue; statue on each pillar with joined hands **Before some temples, where the road has room.**
@@ -137,7 +137,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [ ] Bare ground with stones and dust, cloudy bright sky, sun from behind the tree, long shadows, wires, people in lungis and saris
 - [~] Hero 5: dark red dirty T-shirt, sling bag, torn dusty jeans, belt pouches, boots. No weapon drawn at the temple **Dusty red tee and worn jeans in the shop.**
 **Evening drive**
-- [ ] Black sports car, wide back, thin red lights, four exhaust pipes, Indian number plate, tyre smoke (own design)
+- [~] Black sports car, wide back, thin red lights, four exhaust pipes, Indian number plate, tyre smoke (own design) **Closed dark back, thin red light line, four pipes, own number plate. Tyre smoke when it slides.**
 - [ ] Wet road mirroring the yellow sky, white lane lines, white SUV, black sedan, bikes, divider
 - [ ] Red showroom with a large roof sign (invented name), tower with antennas, shops with lit boards
 - [ ] Tall shop posters with a woman model's photo: invented faces, no real actress
@@ -244,7 +244,7 @@ The post says Opus 5.6 made them. How strong the computers were is not told.
 **Desert ride (post: ride giant sandworms, hooks, boss fight)**
 - [~] Rajasthan desert: dunes, red rocks, sand cloud behind, red cloth in the wind, long shadows. Ride a camel or jeep; a dream mission with an own giant creature, rope hook and big fight (no Dune names) **Camel ride in the dunes with tents and flags. No giant creature yet.**
 **Rally car (post: every 3D model and its own engine)**
-- [ ] Driver's seat: helmet, gloves on a turning wheel, gear number, switches, moving wipers that clear the drops from the glass
+- [~] Driver's seat: helmet, gloves on a turning wheel, gear number, switches, moving wipers that clear the drops from the glass **Wheel or handlebar, hands, gear, dials, wipers that clear the drops. Helmet edge and gloves are missing.**
 - [~] Rain road: puddles, water spray from the wheels, wet shine, mist, headlights in the haze, yellow trees; car slides in bends; side, front, back and high camera **Spray behind the wheels, wipers, lightning, thunder and rainbow. Sliding in the wet still to check.**
 - [x] Garage show: car turns in a dark hall, body lifts off, frame, engine, springs, tyres and seat are seen one by one **In the garage: "Lift the body, see inside".**
 - [~] Car modification with real parts seen on the car: paint, stickers, number, lamps, wing, wheels, tyres, springs, engine, seat, wheel, dashboard; each changes the driving

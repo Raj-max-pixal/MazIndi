@@ -171,3 +171,28 @@ func v9_ownhead() -> void:
 	var v := Vehicle.make("trail", Transform3D(Basis(), P.global_position + Vector3(2, 0.5, 0)), Color.WHITE); main.add_child(v); main.vehicles.append(v); P.enter_vehicle(v); await secs(1.5); var F: FollowCamera = main.cam; var b := P.rig.skel.find_bone("head"); F.look_from(2); await secs(0.6)
 	ok(P.rig.skel.get_bone_pose_scale(b).x < 0.1 and F.pitch < -0.3, "head away, eyes on the bar", [P.rig.skel.get_bone_pose_scale(b), F.pitch]); F.look_from(0); await secs(0.4); ok(P.rig.skel.get_bone_pose_scale(b).x > 0.9, "back from outside")
 	F.look_from(2); await secs(0.4); P.leave_vehicle(); await secs(1.5); ok(P.vehicle == null and P.rig.skel.get_bone_pose_scale(b).x > 0.9, "back on foot"); F.look_from(0); main.vehicles.erase(v); v.queue_free()
+## A bus stand is full of people when you come, has a stall you can buy from, and is empty again when you are far away.
+func v9_standcrowd() -> void:
+	Settings.v.npcs = 4; var F: Array = World.P.head.facilities.filter(func(f): return f.has("bays")); ok(F.size() > 0, "a bus stand", F.size()); if F.is_empty(): return
+	var q: Array = F[0].bays; var o := Vector3(q[1], q[2], q[3]); var fw := Vector3(sin(q[4]), 0, cos(q[4])); var home_ := P.global_position; P.teleport(o + fw * 13.0 + Vector3.UP * 0.5, 0.0); var c: StandCrowd = null
+	for i in 40: await secs(0.4); for k in main.stands.crowds.values(): if is_instance_valid(k) and k.global_position.distance_to(o) < 2.0 and k.done: c = k; if c: break
+	ok(c != null and c.folk.size() >= 8, "people wait there", c.folk.size() if c else 0); if c == null: return
+	var low := c.folk.filter(func(m): return m.global_position.y < World.P.height(m.global_position.x, m.global_position.z) - 0.15); ok(low.is_empty(), "nobody sinks into the ground", low.size()); ok(c.folk.filter(func(m): return m.sit > 0).size() > 0, "some sit on the benches")
+	var w: Array = c._pace[0]; var a: Vector3 = w[0].position; await secs(2.0); ok(w[0].position.distance_to(a) > 0.6, "some walk up and down", w[0].position.distance_to(a))
+	if c.stalls > 0: var L := c.get_children().filter(func(n): return n is Fair.Spot); ok(L.size() == c.stalls, "every stall sells", L.size()); L[0].interact(P); await secs(0.6); ok(main.store.visible if "visible" in main.store else true, "the shop opens"); main.store.close() if main.store.has_method("close") else null
+	P.teleport(o + Vector3(600, 1, 0) if absf(o.x + 600) < 900 else o - Vector3(600, -1, 0), 0.0); await secs(3.0); ok(not is_instance_valid(c) or c.is_queued_for_deletion(), "gone when you are far"); P.teleport(home_, 0.0)
+## A thin corner of a house just before the feet: they slide round it. (Somebody stood at this one for minutes.)
+func v9_corner() -> void:
+	var W := World.P; var stuck := 0; var tried := 0; var first := -1.0; var r := RandomNumberGenerator.new(); r.seed = 11; var T: Traffic = main.traffic; var L := [[Vector3(119.9843, 30.38148, 906.0728), Vector3(118.1449, 30.24512, 905.3813)]]
+	# more places of that sort near the start: free at 45 and 90 cm, a wall at 22 cm
+	var c0 := P.global_position; for i in 60000:
+		if L.size() > 14: break
+		var a := c0 + Vector3(r.randf_range(-160, 160), 0, r.randf_range(-160, 160)); var an := r.randf() * TAU; var d := Vector3(sin(an), 0, cos(an)); if Nav.at(W, a) < 0 and Nav.clear(W, a, d, 0.9) and Nav.at(W, a + d * 0.22) >= 0 and Nav.at(W, a + d * 2.0) < 0: a.y = W.height(a.x, a.z); L.append([a, a + d * 2.0])
+	for q in L:
+		var b: Brain = main.traffic.citizens.all[0]; for z in main.traffic.citizens.all: if not is_instance_valid(z.npc): b = z; break
+		var n := Npc.make(b); n.mgr = T; n.player = P; T.add_child(n); n.global_position = q[0]; P.teleport(q[0] + Vector3(5, 0.5, 5), 0.0); n.follow(PackedVector3Array([q[1], q[1] + (q[1] - q[0]).normalized() * 3.0]), q[1] + (q[1] - q[0]).normalized() * 6.0); var d: Vector3 = (q[1] - q[0]) * Vector3(1, 0, 1); n._heading = atan2(d.x, d.z); tried += 1
+		var far := 0.0; for i in 40: await secs(0.25); far = 9.0 if not is_instance_valid(n) else maxf(far, n.global_position.distance_to(q[0]))
+		if first < 0: first = far
+		if far < 0.8: stuck += 1
+		if is_instance_valid(n): n.queue_free()
+	ok(first > 0.8, "round the corner by the bank", first); ok(tried > 5 and stuck == 0, "nobody stands still at a thin corner", [stuck, tried])

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.15.1 (in work)
+New: every vehicle near you has its own number plate, the one in its papers: yellow for taxis, autos, buses and lorries, green for electric scooters. A stolen one keeps its number.
+New: life at every bus stand with bays: people on the benches and in groups, some walking, a conductor calling the towns, and on free ground a fruit cart, a tea stall, barriers and a tall lamp mast.
+Changed: through your own eyes you now see wheel or handlebar and your hands, on two wheels too.
+Fixed: the sports car had a hole in its back. Now a closed dark panel, a thin red light line and the number between four exhaust pipes.
+Fixed: long numbers were cut off in the vehicle panel.
+Fixed: some people stood still for minutes at a thin house corner. They slide round it now, or choose another way.
+
 ## 0.15.0
 Changed: **less lag**. People at far places now really rest. Script work per frame in the test street went from 15.4 to 4.9 ms (measured on the build computer, not on a weak laptop).
 Changed: **far fewer hangs while walking and driving**. Heavy work (far figures, long walks home, new streets, boards, crowds) is now done in small pieces or beside the game. Frames over 25 ms in 4 test walks and drives went from 28 to 41 each down to 0 to 2 in the last run (3 to 30 in the run before); the longest single hang from 161 to 39 ms (62 in the run before). Build computer, no picture drawn; not measured on a weak laptop.

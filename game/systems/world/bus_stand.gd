@@ -95,7 +95,11 @@ static func towns(p: Place) -> Array:
 	var ix := Place.index(); var me := Vector2(p.head.lat, p.head.lon); var o := []; for id in ix: if id != p.id: o.append([Geo.dist(me, Vector2(ix[id].lat, ix[id].lon)), str(ix[id].name)])
 	o.sort_custom(func(a, b): return a[0] < b[0]); return o.slice(0, 9).map(func(q): return q[1]) if o.size() > 0 else ["Town"]
 
-func open(p: Place) -> void: P = p; near.clear(); _t = 0.0
+var crowds := {}                   # number of the stand -> its people
+func open(p: Place) -> void:
+	P = p; near.clear(); _t = 0.0
+	for c in crowds.values(): if is_instance_valid(c): c.queue_free()
+	crowds.clear()
 func _process(dt: float) -> void:
 	_t -= dt; if _t > 0 or P == null or main.player == null: return
 	_t = 0.7; var me: Vector3 = main.player.global_position; if main.life.room: return
@@ -103,6 +107,9 @@ func _process(dt: float) -> void:
 	for i in F.size():
 		if not F[i].has("bays"): continue
 		var q: Array = F[i].bays; var d := Vector2(q[1] - me.x, q[3] - me.z).length()
+		if crowds.has(i) and d > 230: if is_instance_valid(crowds[i]): crowds[i].queue_free()
+		if crowds.has(i) and d > 230: crowds.erase(i)
+		if not crowds.has(i) and d < 140 and near.has(i) and Settings.v.npcs > 0 and not made: crowds[i] = StandCrowd.make(main, q, towns(P)); made = true
 		if near.has(i) and d > 420:
 			for v in near[i]: if is_instance_valid(v) and v != main.player.vehicle and v.global_position.distance_to(v.home.origin) < 4: main.vehicles.erase(v); v.queue_free()
 			near.erase(i)
