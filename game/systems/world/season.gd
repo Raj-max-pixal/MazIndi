@@ -48,6 +48,18 @@ func deck(f: String, p: Vector3) -> void:
 		var s: Vector3 = at + n * (P.ewidth(e[0]) / 2 + 1.0) + c[1] * 2.0; s.y = World.ground(s + Vector3.UP); if k in ["lamps", "flowers", "colours", "moons"]: _kolam(b, s, k, r)
 	var m := MeshInstance3D.new(); m.mesh = b.commit(); m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _deco.add_child(m)
 	if f == "Christmas" and done.size() > 0: _santa(P.roadside(done[0], 1.0, 0.8))
+	if f in ["Pongal", "Diwali", "Holi"]: _corner(f, p, done)
+## The corner where the festival is kept: on the free side of the street nearest to you, never on the road.
+func _corner(f: String, p: Vector3, done: Array) -> void:
+	var P := World.P; var best := Vector3.INF; var yaw := 0.0; var bd := INF
+	for i in 24:
+		var a := TAU * i / 24.0; var q := P.roadside(p + Vector3(cos(a), 0, sin(a)) * (14.0 + 9.0 * (i % 4)), 1.0 if i % 2 else -1.0, 4.2); if P.on_road(q, 2.6) or Nav.at(P, q) >= 0 or Arrive.inside(P, q) or P.sea and P.height(q.x, q.z) < 0.6: continue
+		var lo := INF; var hi := -INF; var bad := false
+		for k in 8: var w := q + Vector3(cos(k * PI / 4), 0, sin(k * PI / 4)) * 2.6; var y := P.height(w.x, w.z); lo = minf(lo, y); hi = maxf(hi, y); bad = bad or Nav.at(P, w) >= 0 or P.on_road(w, 0.3)
+		var d := q.distance_to(p); if bad or hi - lo > 0.5 or d > bd or d < 6.0: continue
+		var e := P.nearest(q, 6, 2); if e[0] < 0: continue
+		var r: Vector3 = P.along(e[0], e[1])[0]; bd = d; best = q; best.y = hi; yaw = atan2(r.x - q.x, r.z - q.z)
+	if best != Vector3.INF: FeastCorner.make(main, _deco, f, best, yaw); _deco.set_meta("corner", best)
 ## A string over the street between two poles.
 func _string(b: MeshBuilder, at: Vector3, n: Vector3, half: float, k: String, r: RandomNumberGenerator) -> void:
 	for s: int in [-1, 1]: var q := at + n * half * float(s); q.y = World.ground(q + Vector3.UP); b.box("wood", Vector3(q.x, (q.y + at.y + 5.6) / 2, q.z), Vector3(0.09, at.y + 5.6 - q.y, 0.09), Color(0.50, 0.38, 0.22), "fblr")

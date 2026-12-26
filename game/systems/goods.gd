@@ -95,7 +95,7 @@ static func dress(player: Player) -> void:
 	for c in rig.skel.get_children(): if c.has_meta("worn"): rig.skel.remove_child(c); c.queue_free()
 	for s in ["cap", "eyes", "wrist", "back", "neck", "ears"]:
 		var id: String = GameState.worn.get(s, ""); if ITEMS.has(id): _attach(rig, ITEMS[id].m, ITEMS[id].c)
-	Ink.wear(rig)
+	Ink.wear(rig); FeastCorner.again(rig)
 	rig.phone_col = ITEMS.get(GameState.worn.get("phone", "phone_a"), ITEMS.phone_a).c; if player.body: player.body._seen = ""; player.body._show()
 static func _attach(rig: CharacterRig, what: String, c: Color) -> void:
 	var sk := rig.skel; var o := func(n: String) -> Vector3: return sk.get_bone_global_rest(sk.find_bone(n)).origin

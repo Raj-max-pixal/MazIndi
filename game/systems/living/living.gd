@@ -96,6 +96,7 @@ func _faced() -> void:
 	did("face"); GameState.energy = minf(1, GameState.energy + 0.03); GameState.toast.emit("Fresh", "Cold water wakes you up.")
 	if Goods.count("facewash") > 0: Goods.take("facewash"); Body.book().wash = minf(1, Body.book().wash + 0.2)
 func after_bath() -> void:
+	if GameState.more.erase("holi"): FeastCorner.again(main.player.rig)
 	var soap := Goods.count("soap") > 0; var B := Body.book(); var d: float = B.dirt; main.body.wash(); if not soap: B.dirt = d * 0.3; B.wash = 0.7
 	if Goods.count("shampoo") > 0: Goods.take("shampoo"); B.wash = 1.0
 	if Goods.count("towel") > 0: main.body.wet = 0.0
