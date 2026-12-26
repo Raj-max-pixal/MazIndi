@@ -24,6 +24,7 @@ var base := MeshBuilder.new()
 var detail := MeshBuilder.new()
 var near := {}                       # goods that are only drawn close by: 25 m square -> MeshBuilder
 var _fronts := {}                    # building -> the shops in it that you can enter
+var banners := 0
 var named := 0                       # boards with a real name
 var _said := ""                      # the name on the board just made
 var _names: Array = []               # names of the open map for this chunk that no board has yet
@@ -350,6 +351,9 @@ func _streets() -> void:
 ## Along town streets: compound walls in front of open plots, with gates, painted advertisements and creepers over the top, and trees that shade the footpath.
 func _edges(e: int, L: float, w: float, cls: int, paved: bool, sd: int) -> void:
 	var rr := RandomNumberGenerator.new(); rr.seed = sd; var stops: Array = P.head.stops
+	if sd % 4 == 0 and L > 45.0 and w < 13.0 and not P.ebridge(e):      # a festival, a sale: a cloth banner over the road
+		var o_ := P.along(e, L * 0.42); var m_: Vector3 = o_[0] - O; var sd_: Vector3 = o_[1].cross(Vector3.UP).normalized() * (w / 2 + 0.65); var A := m_ - sd_; var B := m_ + sd_
+		if _in(m_) and _free(A.x, A.z) and _free(B.x, B.z) and not P.on_road(O + A, 0.2) and not P.on_road(O + B, 0.2) and not _near_stop(O + m_, stops, 12.0): A.y = H(A.x, A.z); B.y = H(B.x, B.z); base.xf = Transform3D(); Names.banner(base, P.head.state, A, B, sd / 4); banners += 1; for q in [A, B]: solid(q + Vector3.UP * 1.5, Vector3(0.14, 3.0, 0.14))
 	for side in [-1.0, 1.0]:
 		var s := rr.randf_range(4.0, 9.0); var run := 0; var col: Color = [Color(0.90, 0.84, 0.66), Color(0.86, 0.86, 0.82), Color(0.80, 0.62, 0.50), Color(0.66, 0.78, 0.76), Color(0.92, 0.74, 0.46)][rr.randi() % 5]; var hh := rr.randf_range(1.35, 1.9)
 		while s < L - 9.0:

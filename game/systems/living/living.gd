@@ -3,7 +3,7 @@ class_name Living extends Node
 ## Kept in GameState.more.living, so it is saved with the game. The numbers come from data/needs.json.
 const KEEP := {"thirst": 0.15, "wounds": [], "calm": 0.0, "fridge": {}, "cupboard": {}, "clothes": {}, "floor": 1.0, "ready": {}, "morning": {"day": -1, "did": []}, "rest_day": -1}
 ## Wounds: [what it is called, how far health comes back by itself, what closes it, price at the doctor]
-const WOUND := {"cut": ["A cut", 85.0, ["bandage", "firstaid"], 120], "bruise": ["Bruises", 92.0, ["spray", "firstaid", "tablet_p"], 80], "sprain": ["A sprained ankle", 80.0, ["spray", "firstaid"], 200], "burn": ["A burn", 78.0, ["ointment"], 300], "deep": ["A deep wound", 62.0, [], 900], "bone": ["A broken bone", 55.0, [], 1800]}
+const WOUND := {"cut": ["A cut", 85.0, ["bandage", "firstaid"], 120], "bruise": ["Bruises", 92.0, ["spray", "firstaid", "tablet_p"], 80], "sprain": ["A sprained ankle", 80.0, ["spray", "firstaid"], 200], "stomach": ["A bad stomach", 72.0, ["tablet_p"], 250], "burn": ["A burn", 78.0, ["ointment"], 300], "deep": ["A deep wound", 62.0, [], 900], "bone": ["A broken bone", 55.0, [], 1800]}
 const MORNING := [["up", "Get up"], ["teeth", "Brush your teeth"], ["face", "Wash your face"], ["bath", "Take a bath"], ["dress", "Change clothes"], ["food", "Eat breakfast"], ["phone", "Look at the phone"], ["out", "Leave the house"]]
 var main: Node
 var rules: Dictionary = {}
@@ -32,7 +32,7 @@ func _process(dt: float) -> void:
 	hours(dt / 60.0); var t := thirst(); var w := 2 if t > 0.95 else (1 if t > 0.75 else 0)
 	if w > _warn: GameState.toast.emit("You are thirsty" if w == 1 else "You need water now", "Water, tender coconut or a juice. Every shop has some." if w == 1 else "You get tired twice as fast until you drink.")
 	_warn = w; if t > 0.95: GameState.energy = maxf(0, GameState.energy - dt / 60.0 * 0.05)
-	if main.store.on: return
+	_belly(dt); if main.store.on: return
 	if _outfit != GameState.outfit: _changed()
 
 # --- the morning ------------------------------------------------------------------------------------
@@ -45,6 +45,17 @@ func new_morning() -> void:
 func morning_text() -> String:
 	var M: Dictionary = book().morning; if int(M.day) != GameState.day: return "Sleep at home to start the day there."
 	return "\n".join(MORNING.map(func(q): return ("✓  " if q[0] in M.did else "–  ") + q[1]))
+
+# --- bad street food --------------------------------------------------------------------------------
+var _bad := -1.0
+## Sometimes a stall was not clean. The pain comes a minute later, never in a vehicle. At the first two stalls nothing happens.
+func street_food(sure := false) -> void:
+	var B := book(); B["stalls"] = int(B.get("stalls", 0)) + 1; if _bad < 0 and (sure or (int(B.stalls) > 2 and randf() < 0.08)): _bad = 60.0
+func _belly(dt: float) -> void:
+	if _bad < 0: return
+	_bad -= dt; if _bad > 0 or main.player.vehicle or main.player.air or main.missions.talking() or main.missions.time_left > 0.0: return
+	_bad = -1.0; if "stomach" in book().wounds: return
+	GameState.health = minf(GameState.health, maxf(35.0, GameState.health - 25.0)); add_wound("stomach"); main.player.play_act("wounded", 4.0); GameState.toast.emit("Your stomach turns", "That stall was not clean. A tablet or a doctor helps, and look for a busy stall next time.")
 
 # --- wounds -----------------------------------------------------------------------------------------
 ## Called for every blow that hurts. fell: a fall or a crash, not a fist or a bullet.

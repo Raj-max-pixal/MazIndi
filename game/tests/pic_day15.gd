@@ -89,3 +89,10 @@ func p_names() -> void:
 	var L: Array = World.spots.filter(func(q): return q[0] in ["shop", "trade"] and q.size() > 4 and q[4] != ""); L.sort_custom(func(a, b): return a[1].distance_to(pt) < b[1].distance_to(pt)); print("BOARDS ", L.size())
 	for i in mini(3, L.size()):
 		var q: Array = L[i * 4 % L.size()]; var f := Vector3(-sin(q[2]), 0, -cos(q[2])); _look(q[1] + f * 7.5 + f.cross(Vector3.UP) * 6.0 + Vector3.UP * 2.0, q[1] + Vector3.UP * 2.8, 60); await get_tree().create_timer(0.3).timeout; await shot("names%d" % i)
+func p_banner() -> void:
+	await _start(OS.get_environment("PLACE") if OS.get_environment("PLACE") else "nagercoil", 9.5); var hit := Vector3.INF; var dir := Vector3.ZERO
+	for x in World.P.nc: for y in World.P.nc:
+		if hit != Vector3.INF or absi(x - World.P.nc / 2) + absi(y - World.P.nc / 2) > 8: continue
+		var b := ChunkBuilder.new().build(World.P, Vector2i(x, y)); if b.banners > 0: var v: PackedVector3Array = b.base.surfs["banner"].v; hit = b.O + v[16]; dir = b.base.surfs["banner"].n[0]
+	print("BANNER ", hit); main.player.teleport(Vector3(hit.x, World.P.height(hit.x, hit.z) + 0.3, hit.z), 0.0); await get_tree().create_timer(4.0).timeout; for q in main.get_children(): if q is CanvasLayer: q.hide()
+	main.player.hide(); _look(hit + dir * 13.0 - Vector3.UP * 3.6, hit, 65); await get_tree().create_timer(0.3).timeout; await shot("banner")

@@ -177,7 +177,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [~] People react to the player: turn the head, come near, follow, step back, talk about it **When you are known or play as the woman.**
 **Fight and police**
 - [ ] A man grabs her arm: fists up, dodge, punches, name and health bar of the opponent; he falls into the fruit cart and fruit rolls away
-- [ ] Policeman in khaki with a stick notices ("?" over the head), blows and runs; three stars; red screen edge when hit; she slips past
+- [~] Policeman in khaki with a stick notices ("?" over the head), blows and runs; three stars; red screen edge when hit; she slips past **Police, stars and the red screen edge at a hit are there; the "?" over the head is not.**
 - [ ] Jump on a parked classic motorbike and escape
 **Chase**
 - [ ] River walk, narrow lanes, under hanging clothes that brush over the camera, hens fly up, hay on the ground, dogs, people jump aside
@@ -193,7 +193,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 **Our own hero and friend: new names, new faces, not the GTA characters**
 - [ ] Walk to a green-yellow auto, pull the driver out, he sits on the road shouting; view from inside the auto, over the hero's shoulder, 40 km/h
 - [ ] Police bikes on both sides, market with blue covers and vegetables, leave the auto and run through the cloth and spice market
-- [ ] Street food stall: eats, stomach pain, falls; wakes at the hospital in the rain
+- [~] Street food stall: eats, stomach pain, falls; wakes at the hospital in the rain **A stall can be bad: pain a minute later, a tablet or a doctor helps. Falling down and waking up in the hospital is not made.**
 - [ ] The friend comes in a small white car: "get in"; rain drive past round white pillared buildings, wet road, wipers
 - [ ] Dinner in a costly restaurant: stone walls, copper cups, open kitchen with fire oven, waiter in cream coat, talk with subtitles
 - [ ] Night: small supermarket, chips and drinks, trouble at the counter, run; police jeep with blue lights
@@ -216,14 +216,14 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [~] Mother in a green sari with a "Missing" paper stops him, crying; black van drives away. "Find the missing child": follow, call the police, child comes home safe **Mission "The Boy with the Blue Bag": the boy is found safe**
 - [~] Two men on a bike snatch a gold chain and race off. "Protect the gold": chase and bring it back **Mission "Protect the Gold": follow the car, fight, catch the one with the chain. A car, not a bike**
 - [ ] Men run and fight in the market, he turns round, knocks a fruit cart, bananas and apples roll. "Survive the street", then black-white picture and "Mission succeeded"
-- [~] Tamil Nadu street: Tamil shop boards, yellow cloth banner across the road, brown-yellow autos, red-cream and green buses, tea stall with gas cylinder and stool, parked bikes, wire coils on poles, torn paper on the ground, warm dust **Tamil boards, autos, buses, tea stalls and parked bikes are there; gas cylinder and cloth banner still missing.**
+- [~] Tamil Nadu street: Tamil shop boards, yellow cloth banner across the road, brown-yellow autos, red-cream and green buses, tea stall with gas cylinder and stool, parked bikes, wire coils on poles, torn paper on the ground, warm dust **Tamil boards, autos, buses, tea stalls and parked bikes are there; gas cylinder and cloth banner still missing.** **Tamil boards, cloth banner across the road, autos, buses, tea stalls and parked bikes are there; the gas cylinder at the tea stall is missing.**
 
 ## Video 9: Peacock-jacket girl (FAVOURITE, looks AI-made)
 - [ ] Third playable hero: adult woman, high ponytail with gold band, gold earrings and bangles, black jacket with an embroidered peacock, short black skirt with shorts
 - [~] River steps at sunrise: mist, sun path, boats, umbrellas, small fires, lamps, woman washing clothes, priests **Steps, boats, umbrellas, lamps, bathers, priests in Varanasi.**
 - [ ] A man asks for a photo; then many men come around her; she pushes two away with both arms and runs, they run behind (camera in front)
 - [~] Runs along the platform beside a green train, catches the door, climbs to the roof, walks between people, sits down **Catch the door, climb to the roof, walk, sit down. The train has its own colours.**
-- [ ] On the roof: phone in close-up, a scam caller ("your account is stolen, buy gift cards"): cut the call or play along; hair in the wind; everybody ducks under the bridge
+- [~] On the roof: phone in close-up, a scam caller ("your account is stolen, buy gift cards"): cut the call or play along; hair in the wind; everybody ducks under the bridge **Scam calls come on the phone now: hang up, waste their time, or lose money. Ducking under the bridge on the train roof was there. The close-up of the phone is not made.**
 - [~] Dance battle in a ring of people with a strong wrestler in blue shorts: press the right button in time; win or lose, crowd claps or laughs **Arrows at the right moment, win or lose.**
 - [ ] Old red motorbike through the market; stretch a leg to push a cycle rider away
 - [~] Passengers get on one by one: man, woman in orange sari, grandmother in purple, a dog; counter 1 to 5; bike becomes slower and wobbles. Children only sit, no crash with them **Mission "Five on One": five adult friends, slower and wobbling. No grandmother, no dog.**

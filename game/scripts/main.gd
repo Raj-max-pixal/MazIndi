@@ -363,6 +363,7 @@ func _buy(o: Dictionary) -> void:
 	if o.has("store"): store.open(o.store, String(o.label)); return
 	if GameState.coins < o.price: GameState.toast.emit("Not enough money", "You need ₹%d. Finish a mission to earn more." % o.price); Sfx.play("fail", -10); return
 	GameState.coins -= o.price; life.eat(0.12 if o.price < 20 else 0.3, o.heal); living.drink(o.get("wet", 0.0)); Sfx.play("coin", -6); GameState.toast.emit(o.name, o.reply); rate.after("food", String(o.name) + " stall", "The seller"); Seen.add("food", o.name)
+	if not o.get("tea", false) and o.name != "Cold drink": living.street_food()
 	if o.get("tea", false): whispers.tea(player.global_position)
 func _air_prompt() -> void:
 	var h := sky_dive.height(); hud.air_line(h, -player.velocity.y if sky_dive.state != Skydive.PLANE else 0.0, Vector2(player.global_position.x - sky_dive.target.x, player.global_position.z - sky_dive.target.z).length() if sky_dive.target != Vector3.INF else -1.0)

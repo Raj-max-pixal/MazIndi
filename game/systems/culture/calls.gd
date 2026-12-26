@@ -8,7 +8,7 @@ const AMMA := {"n": "Amma", "r": "Your mother", "look": "woman_elder", "c": Colo
 const APPA := {"n": "Appa", "r": "Your father", "look": "man_veshti", "c": Color("2f6fb0"), "id": 12}
 const NILA := {"n": "Nila", "r": "Your sister", "look": "woman_kurta", "c": Color("7a3fb0"), "id": 13}
 const OFFICE := {"n": "Electricity office", "r": "Bill department", "look": "woman_formal", "c": Color("c98a10"), "id": 14}
-const ADS := [["policy", {"n": "Kaappu Insurance", "r": "Advertising", "look": "woman_kurta", "c": Color("3a7d44"), "id": 15}], ["loan", {"n": "Quick Paisa Loans", "r": "Advertising", "look": "man_formal", "c": Color("b5442e"), "id": 16}], ["prize", {"n": "Unknown number", "r": "Not in your contacts", "look": "man_formal", "c": Color("555560"), "id": 17}], ["land", {"n": "Dream Plots", "r": "Advertising", "look": "man_formal", "c": Color("6b6f1f"), "id": 18}]]
+const ADS := [["policy", {"n": "Kaappu Insurance", "r": "Advertising", "look": "woman_kurta", "c": Color("3a7d44"), "id": 15}], ["loan", {"n": "Quick Paisa Loans", "r": "Advertising", "look": "man_formal", "c": Color("b5442e"), "id": 16}], ["prize", {"n": "Unknown number", "r": "Not in your contacts", "look": "man_formal", "c": Color("555560"), "id": 17}], ["land", {"n": "Dream Plots", "r": "Advertising", "look": "man_formal", "c": Color("6b6f1f"), "id": 18}], ["scam", {"n": "Unknown number", "r": "Not in your contacts", "look": "man_formal", "c": Color("555560"), "id": 19}]]
 var main: Node
 var cur := {}                      # the one you talk to
 var clock := 0.0
@@ -225,6 +225,18 @@ func _nila() -> Dictionary:
 	if not main.culture.meet.on(): o.append({"say": ["Guess where I am? In your town! College trip.", "The bus goes in a while. Come, I want an ice cream from you."], "opts": [["Wait there, I am coming", _trip], ["I cannot leave now", func(): love(NILA, -0.03); return _bye("Fine! I will eat two and send you the picture.")]]})
 	o.append({"say": ["Secret news: Appa is learning to dance. For your wedding, he says.", "You have no wedding. I told him. He dances anyway."], "opts": [["Send me a video!", func(): love(NILA, 0.05); Phone.msg("Nila", "Video, 14 seconds: Appa, a broom and an old song. Delete after watching!"); return _bye("Sent! If he asks, you found it in the internet.")], ["Leave him, he is happy", func(): love(APPA, 0.03); return _bye("I know. I dance with him.")]]})
 	return o[randi() % o.size()]
+## A trick call: "your account is locked". No bank ever asks for a code. Whoever says it is told so by Appa, and the money is gone.
+func _ad_scam() -> Dictionary:
+	_mark("ad"); var n := int(book().get("scam", 0))
+	return {"say": ["Sir, madam, very urgent! I am calling from the head office of your bank.", "Your account is locked in ten minutes! Tell me quickly the six numbers that just came to your phone."], "opts": [["No bank asks for that. Bye", _scam_no], ["Which bank, please?", _scam_play], ["The number is 4 8 1...", _scam_pay]]} if n < 1 or randi() % 2 == 0 else {"say": ["Congratulations! Your parcel is held at the airport.", "Buy gift cards for ₹2000 and read me the numbers, then it flies to you today."], "opts": [["I have no parcel. Bye", _scam_no], ["What is in the parcel?", _scam_play], ["Gift cards, one moment", _scam_pay]]}
+func _scam_no() -> Dictionary:
+	book()["scam"] = int(book().get("scam", 0)) + 1; if int(book().scam) == 1: Phone.msg("Cyber help desk", "Well done. Never read a code, a PIN or a gift card to a caller. In real life, report such calls to 1930 or cybercrime.gov.in."); GameState.toast.emit("Good answer", "The caller wanted your money.")
+	return _bye("Hello? Hello! ... This one is clever. Next number.")
+func _scam_play() -> Dictionary:
+	return {"say": ["Which... your bank, sir! The big one! With the... door!", "Please do not ask questions, the time is running!"], "opts": [["Wait, I look for my glasses", func(): return {"say": ["Quickly, sir!", "...", "Sir? It is eleven minutes now, sir."], "opts": [["Found them. Now I look for the phone", func(): GameState.toast.emit("Eleven minutes", "In that time nobody else was called."); book()["scam"] = int(book().get("scam", 0)) + 1; return _bye("You are speaking INTO the phone! Aiyo. I need another job.")], ["Bye", _scam_no]]}], ["Enough. Bye", _scam_no]]}
+func _scam_pay() -> Dictionary:
+	var lost := mini(2000, int(GameState.coins * 0.25)); GameState.coins -= lost; book()["scam"] = int(book().get("scam", 0)) + 1; Sfx.play("fail", -8); GameState.toast.emit("₹%d is gone" % lost, "It was a trick. No bank asks for a code on the phone."); Phone.msg("Appa", "The bank wrote to me. A code is like the key of the house: you give it to nobody. It happens to clever people too. Call me.")
+	return _bye("Thank you, thank you! Your account is now very, very safe.")
 func _exam() -> Dictionary:
 	if main.life.pay(400, "Exam form for Nila"): love(NILA, 0.12); return _bye("You are the best! And I will deny that I ever said it.")
 	return _bye("It says no money. You are as poor as me! I will ask Appa.")

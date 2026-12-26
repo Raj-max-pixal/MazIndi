@@ -42,3 +42,12 @@ static func flag(b: MeshBuilder, x: float, y: float, q: Array) -> void:
 	var c := paint_of(q[0]); var n: String = q[0]; var two := [n]; if n.length() > 13 and " " in n: var m := n.length() / 2; var a := n.rfind(" ", m); var e := n.find(" ", m); var k := a if e < 0 or (a > 0 and m - a <= e - m) else e; two = [n.substr(0, k), n.substr(k + 1)]
 	b.box("signpaint", Vector3(x, y, 0.92), Vector3(0.08, 0.72, 1.35), c, "flrtdb"); for z in [0.12]: for h in [-0.24, 0.24]: b.box("metal", Vector3(x, y + h, z), Vector3(0.04, 0.04, 0.28), Color(0.3, 0.3, 0.3), "tdlr")
 	for s in [-1.0, 1.0]: for i in two.size(): line(b, two[i], Vector3(x + s * 0.044, y + (0.0 if two.size() == 1 else 0.16 - 0.32 * i), 0.92), Vector3(0, 0, -s), 1.24, 0.30, c)
+## A cloth banner across the road on two bamboo poles, in the language of the state, to be read from both sides.
+const ROW := {"Tamil Nadu": 0, "Puducherry": 0, "Kerala": 1, "Karnataka": 2, "Telangana": 3, "Andhra Pradesh": 3}
+static func banner(b: MeshBuilder, state: String, a: Vector3, z: Vector3, k: int) -> void:
+	for p in [a, z]: b.lathe("bark", p, [Vector2(0.06, 0), Vector2(0.05, 6.9)], 7, Color(0.82, 0.72, 0.44))
+	var h := 1.05; var d := z - a; var L := Vector2(d.x, d.z).length(); var w := minf(L - 0.5, h * 8.0); var i: int = ROW.get(state, 4) * 4 + k % 4; var U := Rect2((i % 2) * 0.5, (i / 2) * 0.1, 0.5, 0.1); var t := (1.0 - w / L) / 2; var N := 8; var n := Vector3(-d.z, 0, d.x).normalized() * 0.02
+	for s in [1, -1]: for j in N:
+		var q := func(x: float) -> Vector3: var e := x if s > 0 else 1.0 - x; return a.lerp(z, lerpf(t, 1.0 - t, e)) + Vector3.UP * (5.75 - 0.30 * 4.0 * e * (1.0 - e)) + n * s
+		var u := float(j) / N; var v := float(j + 1) / N; var A: Vector3 = q.call(u); var B: Vector3 = q.call(v); b.quad("banner", A, B, B + Vector3.UP * h, A + Vector3.UP * h, Color.WHITE, Color(0, 0, 0, 0), Rect2(U.position.x + U.size.x * u, U.position.y, U.size.x / N, U.size.y))
+	for e in [[a, a.lerp(z, t)], [z, z.lerp(a, t)]]: for y in [5.78, 5.75 + h]: var A: Vector3 = e[0] + Vector3.UP * (y + 0.1); var B: Vector3 = e[1] + Vector3.UP * y; b.quad("wire", A, B, B + Vector3.UP * 0.03, A + Vector3.UP * 0.03, Color(0.3, 0.25, 0.18))

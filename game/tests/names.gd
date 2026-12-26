@@ -9,3 +9,12 @@ func v9_boards() -> void:
 			ch += 1; var b := ChunkBuilder.new().build(p, c); n += b.named; for q in b.spots: if q[0] in ["shop", "trade"]: sh += 1; if q.size() > 4 and q[4] != "": twice += int(said.has(q[4])); said[q[4]] = q
 			if b.base.surfs.has("letters"): quads += b.base.surfs["letters"].v.size() / 4
 		print("NAMES ", id, " names ", all, " chunks ", ch, " boards ", n, " of shops ", sh, " letters ", quads, " ms/chunk ", (Time.get_ticks_usec() - t) / 1000.0 / ch); ok(all > 5 and n > 0, id + " has real names on its boards", [all, n]); ok(twice <= 3, id + " no name comes again and again", twice)
+## Banners over the road, the trick call, the bad stall, the red edge.
+func v9_small() -> void:
+	var p := Place.load_place("nagercoil"); var n := 0; for x in 14: for y in 10: if n < 3: n += ChunkBuilder.new().build(p, Vector2i(x + 3, y + 3)).banners
+	ok(n >= 3, "banners over the roads", n)
+	Settings.v.npcs = 0; Settings.v.traffic = 0; await street(); GameState.coins = 4000; var C: PhoneCalls = main.culture.calls
+	var t: Dictionary = C._ad_scam(); ok(t.opts.size() == 3, "the trick call has three answers"); t.opts[2][1].call(); ok(GameState.coins == 3000, "reading the code out costs a quarter", GameState.coins); t.opts[0][1].call(); ok(GameState.coins == 3000, "hanging up costs nothing"); var d: Dictionary = t.opts[1][1].call(); ok(d.opts.size() == 2 and d.opts[0][1].call().opts.size() == 2, "wasting the caller's time")
+	GameState.health = 100.0; Living.book().wounds = []; Living.book().stalls = 0; seed(4); for i in 2: main.living.street_food()
+	ok(main.living._bad < 0, "the first two stalls are fine"); main.living.street_food(true); ok(main.living._bad > 50, "a bad one"); main.living._bad = 0.3; await secs(0.35); await secs(0.15); ok("stomach" in Living.book().wounds and GameState.health < 80, "the stomach turns", GameState.health); ok(main.hud._red.visible, "the edge goes red")
+	await secs(2.0); ok(not main.hud._red.visible, "and clears again"); Goods.give("tablet_p", 1); main.living.medicine("tablet_p"); ok(not "stomach" in Living.book().wounds, "a tablet settles it")

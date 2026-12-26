@@ -20,10 +20,14 @@ var _banner := VBoxContainer.new()
 var _bars: Control = Control.new()
 var _hp := 100.0
 var _cam := TextureRect.new()
+var _red := ColorRect.new()          # the edge of the picture goes red at a blow, and beats softly when little health is left
+var _was := 100.0
+var _hit := 0.0
 
 func _ready() -> void:
 	_phone_icon.draw.connect(_draw_phone); layer = 2; process_mode = Node.PROCESS_MODE_ALWAYS; add_child(root); root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for l in [_obj, _title, _timer, _fps, _mode, _coins, _place, _speed]: l.add_theme_color_override("font_outline_color", Color(Style.INK, 0.75)); l.add_theme_constant_override("outline_size", 6)
+	var rs := Shader.new(); rs.code = "shader_type canvas_item; uniform float a; void fragment(){ vec2 p=(UV-0.5)*vec2(1.9,2.0); float d=dot(p*p,p*p); COLOR=vec4(0.55,0.0,0.01,smoothstep(0.25,1.5,d)*a); }"; var rm := ShaderMaterial.new(); rm.shader = rs; _red.material = rm; _red.mouse_filter = Control.MOUSE_FILTER_IGNORE; _red.hide(); root.add_child(_red); _red.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	map.main = main; _put(map, 0, 0, 24, 24, 172, 172); _put(_place, 0, 0, 24, 204, 400, 24)
 	var ob := VBoxContainer.new(); ob.add_theme_constant_override("separation", -2); _put(ob, 0, 0, 216, 26, 520, 90); ob.add_child(_title); _obj.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; _obj.custom_minimum_size.x = 420; ob.add_child(_obj); ob.add_child(_timer)
 	_right(_coins, 24, 22); _right(_mode, 24, 58); _right(_fps, 24, 80); _put(_bars, 0, 1, 24, -62, 300, 44); _bars.draw.connect(_draw_bars); _put(_stars, 1, 0, -416, 104, 316, 30); _stars.draw.connect(_draw_stars)
@@ -125,6 +129,8 @@ func _draw_bars() -> void:
 	_bars.draw_string_outline(Style.font(false, 700), Vector2(0, 11), "HEALTH", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 5, Color(Style.INK, 0.75)); _bars.draw_string(Style.font(false, 700), Vector2(0, 11), "HEALTH", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Style.CREAM)
 func _process(_dt: float) -> void:
 	if not visible: return
+	if GameState.health < _was - 1.0: _hit = maxf(_hit, clampf((_was - GameState.health) / 25.0, 0.45, 1.0))
+	_was = GameState.health; _hit = maxf(0.0, _hit - _dt * 1.1); var ra := maxf(_hit, (0.28 + 0.14 * sin(Time.get_ticks_msec() * 0.005)) if _was < 22.0 and _was > 0.0 else 0.0); _red.visible = ra > 0.01; if _red.visible: _red.material.set_shader_parameter("a", ra)
 	_hp = lerpf(_hp, GameState.health, 0.15); _phone_icon.visible = not main.phone.on and not Touch.on; _phone_icon.queue_redraw(); _bars.queue_redraw(); if Engine.get_process_frames() % 3 == 0: map.queue_redraw()
 	var h := int(GameState.hour); _coins.text = "₹%d%s    Day %d  %02d:%02d" % [GameState.coins, "  ·  bank ₹%d" % GameState.bank.balance if GameState.bank.open else "", GameState.day + 1, h, int(fmod(GameState.hour, 1.0) * 60)]
 	_fps.visible = Settings.v.show_fps; _fps.text = "%d FPS   %d MB graphics" % [Engine.get_frames_per_second(), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576]; var live := "" if GameInput.mode() == 0 else ("  camera tracking" if BodySync.tracking() else "  " + BodySync.status.left(70)); _mode.text = GameInput.MODE_NAMES[GameInput.mode()] + live; _mode.add_theme_color_override("font_color", Style.CREAM if GameInput.mode() == 0 else (Style.TEAL.lightened(0.4) if BodySync.tracking() else Style.MARI))
