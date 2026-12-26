@@ -1,7 +1,7 @@
 class_name Stunts extends Node
 ## Two-wheelers: how the rider holds on, and what a brave one can do. Q lifts the front wheel, R stands the bike on its nose while braking, X stands up on the pegs.
 ## Keep the balance: held too long, it goes over backwards.
-const GRIP := {"trail": Vector3(0.35, 1.23, 0.35), "bike": Vector3(0.36, 1.12, 0.30), "police_bike": Vector3(0.36, 1.12, 0.30), "scooter": Vector3(0.31, 1.04, 0.39), "moped": Vector3(0.31, 1.04, 0.39), "escooter": Vector3(0.31, 1.04, 0.39), "vandi": Vector3(0.31, 1.07, 0.46), "cruiser": Vector3(0.38, 1.13, 0.25), "streetbike": Vector3(0.35, 1.10, 0.36), "racer": Vector3(0.28, 0.98, 0.42), "cycle": Vector3(0.27, 1.02, 0.42)}
+const GRIP := {"trail": Vector3(0.325, 1.225, 0.350), "bike": Vector3(0.355, 1.115, 0.320), "police_bike": Vector3(0.355, 1.115, 0.320), "scooter": Vector3(0.280, 1.020, 0.400), "moped": Vector3(0.287, 1.040, 0.400), "escooter": Vector3(0.280, 1.020, 0.380), "vandi": Vector3(0.300, 1.050, 0.485), "cruiser": Vector3(0.370, 1.135, 0.255), "streetbike": Vector3(0.350, 1.105, 0.355), "racer": Vector3(0.350, 0.930, 0.330), "cycle": Vector3(0.290, 1.045, 0.290)}      # the middle of the rubber, measured on the models by tools/split_bars.py
 var main: Node
 var up := 0.0                      # metres on the back wheel
 var nose := 0.0
@@ -20,6 +20,10 @@ static func pose(k: String) -> Dictionary:
 		"cruiser": o.merge({"th": 1.28, "sh": 1.12, "splay": 0.24, "lean": 0.04, "fwd": 0.0}, true)
 		"cycle": o.merge({"th": 0.95, "sh": 1.15, "splay": 0.10, "lean": 0.42, "fwd": 0.06}, true)
 	return o
+## The line the front fork turns about: from the middle of the front wheel up to the head of the frame.
+static func fork(k: String) -> Vector3: return Vector3(0, 1.0, {"cycle": -0.22, "scooter": -0.27, "moped": -0.27, "escooter": -0.29, "vandi": -0.29, "cruiser": -0.56}.get(k, -0.44)).normalized() if GRIP.has(k) else Vector3.UP
+## Handlebar, fork and front wheel together, seen from the model.
+static func turned(k: String, hub: Vector3, st: float, p: Vector3) -> Vector3: return hub + Basis(fork(k), st) * (p - hub)
 static func two(v: Vehicle) -> bool: return v != null and is_instance_valid(v) and GRIP.has(v.kind)
 func tricks() -> Dictionary:
 	if not GameState.more.has("stunts"): GameState.more["stunts"] = {"wheelie": 0.0, "nose": 0.0, "falls": 0}

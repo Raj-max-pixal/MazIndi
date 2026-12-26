@@ -23,6 +23,8 @@ var act := ""                 # named gesture from _gesture(), blended in and ou
 var down := 0.0             # 0 standing, 1 lying on the ground
 ## On a two-wheeler: {hand: grip of the left hand in this figure's space, th, sh, splay, lean}. Empty when not riding.
 var ride := {}
+var _bow := 0.0               # how much further forward the back bends to reach a handlebar
+var _short := -1.0
 var astride := 0.0          # sitting with a leg on each side of something wide
 var cross := 0.0            # legs folded while sitting on the ground
 var _act_w := 0.0
@@ -239,7 +241,7 @@ static func _arc(a: Vector3, b: Vector3) -> Quaternion:
 ## Directions of upper arm and forearm that bring the palm to a point given in this figure's own space.
 func reach(s: String, p: Vector3) -> Array:
 	var t: Vector3 = (global_transform.affine_inverse() * skel.global_transform).affine_inverse() * p; var A := skel.get_bone_global_pose(_b["upperarm_" + s]).origin; var L1 := skel.get_bone_rest(_b["forearm_" + s]).origin.length(); var L2 := skel.get_bone_rest(_b["hand_" + s]).origin.length() + 0.07
-	var d := t - A; var l := clampf(d.length(), absf(L1 - L2) + 0.02, (L1 + L2) * 0.992); d = d.normalized(); var a := acos(clampf((L1 * L1 + l * l - L2 * L2) / (2 * L1 * l), -1, 1)); var out := Vector3(0.75 if s == "L" else -0.75, -0.75, -0.2); out = (out - d * out.dot(d)).normalized()
+	var d := t - A; _short = maxf(_short, d.length() - (L1 + L2) * 0.975); var l := clampf(d.length(), absf(L1 - L2) + 0.02, (L1 + L2) * 0.992); d = d.normalized(); var a := acos(clampf((L1 * L1 + l * l - L2 * L2) / (2 * L1 * l), -1, 1)); var out := Vector3(0.75 if s == "L" else -0.75, -0.75, -0.2); out = (out - d * out.dot(d)).normalized()
 	var u := d * cos(a) + out * sin(a); var f := (d * l - u * L1).normalized(); var C := skel.get_bone_parent(_b["upperarm_" + s]); var R := (skel.get_bone_global_pose(C).basis.orthonormalized() * skel.get_bone_global_rest(C).basis.orthonormalized().inverse()).inverse(); return [R * u, R * f]
 func _arm(s: String, up: Vector3, fo: Vector3, fi: float) -> void:
 	var gu := _arc(_dir["u" + s], up.normalized()); var gf := _arc(_dir["f" + s], fo.normalized())
@@ -304,7 +306,7 @@ func animate(dt: float) -> void:
 	hy += (0.05 * run + gait[4]) * mv * absf(c)
 	skel.set_bone_pose_position(_b.hips, _hips0 + Vector3(0, lerpf(hy, 0.0, sit) + float(G.get("bob", 0.0)) * gw - lame * mv * 0.035 * maxf(0.0, s), float(G.get("fwd", 0.0)) * gw))
 	_flinch = maxf(0.0, _flinch - dt * 2.0); _fists = move_toward(_fists, 1.0 if (stance > 0.5 or guard > 0.5 or _punch >= 0 or wind > 0.1) and _held_n == "" else 0.0, dt * 6)
-	var tw := s * lerpf(0.10, 0.20, run) * mv; var fwd: float = lerpf(0.03, 0.20, run) * mv + 0.12 * spr + float(gait[3]) * (1.0 - run) * (1.0 - sit) - 0.15 * burden + 0.55 * cr + 0.12 * stance - 0.5 * _flinch - 0.42 * (sin(clampf(_kick, 0, 1) * PI) if _kick >= 0 else 0.0) + br + G.get("bend", 0.0) * gw + float(ride.get("lean", 0.0))
+	var tw := s * lerpf(0.10, 0.20, run) * mv; var fwd: float = lerpf(0.03, 0.20, run) * mv + 0.12 * spr + float(gait[3]) * (1.0 - run) * (1.0 - sit) - 0.15 * burden + 0.55 * cr + 0.12 * stance - (0.5 if ride.is_empty() else 0.0) * _flinch - 0.42 * (sin(clampf(_kick, 0, 1) * PI) if _kick >= 0 else 0.0) + br + G.get("bend", 0.0) * gw + (float(ride.get("lean", 0.0)) + _bow if ride.size() > 0 else 0.0)
 	var gt: float = G.get("twist", 0.0) * gw; var gs: float = G.get("side", 0.0) * gw; var gh: Vector2 = G.get("head", Vector2.ZERO) * gw
 	if _punch >= 0:
 		_punch += dt * (3.2 if style in ["", "jab", "hook"] else 2.5)
@@ -325,10 +327,11 @@ func animate(dt: float) -> void:
 		if guard > 0: up = up.lerp(Vector3(sx * 0.22, -0.42, 0.88), guard); fo = fo.lerp(Vector3(-sx * 0.34, 1.0, 0.12), guard); fi = lerpf(fi, 1.0, guard)
 		if gw > 0 and G.has(side.to_lower()): var g: Array = G[side.to_lower()]; up = up.lerp(g[0], gw); fo = fo.lerp(g[1], gw); fi = lerpf(fi, g[2], gw)
 		if sit > 0: var sw2 := sit * (1.0 - gw * float(G.has(side.to_lower()))); up = up.lerp(Vector3(sx * 0.18, -0.62, 0.62), sw2); fo = fo.lerp(Vector3(-sx * 0.05, 0.12, 1.0), sw2); fi = lerpf(fi, 0.8, sw2)
-		if ride.size() > 0 and not (gw > 0 and G.has(side.to_lower())): var h := reach(side, ride.hand * Vector3(sx, 1, 1)); up = h[0]; fo = h[1]; fi = 0.95
-		if _flinch > 0: up = up.lerp(Vector3(sx * 0.3, -0.1, 0.9), _flinch); fo = fo.lerp(Vector3(-sx * 0.3, 0.9, 0.3), _flinch)
+		if ride.size() > 0 and not (gw > 0 and G.has(side.to_lower())): var h := reach(side, ride.handR if sx < 0 and ride.has("handR") else ride.hand * Vector3(sx, 1, 1)); up = h[0]; fo = h[1]; fi = 0.95
+		if _flinch > 0 and ride.is_empty(): up = up.lerp(Vector3(sx * 0.3, -0.1, 0.9), _flinch); fo = fo.lerp(Vector3(-sx * 0.3, 0.9, 0.3), _flinch)
 		var k: String = side.to_lower()
 		if override_w > 0 and arm_override.has(k + "u"): up = up.normalized().slerp(arm_override[k + "u"].normalized(), override_w); fo = fo.normalized().slerp(arm_override[k + "f"].normalized(), override_w); fi = lerpf(fi, fist[k], override_w)
 		_arm(side, up, fo, fi)
+	if ride.size() > 0: _bow = clampf(_bow + clampf(_short * 1.6, -0.02, 0.10), 0.0, 0.7); _short = -1.0      # arms too short for the bars: the back bends until the hands are there, and no further
 	if _from_w > 0:
 		_from_w = maxf(0.0, _from_w - dt * 1.7); var w := smoothstep(0.0, 1.0, _from_w); for i in _from.size(): skel.set_bone_pose_rotation(i, skel.get_bone_pose_rotation(i).slerp(_from[i], w))
