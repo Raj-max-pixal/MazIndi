@@ -3,6 +3,7 @@
 ## 0.15.2 (in work)
 New: hens fly up from your feet and from your wheels, and come down a few metres further.
 New: stroke a cow or a buffalo. The animal stands still for it.
+New: the hero looks like the pictures of the player: hoodie with a woven border, cargo trousers with side pockets, a shoulder bag that swings, black watch, silver kada. A rust-red one hangs in the wardrobe. Old games get both as a present and keep what they wear.
 New: bus stops with a curved roof, most of them green.
 New: pull a timid driver out and he sits down on the road, shouts about his auto and then calls the police. A brave one still runs after you.
 Fixed: a cart or an animal could push you up to 1.5 m into the ground and you stayed there. You come out again within a second.

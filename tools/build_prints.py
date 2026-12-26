@@ -88,6 +88,19 @@ f, d = side(); pocket(d, (0, 0, 0, 46), (0, 0, 0, 120)); text(d, 0, 1.285, "namm
 f, d = side(); pocket(d, (0, 0, 0, 46), (0, 0, 0, 120), True); b, e = side()
 e.polygon([P(-.02, 1.47), P(.055, 1.47), P(.012, 1.375), P(.062, 1.375), P(-.045, 1.215), P(-.008, 1.332), P(-.058, 1.332)], fill=(255, 205, 40, 255)); put("hood_zip", f, b)
 f, d = side(); pocket(d, (0, 0, 0, 40), (0, 0, 0, 110)); text(d, 0, 1.31, "OG", font(L, 58, 800), (20, 20, 24, 255), 3, (255, 255, 255, 255)); put("hood_og", f)
+# --- the hero's hoodie: a woven temple border across the chest, strings in the colour of the cloth
+def band(d, c, y=1.335, h=.034):
+    for e in (-1, 1): d.line([P(-.22, y + e * h * .72), P(.22, y + e * h * .72)], fill=c, width=2 * S); d.line([P(-.22, y + e * h * .55), P(.22, y + e * h * .55)], fill=c, width=S)
+    n = 13; w = .44 / n
+    for i in range(n):      # a step pyramid, a small one on its head, a grain between them
+        x = -.22 + w * (i + .5)
+        for k in range(3): t = w * (.44 - .13 * k); d.rectangle([P(x - t, y - h * .46 + h * .19 * (k + 1))[0], P(0, y - h * .46 + h * .19 * (k + 1))[1], P(x + t, 0)[0], P(0, y - h * .46 + h * .19 * k)[1] - S], fill=c)
+        d.polygon([P(x + w * .5, y + h * .44), P(x + w * .5 - w * .20, y + h * .20), P(x + w * .5, y - h * .04), P(x + w * .5 + w * .20, y + h * .20)], outline=c, width=S)
+    for i in range(n * 2): x = -.22 + w * .5 * (i + .5); d.polygon([P(x - w * .2, y - h * .78), P(x + w * .2, y - h * .78), P(x, y - h * 1.08)], fill=c)
+def tie(d, c):
+    for s in (-1, 1): d.ellipse([P(s * .040 - .006, 1.506)[0], P(0, 1.506)[1], P(s * .040 + .006, 0)[0], P(0, 1.494)[1]], outline=(170, 170, 172, 255), width=2 * S); d.line([P(s * .040, 1.498), P(s * .045, 1.42), P(s * .042, 1.330)], fill=c, width=5 * S, joint="curve"); d.line([P(s * .042, 1.338), P(s * .042, 1.316)], fill=(170, 170, 172, 255), width=5 * S)
+for nm, c, t in (("hood_kovil", (186, 92, 80, 255), (30, 36, 62, 255)), ("hood_kovil2", (226, 140, 104, 255), (118, 44, 28, 255))):
+    f, d = side(); pocket(d, (0, 0, 0, 34), (0, 0, 0, 110)); f.paste((0, 0, 0, 0), (0, 0, W, int(P(0, 1.18)[1]))); band(d, c); tie(d, t); b, e = side(); band(e, c); put(nm, f, b)
 # --- jackets and traditional wear
 f, d = side()
 for s in (-1, 1): d.line([P(s * .03, 1.56), P(s * .012, 1.48), P(s * .006, .96)], fill=(245, 240, 225, 255), width=5 * S)

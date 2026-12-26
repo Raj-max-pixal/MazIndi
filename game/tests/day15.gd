@@ -100,7 +100,7 @@ func v9_heroes() -> void:
 	await street(); var n := 0; for i in Goods.OUTFITS.size():
 		var o: Array = Goods.OUTFITS[i]; if o.size() < 6 or o[5].get("k", "") != "Heroes": continue
 		n += 1; GameState.outfit = i; Goods.dress(P); await secs(0.1); ok(P.rig.mesh.mesh != null, o[0])
-	ok(n == 6, "six sets of the heroes", n); ok(Goods.ids("clothes").size() > 40, "all for sale", Goods.ids("clothes").size())
+	ok(n == 8, "eight sets of the heroes", n); ok(Goods.ids("clothes").size() > 40, "all for sale", Goods.ids("clothes").size())
 func v9_station() -> void:
 	ok(StationMore.lines("Nagercoil Junction").size() == 3 and StationMore.lines("Mumbai CSMT").size() == 2 and StationMore.lines("Unknown Halt").size() == 1, "three, two or one line"); var f := Style.font(false, 700); var bad := []; for k in StationMore.N: for q in StationMore.N[k]: for c in q: if c != " " and not f.has_char(c.unicode_at(0)) and f.get_string_size(c, 0, -1, 30).x < 1: bad.append([k, c])
 	ok(bad.is_empty(), "all letters can be written", bad)

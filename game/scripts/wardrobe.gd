@@ -146,6 +146,49 @@ static func tube(b: MeshBuilder, mat: String, pts: Array, rad: Array, col: Color
 		var y := x.cross(d).normalized()
 		for j in n + 1: var t := TAU * j / n; var o := x * cos(t) * flat + y * sin(t); s.v.append(pts[i] + o * rad[i]); s.n.append((x * cos(t) / flat + y * sin(t)).normalized()); s.t.append_array([d.x, d.y, d.z, 1.0]); s.u.append(Vector2(float(j) / n, i * 0.2)); s.c.append(col)
 	for i in pts.size() - 1: for j in n: var p := k + i * (n + 1) + j; var q := p + n + 1; s.i.append_array([p, p + 1, q, p + 1, q + 1, q])
+## A real hoodie out of a buttoned shirt: no collar, no slit at the neck, sleeves pushed up to part t of the forearm.
+static func _pull(a: Array, J: PackedVector3Array, t: float) -> void:
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]; var b: PackedInt32Array = a[Mesh.ARRAY_BONES]; var w: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]; var off := PackedByteArray(); off.resize(v.size())
+	for i in v.size():
+		var o := 0 if v[i].x > 0 else 11; var fo := 0.0; for j in 4: if b[i * 4 + j] in [7, 8, 18, 19]: fo += w[i * 4 + j]
+		if fo > 0.5:
+			var A := J[7 + o]; var D := J[8 + o] - A; var u := (v[i] - A).dot(D) / D.length_squared()
+			if u > t: v[i] -= D * (u - t); off[i] = 1
+		elif v[i].y > 1.512 and absf(v[i].x) < 0.098: off[i] = 2
+	var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]; var out := PackedInt32Array(); var k := 0
+	while k < ix.size():
+		var p := off[ix[k]]; if p == 0 or p != off[ix[k + 1]] or p != off[ix[k + 2]]: out.append(ix[k]); out.append(ix[k + 1]); out.append(ix[k + 2])
+		k += 3
+	a[Mesh.ARRAY_INDEX] = out; a[Mesh.ARRAY_VERTEX] = v
+## Ribbed cloth at the hem and at the end of both sleeves. It takes its size from the hoodie as it is today.
+static func _ribs(o: ArrayMesh, J: PackedVector3Array, t: float) -> Array:
+	var v := PackedVector3Array(); for i in o.get_surface_count(): if o.surface_get_name(i) == "top": v = o.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]; break
+	var R := []; var N := 72; var low := 9.0; for p in v: if absf(p.x) < 0.16: low = minf(low, p.y)
+	var y1 := low + 0.045; var b := MeshBuilder.new(); var far := []; for k in N:
+		var u := Vector3(cos(TAU * k / N), 0, sin(TAU * k / N)); var f := 0.08
+		for p in v: if absf(p.y - y1) < 0.03 and absf(p.x) < 0.24: var d := Vector3(p.x, 0, p.z - 0.005); if d.length() > f and d.normalized().dot(u) > 0.990: f = d.length()
+		far.append(f)
+	for turn in 5: var g := far.duplicate(); for k in N: far[k] = (g[(k + N - 1) % N] + 2.0 * g[k] + g[(k + 1) % N]) / 4.0
+	_ring(b, Transform3D(Basis.IDENTITY, Vector3(0, 0, 0.005)), far, [[y1 + 0.022, -0.004], [y1 + 0.018, 0.005], [y1 - 0.030, 0.003], [y1 - 0.052, -0.008], [y1 - 0.050, -0.022]]); R.append(_solid(b, 0))
+	for s in [0, 11]:
+		var A := J[7 + s]; var D := J[8 + s] - A; var y := D.normalized(); var x := Vector3.UP.cross(y).normalized(); var M := Transform3D(Basis(x, y, x.cross(y)), A + D * t); var r := []; for k in 28:
+			var u := M.basis * Vector3(cos(TAU * k / 28.0), 0, sin(TAU * k / 28.0)); var f := 0.030
+			for p in v: var q := p - M.origin; if absf(q.dot(y)) < 0.03 and q.length() < 0.11: var d := q - y * q.dot(y); if d.length() > f and d.normalized().dot(u) > 0.93: f = d.length()
+			r.append(minf(f, 0.056))
+		b = MeshBuilder.new(); _ring(b, M, r, [[-0.012, -0.002], [-0.008, 0.004], [0.030, -0.002], [0.044, -0.008], [0.042, -0.020]]); R.append(_solid(b, 7 + s))
+	return R
+static func _ring(b: MeshBuilder, M: Transform3D, r: Array, prof: Array) -> void:      # prof: [height, how far out]
+	var n := r.size(); for i in prof.size() - 1: for k in n:
+		var P := []; for q in [[i, k], [i, k + 1], [i + 1, k + 1], [i + 1, k]]: var an: float = TAU * (q[1] % n) / n; P.append(M * (Vector3(cos(an), 0, sin(an)) * (float(r[q[1] % n]) + float(prof[q[0]][1])) + Vector3.UP * float(prof[q[0]][0])))
+		var c := Color.WHITE.darkened(0.10 if k % 2 else 0.0); if (P[1] - P[0]).cross(P[3] - P[0]).dot(M.basis * Vector3(cos(TAU * k / n), 0, sin(TAU * k / n))) < 0.0 and i < 2 or i >= 2 and false: P = [P[1], P[0], P[3], P[2]]
+		b.quad("cloth", P[0], P[1], P[2], P[3], c); b.quad("cloth", P[1], P[0], P[3], P[2], c)
+static func _hood_up() -> MeshBuilder:      # thrown back, and closed in front: both sides meet below the throat
+	var b := MeshBuilder.new()
+	for s in [1.0, -1.0]:
+		var P := []; var R := []
+		for i in 15: var a := lerpf(-0.16, PI + 0.14, i / 14.0); var k := (cos(a) + 1.0) * 0.5; var f := 1.0 - k; P.append(Vector3(s * (sin(a) * (0.092 + 0.010 * k) + 0.006 * f * f), 1.560 - 0.036 * k * k - 0.074 * f * f, 0.030 - cos(a) * (0.084 + 0.020 * k) + 0.012 * f)); R.append(0.019 + 0.047 * k * k + 0.007 * f)
+		tube(b, "cloth", P, R, Color.WHITE, 14, 1.0)
+	return b
 static func _hood(col: Color) -> MeshBuilder:      # thrown back: a soft roll round the neck, heavy between the shoulder blades
 	var b := MeshBuilder.new(); var P := []; var R := []
 	for i in 19: var a := lerpf(-2.55, 2.55, i / 18.0); var k := (cos(a) + 1.0) * 0.5; P.append(Vector3(sin(a) * (0.088 + 0.012 * k), 1.572 - 0.050 * k + (1.0 - k) * -0.075, 0.026 - cos(a) * (0.082 + 0.020 * k) + (1.0 - k) * 0.030)); R.append(0.018 + 0.046 * k * k)
@@ -161,7 +204,7 @@ static func hero_mesh(model: String, R: Dictionary, shoes: String, hat := false)
 	for n in S.at:
 		if n in ["shoes01", "shoes02", "shoes03", "sandals"] and n != shoes or n == "feet" and not shoes in ["sandals", "bare"]: continue
 		if n == "top" and R.has("top") or n == "bottom" and R.has("bottom") or n == "accent" and (R.has("top") or R.has("bottom")) or n == "hair" and hair_style() != "": continue
-		L.append([n, model, n])
+		L.append([n, "hero" if n == "skin" and R.has("push") else model, n])
 	for n in ["top", "bottom", "accent"]: if R.has(n) and R[n] != "": L.append([n, String(R[n]).get_slice(":", 0), String(R[n]).get_slice(":", 1) if ":" in String(R[n]) else n])
 	if R.has("bare"): L.append(["shin", "man_kurta", "bottom"])
 	if R.has("inner"): L.append(["inner", R.inner, "top"])
@@ -175,9 +218,16 @@ static func hero_mesh(model: String, R: Dictionary, shoes: String, hat := false)
 		if n == "hair" and hat: _press(a)
 		if n == "top" or n == "bottom" or n == "accent" and R.has("len"): _loose(a, J, R, "bottom" if n == "bottom" else "top")
 		if n == "top" and model == "hero_veshti" and R.is_empty(): _loose(a, J, {"grow": 0.012}, "top")
+		if n == "top" and R.has("push"): _pull(a, J, R.push)
 		if n == "top" and R.has("print"): _panel(a, R.print in ["zari", "sherwani", "mirror"])
 		_add(o, a, n, body(q[1]).mesh.surface_get_material(body(q[1]).at[q[2]]), {} if n == "inner" or n == "bottom" and R.has("short") or n == "top" and R.has("print") else Props.simpler(body(q[1]).mesh, body(q[1]).at[q[2]]))
-	if R.has("hood"): var a := _solid(_hood(Color.WHITE), 2); _flesh(a, J, m, 0.0); _add(o, a, "top", null, {})
+	if R.has("cargo") and R.has("bottom"):
+		var a := piece(R.bottom, "bottom", J); _flesh(a, J, m, f); _loose(a, J, R, "bottom")
+		for s in [1, -1]: _add(o, _solid(_cargo(a, J, s), 12 if s > 0 else 23), "bottom", null, {})
+	if R.has("push"):
+		for q in _ribs(o, J, R.push): _add(o, q, "top", null, {})
+		var a := _solid(_hood_up(), 2); _flesh(a, J, m, 0.0); _add(o, a, "top", null, {})
+	elif R.has("hood"): var a := _solid(_hood(Color.WHITE), 2); _flesh(a, J, m, 0.0); _add(o, a, "top", null, {})
 	var hs := hair_style(); if hs != "": var a := other_hair(hs, J); if not a.is_empty(): face(a, F, "hair"); _add(o, _press(a) if hat else a, "hair", null, {})
 	if _done.size() > 10: _done.erase(_done.keys()[0])
 	_done[key] = o; return o
@@ -250,9 +300,51 @@ static func more() -> Array:
 		# as the heroes of the opening film wear them
 		["Palm tree shirt, black cargos", Color(0.055, 0.055, 0.065), Color(0.09, 0.09, 0.10), 1250, "hero", {"top": "man_shirt", "accent": "man_shirt", "grow": 0.010, "pat": "palms", "ink": Color(0.52, 0.54, 0.57), "bottom": "man_shirt", "baggy": 0.6, "cuff": 0.5, "k": "Heroes"}], ["Grey flower shirt, blue jeans", Color(0.42, 0.44, 0.47), Color(0.26, 0.36, 0.56), 1150, "hero", {"top": "man_shirt", "accent": "man_shirt", "grow": 0.008, "pat": "petals", "ink": Color(0.82, 0.83, 0.84), "bottom": "man_shirt", "patb": "denim", "k": "Heroes"}],
 		["Dusty red tee, worn jeans", Color(0.40, 0.07, 0.06), Color(0.34, 0.40, 0.50), 380, "hero", {"pat": "dust", "ink": Color(0.52, 0.42, 0.32), "bottom": "man_shirt", "patb": "denim", "baggy": 0.35, "k": "Heroes"}], ["White cotton tee, blue jeans", Color(0.93, 0.92, 0.88), Color(0.24, 0.34, 0.55), 260, "hero", {"top": "man_lungi", "accent": "man_lungi", "grow": 0.004, "bottom": "man_shirt", "patb": "denim", "k": "Heroes"}], ["Blue-white flower shirt, light jeans", Color(0.16, 0.36, 0.66), Color(0.58, 0.67, 0.80), 1050, "hero", {"top": "man_shirt", "accent": "man_shirt", "grow": 0.010, "pat": "petals", "ink": Color(0.95, 0.96, 0.97), "bottom": "man_shirt", "patb": "denim", "k": "Heroes"}], ["Plain grey tee, black jeans", Color(0.40, 0.41, 0.43), Color(0.09, 0.09, 0.11), 420, "hero", {"bottom": "man_shirt", "patb": "denim", "k": "Heroes"}]]
+## The hero of the player's own picture. These stand behind all others, so the numbers in old saves stay right.
+static func heroes() -> Array:
+	var C := _r(HOOD, {"grow": 0.010, "len": 0.060, "push": 0.66, "bottom": "man_shirt", "baggy": 0.62, "cuff": 0.30, "cargo": 1, "with": [["kada_r", Color(0.82, 0.83, 0.86)]], "k": "Heroes"})
+	return [["Navy border hoodie, dark cargos", Color(0.105, 0.130, 0.225), Color(0.150, 0.140, 0.135), 1850, "hero_stripe", _r(C, {"print": "hood_kovil"})], ["Rust border hoodie, olive cargos", Color(0.560, 0.190, 0.115), Color(0.225, 0.220, 0.180), 1850, "hero_stripe", _r(C, {"print": "hood_kovil2"})]]
+## Gives the hero that look: at the start of a new game, and once as a present in an old one. Clothes somebody has chosen stay on.
+static func gift(fresh: bool) -> bool:
+	if GameState.more.get("look", 0) == 1: return false
+	GameState.more["look"] = 1; var i := Goods.OUTFITS.size() - heroes().size()
+	for k in heroes().size(): if not i + k in GameState.wardrobe: GameState.wardrobe.append(i + k)
+	for id in ["messenger", "smart"]:
+		if not Goods.owned(id): GameState.bag[id] = 1
+	if HeroChoice.woman() or GameState.outfit != 0: return true
+	GameState.outfit = i
+	for q in [["back", "messenger"], ["wrist", "smart"]]: if GameState.worn.get(q[0], "") == "": GameState.worn[q[0]] = q[1]
+	if fresh: GameState.more["cut"] = "short02"
+	return true
+## Side pockets of cargo trousers: they lie on the leg, wherever the cloth of this day is.
+static func _cargo(a: Array, J: PackedVector3Array, side: int) -> MeshBuilder:
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]; var o := 0 if side > 0 else 11; var A := J[12 + o]; var K := J[13 + o]; var b := MeshBuilder.new(); const N := 6; const M := 5; var y1 := lerpf(A.y, K.y, 0.50); var y0 := lerpf(A.y, K.y, 0.93); var G := []
+	for r in M + 1:
+		var y := lerpf(y1, y0, float(r) / M); var c := A.lerp(K, (A.y - y) / (A.y - K.y)); var row := []
+		for k in N + 1:
+			var an := lerpf(-0.80, 0.80, float(k) / N); var u := Vector3(cos(an) * side, 0, sin(an)); var far := 0.055
+			for p in v: if absf(p.y - y) < 0.022 and p.x * side > 0.0: var d := Vector3(p.x - c.x, 0, p.z - c.z); if d.length() > far and d.normalized().dot(u) > 0.94: far = d.length()
+			row.append([c, u, far])
+		G.append(row)
+	for turn in 3:      # smooth, like a stiff piece of cloth
+		for r in M + 1: var w := []; for k in N + 1: w.append((float(G[r][maxi(k - 1, 0)][2]) + float(G[r][mini(k + 1, N)][2]) + float(G[maxi(r - 1, 0)][k][2]) + float(G[mini(r + 1, M)][k][2])) / 4.0); if k == N: for j in N + 1: G[r][j][2] = maxf(w[j], float(G[r][j][2]) * 0.985)
+	var at := func(r: int, k: int, out: float) -> Vector3: var q: Array = G[r][k]; return (q[0] as Vector3) + (q[1] as Vector3) * (float(q[2]) + out)
+	var put := func(r0: int, r1: int, out: float, col: Color) -> void:
+		for r in range(r0, r1):
+			for k in N:
+				var P := [at.call(r, k, out), at.call(r, k + 1, out), at.call(r + 1, k + 1, out), at.call(r + 1, k, out)]
+				b.quad("cloth", P[3], P[2], P[1], P[0], col) if side < 0 else b.quad("cloth", P[2], P[3], P[0], P[1], col)
+		for k in N:
+			for r in [r0, r1]:
+				var P := [at.call(r, k, -0.004), at.call(r, k + 1, -0.004), at.call(r, k + 1, out), at.call(r, k, out)]
+				b.quad("cloth", P[0], P[1], P[2], P[3], col.darkened(0.25)); b.quad("cloth", P[3], P[2], P[1], P[0], col.darkened(0.25))
+		for r in range(r0, r1):
+			for k in [0, N]:
+				var P := [at.call(r, k, -0.004), at.call(r, k, out), at.call(r + 1, k, out), at.call(r + 1, k, -0.004)]; b.quad("cloth", P[0], P[1], P[2], P[3], col.darkened(0.25)); b.quad("cloth", P[3], P[2], P[1], P[0], col.darkened(0.25))
+	put.call(0, M, 0.011, Color(0.94, 0.94, 0.94)); put.call(0, 2, 0.018, Color.WHITE); return b
 ## Material of one surface: its own colour, the print, the woven pattern.
 static func cloth_(m: StandardMaterial3D, n: String, R: Dictionary, o: Array) -> void:
-	if n == "inner": m.albedo_color = Color(0.92, 0.92, 0.90); return
+	if n == "inner": m.albedo_color = Color(0.92, 0.92, 0.90) if not R.has("push") else o[1].darkened(0.12); return
 	if n == "shin": m.albedo_texture = null; m.normal_enabled = false; m.albedo_color = tone() * Lite.FLESH; m.roughness = 0.6; return
 	if n == "accent": m.albedo_color = R.get("ac", o[1].darkened(0.10) if R.get("accent", "") != "man_lungi" else o[2].darkened(0.35)); return
 	if n == "top" and R.get("plain", 0) == 1: m.albedo_texture = null; m.normal_enabled = false; m.normal_texture = null; m.roughness = 0.95
@@ -272,6 +364,7 @@ static func hair_mat(m: StandardMaterial3D, c: Color) -> void:
 
 # --- caps, spectacles and everything else that is put on --------------------------------------------
 const GEAR := {
+	"messenger": {"n": "Canvas shoulder bag, khaki", "p": 950, "slot": "back", "m": "messenger", "c": Color(0.30, 0.245, 0.155)},
 	"snap_black": {"n": "Snapback, worn backwards", "p": 450, "slot": "cap", "m": "snapback", "c": Color(0.06, 0.06, 0.07)}, "snap_red": {"n": "Red snapback, backwards", "p": 450, "slot": "cap", "m": "snapback", "c": Color(0.60, 0.07, 0.08)}, "cap_white": {"n": "White cricket cap", "p": 220, "slot": "cap", "m": "cap", "c": Color(0.92, 0.92, 0.90)}, "bucket": {"n": "Bucket hat, olive", "p": 520, "slot": "cap", "m": "bucket", "c": Color(0.32, 0.34, 0.22)}, "bucket_c": {"n": "Bucket hat, cream", "p": 520, "slot": "cap", "m": "bucket", "c": Color(0.90, 0.85, 0.72)}, "beanie": {"n": "Woollen cap", "p": 280, "slot": "cap", "m": "beanie", "c": Color(0.20, 0.24, 0.38)}, "beanie_m": {"n": "Monkey cap of the hills, maroon", "p": 240, "slot": "cap", "m": "beanie", "c": Color(0.42, 0.08, 0.12)},
 	"patka": {"n": "Orange head cloth", "p": 40, "slot": "cap", "m": "beanie", "c": Color(0.95, 0.52, 0.08)}, "topi": {"n": "White prayer cap", "p": 120, "slot": "cap", "m": "topi", "c": Color(0.95, 0.95, 0.93)}, "gandhi": {"n": "White khadi cap", "p": 90, "slot": "cap", "m": "gandhi", "c": Color(0.95, 0.94, 0.90)}, "turban_o": {"n": "Turban, saffron", "p": 650, "slot": "cap", "m": "turban", "c": Color(0.92, 0.42, 0.08)}, "turban_b": {"n": "Turban, navy", "p": 650, "slot": "cap", "m": "turban", "c": Color(0.10, 0.16, 0.36)}, "turban_p": {"n": "Rajasthani turban, pink", "p": 900, "slot": "cap", "m": "turban", "c": Color(0.86, 0.22, 0.44)}, "straw": {"n": "Straw hat", "p": 350, "slot": "cap", "m": "straw", "c": Color(0.82, 0.68, 0.40)},
 	"specs": {"n": "Black reading glasses", "p": 550, "slot": "eyes", "m": "specs", "c": Color(0.04, 0.04, 0.05)}, "specs_b": {"n": "Brown horn-rim glasses", "p": 750, "slot": "eyes", "m": "specs", "c": Color(0.26, 0.13, 0.06)}, "round": {"n": "Round wire glasses", "p": 690, "slot": "eyes", "m": "round", "c": Color(0.70, 0.55, 0.25)}, "round_d": {"n": "Round dark glasses", "p": 890, "slot": "eyes", "m": "round_dark", "c": Color(0.08, 0.08, 0.09)}, "sport_g": {"n": "Blue sports glasses", "p": 1200, "slot": "eyes", "m": "sport_dark", "c": Color(0.08, 0.26, 0.60)}, "big_g": {"n": "Large white sunglasses", "p": 990, "slot": "eyes", "m": "big_dark", "c": Color(0.90, 0.90, 0.88)},
@@ -279,7 +372,7 @@ const GEAR := {
 	"smart": {"n": "Smart watch, black", "p": 3900, "slot": "wrist", "m": "smart", "c": Color(0.05, 0.05, 0.06)}, "bands": {"n": "Friendship bands", "p": 60, "slot": "wrist", "m": "bands", "c": Color(0.90, 0.30, 0.15)}, "thread": {"n": "Red temple thread", "p": 10, "slot": "wrist", "m": "bands", "c": Color(0.72, 0.04, 0.05)}, "stud": {"n": "Ear stud, silver", "p": 350, "slot": "ears", "m": "stud", "c": Color(0.88, 0.89, 0.92)}, "stud_g": {"n": "Ear stud, gold", "p": 4200, "slot": "ears", "m": "stud", "c": Color(0.95, 0.70, 0.22)},
 	"sling": {"n": "Black sling bag", "p": 850, "slot": "back", "m": "sling", "c": Color(0.07, 0.07, 0.08)}, "jolna": {"n": "Cloth shoulder bag, jolna", "p": 260, "slot": "back", "m": "sling", "c": Color(0.62, 0.34, 0.12)},
 	"kolha": {"n": "Kolhapuri sandals", "p": 650, "slot": "shoes", "m": "sandals", "c": Color(0.80, 0.50, 0.28)}, "flip": {"n": "Blue rubber slippers", "p": 120, "slot": "shoes", "m": "sandals", "c": Color(0.35, 0.60, 1.25)}, "sneak_w": {"n": "White street sneakers", "p": 2600, "slot": "shoes", "m": "shoes02", "c": Color(2.6, 2.6, 2.5)}, "sneak_g": {"n": "Neon green runners", "p": 2300, "slot": "shoes", "m": "shoes02", "c": Color(0.9, 2.2, 0.5)}, "sneak_p": {"n": "Pink and black high street shoes", "p": 2800, "slot": "shoes", "m": "shoes02", "c": Color(2.3, 0.7, 1.4)}, "jutti": {"n": "Golden wedding shoes", "p": 1800, "slot": "shoes", "m": "shoes01", "c": Color(2.4, 1.7, 0.7)}, "loaf_b": {"n": "Oxblood loafers", "p": 2100, "slot": "shoes", "m": "shoes01", "c": Color(1.0, 0.35, 0.30)}, "white_f": {"n": "White dress shoes", "p": 2700, "slot": "shoes", "m": "shoes03", "c": Color(7.0, 7.0, 6.6)}}
-const SHELVES := {"access": ["cap_white", "snap_black", "snap_red", "bucket", "bucket_c", "beanie", "beanie_m", "straw", "gandhi", "topi", "turban_o", "turban_b", "turban_p", "specs", "specs_b", "round", "round_d", "sport_g", "big_g", "idcard", "cross", "rudra", "pearls", "muffler", "angavas", "smart", "bands", "thread", "stud", "sling", "jolna"], "shoes": ["sneak_w", "sneak_g", "sneak_p", "kolha", "flip", "jutti", "loaf_b", "white_f"], "jewel": ["stud", "stud_g", "cross", "pearls"], "mobile": ["smart", "tie_b"], "sports": ["cap_white", "sneak_g"], "clothes": []}
+const SHELVES := {"access": ["messenger", "cap_white", "snap_black", "snap_red", "bucket", "bucket_c", "beanie", "beanie_m", "straw", "gandhi", "topi", "turban_o", "turban_b", "turban_p", "specs", "specs_b", "round", "round_d", "sport_g", "big_g", "idcard", "cross", "rudra", "pearls", "muffler", "angavas", "smart", "bands", "thread", "stud", "sling", "jolna"], "shoes": ["sneak_w", "sneak_g", "sneak_p", "kolha", "flip", "jutti", "loaf_b", "white_f"], "jewel": ["stud", "stud_g", "cross", "pearls"], "mobile": ["smart", "tie_b"], "sports": ["cap_white", "sneak_g"], "clothes": []}
 static func dome(b: MeshBuilder, mat: String, at: Vector3, rx: float, rz: float, prof: Array, c: Color, tilt := 0.0, n := 22) -> void:
 	var was := b.xf; b.xf = was * Transform3D(Basis(Vector3.RIGHT, tilt) * Basis.from_scale(Vector3(1, 1, rz / rx)), at); b.lathe(mat, Vector3.ZERO, prof.map(func(p): return Vector2(p.x * rx, p.y)), n, c); b.xf = was
 static func peak(b: MeshBuilder, at: Vector3, rx: float, rz: float, long: float, c: Color, back := false) -> void:      # the shade of a cap: a curved tongue, thick enough to be seen from the side
@@ -340,6 +433,14 @@ static func gear(what: String, b: MeshBuilder, j: Callable, E: Vector3, c: Color
 			var P := []; var R := []; for i in 21: var a := TAU * i / 20.0; P.append(Vector3(sin(a) * 0.190, 0.10 + cos(a) * 0.215 + sin(a) * -0.10, (0.175 if a > PI * 0.5 and a < PI * 1.5 else 0.15) * -sin(a * 0.5 + 0.0) * 0.0 + (0.165 if i % 20 != 0 else 0.10) * cos(a + PI * 0.5)))
 			for s in [1, -1]: P = []; R = []; for i in 9: var t := i / 8.0; P.append(Vector3(lerpf(0.115, -0.185, t), lerpf(0.290, -0.130, t), s * (0.030 + 0.135 * sin(PI * clampf(t * 0.92 + 0.06, 0, 1))) + 0.012)); R.append(0.011); if i == 8: tube(b, "cloth", P, R, c.darkened(0.2), 6)
 			b.box("cloth", Vector3(-0.215, -0.19, 0.02), Vector3(0.075, 0.20, 0.25), c, "fblrtd", true); b.box("metal", Vector3(-0.254, -0.13, 0.02), Vector3(0.004, 0.012, 0.05), Color(0.8, 0.75, 0.6)); return "chest"
+		"messenger":      # only the strap; the bag itself swings below it
+			for s in [1, -1]:
+				var P := []; var R := []
+				for i in 21:
+					var t := i / 20.0; var p := Vector3(lerpf(0.105, -0.205, t), lerpf(0.300, -0.170, t), 0.0); p.z = (maxf(_near(_front, p.x, p.y, 1.0, -9.0), 0.02) if s > 0 else -maxf(_near(_back, p.x, p.y, -1.0, 9.0) * -1.0, 0.02)) + s * 0.006 if t > 0.09 and t < 0.86 else 0.015 + s * 0.05 * clampf((0.94 - t) / 0.10, 0.0, 1.0); if t <= 0.09: p = Vector3(0.105 - t * 0.6, _near(_top, 0.10, 0.02, 1.0, 0.27) + 0.010 - t * t * 5.0, s * t * 0.95 + 0.015)
+					P.append(p); R.append(0.0055)
+				tube(b, "cloth", P, R, c.darkened(0.12), 8, 3.6)
+			return "chest"
 		_: return ""
 	return "head"
 static var _front := {}; static var _back := {}; static var _top := {}

@@ -1,7 +1,7 @@
 class_name Goods
 ## Everything money can buy, and which kind of shop sells it. Brands and models of goods are invented; shop names come from the map.
 ## Outfits: [name, colour of the top, colour of the bottom, price, model of the hero]
-static var OUTFITS: Array = FIRST + Wardrobe.more() + HeroChoice.WOMEN      # hers stand at the end, so the numbers in old saves stay right
+static var OUTFITS: Array = FIRST + Wardrobe.more() + HeroChoice.WOMEN + Wardrobe.heroes()      # hers stand at the end, so the numbers in old saves stay right
 const FIRST := [
 	["Teal T-shirt, blue jeans", Color(0.10, 0.36, 0.38), Color(0.36, 0.42, 0.56), 0, "hero"], ["White shirt, khaki trousers", Color(0.92, 0.91, 0.87), Color(0.62, 0.50, 0.34), 850, "hero_formal"], ["Maroon shirt, black trousers", Color(0.46, 0.08, 0.11), Color(0.13, 0.13, 0.15), 900, "hero_formal"], ["Mustard T-shirt, dark denim", Color(0.80, 0.52, 0.10), Color(0.20, 0.25, 0.40), 450, "hero"],
 	["Sky blue shirt, grey trousers", Color(0.52, 0.66, 0.86), Color(0.34, 0.35, 0.38), 950, "hero_formal"], ["Silk shirt and cream veshti", Color(0.74, 0.12, 0.28), Color(0.95, 0.90, 0.78), 1800, "hero_veshti"], ["Striped shirt, washed jeans", Color(1, 1, 1), Color(1, 1, 1), 1250, "hero_stripe"], ["Field jacket, striped shirt", Color(1, 1, 1), Color(1, 1, 1), 2900, "hero_jacket"],
@@ -97,22 +97,26 @@ static func dress(player: Player) -> void:
 	for c in rig.skel.get_children(): if c.has_meta("worn"): rig.skel.remove_child(c); c.queue_free()
 	for s in ["cap", "eyes", "wrist", "back", "neck", "ears"]:
 		var id: String = GameState.worn.get(s, ""); if ITEMS.has(id): _attach(rig, ITEMS[id].m, ITEMS[id].c)
+	for q in R.get("with", []): _attach(rig, q[0], q[1])      # what belongs to this set of clothes
 	Ink.wear(rig); FeastCorner.again(rig)
 	rig.phone_col = ITEMS.get(GameState.worn.get("phone", "phone_a"), ITEMS.phone_a).c; if player.body: player.body._seen = ""; player.body._show()
 static func _attach(rig: CharacterRig, what: String, c: Color) -> void:
 	var sk := rig.skel; var o := func(n: String) -> Vector3: return sk.get_bone_global_rest(sk.find_bone(n)).origin
 	var eye := Wardrobe.eyes(rig)
-	var bone := "head"; var b := MeshBuilder.new(); var H: Vector3 = o.call("head"); var E := eye - H; if what in ["idcard", "cross", "beads", "muffler", "angavas", "chain"]: Wardrobe.feel(rig.mesh.mesh, o.call("chest"))
+	var bone := "head"; var b := MeshBuilder.new(); var H: Vector3 = o.call("head"); var E := eye - H; if what in ["idcard", "cross", "beads", "muffler", "angavas", "chain", "messenger"]: Wardrobe.feel(rig.mesh.mesh, o.call("chest"))
 	var known := Wardrobe.gear("aviator" if what == "glasses" and c.r > 0.4 else what, b, o, E, c); if known != "": bone = known; b.xf = Transform3D()
 	match what:
 		"watch", "kada":
 			bone = "forearm_L"; var d: Vector3 = (o.call("hand_L") - o.call("forearm_L")); var at := d * (0.90 if what == "watch" else 0.86); var y := d.normalized(); var x := Vector3.BACK.cross(y).normalized(); b.xf = Transform3D(Basis(x, y, x.cross(y)), at)
 			b.lathe("metal" if what == "kada" else "gloss", Vector3(0, -0.007, 0), [Vector2(0.034, 0), Vector2(0.0365, 0.003), Vector2(0.0365, 0.011), Vector2(0.034, 0.014)], 20, c if what == "kada" else c.darkened(0.1))
 			if what == "watch": b.xf = Transform3D(Basis(x, y, x.cross(y)) * Basis(Vector3.UP, PI * 0.5) * Basis(Vector3.RIGHT, PI / 2), at) ; b.lathe("metal", Vector3(0, 0.031, 0), [Vector2(0.020, 0), Vector2(0.020, 0.008), Vector2(0.016, 0.010)], 18, c); b.lathe("signpaint", Vector3(0, 0.041, 0), [Vector2(0.016, 0), Vector2(0.0, 0.0005)], 18, Color(0.03, 0.05, 0.09))
+		"kada_r":
+			bone = "forearm_R"; var d: Vector3 = o.call("hand_R") - o.call("forearm_R"); var y := d.normalized(); var x := Vector3.BACK.cross(y).normalized(); b.xf = Transform3D(Basis(x, y, x.cross(y)), d * 0.93)
+			b.lathe("metal", Vector3(0, -0.004, 0), [Vector2(0.0345, 0), Vector2(0.0375, 0.002), Vector2(0.0375, 0.007), Vector2(0.0345, 0.009)], 20, c)
 		"chain":
 			bone = "chest"; var N: Vector3 = o.call("neck") - o.call("chest"); for i in 60:
 				var a := TAU * i / 60.0; var f := (1.0 + cos(a)) * 0.5; b.box("metal", Wardrobe.lay(N + Vector3(sin(a) * 0.085, lerpf(0.012, -0.110, f * f), lerpf(-0.060, 0.11, f)), f, 0.004), Vector3(0.012, 0.007, 0.009), c)
 		"pack":
 			bone = "chest"; var C := Vector3(0, 0.02, -0.215); for q in [[0.0, 0.0, 0.29, 0.40, 0.15], [0.0, -0.07, 0.23, 0.18, 0.21]]: b.box("cloth", C + Vector3(q[0], q[1], -q[4] / 2 + 0.07), Vector3(q[2], q[3], q[4]), c if q[4] < 0.2 else c.lightened(0.10), "fblrtd", true)
 			b.box("rail", C + Vector3(0, 0.06, -0.085), Vector3(0.20, 0.006, 0.006), Color(0.8, 0.8, 0.8)); for s in [-1, 1]: b.box("cloth", Vector3(s * 0.115, 0.205, -0.03), Vector3(0.045, 0.012, 0.30), c.darkened(0.3)); b.box("cloth", Vector3(s * 0.125, 0.10, 0.140), Vector3(0.045, 0.22, 0.012), c.darkened(0.3))
-	var a := BoneAttachment3D.new(); a.bone_name = bone; a.set_meta("worn", true); sk.add_child(a); var mi := MeshInstance3D.new(); mi.mesh = b.commit(); a.add_child(mi)
+	var a := BoneAttachment3D.new(); a.bone_name = bone; a.set_meta("worn", true); sk.add_child(a); var mi := MeshInstance3D.new(); mi.mesh = b.commit(); a.add_child(mi); if what == "messenger": a.add_child(SwingBag.make(c))

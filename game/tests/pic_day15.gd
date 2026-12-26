@@ -155,3 +155,8 @@ func p_robbed() -> void:      # the auto is gone, the driver sits on the road
 	await _start("chennai", 10.0); Settings.v.npcs = 10; var T: Traffic = main.traffic; var b := Brain.make(4711, "Tamil Nadu", "driver"); b.brave = 0.2; var c := TrafficCar.make("auto", b); c.mgr = T; T.add_child(c); c.global_position = main.player.global_position + Vector3(3, 0, 3); c.global_position.y = World.ground(c.global_position); var n := T.driver_out(c, main.player, true); c.queue_free()
 	for k in main.get_children(): if k is CanvasLayer: k.hide()
 	await get_tree().create_timer(6.0).timeout; var o := n.global_position; var f := Vector3(sin(n._heading), 0, cos(n._heading)); print("NOTE ", n.state, " ", n.action, " ", n.rig.act); main.player.hide(); _look(o + f * 2.8 + f.cross(Vector3.UP) * 1.0 + Vector3.UP * 1.3, o + Vector3.UP * 0.6, 55); await shot("robbed")
+
+func p_look() -> void:      # the hero of the player's pictures, in the street
+	await _start("chennai", 9.5); for k in main.get_children(): if k is CanvasLayer: k.hide()
+	var P: Player = main.player; await get_tree().create_timer(2.0).timeout; var f := Vector3(sin(P.heading), 0, cos(P.heading)); var r := f.cross(Vector3.UP); var o := P.global_position
+	_look(o + f * 2.6 + r * 0.5 + Vector3.UP * 1.35, o + Vector3.UP * 0.95, 50); await shot("look_front"); _look(o - f * 2.4 - r * 1.5 + Vector3.UP * 1.5, o + Vector3.UP * 0.95, 50); await shot("look_back"); _look(o + f * 1.0 + r * 0.25 + Vector3.UP * 1.65, o + Vector3.UP * 1.5, 45); await shot("look_face")

@@ -230,10 +230,11 @@ func travel(id: String) -> void:
 	GameState.place = id; GameState.position = Vector3.ZERO; GameState.health = maxf(GameState.health, minf(100.0, living.cap())); GameState.more.erase("where"); menu.close(); _enter()
 func _enter() -> void: _load_then(_play)
 func _play() -> void:
-	state = PLAY; player.rig.visible = true; player.set_physics_process(true); world.focus = player; sky.running = true; cam.active = true; cam.cam.current = true; menu.close(); hud.show(); missions.begin(); player.teleport(GameState.position, GameState.yaw); arrive.soon(); life.wear(GameState.outfit); _resume_input(); var h: Dictionary = World.P.head; if not World.P.id in GameState.visited: GameState.visited.append(World.P.id); GameState.count("place")
+	state = PLAY; player.rig.visible = true; player.set_physics_process(true); world.focus = player; sky.running = true; cam.active = true; cam.cam.current = true; menu.close(); hud.show(); missions.begin(); player.teleport(GameState.position, GameState.yaw); arrive.soon(); var old := GameState.playtime > 1.0; var gift := Wardrobe.gift(not old); life.wear(GameState.outfit); _resume_input(); var h: Dictionary = World.P.head; if not World.P.id in GameState.visited: GameState.visited.append(World.P.id); GameState.count("place")
 	if fly_in.size() > 0: _arrive_flying()
 	hud.arrive(h.name, "%s, %s" % [h.area, h.state])
 	if teach: teach = false; tutor.start()
+	if gift and old: hud.toast("New clothes for you", "Two hoodies, a shoulder bag and a watch. They are in your wardrobe and in My things.")
 	living.back_in(); pets.arrive(); if Settings.v.dive and Settings.persist and not Web.on() and life.room == null and player.vehicle == null: dive.begin()
 	if GameInput.mode() != GameInput.Mode.KEYBOARD: BodySync.start()
 ## The end of a flight: on the approach to the runway, or 380 m above the mark where there is none.

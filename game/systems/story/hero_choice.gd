@@ -19,7 +19,7 @@ var main: Node
 static func woman() -> bool: return String(GameState.more.get("hero", "")) == "woman"
 static func hers(i: int) -> bool: return i >= 0 and i < Goods.OUTFITS.size() and (Goods.OUTFITS[i] as Array).size() > 5 and Goods.OUTFITS[i][5].has("w")
 static func fits(i: int) -> bool: return hers(i) == woman()
-static func first() -> int: return Goods.OUTFITS.size() - WOMEN.size()
+static func first() -> int: return Goods.OUTFITS.size() - WOMEN.size() - Wardrobe.heroes().size()
 ## What is in the wardrobe for the one you are now.
 static func closet() -> Array: return GameState.wardrobe.filter(func(i): return fits(int(i)))
 static func her() -> Dictionary:

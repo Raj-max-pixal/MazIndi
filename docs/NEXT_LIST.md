@@ -679,7 +679,7 @@ Written down as told. The work on it starts after the player's next list. Pictur
 - [x] Bug: the vehicle workshop says "bring your vehicle", but it is a house and no vehicle can get in. Make a real garage: wide door, drive in, the vehicle stands inside while it is changed, drive out again
 
 **Our hero, clothes and looks**
-- [ ] The hero looks like the picture that the player puts into `references for player` (to be done last)
+- [x] The hero looks like the picture that the player puts into `references for player` (to be done last) **Hoodie with a border, sling bag that swings, watch, kada, cargo trousers. The face is our own hero, not an exact copy.**
 - [x] Hoodies, Gen Z T-shirts and baggy trousers for the hero **34 new outfits in the shops**
 - [x] Many more modern clothes for the hero and for the people
 - [x] Many more traditional clothes, also old styles, for the hero and for the people
@@ -867,3 +867,17 @@ Watched from beginning to end. Made in our own way, with own names, faces and pl
 - [~] Real houses and shops, as the open map knows them, each looking different **Real names and outlines from the open map; fronts now differ by state; a player can make their own real house or shop**
 - [~] Own songs, made for this game, instead of famous ones **Nine songs for the radio. No singing yet.** **Nine pieces for the radio; two of them are sung in Tamil by a computer voice**
 - [~] More things of our own, beyond the list **Films with F9, the vote, the People's Hall, your own place, real Tamil voices**
+
+## Pictures and videos of 26 December 2026 (folders `references for player` and `references from internet`)
+
+They are used as examples to look at. Nothing is copied out of them: no brand names, no logos, no characters of other games, no faces of real people.
+
+- [ ] Normal houses: white two-storey house with a paved yard, one-storey house with a car porch, narrow city house with round openings
+- [ ] Luxury houses: large glass fronts, wood and stone, warm light strips, garage for two cars, garden
+- [ ] Family houses of Kerala and Tamil Nadu: red tiles, pillars, veranda, a pond with lotus in front, brick house with a thatched porch
+- [ ] Building sites: open floors with scaffolding, towers with cranes, mud road between them
+- [ ] A crowded old quarter with many small coloured houses, and houses in many colours at the river steps
+- [ ] Temple: two towers around a pond, long painted hall with coloured pillars, large stone bull, carved rock temples, fire festival at night with lamps
+- [ ] People: more saris, half saris, lehenga with flowers in the hair, tribal head dress and red ear rings from the north-east
+- [ ] Red car chase through a market: smoke from the tyres, police jeeps with blue and red light, painted lorry, blue city bus, boards on every house (own names)
+- [ ] Delivery rider missions with a yellow box: jump on the train, dance on its roof, ride standing on the bike, fight the angry cook, swim over the river

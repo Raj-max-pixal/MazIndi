@@ -12,7 +12,7 @@ func v9_shop() -> void:      # trying clothes on: the body must not move by itse
 	main.store._spin = PI; await secs(1.0); ok(absf(angle_difference(P.rig.rotation.y, P.heading + PI)) < 0.05, "turns when asked", P.rig.rotation.y - P.heading); main.store.close(); ok(not P.posing and GameInput.enabled, "free again")
 	GameInput.virtual = {"forward": 1.0}; await secs(1.0); GameInput.virtual = {}; ok(P.global_position.distance_to(p0) > 1.0, "walks away", P.global_position.distance_to(p0))
 	var bad := []; for i in Goods.OUTFITS.size(): GameState.outfit = i; Goods.dress(P); var m := P.rig.mesh.mesh; if m.get_surface_count() < 5 or not is_finite(m.get_aabb().size.length()) or m.get_aabb().size.y > 2.1: bad.append(i)
-	ok(bad.is_empty(), "every outfit can be worn", "%d outfits" % Goods.OUTFITS.size()); for id in Wardrobe.GEAR: Goods.give(id); Goods.use(id, P); if Goods.info(id).slot != "outfit" and GameState.worn.get(Goods.info(id).slot, "") != id: bad.append(id)
+	ok(bad.is_empty(), "every outfit can be worn", "%d outfits" % Goods.OUTFITS.size()); GameState.worn = {}; for id in Wardrobe.GEAR: Goods.give(id); Goods.use(id, P); if Goods.info(id).slot != "outfit" and GameState.worn.get(Goods.info(id).slot, "") != id: bad.append(id)
 	ok(bad.is_empty(), "everything to put on can be put on", bad)
 func v9_heads() -> void:      # caps and spectacles: the middle of the thing is the middle of the head, for every hero
 	await street(); var bad := []; for o in [0, 1, 2, 3, 4, 5]:
@@ -241,3 +241,12 @@ func v9_robbed() -> void:
 			await secs(0.25); if not is_instance_valid(n): break
 			if n.state == "call_police": called = true; break
 		ok(called and not n.has_meta("robbed"), "then calls the police"); await secs(0.6); ok(is_instance_valid(n) and n.rig.sit < 0.9, "standing up again", n.rig.sit if is_instance_valid(n) else -1); if is_instance_valid(n): T.people.erase(n); n.queue_free()
+## The look from the player's own picture: worn from the start, given once to an old game, and the bag swings.
+func v9_herolook() -> void:
+	var i := Goods.OUTFITS.size() - 2; ok(GameState.outfit == i and Goods.OUTFITS[i][0].begins_with("Navy"), "worn at the start", GameState.outfit); ok(GameState.worn.get("back", "") == "messenger" and GameState.worn.get("wrist", "") == "smart" and Goods.owned("messenger"), "with the bag and the watch", GameState.worn)
+	ok(HeroChoice.hers(HeroChoice.first()) and not HeroChoice.hers(HeroChoice.first() - 1) and HeroChoice.fits(i), "her clothes keep their numbers", HeroChoice.first())
+	var L: Array = P.rig.find_children("*", "SwingBag", true, false); ok(L.size() == 1, "one bag hangs there", L.size()); if L.is_empty(): return
+	var g: SwingBag = L[0]; await secs(2.0); var still := g.a.length(); var most := 0.0; GameInput.virtual = {"forward": 1.0, "sprint": 1.0}; for k in 90: await get_tree().process_frame; most = maxf(most, absf(g.a.x)); ok(is_finite(g.a.x), "a number") if not is_finite(g.a.x) else null
+	GameInput.virtual = {}; ok(still < 0.35, "calm when standing", still); ok(most > still + 0.05 and most <= 0.76, "swings when running", most); await secs(3.0); ok(g.a.length() < 0.35, "calm again", g.a)
+	GameState.worn.erase("back"); Goods.dress(P); await secs(0.2); ok(P.rig.find_children("*", "SwingBag", true, false).is_empty(), "the bag can be taken off")
+	GameState.more.erase("look"); GameState.outfit = 3; GameState.worn = {"wrist": "watch"}; GameState.wardrobe = [0, 3]; ok(Wardrobe.gift(false) and GameState.outfit == 3 and GameState.worn == {"wrist": "watch"} and i in GameState.wardrobe and i + 1 in GameState.wardrobe, "an old game keeps its own clothes and gets the new ones too", [GameState.outfit, GameState.wardrobe]); ok(not Wardrobe.gift(false), "only once")
