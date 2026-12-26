@@ -3,7 +3,6 @@ class_name Season extends Node3D
 ## On a festival day the street around you is decorated for that festival.
 const NAMES := ["Winter", "Summer", "Monsoon", "After the rains"]
 const DRY := [0.25, 1.0, 0.0, 0.05]             # how yellow grass and leaves are
-const WET := [0.06, 0.03, 0.75, 0.25]           # chance that the next weather is rain
 const LOOK := {"Diwali": "lamps", "Christmas": "stars", "New Year": "stars", "Independence Day": "flags", "Republic Day": "flags", "Eid": "moons", "Onam": "flowers", "Pongal": "flowers", "Holi": "colours", "Temple car festival": "lamps"}
 var main: Node
 var _deco: Node3D = null
@@ -26,7 +25,7 @@ func _push(v: float) -> void: _dry = v; RenderingServer.global_shader_parameter_
 func clear() -> void: if _deco: _deco.queue_free(); _deco = null; _deco_at = Vector3.INF
 func arrive() -> void: clear(); _push(DRY[now()]); calves()
 func morning() -> void:
-	if posmod(GameState.day, 7) == 0: GameState.toast.emit(NAMES[now()], ["Cold mornings with fog. Birds arrive from the north.", "Drink more water. The grass turns yellow.", "Dark clouds over the sea. Take the umbrella.", "Everything is green."][now()]); _fly = 40.0 if now() in [0, 1] else 0.0
+	if posmod(GameState.day, 7) == 0: GameState.toast.emit(NAMES[now()], ["Cold mornings with fog. Birds arrive from the north.", "Drink more water. The grass turns yellow.", "One storm comes in these days. Three days after it, take the umbrella.", "Everything is green."][now()]); _fly = 40.0 if now() in [0, 1] else 0.0
 	clear(); calves()
 ## After the rains the farm has young ones. By summer they are grown and sold.
 func calves() -> void:

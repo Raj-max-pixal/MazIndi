@@ -22,7 +22,7 @@ func open(P: Place) -> void:
 	F._mesh(boss, b); F._sign(boss, "Lorry loads · nights", 2.6, -0.8, -0.3, 2.4); var g := F._man(boss, 0, 0.2, 0, "man_veshti", "hold"); F._voice(boss, g, "Who drives tonight? Who does not sleep?|The market opens at five. Not at six. At five!|Ropes tight, my friend, ropes tight."); F._spot(boss, 0, 1.3, "Ask for a night load", ask)
 func _near_fuel(f: Dictionary, r: float) -> Vector3:
 	for i in 14:
-		var a := i * TAU / 14; var p := Vector3(f.p[0] + cos(a) * r, 0, f.p[2] + sin(a) * r); p.y = World.P.height(p.x, p.z); if not World.P.on_road(p, 3.0) and not Arrive.inside(World.P, p) and World.P.corners_near(World.P.chunk_of(p), Vector2(p.x, p.z), 5.0) == 0 and not main.fair._lake(p, 4.0): return p
+		var a := i * TAU / 14; var p := Vector3(f.p[0] + cos(a) * r, 0, f.p[2] + sin(a) * r); p.y = World.P.height(p.x, p.z); if not World.P.on_road(p, 3.0) and not Arrive.inside(World.P, p) and World.P.corners_near(World.P.chunk_of(p), Vector2(p.x, p.z), 5.0) == 0 and main.fair.open_at(p, 5.0) and not main.fair._lake(p, 4.0): return p
 	return Vector3.INF
 func ask() -> void:
 	var L: Life = main.life

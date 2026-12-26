@@ -3,7 +3,7 @@ class_name Phone extends CanvasLayer
 const W := 330.0
 const H := 660.0
 const APPS := [["map", "Maps", Color(0.16, 0.55, 0.30)], ["shop", "Shop", Color(0.89, 0.26, 0.18)], ["food", "Food", Color(0.92, 0.45, 0.10)], ["cab", "Cab", Color(0.95, 0.72, 0.12)], ["bank", "Bank", Color(0.10, 0.35, 0.62)], ["mail", "Messages", Color(0.20, 0.62, 0.85)], ["call", "Phone", Color(0.18, 0.66, 0.32)], ["cam", "Camera", Color(0.28, 0.28, 0.32)], ["pics", "Photos", Color(0.72, 0.30, 0.62)],
-	["music", "Music", Color(0.85, 0.18, 0.42)], ["sky", "Weather", Color(0.28, 0.52, 0.86)], ["things", "My things", Color(0.55, 0.36, 0.20)], ["jobs", "Jobs", Color(0.36, 0.30, 0.68)], ["tasks", "Tasks", Color(0.85, 0.55, 0.08)], ["biz", "Business", Color(0.10, 0.42, 0.30)], ["garage", "Garage", Color(0.32, 0.34, 0.40)], ["home", "Homes", Color(0.12, 0.56, 0.54)], ["trip", "Travel", Color(0.20, 0.42, 0.72)], ["race", "Events", Color(0.14, 0.14, 0.17)], ["snake", "Snake", Color(0.40, 0.62, 0.14)], ["set", "Settings", Color(0.45, 0.46, 0.50)], ["folk", "People", Color(0.70, 0.28, 0.46)], ["kin", "Family", Color(0.78, 0.22, 0.36)], ["wall", "Wall", Color(0.90, 0.36, 0.30)], ["news", "News", Color(0.62, 0.10, 0.12)], ["feed", "Paaru", Color(0.52, 0.16, 0.62)], ["times", "Timetable", Color(0.08, 0.38, 0.50)], ["seen", "Collection", Color(0.58, 0.44, 0.10)], ["me", "Me", Color(0.16, 0.50, 0.60)], ["inai", "Inai", Color(0.80, 0.16, 0.36)], ["help", "Help", Color(0.80, 0.55, 0.05)]]
+	["music", "Music", Color(0.85, 0.18, 0.42)], ["sky", "Weather", Color(0.28, 0.52, 0.86)], ["things", "My things", Color(0.55, 0.36, 0.20)], ["jobs", "Jobs", Color(0.36, 0.30, 0.68)], ["tasks", "Tasks", Color(0.85, 0.55, 0.08)], ["biz", "Business", Color(0.10, 0.42, 0.30)], ["garage", "Garage", Color(0.32, 0.34, 0.40)], ["home", "Homes", Color(0.12, 0.56, 0.54)], ["trip", "Travel", Color(0.20, 0.42, 0.72)], ["race", "Events", Color(0.14, 0.14, 0.17)], ["snake", "Snake", Color(0.40, 0.62, 0.14)], ["set", "Settings", Color(0.45, 0.46, 0.50)], ["folk", "People", Color(0.70, 0.28, 0.46)], ["kin", "Family", Color(0.78, 0.22, 0.36)], ["wall", "Wall", Color(0.90, 0.36, 0.30)], ["news", "News", Color(0.62, 0.10, 0.12)], ["feed", "Paaru", Color(0.52, 0.16, 0.62)], ["times", "Timetable", Color(0.08, 0.38, 0.50)], ["seen", "Collection", Color(0.58, 0.44, 0.10)], ["me", "Me", Color(0.16, 0.50, 0.60)], ["inai", "Inai", Color(0.80, 0.16, 0.36)], ["help", "Help", Color(0.80, 0.55, 0.05)], ["out", "Bring me out", Color(0.12, 0.50, 0.22)]]
 const PHOTOS := "user://photos/"
 var main: Node
 var on := false
@@ -81,6 +81,7 @@ func show_app(a: String) -> void:
 		"trip": _leave(func(): main.pause(); main.menu.open("travel"))
 		"race": _leave(func(): main.pause(); main.menu.open("events"))
 		"set": _leave(func(): main.pause(); main.menu.open("settings"))
+		"out": _leave(func(): var why: String = main.arrive.bring_out(); if why != "": GameState.toast.emit("Not now", why))
 		"help": _leave(func(): main.helper.ui.open())
 		"cam": _finder(true)
 		_: call("_app_" + a)
@@ -127,6 +128,7 @@ func _icon(c: Control, k: String, col: Color) -> void:
 		"inai": for s in [-1, 1]: c.draw_colored_polygon(PackedVector2Array([Vector2(25, 40), Vector2(25 + s * 11, 30), Vector2(25 + s * 15, 19), Vector2(25 + s * 10, 11), Vector2(25 + s * 3, 14), Vector2(25 + s, 20)]), w if s < 0 else Color("ffd0dc")); c.draw_line(Vector2(25, 38), Vector2(25 + s * 9, 18), col, 1.5)
 		"times": c.draw_arc(o, 15, 0, TAU, 28, w, 3); c.draw_line(o, Vector2(25, 15), w, 3); c.draw_line(o, Vector2(33, 29), w, 3)
 		"seen": for q in [[11, 11], [27, 11], [11, 27]]: c.draw_rect(Rect2(q[0], q[1], 13, 13), w)
+		"out": c.draw_rect(Rect2(11, 11, 16, 28), w, false, 3); c.draw_line(Vector2(19, 25), Vector2(37, 25), w, 4); c.draw_colored_polygon(PackedVector2Array([Vector2(33, 17), Vector2(43, 25), Vector2(33, 33)]), w)
 		"help": c.draw_circle(o, 15, w); c.draw_string(Style.font(true, 800), Vector2(10, 35), "?", HORIZONTAL_ALIGNMENT_CENTER, 30, 27, col)
 		"me": c.draw_circle(Vector2(25, 18), 7, w); c.draw_arc(Vector2(25, 41), 13, PI, TAU, 20, w, 8)
 		"set": c.draw_arc(o, 10, 0, TAU, 24, w, 6); for i in 8: var a := i * TAU / 8; c.draw_line(o + Vector2(cos(a), sin(a)) * 11, o + Vector2(cos(a), sin(a)) * 17, w, 5)

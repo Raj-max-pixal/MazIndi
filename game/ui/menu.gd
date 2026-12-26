@@ -34,7 +34,8 @@ func open(p: String) -> void:
 	match p:
 		"main": _main(v)
 		"pause":
-			_head(v, "Paused", World.place_name(main.player.global_position)); _btn(v, "Resume", main.resume); _btn(v, "Travel", open.bind("globes")); _btn(v, "Races, flying, sea", open.bind("events")); if main.race.active() or main.player.air: _btn(v, "Leave this event", func(): main.resume(); main.race.stop(); main.quit_dive())
+			_head(v, "Paused", World.place_name(main.player.global_position)); _btn(v, "Resume", main.resume); if main.state != main.MENU and World.P: _btn(v, "Bring me out (stuck? back to the nearest road)", _bring_out)
+			_btn(v, "Travel", open.bind("globes")); _btn(v, "Races, flying, sea", open.bind("events")); if main.race.active() or main.player.air: _btn(v, "Leave this event", func(): main.resume(); main.race.stop(); main.quit_dive())
 			var h1 := HBoxContainer.new(); h1.add_theme_constant_override("separation", 14); v.add_child(h1); for q in [["Map", "map"], ["Pets", "pets"], ["Test robot", "robot"], ["Saves", "saves"], ["Play a mission again", "again"], ["Numbers", "numbers"]]: h1.add_child(Style.button(q[0], 23, open.bind(q[1])))
 			h1.add_child(Style.button("Ask the helper", 23, func(): main.helper.ui.open()))
 			if not Touch.on: h1.add_child(Style.button("Photo mode", 23, func(): main.photo.open(main)))
@@ -377,3 +378,5 @@ func _input(e: InputEvent) -> void:
 	if page == "pause" or page == "map" and from == "pause": main.resume()
 	elif page != "main": _back()
 	get_viewport().set_input_as_handled()
+func _bring_out() -> void:
+	main.resume(); var why: String = main.arrive.bring_out(); if why != "": GameState.toast.emit("Not now", why)

@@ -79,7 +79,7 @@ func sky_page(F: Phone, v: Control) -> void:
 	var q := forecast(); F._text(v, "What comes", 20, Style.MARI); var m: float = q[0]; var to: float = q[1]
 	F._text(v, ("Rain stays all day." if to > 0.3 else "It stays dry.") if m < 0 else ("%s from about %s, in %d minutes." % [word(to), Times.clock(Times.now() + m), int(m)] if to > 0.3 else ("It stops at about %s." % Times.clock(Times.now() + m) if Weather.rain > 0.3 else "Dry until at least %s." % Times.clock(Times.now() + m))))
 	if main.fair.flood > 0.2 or to >= 0.7 and m < 60: F._text(v, "Flood: %s" % ("water stands in the low streets now" if main.fair.flood > 0.2 else "possible") + ". Lowest: " + ", ".join(PackedStringArray(lows())), 15, Style.VERM.lightened(0.35))
-	F._text(v, "The season is %s: rain on %d of 100 changes." % [Season.NAMES[Season.now()].to_lower(), int(Season.WET[Season.now()] * 100)], 14, Style.DIM)
+	F._text(v, "The season is %s. One storm comes in a month of 28 days, and rain on the third day after it." % Season.NAMES[Season.now()].to_lower(), 14, Style.DIM)
 
 # --- the news --------------------------------------------------------------------------------------------------------------
 ## What is true in this town today, the most important first: [headline, text, place or INF].
@@ -89,7 +89,7 @@ func lines() -> Array:
 	for p in Feed.book().posts: if p.k in ["fire", "fight", "crash", "parade"] and main.feed.on_now(p): L.append(["Now: %s" % Feed.WORD[p.k].to_lower(), "Near %s, %s." % [World.place_name(main.feed.where(p)), Feed.ago(p.h)], main.feed.where(p)])
 	if F.today() != "": L.append([F.today(), "%s The procession starts after half past four." % Fair.WISH[F.today()]])
 	else: for i in range(1, 4): if Fair.festival(GameState.day + i) != "": L.append(["%s in %d day%s" % [Fair.festival(GameState.day + i), i, "" if i == 1 else "s"], "Sweet shops are taking orders already."]); break
-	if Weather.rain > 0.3: L.append([word(Weather.rain), "Low streets are under water. Ride slowly." if F.flood > 0.3 else "Carry an umbrella."])
+	if Weather.rain > 0.3: L.append([word(Weather.rain), "Water stands in the lowest streets. Ride slowly." if F.flood > 0.3 else "Carry an umbrella."])
 	for n in Town.book().news: if n[3] == World.P.id and GameState.day - int(n[2]) < 5: L.append([n[0], n[1]])
 	if F.cut: L.append(["Power cut", "The board says one hour. The board always says one hour."])
 	if F.works and is_instance_valid(F.works): L.append(["Road works", "One lane near %s is closed." % World.place_name(F.works.global_position), F.works.global_position])
