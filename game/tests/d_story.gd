@@ -1,0 +1,77 @@
+extends "res://tests/late_story.gd"
+## Tests of the delivery rider, the chase, Delhi and the third hero.
+func v9_probe() -> void:
+	Settings.v.npcs = 0; Settings.v.traffic = 0
+	for id in ["nagercoil", "kanyakumari", "chennai", "madurai", "varanasi", "alappuzha", "delhi"]:
+		await town(id); var Q := World.P; var c := main.spawn_point() as Vector3
+		for l in main.hubs.lines: printerr("LINE ", id, " ", l.k, " ", int(l.len), " halts ", l.halts.map(func(h): return int(Vector2(h.halt.x - c.x, h.halt.z - c.z).length()) if h.has("halt") else h.keys()))
+		var best := 1e9; var w := Vector3.ZERO; for r in range(40, int(Q.R), 20): for i in 48: var p := c + Vector3(cos(i * TAU / 48), 0, sin(i * TAU / 48)) * r; if best > 1e8 and absf(p.x) < Q.R - 80 and absf(p.z) < Q.R - 80 and Q.height(p.x, p.z) < -1.4: best = r; w = p
+		printerr("WATER ", id, " ", best, " sea ", Q.sea, " kind ", Sea.kind)
+func _press_key(e: InputEvent) -> void:
+	e.pressed = true; Input.parse_input_event(e); await get_tree().process_frame; await get_tree().process_frame; var f := e.duplicate(); f.pressed = false; Input.parse_input_event(f); await get_tree().process_frame; await get_tree().process_frame
+## Every board can be reached with the arrow keys and with the gamepad.
+func v9_boards() -> void:
+	for pad in [false, true]:
+		for p in ["main", "pause"]:
+			main.menu.open(p); for i in 5: await get_tree().process_frame
+			var all := []; for h in main.menu.root.find_children("*", "Button", true, false): if h.is_visible_in_tree() and h.focus_mode != Control.FOCUS_NONE and not h.disabled and h.get_parent() is Hang: all.append(h)
+			var seen := {}; var dirs := ["down", "right", "down", "left", "down", "right", "right"]
+			for i in 160:
+				var o := get_viewport().gui_get_focus_owner(); if o: seen[o] = 1
+				var d: String = ["down", "right", "up", "left"][randi() % 4] if i > 40 else ("down" if i % 14 != 13 else "right"); var e: InputEvent
+				if pad: var j := InputEventJoypadButton.new(); j.button_index = {"down": JOY_BUTTON_DPAD_DOWN, "up": JOY_BUTTON_DPAD_UP, "left": JOY_BUTTON_DPAD_LEFT, "right": JOY_BUTTON_DPAD_RIGHT}[d]; e = j
+				else: var k := InputEventKey.new(); k.keycode = {"down": KEY_DOWN, "up": KEY_UP, "left": KEY_LEFT, "right": KEY_RIGHT}[d]; k.physical_keycode = k.keycode; e = k
+				await _press_key(e)
+			var miss := all.filter(func(b): return not seen.has(b)).map(func(b): return b.text); ok(all.size() > 8 and miss.size() < 1, "%s %s: all boards reached" % ["gamepad" if pad else "keyboard", p], [all.size(), miss])
+	main.menu.close()
+## The opening film: plays, can be skipped, ends by itself, gives the game back.
+func v9_film() -> void:
+	main.menu.open("main"); await secs(0.2); var n := [0]; main.show_trailer(func(): n[0] += 1); var T2: Trailer = main.trailer; ok(T2 != null and T2.t >= 0.0, "it runs", T2.t if T2 else -1); await secs(0.4)
+	await _press_key(_key(KEY_SPACE)); ok(main.trailer != null and is_instance_valid(main.trailer) and n[0] == 0, "not skipped in the first moment"); await secs(1.2); await _press_key(_key(KEY_SPACE)); await secs(0.6); ok(n[0] == 1, "a key skips it, and the game goes on once", n[0]); ok(not is_instance_valid(main.trailer) or main.trailer == null, "it is gone")
+	ok(not get_viewport().disable_3d or main.state != main.PLAY, "the world is drawn again", get_viewport().disable_3d)
+	main.show_trailer(func(): n[0] += 1); await secs(3.0); main.trailer.t = 45.6; await secs(1.5); ok(n[0] == 2, "it ends by itself", n[0])
+func _key(k: Key) -> InputEventKey: var e := InputEventKey.new(); e.keycode = k; e.physical_keycode = k; return e
+func _said(t := 3.0) -> void: await secs(0.3); var n := 0; while main.missions.talking() and n < 8: n += 1; main.missions.advance(); await secs(0.2)
+func _at_step(i: int, n: String) -> void: ok(GameState.step == i, n, "step %d" % GameState.step)
+func v9_box() -> void:
+	await town("mumbai"); var M: Missions = main.missions; var B: BoxRider = T.box; ok(M.people.has("Marudhu"), "the angry cook is there"); ok(B.spot("sea") != Vector3.INF, "water to swim in", [B._sea, B._land, Sea.depth(B._sea), B._sea.distance_to(B._land)]); ok(M.data.missions.size() == 34, "missions", M.data.missions.size())
+	await to(B.spot("bike")); await mission_("031", 1); ok(is_instance_valid(B.bike) and P.global_position.distance_to(B.bike.global_position) < 8.0, "the yellow motorbike stands there", P.global_position.distance_to(B.bike.global_position)); await secs(0.6); ok(is_instance_valid(B._bag) and B._bag.get_parent() == P.rig.skel, "the box is on the back")
+	P.enter_vehicle(B.bike); GameInput.virtual = {"forward": 1.0, "stance": 1.0}; for i in 40: await secs(0.5); if GameState.step != 1: break
+	GameInput.virtual = {}; _at_step(2, "rode standing"); print("NOTE ", B.stood); await secs(1.0)
+	var L: LocalTrain = T.local; var R: TrainRide = T.train; ok(is_instance_valid(L.T), "a train waits"); await to(L.spot("")); L.T._hold = 0.0; L._go = true; R.catch_([L.T, 1, 1.0, 9.5]); await secs(1.0); _at_step(3, "in the door of the train")
+	await tap("jump"); await secs(2.4); ok(R.st == "roof", "on the roof", R.st); await tap("emote"); await secs(0.5); ok(R.dance.begins_with("dance"), "dances on the roof", R.dance); ok(P.rig.act == R.dance, "you see it", P.rig.act); GameState.health = 100; for i in 16: await secs(0.5); if R.dance == "" and R._lay <= 0: await tap("emote")
+	_at_step(4, "danced long enough"); R.let_go(); await secs(1.5); _at_step(5, "off the train"); await to(B._land); await secs(1.0); ok(is_instance_valid(B.boat), "the boat is there"); var c := B.boat.global_position; ok(Sea.depth(c) > 1.5, "in deep water", Sea.depth(c))
+	var d0 := P.global_position.distance_to(c); P.velocity = Vector3.ZERO; main.cam.yaw = toward(c) + PI
+	for i in 200: main.cam.yaw = toward(c) + PI; GameInput.virtual = {"forward": 1.0, "sprint": 1.0}; await secs(0.5); if P.global_position.distance_to(c) < 4.0: break
+	GameInput.virtual = {}; ok(P._swim > 0.5, "you swim", [P._swim, d0]); ok(P.global_position.distance_to(c) < 4.6, "reached the boat", P.global_position.distance_to(c)); var had := GameState.coins; await tap("interact"); await secs(0.6); _at_step(6, "the food is there"); await _said(); await secs(0.5); await _said(); ok("031" in GameState.done, "mission done"); ok(GameState.coins >= had + 1600, "paid", GameState.coins - had); await secs(0.8); ok(not is_instance_valid(B._bag), "the box is off")
+func v9_red() -> void:
+	await town("chennai"); var C: RedChase = T.red; var p := C.spot(""); ok(p != Vector3.INF and C.len_ > 350.0, "a long way", C.len_); await to(p + Vector3(3, 0, 0)); await mission_("032", 1); ok(is_instance_valid(C.car) and C.jeeps.size() == 2, "a red car and two jeeps"); ok(C.things.size() > 12, "a market", C.things.size()); var t0 := C.things.size()
+	P.enter_vehicle(C.car); await secs(0.2); ok(C.st == "run", "it starts"); var worst := 0.0; var s := 12.0; var a := 0.0
+	for i in 4600:      # an own driver: along the middle of the way
+		if C.st != "run" or GameState.step != 1 or not is_instance_valid(C.car): break
+		var h := C.car.global_position; while s < C.len_ - 1.0 and (C.at(s)[0] - h).length() < 9.0: s += 1.0
+		var g: Vector3 = C.at(s)[0] - h; var f: Vector3 = C.car.global_basis.z; var e := angle_difference(atan2(f.x, f.z), atan2(g.x, g.z)); GameInput.virtual = {"forward": 1.0 if C.car.speed < (15.0 if absf(e) < 0.3 else 6.0) else 0.0, "left": clampf(e * 2.2, 0, 1), "right": clampf(-e * 2.2, 0, 1)}; if C.car.speed > 9.0 and absf(e) > 0.6: GameInput.virtual["back"] = 1.0
+		await get_tree().physics_frame; a += C.car.speed / 60.0; if i % 240 == 0: print("NOTE car ", h, " v ", C.car.speed, " goal ", int(h.distance_to(C.goal)), " jeep ", C.jeeps[0].global_position.distance_to(h), " s ", s, " left ", int(C.left), " held ", C.held)
+		if i > 300: worst = maxf(worst, C.jeeps[0].global_position.distance_to(h))
+	GameInput.virtual = {}; ok(C.stats.done == 1, "driven to the end", C.stats); ok(a > 300, "metres", a); ok(worst < 70.0, "the jeeps keep up", worst); ok(C.stats.boxes > 0, "boxes flew", C.stats.boxes); _at_step(2, "next step"); await _said(); await secs(1.0); _at_step(3, "now the real police"); ok(main.traffic.law.stars() == 2, "two stars", main.traffic.law.stars()); main.traffic.law.clear(); await secs(1.5); await _said(); await secs(0.5); await _said(); ok("032" in GameState.done, "mission done")
+	await mission_("032", 1); await to(C.spot("")); P.enter_vehicle(C.car); await secs(0.3); for i in 12: await secs(0.5); if C.stats.caught > 0: break
+	ok(C.stats.caught == 1 and P.vehicle == null and GameState.step == 1, "standing still: they catch you, once more", [C.stats, GameState.step])
+func v9_scam() -> void:
+	await town("delhi"); var D: DelhiDays = T.days; var M: Missions = main.missions; await to(D.spot("cart") + Vector3(0, 0, 1)); await mission_("033", 1); ok(is_instance_valid(D.cart), "a food cart"); var c := GameState.coins; D._eat(); await secs(6.0); ok(P._emote == "doubled", "stomach pain", P._emote); await secs(4.5); ok(main.life.room != null and main.life.room.f.t == "hospital", "wakes up in hospital"); ok(Weather.rain > 0.6, "it rains", Weather.rain); await secs(4.5); main.life.go_out(); await secs(1.0); _at_step(2, "outside again")
+	await secs(1.0); ok(is_instance_valid(D.lift), "the white car"); await to(D.spot("door")); for i in 20: await secs(0.5); if D.lift.is_physics_processing(): break
+	ok(D._s >= D._path.size() - 1.5 and D.lift.is_physics_processing(), "it has come", [D._s, D._path.size()]); ok(P.global_position.distance_to(D.lift.global_position) < 12.0, "near you", P.global_position.distance_to(D.lift.global_position)); P.enter_vehicle(D.lift); await secs(7.0); ok(D._i > 0, "he talks", D._i); ok(is_instance_valid(D.rider) and D.rider.get_parent() == D.lift, "and sits inside")
+	var q := M.spot("hotel#0"); D.lift.global_position = World.P.roadside(q, 1.0, -1.5) + Vector3.UP * 0.4; D.lift.speed = 0.0; await secs(1.0); _at_step(3, "at the restaurant"); await to(M.marker); await secs(0.6); ok(main.life.asking(), "the bill"); if main.life.asking(): M._chosen(M.step(), M.step().options[0]); await secs(0.4)
+	_at_step(4, "after the bill"); M.finish_step(); await secs(1.2); ok(main.traffic.law.stars() == 2, "police", main.traffic.law.stars()); main.traffic.law.clear(); await secs(1.5); await _said(); await secs(0.4); await _said(); ok("033" in GameState.done, "mission done")
+func v9_lights() -> void:
+	await town("delhi"); GameState.hour = 21.0; var D: DelhiDays = T.days; var M: Missions = main.missions; var p := D.spot("room"); await to(p); await mission_("034", 1); await tap("interact"); await secs(0.8); var L: Life = main.life; ok(L.room != null and L.room.kind == "rented", "in the rented room", L.room.kind if L.room else ""); if L.room == null: return
+	await _use("delhi_tea"); ok(not D.tea, "no tea before the sleep"); await _use("delhi_sleep"); await secs(6.0); ok(D.slept and absf(GameState.hour - 6.6) < 0.5, "slept until morning", GameState.hour); await _use("delhi_tea"); await secs(5.5); ok(D.tea, "tea and flat bread"); L.go_out(); await secs(1.0); _at_step(2, "out into the morning"); ok(main.missions.people.has("Farida"), "Farida")
+	GameState.step = 5; M.begin(); await secs(1.0); var y := D.spot("yard"); ok(y != Vector3.INF, "a square", y); await to(y + Vector3(0, 0, 2)); await secs(1.5); ok(GameState.hour > 18.8, "it is evening", GameState.hour); ok(is_instance_valid(D.party) and D._dancers.size() > 5, "people dance", D._dancers.size())
+	for i in 7: var l: Vector3 = D.party.global_position + D._lights[i][0]; P.teleport(l + Vector3(0.5, 0.2, 0), toward(l)); await secs(0.5); await tap("interact"); await secs(0.3); if i == 0: ok(D.lit == 1, "a lamp burns after [E]", [D.lit, main.hud._prompt.text if "_prompt" in main.hud else ""])
+	for i in 7: D._light_(i)
+	ok(D.lit == 7, "all lamps", D.lit); P.teleport(y + Vector3(0, 0.2, 1), 0.0); await secs(1.2); await tap("emote"); await secs(7.5); _at_step(6, "danced"); await _said(); await secs(0.4); await _said(); ok("034" in GameState.done, "mission done"); ok(main.save() != false, "saved")
+func v9_cloth() -> void:
+	for k in ["woman_tee", "woman_kurta", "woman_salwar", "hero_jacket", "man_shirt"]:
+		var B := Wardrobe.body(k); print("NOTE joints ", k, " chest ", B.joints[2], " neck ", B.joints[3], " sh ", B.joints[6], " el ", B.joints[7], " hand ", B.joints[8])
+		for n in B.at:
+			var a: Array = B.mesh.surface_get_arrays(B.at[n]); var v: PackedVector3Array = a[0]; var lo := Vector3.ONE * 9; var hi := -lo; for p in v: lo = lo.min(p); hi = hi.max(p)
+			print("NOTE   ", n, " ", v.size(), " lo ", lo, " hi ", hi)

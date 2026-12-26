@@ -157,6 +157,7 @@ func _inside() -> bool:
 		"platform": go_out(room.f.halt + Vector3.UP * 0.1)
 		"apron": _to_apron()
 		"sleep": _sleep()
+		"delhi_sleep", "delhi_tea": main.tales.days.used(best[1])
 		"wardrobe": _wardrobe()
 		"shop":
 			if room.f.t == "salon": _barber()
@@ -335,7 +336,7 @@ func _hotel(f: Dictionary) -> void: main.dwell.desk(f)
 func _hotel_old(f: Dictionary) -> void: if pay(600, "Hotel room"): close(); _rest(); main.living.after_bath(); GameState.toast.emit(title(f), "A soft bed, hot water, and it is morning.")
 func _rest() -> void: skip(fposmod(6.5 - GameState.hour, 24.0), true); GameState.energy = 1.0; main.living.heal(100); _blink(); player.stamina = 1
 func wear(i: int) -> void: GameState.outfit = i; Goods.dress(player)
-func _wardrobe() -> void: _list("Wardrobe", "What will you wear?", HeroChoice.closet().map(func(i): return [Goods.OUTFITS[int(i)][0], wear.bind(int(i))]) + [["Be the man" if HeroChoice.woman() else "Be the woman", func(): close(); HeroChoice.choose(not HeroChoice.woman(), player)]])
+func _wardrobe() -> void: _list("Wardrobe", "What will you wear?", HeroChoice.closet().map(func(i): return [Goods.OUTFITS[int(i)][0], wear.bind(int(i))]) + HeroChoice.WHO.filter(func(q): return q[0] != HeroChoice.now()).map(func(q): return ["Be " + q[1], func(): close(); HeroChoice.be(q[0], player)]))
 
 # --- hospital --------------------------------------------------------------------------
 func hospital(why: String) -> void:
