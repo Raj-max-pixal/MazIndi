@@ -178,7 +178,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 **Fight and police**
 - [~] A man grabs her arm: fists up, dodge, punches, name and health bar of the opponent; he falls into the fruit cart and fruit rolls away **A person who falls into a fruit cart tips it and the fruit rolls away. The grab of the arm as its own scene is missing.**
 - [~] Policeman in khaki with a stick notices ("?" over the head), blows and runs; three stars; red screen edge when hit; she slips past **Police, stars and the red screen edge at a hit are there; the "?" over the head is not.** **Police, "!" over the officer who means you, stars and the red screen edge at a hit; no slipping past yet.**
-- [ ] Jump on a parked classic motorbike and escape
+- [~] Jump on a parked classic motorbike and escape **Parked motorbikes, the classic one too, can be taken and ridden away. The mission around it is missing.**
 **Chase**
 - [~] River walk, narrow lanes, under hanging clothes that brush over the camera, hens fly up, hay on the ground, dogs, people jump aside **Hens fly up from your feet. The river walk with clothes that brush over the camera is missing.**
 - [~] Second part on a scooter: pink, blue and yellow old houses, carved balconies, shutters, cloth roofs, cow in the lane, fruit carts break **Fruit carts tip when a vehicle touches them, balconies and shutters exist; the scooter mission itself is missing.**
@@ -191,7 +191,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 
 ## Video 7: Delhi story (made by Aillusory, AI video)
 **Our own hero and friend: new names, new faces, not the GTA characters**
-- [~] Walk to a green-yellow auto, pull the driver out, he sits on the road shouting; view from inside the auto, over the hero's shoulder, 40 km/h **Any auto can be taken: the driver is pulled out, falls, shouts or runs after you. He does not sit on the road, and the view over the shoulder is missing.**
+- [~] Walk to a green-yellow auto, pull the driver out, he sits on the road shouting; view from inside the auto, over the hero's shoulder, 40 km/h **Any auto can be taken: the driver is pulled out, falls, shouts or runs after you. A timid one sits on the road and shouts. The view over the shoulder is missing.**
 - [ ] Police bikes on both sides, market with blue covers and vegetables, leave the auto and run through the cloth and spice market
 - [~] Street food stall: eats, stomach pain, falls; wakes at the hospital in the rain **A stall can be bad: pain a minute later, a tablet or a doctor helps. Falling down and waking up in the hospital is not made.**
 - [ ] The friend comes in a small white car: "get in"; rain drive past round white pillared buildings, wet road, wipers
@@ -843,7 +843,7 @@ Watched from beginning to end. Made in our own way, with own names, faces and pl
 **Streets and places**
 - [x] Narrow market street: shade cloths, umbrellas, baskets, sacks, tyres, crates, wires, strong light and shade **Market lane with twelve stalls, shade cloths, bulbs, goat and hens in the towns**
 - [~] Cloth shops with full shelves behind glass, plastic chairs, cans, a goat, wet patches, evening light **In the market lane: cloth, bags, steel, plastic chairs, cans, a goat, wet patches**
-- [~] Main road: flyover beside it, rows of parked bikes, black-yellow posts, blue street signs, flowering trees, bus stop with green roof **Bus stops with green roofs, flyovers, black-yellow kerbs, parked bikes. No flowering trees in a row, no blue street signs.**
+- [~] Main road: flyover beside it, rows of parked bikes, black-yellow posts, blue street signs, flowering trees, bus stop with green roof **Bus stops with green roofs, flyovers, black-yellow kerbs, parked bikes. Blue street name plates and flowering trees (flame tree, golden shower) are there. No black-yellow posts yet.**
 - [x] Potholes, also with water in them: vehicles shake, slow down; many in villages, fewer in cities **Shape and depth, many in villages, few in cities; wheels drop in, the vehicle rocks and slows, water splashes. Other traffic does not avoid them yet**
 - [x] Shop boards in the language of the state and in English, all different **Boards in five scripts, different names**
 - [x] A big palace-like public building in each capital: domes, pillars, wide steps, lawn, hedges, iron fence, visitors **The People's Hall: domes, pillars, wide steps, lawn, hedges, fence, visitors; can be entered from the steps**

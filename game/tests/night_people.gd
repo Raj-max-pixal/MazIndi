@@ -230,3 +230,14 @@ func v9_yard() -> void:
 func v9_sunk() -> void:
 	await secs(0.5); var g := World.ground(P.global_position); for deep in [0.4, 0.9, 1.4]:
 		P.global_position.y = g - deep; await secs(1.0); ok(P.global_position.y > World.ground(P.global_position) - 0.15, "out of %.1f m" % deep, P.global_position.y - g)
+## Pulled out of an auto: a timid driver sits down on the road and shouts, then calls the police. A brave one runs after you.
+func v9_robbed() -> void:
+	Settings.v.npcs = 4; var T: Traffic = main.traffic
+	for brave in [0.2, 0.9]:
+		var b := Brain.make(4711, "Tamil Nadu", "driver"); b.brave = brave; var c := TrafficCar.make("auto", b); c.mgr = T; T.add_child(c); c.global_position = P.global_position + Vector3(5, 0, 0); c.global_position.y = World.ground(c.global_position); var n := T.driver_out(c, P, true); c.queue_free()
+		if brave > 0.5: ok(n.state == "chase", "the brave one runs after you", n.state); T.people.erase(n); n.queue_free(); continue
+		await secs(6.0); ok(n.state == "act" and n.action == "sit_ground" and n.rig.sit > 0.9, "sits on the road", [n.state, n.action, n.rig.sit]); ok(n._say != null, "and shouts"); var y := n.global_position.y - World.ground(n.global_position); ok(absf(y) < 0.3, "on the ground", y)
+		var called := false; for i in 80:
+			await secs(0.25); if not is_instance_valid(n): break
+			if n.state == "call_police": called = true; break
+		ok(called and not n.has_meta("robbed"), "then calls the police"); await secs(0.6); ok(is_instance_valid(n) and n.rig.sit < 0.9, "standing up again", n.rig.sit if is_instance_valid(n) else -1); if is_instance_valid(n): T.people.erase(n); n.queue_free()

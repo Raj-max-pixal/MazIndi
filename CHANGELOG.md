@@ -4,6 +4,7 @@
 New: hens fly up from your feet and from your wheels, and come down a few metres further.
 New: stroke a cow or a buffalo. The animal stands still for it.
 New: bus stops with a curved roof, most of them green.
+New: pull a timid driver out and he sits down on the road, shouts about his auto and then calls the police. A brave one still runs after you.
 Fixed: a cart or an animal could push you up to 1.5 m into the ground and you stayed there. You come out again within a second.
 
 ## 0.15.1

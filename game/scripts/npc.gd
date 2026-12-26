@@ -176,6 +176,7 @@ func interact(p: Player) -> void:
 	var pal: Npc = partner if action == "chat" and state == "act" and is_instance_valid(partner) else null
 	_leave(); mate = pal; state = "talk"; _t = 90.0; rig.act = "greet" if brain.opinion > 0.3 else "talk"; rig.hold(""); mgr.get_parent().converse(self); brain.opinion = minf(1.0, brain.opinion + 0.07); brain.needs.social = maxf(0, brain.needs.social - 0.3)
 func _after_fall() -> void:      # up again: what now?
+	if has_meta("robbed") and wound <= 0: _leave(); state = "act"; action = "sit_ground"; goal = global_position; e = -1; _t = _rng.randf_range(13, 18); _wail = 0.6; fi.erase("by"); return      # the vehicle is gone: down on the road, and everybody shall hear it
 	var by = fi.get("by"); fi.erase("by"); fi["stun"] = 0.5
 	if wound > 0 and brain.job in ["police", "goon"] and brain.health > 40.0 and get_meta("foe", null) is Node3D: _start("arrest" if brain.job == "police" else "fight", get_meta("foe"), global_position); return
 	if wound > 0: _suffer(); return
@@ -336,7 +337,12 @@ func _physics_process(dt: float) -> void:
 									var l: Array = script_[turn]; var sp: Npc = self if l[0] == 0 else partner; var ot: Npc = partner if l[0] == 0 else self; turn += 1; sp.mood = l[2]; ot.mood = ""; if ot._say: ot._say.visible = false
 									turn_t = 1.1 + 0.05 * str(l[1]).get_slice("|", 0).length() + (0.5 if str(l[1]).contains("|") else 0.0); if d < 600 and mgr.speaker(self): sp.bark(l[1], turn_t + 0.2)
 						rig.act = mood
-			elif action == "sit_ground": rig.sit = move_toward(rig.sit, 1.0, dt * 2); rig.cross = rig.sit; rig.position.y = -0.80 * rig.sit
+			elif action == "sit_ground":
+				rig.sit = move_toward(rig.sit, 1.0, dt * 2); rig.cross = rig.sit; rig.position.y = -0.80 * rig.sit
+				if has_meta("robbed"):
+					face = atan2(pp.x - global_position.x, pp.z - global_position.z) if d < 2500 else _heading; rig.act = "shout" if fmod(_t, 4.0) > 1.2 else "wounded_sit"; _wail -= dt
+					if _wail <= 0: _wail = _rng.randf_range(3.2, 4.6); var w: String = {"auto": "auto", "taxi": "taxi", "bus": "bus", "lorry": "lorry"}.get(String(get_meta("robbed")), "vehicle"); bark((["Thief! My %s! Stop that thief!", "Who will feed my children now?", "The loan is not even paid!", "Aiyo, aiyo! In the middle of the day!", "Somebody call the police!"][_rng.randi() % 5]).replace("%s", w), 3.0)
+					if _t <= 0: remove_meta("robbed"); _start("call_police", player, player.global_position); return
 			elif spot.size() > 0:
 				face = spot[2]
 				if action == "view_rest": rig.sit = move_toward(rig.sit, 1.0, dt * 2); rig.cross = rig.sit; rig.position.y = -0.80 * rig.sit
@@ -432,6 +438,7 @@ var _low := 0.0      # on hands and knees
 var _turn := 0.0      # which way round the house, while a wall is in the way
 var _hug := 0.0
 var _held := 0.0
+var _wail := 0.0
 ## People go in only where their own way ends at a door, or behind a counter.
 func _may_enter() -> bool: return state == "commute" and legs.is_empty() and goal.distance_squared_to(global_position) < 12.0 or action in ["sell", "serve"] or named != "" or e >= 0 and World.P.ebridge(e)
 ## A wall ahead: turn along it, and keep to that side until the way is open again.

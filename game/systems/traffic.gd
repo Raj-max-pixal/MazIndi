@@ -150,7 +150,8 @@ func gap_ahead(c: Node3D, f: Vector3, shift := 0.0) -> float:
 ## The driver gets out: thrown out by a carjacker, or angry about a crash.
 func driver_out(c: TrafficCar, by: Node3D, jacked: bool) -> Npc:
 	var n := Npc.make(c.brain); n.mgr = self; n.player = player; add_child(n); var sd := c.global_basis.x * (c.size.x / 2 + 0.6); var p := c.global_position + sd; p.y = World.ground(p) + 0.1; n.global_position = p; n._resume(); people.append(n); var r := c.get_node_or_null("driver"); if r: r.visible = false
-	n.brain.opinion = maxf(-1, n.brain.opinion - 0.7); if jacked: n._fall(sd.normalized() * 2.5, 2.5) if n.brain.brave < 0.6 else n._start("chase", by, by.global_position)
+	n.brain.opinion = maxf(-1, n.brain.opinion - 0.7); if jacked and n.brain.brave < 0.6: n.set_meta("robbed", c.kind); n._fall(sd.normalized() * 2.5, 1.6)
+	elif jacked: n._start("chase", by, by.global_position)
 	else: n._start("fight" if n.brain.temper * n.brain.brave > 0.42 else "shout", by, by.global_position)
 	n.say("angry_driver"); return n
 ## GTA's favourite button: take the vehicle from traffic.

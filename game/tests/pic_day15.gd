@@ -150,3 +150,8 @@ func p_yard() -> void:      # stroking a cow, hens in the air, a bus stop
 	var S_: Array = World.P.head.stops; if S_.is_empty(): return
 	S_.sort_custom(func(a, b): return Vector2(a[0] - World.P.head.spawn[0], a[2] - World.P.head.spawn[2]).length() < Vector2(b[0] - World.P.head.spawn[0], b[2] - World.P.head.spawn[2]).length()); var b: Array = S_[0]; for q in S_: if [0, 2].has(absi(int(q[0]) + int(q[2])) % 4) and not World.P.on_road(Vector3(q[0], 0, q[2]), 0.7): b = q; break
 	var o2 := Vector3(b[0], b[1], b[2]); var f := Vector3(sin(b[3]), 0, cos(b[3])); main.player.teleport(o2 + f * 9.0 + Vector3.UP * 0.4, 0.0); await get_tree().create_timer(5.0).timeout; main.player.hide(); _look(o2 + f * 5.5 + f.cross(Vector3.UP) * 3.0 + Vector3.UP * 1.9, o2 + Vector3.UP * 1.4, 58); await shot("busstop")
+
+func p_robbed() -> void:      # the auto is gone, the driver sits on the road
+	await _start("chennai", 10.0); Settings.v.npcs = 10; var T: Traffic = main.traffic; var b := Brain.make(4711, "Tamil Nadu", "driver"); b.brave = 0.2; var c := TrafficCar.make("auto", b); c.mgr = T; T.add_child(c); c.global_position = main.player.global_position + Vector3(3, 0, 3); c.global_position.y = World.ground(c.global_position); var n := T.driver_out(c, main.player, true); c.queue_free()
+	for k in main.get_children(): if k is CanvasLayer: k.hide()
+	await get_tree().create_timer(6.0).timeout; var o := n.global_position; var f := Vector3(sin(n._heading), 0, cos(n._heading)); print("NOTE ", n.state, " ", n.action, " ", n.rig.act); main.player.hide(); _look(o + f * 2.8 + f.cross(Vector3.UP) * 1.0 + Vector3.UP * 1.3, o + Vector3.UP * 0.6, 55); await shot("robbed")
