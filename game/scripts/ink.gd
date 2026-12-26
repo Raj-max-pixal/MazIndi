@@ -18,7 +18,11 @@ static func dark(k: String, x: float, y: float) -> float:
 				var half: float = q[2] * sin(PI * pow(t, 0.8)); v = maxf(v, _line(absf(u) - half, 0.055)); if absf(u) < half: v = maxf(v, 0.28 * (1.0 - t)); v = maxf(v, _line(u, 0.02) * float(t < 0.7))
 			for i in 3: v = maxf(v, _line(y + 0.62 + 0.13 * i + 0.05 * cos(x * 6.0), 0.04) * float(absf(x) < 0.75 - 0.18 * i))
 			return v
-		"wheel": var v := maxf(_line(r - 0.42, 0.05), _line(r - 0.52, 0.03)); v = maxf(v, 1.0 - smoothstep(0.07, 0.10, r)); if r < 0.42: v = maxf(v, _line(fposmod(a + PI / 12.0, PI / 6.0) - PI / 12.0, 0.05 / maxf(r, 0.1) * 0.4)); var ray := fposmod(a, PI / 6.0) / (PI / 6.0); var top := 0.90 - 0.30 * absf(ray * 2.0 - 1.0); if r > 0.56 and r < top: v = 1.0 if absf(ray - 0.5) < 0.30 * (1.0 - (r - 0.56) / 0.34) else v; return v
+		"wheel":
+			var v := maxf(maxf(_line(r - 0.42, 0.05), _line(r - 0.52, 0.03)), 1.0 - smoothstep(0.07, 0.10, r)); var ray := fposmod(a, PI / 6.0) / (PI / 6.0)
+			if r < 0.42: v = maxf(v, _line((fposmod(a + PI / 12.0, PI / 6.0) - PI / 12.0) * r, 0.022))
+			elif r > 0.56 and absf(ray - 0.5) < 0.42 * (1.0 - (r - 0.56) / 0.36): v = 1.0
+			return v
 		"kolam":
 			var v := 0.0; for i in range(-1, 2): for j in range(-2, 3): var d := Vector2(x - i * 0.5, y - j * 0.5).length(); v = maxf(v, 1.0 - smoothstep(0.035, 0.06, d))
 			var u := x * TAU; var w := y * TAU; if absf(x) < 0.80 and absf(y) < 1.30: v = maxf(v, _line(sin(u) + sin(w), 0.22) if (int(floor(x * 2.0 + 20.0)) + int(floor(y * 2.0 + 20.0))) % 2 == 0 else _line(sin(u) - sin(w), 0.22))

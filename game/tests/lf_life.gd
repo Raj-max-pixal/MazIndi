@@ -39,7 +39,7 @@ func _visit(k: String) -> void:
 	ok(PrayerHouse.off, "barefoot"); var cap: String = GameState.worn.get("cap", ""); ok(cap == {"church": "", "mosque": "topi", "gurdwara": "patka"}[k], "the head", cap)
 	P.teleport(T.at(0, 5.0, 0.2), T.face(PI)); main.cam.yaw = T.face(PI) + PI; await secs(0.4); await hold({"forward": 1.0}, 3.4); z = T.to_local(P.global_position).z; ok(z < 1.5 and T.inside(P.global_position), "in through the door", T.to_local(P.global_position))
 	T.sit(); await secs(8.0); ok(int(PrayerHouse.book().quiet) == 7, "a quiet while"); var c := L.have(); T.give(); await secs(0.2); await tap("opt2"); await secs(0.3); ok(L.have() == c - 50 and int(PrayerHouse.book().gave) >= 50, "money given")
-	T.talk(); await secs(0.2); ok(L.asking(), "talk"); L.close(); T.friend(); await secs(0.2); ok(L.asking(), "a friend of another faith"); L.close()
+	T.talk(); print("NOTE talk ", [T.elder, L._dlg.size(), main.hud]); await secs(0.05); print("NOTE talk2 ", L._dlg.size()); await secs(0.15); ok(L.asking(), "talk"); L.close(); T.friend(); await secs(0.2); ok(L.asking(), "a friend of another faith"); L.close()
 	if k == "church": T.bell(); await secs(0.4); ok(T._snd.playing and T._snd.stream == Sfx.stream("church_bell"), "the bell"); T.candle(); await secs(2.6); ok(GameState.tally.get("candle", 0) > 0, "a candle")
 	if k == "mosque": GameState.hour = 12.74; T._hour = 12.74; GameState.hour = 12.76; await secs(0.6); ok(T._snd.playing and T._snd.stream == Sfx.stream("mosque_call"), "the soft call at noon", [T._snd.playing, T._hour]); T.wash(); await secs(3.4)
 	if k == "gurdwara": T.meal(); await secs(9.0); ok(int(PrayerHouse.book().meal) == 7, "langar"); T.help(); await secs(10.6); ok(int(PrayerHouse.book().help) == 7, "helped in the kitchen")

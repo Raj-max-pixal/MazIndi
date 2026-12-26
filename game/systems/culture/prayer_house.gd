@@ -31,6 +31,7 @@ var _job := -1
 var _busy := false
 var _told := 0.0
 var _hour := -1.0
+var _seed := 0
 var _party: Node3D
 var _bar := CollisionShape3D.new()
 var _rack: MeshInstance3D
@@ -51,7 +52,7 @@ func _plan() -> void:
 	if kind != "mosque": var e := P.nearest(o, 8, 3); if e[0] >= 0: var a: Array = P.along(e[0], e[1]); yaw = atan2(a[0].x - o.x, a[0].z - o.z)
 	rotation.y = yaw; var B := Basis(Vector3.UP, yaw); var hi := -INF; for x in range(-9, 10, 3): for z in range(-13, 13, 3): var v := B * Vector3(x, 0, z); hi = maxf(hi, P.height(o.x + v.x, o.z + v.z) - o.y)
 	top = hi + 0.16; position.y = top; var g := INF; for x in [-2.0, 0.0, 2.0]: var v := B * Vector3(x, 0, 13.5); g = minf(g, P.height(o.x + v.x, o.z + v.z) - o.y)
-	down = maxf(0.16, top - g); s.name_ = name_; _snd.unit_size = 6.0; _snd.max_distance = 110.0; _snd.position = Vector3(0, 6.0, 0.0); add_child(_snd)
+	down = maxf(0.16, top - g); s.name_ = name_; _seed = hash(name_ + str(o)); _snd.unit_size = 6.0; _snd.max_distance = 110.0; _snd.position = Vector3(0, 6.0, 0.0); add_child(_snd)
 
 # --- shape -------------------------------------------------------------------------------------------------------
 func solid(c: Vector3, z: Vector3) -> void: solids.append([c, z])
@@ -73,7 +74,7 @@ func _front(m0: String, z: float, w: float, hi: float, dw: float, dh: float, c: 
 	var n := 14; for i in n: var x := -dw / 2 + dw * (i + 0.5) / n; var y := bow(x, dw, dh, sharp); b.box(m0, Vector3(x, (y + hi) / 2, z), Vector3(dw / n, hi - y, 0.30), c, "fd"); h.box(m0, Vector3(x, (y + hi) / 2, z - 0.01), Vector3(dw / n, hi - y, 0.30), ci, "b")
 	solid(Vector3(0, (dh + hi) / 2, z), Vector3(dw, hi - dh, 0.3)); rim(b, m0, Vector3(0, 0, z + 0.17), dw, dh, 0.20, 0.10, c.lightened(0.1) if kind != "church" else Color(0.86, 0.72, 0.36), sharp)
 func _geometry() -> void:
-	b = MeshBuilder.new(); h = MeshBuilder.new(); var g := RandomNumberGenerator.new(); g.seed = hash(name_ + str(s.position)); var W: Color = {"church": Color(0.95, 0.94, 0.90), "mosque": Color(0.93, 0.95, 0.91), "gurdwara": Color(0.97, 0.96, 0.93)}[kind]; var A: Color = {"church": Color(0.30, 0.46, 0.66), "mosque": Color(0.10, 0.42, 0.26), "gurdwara": Color(0.94, 0.66, 0.14)}[kind]; var fl := "templestone" if kind != "gurdwara" else "marble"
+	b = MeshBuilder.new(); h = MeshBuilder.new(); var g := RandomNumberGenerator.new(); g.seed = _seed; var W: Color = {"church": Color(0.95, 0.94, 0.90), "mosque": Color(0.93, 0.95, 0.91), "gurdwara": Color(0.97, 0.96, 0.93)}[kind]; var A: Color = {"church": Color(0.30, 0.46, 0.66), "mosque": Color(0.10, 0.42, 0.26), "gurdwara": Color(0.94, 0.66, 0.14)}[kind]; var fl := "templestone" if kind != "gurdwara" else "marble"
 	# floor on a low wall, yard and steps
 	b.box(fl, Vector3(0, -1.75, 7.6), Vector3(17.4, 3.5, 9.2), Color(0.78, 0.75, 0.70), "flrt"); b.box(fl, Vector3(0, -1.75, -4.9), Vector3(17.4, 3.5, 15.8), Color(0.72, 0.70, 0.66), "blrt"); solid(Vector3(0, -1.75, -0.35), Vector3(17.4, 3.5, 25.1)); var n := int(ceil(down / 0.16)); for i in n: b.box(fl, Vector3(0, -0.16 * (i + 1) - 0.6, 12.2 + 0.32 * (i + 0.5)), Vector3(4.6, 1.2, 0.32), Color(0.84, 0.82, 0.77) if i % 2 else Color(0.76, 0.74, 0.69), "flrt")
 	# low wall with a gate
@@ -272,7 +273,9 @@ func _gave(n: int) -> void:
 	GameState.toast.emit("It falls into the box", "Nobody looks how much it was.")
 func talk() -> void:
 	var T: Array = {"church": ["Welcome. You do not have to believe what I believe to sit here. Only the third bench squeaks.", "On Sundays the temple lends us chairs. On their car day we give the water.", "The bell is older than me. Pull it once, not all night.", "Quarrels end faster when somebody brings cake. That is my whole theology."], "mosque": ["Peace be with you. Sit, rest. The carpet is for everybody who is tired.", "When the river came into the streets we all slept in one house. Nobody asked who prays how.", "Five times a day the town stops for us a little. So we also stop for the town.", "John from the church repairs our loudspeaker. We repair his roof."], "gurdwara": ["Welcome! First eat, then talk. That is the order here.", "Rich man, poor man, all sit on the same mat. The floor teaches quickly.", "My knees peel two sacks of onions a day. They call it service. I call it crying together.", "Nobody is asked for a name in our kitchen. Only: one roti or two?"]}[kind]
-	var B := book(); B.talk = int(B.talk) + 1; var o := [["Thank you", main.life.close]]; if festive(): o.push_front(["Happy %s!" % F.today(), wish]); main.life.ask(elder.who, T[int(B.talk) % T.size()], o)
+	var B := book(); B.talk = int(B.talk) + 1; var o := [["Thank you", main.life.close]]
+	if festive(): o.push_front(["Happy %s!" % F.today(), wish])
+	main.life.ask(elder.who, T[int(B.talk) % T.size()], o)
 func wish() -> void: Deeds.add(1); GameState.toast.emit(F.today(), {"church": "\"And to you and your house! There is cake outside. Take a big piece.\"", "mosque": "He embraces you three times. \"Eid Mubarak! Now go and eat, or the cooks will be sad.\""}.get(kind, "\"Come and eat!\""))
 func friend() -> void:
 	var T: Array = {"church": ["I bring the marigolds. My god has enough today, so his neighbour gets the rest.", "When my wife was ill, the sisters here cooked for us for a month. Rice, dal, and very strange soup.", "Today I watch the bikes. On our car festival they watch ours."], "mosque": ["I am the electrician. Their wires, our wires, all the same bad wires.", "At Christmas Yusuf brings three buckets of biryani. We bring the cake. Nobody can walk home.", "I came to borrow the long ladder. I always come for the ladder and stay for the tea."], "gurdwara": ["I bring flour from my shop. They feed my workers at noon, so who helps whom?", "My children learnt to make round rotis here. Mine still look like maps.", "Everybody of our street washes plates here once a week. I like Thursdays."]}[kind]
