@@ -9,7 +9,7 @@ func town() -> void:
 	while main.state != main.PLAY or World.P.id != id: await get_tree().process_frame
 	print("NOTE there ", main.world.pending()); main.hud.visible = false; Settings.v.weather = 1; main.weather.set_rain(false, false); await settle(1.0)
 func nager() -> void:
-	for q in arg("do", "sfish,svault,sfull,sdance,skings,sher").split(","): await call(q); GameInput.virtual = {}; main.hud.visible = false; await w(0.5)
+	for q in arg("do", "skings,sher,sfull,sdance,sfish,svault").split(","): await call(q); GameInput.virtual = {}; main.hud.visible = false; await w(0.5)
 func vara() -> void: await sriver(); await stower()
 func jaip() -> void: await sgate(); await scamel()
 func rel(o: Node3D, v: Vector3) -> Vector3: return o.global_transform * v
@@ -45,7 +45,7 @@ func scamel() -> void:
 	GameState.hour = 16.8; await town(); var D: Dunes = T.dunes; if D.stand: P_at(D.spot("")); await settle(2.0); await look("c_stand", rel(D.stand, Vector3(3.5, 2.4, 6.5)), rel(D.stand, Vector3(0, 1.3, 0)), 56)
 	D.open(); await w(1.0); GameInput.virtual = {"forward": 1.0}; await w(4.0); var c: Node3D = D.camel; await look("c_side", rel(c, Vector3(5.0, 2.4, 2.4)), rel(c, Vector3(0, 1.6, 0)), 54); await look("c_wide", rel(c, Vector3(-4, 4.5, -12)), rel(c, Vector3(0, 1.8, 6)), 62); GameInput.virtual = {}; main.cam.cam.current = true; main.hud.visible = true; await snap("c_play")
 func sher() -> void:
-	GameState.hour = 10.0; await town(); var P: Player = main.player; HeroChoice.choose(true, P); await w(0.6); for i in HeroChoice.WOMEN.size(): main.life.wear(HeroChoice.first() + i); await w(0.7); if i < 6: await ring("h_%d" % i, me(), P.heading + 0.5, 2.7, 1.3, 44, 0.9)
+	GameState.hour = 10.0; await town(); var P: Player = main.player; HeroChoice.choose(true, P); await w(0.6); for i in HeroChoice.WOMEN.size(): main.life.wear(HeroChoice.first() + i); await w(0.7); if i in [0, 2, 5]: await ring("h_%d" % i, me(), P.heading + 0.5, 2.7, 1.3, 44, 0.9)
 	main.life.wear(HeroChoice.first()); GameState.done = ["001", "002", "003"]; var H: HeroChoice = T.hero; H.come_fan(); H.fan.global_position = me() + Vector3(sin(P.heading), 0, cos(P.heading)) * 1.5; await w(0.6); H.selfie(); await w(1.2); await ring("h_selfie", me(), P.heading, 2.8, 1.5, 48, 1.1); H._fan_off(); await w(3.0)
 	H.come_kids(); for i in 60: await w(0.3); if H._kst == "wait": break
 	if H.kids.size() > 0: await ring("h_kids", me(), P.heading + 1.2, 3.4, 1.5, 52, 0.8)

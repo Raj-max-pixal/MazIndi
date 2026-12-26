@@ -7,6 +7,7 @@ func town(id: String) -> void:
 	while main.state != main.PLAY or World.P.id != id: await get_tree().process_frame
 	await secs(0.5); main.traffic.law.clear(); GameState.health = 100
 func to(p: Vector3, yaw := 0.0) -> void:
+	if P.vehicle: P.leave_vehicle()
 	P.teleport(p + Vector3.UP * 0.3, yaw); await secs(0.2); var n := 0; while main.world.pending() > 0 and n < 600: n += 1; await get_tree().process_frame
 	P.teleport(p + Vector3.UP * 0.3, yaw); await secs(0.6)
 func mission_(id: String, step := 0) -> void:

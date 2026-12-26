@@ -39,7 +39,7 @@ func ride(free_ := false) -> void:
 	if not free_ and not main.life.pay(200, "Camel ride"): return
 	open()
 func open() -> void:
-	stats.rides += 1; GameState.count("camel"); area = Arena.open(main, h, Color(0.86, 0.62, 0.36), Color(0.95, 0.76, 0.50)); area.enter(-60, 66, 2.4); _hour = GameState.hour; if GameState.hour < 6.5 or GameState.hour > 17.0: GameState.hour = 16.8
+	stats.rides += 1; GameState.count("camel"); area = Arena.open(main, h, Color(0.60, 0.40, 0.22), Color(0.74, 0.54, 0.33)); area.enter(-60, 66, 2.4); _hour = GameState.hour; if GameState.hour < 6.5 or GameState.hour > 17.0: GameState.hour = 16.8
 	var c := area.at(-57, 62, 0.05); camel = Camel.seat_up(Transform3D(Basis(Vector3.UP, 2.4), c)); camel.process_mode = Node.PROCESS_MODE_PAUSABLE; main.add_child(camel); main.vehicles.append(camel); camel.reset_physics_interpolation(); main.player.enter_vehicle(camel); main.cam.snap()
 	_camp(); caravan.clear(); for i in 4: var a := Animal.make("camel"); a.add_child(Camel.tack()); area.add_child(a); var r := CharacterRig.make(["man_kurta", "woman_salwar", "man_shirt", "woman_kurta"][i], Tales.col(["man_kurta", "woman_salwar", "man_shirt", "woman_kurta"][i], i * 5 + 2)); r.position = Vector3(0, 1.36, -0.08); r.sit = 1.0; r.astride = 1.0; r.act = "rein"; a.add_child(r); r.animate(0.3); r.animate(0.3); caravan.append([a, 6.0 * i, r])
 	GameState.toast.emit("The sand sea", "Steer as always. Hold run to trot. The camp with the flags brings you back to town.")

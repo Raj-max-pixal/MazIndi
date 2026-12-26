@@ -253,7 +253,7 @@ func _ride() -> void:
 			var up: float = get_parent().stunts.stand; var gr: Vector3 = Basis(Vector3.UP, vehicle._steer * 0.8) * (rig.ride.hand - Vector3(0, 0, 0.30)) + Vector3(0, 0, 0.30); var off := Vector3(0, 0.36, 0.06) * up + Vector3(0, 0, float(rig.ride.fwd)); rig.position += rig.basis * off; rig.ride.th = lerpf(rig.ride.th, 0.42, up); rig.ride.sh = lerpf(rig.ride.sh, 0.62, up); rig.ride.lean = lerpf(rig.ride.lean, 0.55, up) + clampf(vehicle.speed / 60.0, 0.0, 0.16)
 			rig.ride.hand = sx.affine_inverse() * gr - off
 			if vehicle.kind == "cycle": _pedal += vehicle.speed * dt * 1.6; rig.ride.pedal = _pedal; if absf(vehicle.speed) < 0.2: rig.ride.erase("pedal")
-		if vehicle is Horse: rig.position.y += vehicle.bob
+		if vehicle is Horse: var T := vehicle._model.transform; rig.position = vehicle.basis * (T * sx.origin); rig.basis = vehicle.basis * Basis.IDENTITY.slerp(T.basis.orthonormalized(), 0.55) * sx.basis; rig.position.y += vehicle.bob      # on a slope the rider moves with the back and leans half as much
 		if vehicle.kind == "surf": _prone = move_toward(_prone, 0.0 if b.riding else 1.0, dt * 3.5); rig.sit = 0; rig.act = "surf" if b.riding else "paddle"; rig.position += rig.basis * Vector3(0, 0.13, -0.98) * _prone; rig.basis = rig.basis * Basis(Vector3.RIGHT, _prone * PI / 2) * Basis(Vector3.UP, -1.05 * (1 - _prone))
 		rig.speed = 0; rig.airborne = 0; rig.crouch = 0; rig.stance = 0; rig.carry = 0; rig.override_w = 0; rig.lean = 0; rig.animate(dt)
 	if want_out and vehicle is Aeroplane and vehicle.flying: want_out = false
