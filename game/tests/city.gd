@@ -61,7 +61,7 @@ func v9_ways() -> void:      # over the bridge, under the road, through the toll
 	GameInput.virtual = {}; ok(up > 1.2, "the bar goes up", up); ok(int(C.stats.get("tolls", 0)) == 1, "toll paid once", [C.stats.get("tolls"), t.n.to_local(v.global_position)]); _coins(45, "toll 45"); P.exit_vehicle() if P.has_method("exit_vehicle") else null; await secs(1.0)
 func v9_trades() -> void:      # sellers, buyers, services
 	Settings.v.npcs = 0; Settings.v.traffic = 0; await street(); GameState.hour = 10.0; main.sky.running = false; GameState.coins = 5000; _c = 5000; var C: Trades = main.civic; var t: Dictionary
-	for q in [["news", "newspaper", 6, "papers", "opt1"], ["cobbler", "shoes", 30, "shoes", ""], ["tailoring", "tailor", 40, "stitch", "opt1"], ["iron", "Steam", 15, "ironed", ""], ["barber", "barber", 60, "cut", "opt2"], ["repair", "Repair", 50, "phone", "opt2"], ["photo", "Instant", 50, "photos", ""], ["music", "musicians", 10, "tips", ""]]:
+	for q in [["news", "newspaper", 6, "papers", "opt1"], ["cobbler", "shoes", 30, "shoes", "opt1"], ["tailoring", "tailor", 40, "stitch", "opt1"], ["iron", "Steam", 15, "ironed", ""], ["barber", "barber", 60, "cut", "opt2"], ["repair", "Repair", 50, "phone", "opt2"], ["photo", "Instant", 50, "photos", ""], ["music", "musicians", 10, "tips", ""]]:
 		t = things(q[0])[0]; await go(t, 2.4); await use(t, q[1])
 		if q[4] != "": await tap(q[4]); await secs(0.3)
 		await secs(5.5); _coins(q[2], q[0] + " costs %d" % q[2]); ok(int(C.stats.get(q[3], 0)) == 1, q[0] + " done", C.stats.get(q[3])); main.life.close()
