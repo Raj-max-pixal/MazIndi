@@ -38,6 +38,8 @@ func open(p: String) -> void:
 			var h1 := HBoxContainer.new(); h1.add_theme_constant_override("separation", 14); v.add_child(h1); for q in [["Map", "map"], ["Pets", "pets"], ["Test robot", "robot"], ["Saves", "saves"], ["Play a mission again", "again"], ["Numbers", "numbers"]]: h1.add_child(Style.button(q[0], 23, open.bind(q[1])))
 			h1.add_child(Style.button("Ask the helper", 23, func(): main.helper.ui.open()))
 			if not Touch.on: h1.add_child(Style.button("Photo mode", 23, func(): main.photo.open(main)))
+			if main.state != main.MENU and World.P:
+				var who := HBoxContainer.new(); who.add_theme_constant_override("separation", 14); v.add_child(who); who.add_child(Style.label("You are", 20, Style.DIM)); for q in [["The man", false], ["The woman", true]]: var hb := Style.button(q[0], 20, func(): HeroChoice.choose(q[1], main.player); open("pause")); hb.disabled = main.missions.talking() or main.life.room != null and main.store.on; who.add_child(hb); if q[1] == HeroChoice.woman(): hb.add_theme_stylebox_override("normal", Style.box(Style.VERM, 5, 12))
 			if main.state != main.MENU and World.P: _btn(v, "My real house or shop", func(): main.resume(); main.myplace.open())
 			_btn(v, "Save game", _save); _btn(v, "Settings", open.bind("settings")); _btn(v, "Controls", open.bind("controls")); if not Web.on(): _btn(v, "Webcam setup", open.bind("webcam"))
 			_foot(outer, "Save and go to the main menu", main.to_menu)

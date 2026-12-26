@@ -62,7 +62,7 @@ func jump() -> void:
 func drop() -> void:
 	if player.air or indoors() or height() < 24.0: return
 	target = Vector3.INF; _mark.hide(); player.cam.fly(4.6, 0.6); state = FALL; _t = 0; open = 0; player.air = self
-func indoors() -> bool: return get_parent().life.room != null
+func indoors() -> bool: return get_parent().life.room != null or Arena.now != null
 ## Lets go of the open parachute: the hero falls on, and near the ground simply drops the last bit. High up it can be opened again.
 func cut() -> void:
 	if state != CHUTE: return

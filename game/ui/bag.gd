@@ -17,7 +17,7 @@ static func pocket(id: String) -> int:
 func content(i: int) -> Array:
 	SeaLife.stow()
 	var o := []; for id in GameState.bag: if Goods.count(id) > 0 and pocket(id) == i: o.append(id)
-	if i == 3: for w in GameState.wardrobe: o.append("dress:%d" % int(w))
+	if i == 3: for w in HeroChoice.closet(): o.append("dress:%d" % int(w))
 	return o
 func open() -> void:
 	if on or main.player.vehicle and absf(main.player.vehicle.speed) > 4: return

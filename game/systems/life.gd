@@ -86,7 +86,7 @@ func tick() -> bool:
 	if player.vehicle: return false
 	var p := player.global_position; var b := {}; var bd := 1.9
 	for t in get_tree().get_nodes_in_group("trains"):
-		if t.at_halt.size() > 0 and t.doors > 0.6 and t.near(p) < 1.5: main.hud.set_prompt("Board the train"); if GameInput.just("interact"): tickets(t.k)
+		if t.at_halt.size() > 0 and t.doors > 0.6 and t.near(p) < 1.5: main.hud.set_prompt("Board the train   [SPACE] stand in the open door" if t.k == "rail" else "Board the train"); if GameInput.just("interact"): tickets(t.k)
 		if t.at_halt.size() > 0 and t.near(p) < 1.5: return true
 	for f in World.P.head.get("facilities", []) + homes():
 		var d := Vector2(f.p[0] - p.x, f.p[2] - p.z).length(); if d < bd and absf(f.p[1] - p.y) < 3.0: bd = d; b = f
@@ -334,7 +334,7 @@ func _hotel(f: Dictionary) -> void: main.dwell.desk(f)
 func _hotel_old(f: Dictionary) -> void: if pay(600, "Hotel room"): close(); _rest(); main.living.after_bath(); GameState.toast.emit(title(f), "A soft bed, hot water, and it is morning.")
 func _rest() -> void: skip(fposmod(6.5 - GameState.hour, 24.0), true); GameState.energy = 1.0; main.living.heal(100); _blink(); player.stamina = 1
 func wear(i: int) -> void: GameState.outfit = i; Goods.dress(player)
-func _wardrobe() -> void: _list("Wardrobe", "What will you wear?", GameState.wardrobe.map(func(i): return [Goods.OUTFITS[int(i)][0], wear.bind(int(i))]))
+func _wardrobe() -> void: _list("Wardrobe", "What will you wear?", HeroChoice.closet().map(func(i): return [Goods.OUTFITS[int(i)][0], wear.bind(int(i))]) + [["Be the man" if HeroChoice.woman() else "Be the woman", func(): close(); HeroChoice.choose(not HeroChoice.woman(), player)]])
 
 # --- hospital --------------------------------------------------------------------------
 func hospital(why: String) -> void:

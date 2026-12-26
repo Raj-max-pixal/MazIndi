@@ -58,7 +58,7 @@ func tailor() -> void:
 		if GameState.day < int(W.day): GameState.toast.emit("Tailor", "Tomorrow morning. The buttons are still missing."); return
 		book().erase("stitch"); if not int(W.o) in GameState.wardrobe: GameState.wardrobe.append(int(W.o))
 		L.wear(int(W.o)); GameState.toast.emit(Goods.OUTFITS[int(W.o)][0], "It fits as if you had been born in it."); return
-	var rows := []; for i in Goods.OUTFITS.size(): if not i in GameState.wardrobe and rows.size() < 12: rows.append({"n": Goods.OUTFITS[i][0], "p": "₹%d" % (700 + i % 5 * 150), "d": "Cloth and stitching. Ready tomorrow", "f": _stitch.bind(i, 700 + i % 5 * 150)})
+	var rows := []; for i in Goods.OUTFITS.size(): if HeroChoice.fits(i) and not i in GameState.wardrobe and rows.size() < 12: rows.append({"n": Goods.OUTFITS[i][0], "p": "₹%d" % (700 + i % 5 * 150), "d": "Cloth and stitching. Ready tomorrow", "f": _stitch.bind(i, 700 + i % 5 * 150)})
 	main.board.open("The tailor", "Stand straight. Arms up. What shall it be?", rows)
 func _stitch(i: int, p: int) -> void: if main.life.pay(p, "Tailor"): book()["stitch"] = {"o": i, "day": GameState.day + 1}; main.board.close(); GameState.toast.emit("Measured", "Come back tomorrow.")
 

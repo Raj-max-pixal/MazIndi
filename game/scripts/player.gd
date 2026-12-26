@@ -43,6 +43,10 @@ var _flat := 0.0                 # how far the body leans into a swim
 var _prone := 1.0                # on a surfboard: 1 lying and paddling, 0 standing
 var resting: Array = []         # [kind, position, yaw] of the bench being used
 var resting_yaw := 0.0
+var shield := false              # a shield hangs on the left arm (the dream of the kings)
+var _act_t := 0.0
+## One gesture for some seconds: pray, eat, wash. A step ends it early.
+func play_act(n: String, secs: float) -> void: _emote = n; _act_t = secs; _stance = 0.0
 
 func _ready() -> void:
 	collision_layer = 2; collision_mask = 1 | 4 | 8 | 16; floor_max_angle = deg_to_rad(58); floor_snap_length = 0.35
@@ -81,11 +85,15 @@ func _physics_process(dt: float) -> void:
 	if vehicle: resting = []; _ride(); return
 	if air: resting = []; air.tick(dt); return
 	if rig.rag: _tumbling(dt); return
+	if riding: resting = []; return
+	if over.on(): over.tick(self, dt); return
 	if posing: _pose(); return
 	if resting.size() > 0:
 		var at: Vector3 = resting[1]; if GameInput.move_vector().length() > 0.3 or GameInput.just("jump"): resting = []; rig.position = Vector3.ZERO; velocity = Vector3.ZERO; global_position = at + Vector3(sin(resting_yaw), 0.1, cos(resting_yaw)) * 0.6
 		else: resting_yaw = resting[2]; global_position = at; heading = resting_yaw; rig.rotation.y = heading; rig.sit = 1; rig.position.y = -0.36; rig.speed = 0; rig.act = ""; GameState.health = maxf(GameState.health, minf(living.cap() if living else 100.0, GameState.health + 6 * dt)); rig.animate(dt); return
+	if _act_t > 0.0: _act_t -= dt; if _act_t <= 0.0: _emote = ""
 	if GameInput.just("emote"):
+		_act_t = 0.0
 		var em := ["dance", "wave", "greet", "clap", "selfie", ""]; _emote = em[(em.find("dance" if _emote.begins_with("dance") else _emote) + 1) % 6]; if _emote == "dance": GameState.toast.emit("Dancing", "Q and R: another step, B: something else")
 		rig.hold("phone" if _emote == "selfie" else "")
 	if _emote.begins_with("dance") and (GameInput.just("dodge_left") or GameInput.just("dodge_right")): var DK := Moves.DANCES.keys(); _emote = DK[posmod(DK.find(_emote) + (1 if GameInput.just("dodge_right") else -1), DK.size())]; GameState.toast.emit(Moves.DANCES[_emote], "Q and R: another step"); return
@@ -116,7 +124,8 @@ func _physics_process(dt: float) -> void:
 	var wet := Sea.height(global_position) - global_position.y; var dive := wet > 1.15 and g.held("crouch"); if wet > 1.15 and _swim < 0.1 and velocity.y < -3: Sfx.play("splash", -4)
 	_swim = move_toward(_swim, 1.0 if wet > 1.15 else 0.0, dt * 3); if wet > 0.5: var k := 1.9 if sprinting else 1.5; h = h.limit_length(lerpf(3.6, k, clampf(wet - 0.5, 0, 1)))
 	velocity.x = h.x; velocity.z = h.z
-	_coyote = 0.12 if is_on_floor() else _coyote - dt; _jump_buf = 0.12 if g.just("jump") else _jump_buf - dt
+	var jump_ := g.just("jump"); if jump_ and wet < 0.4 and is_on_floor() and grip == "" and not carrying and over.start(self, Vector3(h.x, 0, h.z)): return
+	_coyote = 0.12 if is_on_floor() else _coyote - dt; _jump_buf = 0.12 if jump_ else _jump_buf - dt
 	if wet > 1.25: velocity.y = lerpf(velocity.y, -1.8 if dive else (2.2 if g.held("jump") and wet > 1.7 else clampf((wet - 1.35) * 4.0, -3.0, 1.2 if wet > 2.4 else 4.0)), 0.2); _fall_v = 0
 	elif _jump_buf > 0 and _coyote > 0: velocity.y = 6.4; _coyote = 0; _jump_buf = 0; Sfx.play("jump", -8)
 	elif not is_on_floor(): velocity.y -= GRAVITY * dt; _fall_v = velocity.y
@@ -135,6 +144,7 @@ func _physics_process(dt: float) -> void:
 	rig.speed = fast if _dodge <= 0 else 0.0; rig.airborne = move_toward(rig.airborne, 0.0 if is_on_floor() else 1.0, dt * 6); rig.crouch = move_toward(rig.crouch, 1.0 if _crouch else 0.0, dt * 6)
 	rig.stance = move_toward(rig.stance, 1.0 if _stance > 0 and not gun else 0.0, dt * 6); rig.lean = lerpf(rig.lean, (signf(_dodge_dir.rotated(Vector3.UP, -heading).x) * -0.9) if _dodge > 0 else 0.0, 0.2); rig.act = "swim" if _swim > 0.5 else (_emote if fast < 0.3 and _stance <= 0 else ""); rig.sit = 0; if arms and rig.act == "": rig.act = arms.pose()
 	if grip != "": rig.act = grip
+	if shield and rig.act == "" and fast < 0.4: rig.act = "shieldup" if rig.guard > 0.4 else "shieldarm"
 	rig.lame = move_toward(rig.lame, 1.0 if body and body.limp > 0 else 0.0, dt * 2)
 	rig.carry = move_toward(rig.carry, 1.0 if carrying else 0.0, dt * 5); _parcel.visible = carrying; rig.burden = move_toward(rig.burden, heft(), dt * 2)
 	_flat = move_toward(_flat, 1.2 if _swim > 0.5 and (fast > 0.6 or dive) else (0.25 if _swim > 0.5 else 0.0), dt * 2.5); rig.basis = Basis(Vector3.UP, heading) * Basis(Vector3.RIGHT, _flat); rig.position = Vector3.UP * (1.25 - 1.25 * cos(_flat)) - Vector3(sin(heading), 0, cos(heading)) * 1.25 * sin(_flat)
@@ -178,7 +188,7 @@ var loose: Loose
 func tumble(v: Vector3, blow := Vector3.ZERO, lie := 1.1) -> void:
 	if rig.rag or air or DayNight.indoors: return
 	if vehicle: var q := vehicle; vehicle = null; q.driver = null; want_out = false; _col.disabled = false; rig.sit = 0; rig.ride = {}; rig.act = ""; cam.follow_player(); global_position = q.global_position + Vector3.UP * 0.5; rig.position = Vector3.UP * 0.2; rig.basis = Basis(Vector3.UP, q.rotation.y)
-	resting = []; rig.visible = true; rig.hold(""); _emote = ""; _set_crouch(false); velocity = Vector3.ZERO; rig.top_level = true; rig.force_update_transform(); _tumble = lie; Ragdoll.start(rig, v, blow)
+	riding = null; resting = []; rig.visible = true; rig.hold(""); _emote = ""; _set_crouch(false); velocity = Vector3.ZERO; rig.top_level = true; rig.force_update_transform(); _tumble = lie; Ragdoll.start(rig, v, blow)
 func _tumbling(dt: float) -> void:
 	var d := rig.rag; d.tick(dt); var c := d.pelvis(); var y := World.surface(c + Vector3.UP * 0.5, 0.8, 5.0); global_position = Vector3(c.x, y if y != INF else World.ground(c), c.z)
 	if loose and d.time < 0.6 and Engine.get_physics_frames() % 6 == 0: loose.hit(c, 0.6, (d.p[0] - d.o[0]) * 40.0, 1, false)
@@ -196,6 +206,8 @@ func damage_quick(n: float, from := Vector3.INF) -> void:     # punches in a fig
 	if rig.guard > 0.6: Sfx.play("hit", -10, 1.3); stamina = maxf(0, stamina - 0.12); n *= 0.2      # taken on the raised arms
 	_hurt = minf(_hurt, 4.0); damage(n); if n > 9 and from != Vector3.INF and randf() < 0.22: tumble(Vector3.ZERO, (global_position - from).normalized() * 3.2)
 var living: Living
+var riding: Node3D = null          # something else moves the player for a while: a train, a scripted scene. It looks after the pose too
+var over := Vaulter.new()          # the hand on a low wall and the jump over it
 var _falling := false              # set by whatever hurts by falling or crashing
 func damage(n: float) -> void:
 	if DayNight.indoors: return
@@ -241,7 +253,7 @@ func _ride() -> void:
 			var up: float = get_parent().stunts.stand; var gr: Vector3 = Basis(Vector3.UP, vehicle._steer * 0.8) * (rig.ride.hand - Vector3(0, 0, 0.30)) + Vector3(0, 0, 0.30); var off := Vector3(0, 0.36, 0.06) * up + Vector3(0, 0, float(rig.ride.fwd)); rig.position += rig.basis * off; rig.ride.th = lerpf(rig.ride.th, 0.42, up); rig.ride.sh = lerpf(rig.ride.sh, 0.62, up); rig.ride.lean = lerpf(rig.ride.lean, 0.55, up) + clampf(vehicle.speed / 60.0, 0.0, 0.16)
 			rig.ride.hand = sx.affine_inverse() * gr - off
 			if vehicle.kind == "cycle": _pedal += vehicle.speed * dt * 1.6; rig.ride.pedal = _pedal; if absf(vehicle.speed) < 0.2: rig.ride.erase("pedal")
-		if vehicle is Horse: rig.position.y += vehicle.bob
+		if vehicle is Horse: var T := vehicle._model.transform; rig.position = vehicle.basis * (T * sx.origin); rig.basis = vehicle.basis * Basis.IDENTITY.slerp(T.basis.orthonormalized(), 0.55) * sx.basis; rig.position.y += vehicle.bob      # on a slope the rider moves with the back and leans half as much
 		if vehicle.kind == "surf": _prone = move_toward(_prone, 0.0 if b.riding else 1.0, dt * 3.5); rig.sit = 0; rig.act = "surf" if b.riding else "paddle"; rig.position += rig.basis * Vector3(0, 0.13, -0.98) * _prone; rig.basis = rig.basis * Basis(Vector3.RIGHT, _prone * PI / 2) * Basis(Vector3.UP, -1.05 * (1 - _prone))
 		rig.speed = 0; rig.airborne = 0; rig.crouch = 0; rig.stance = 0; rig.carry = 0; rig.override_w = 0; rig.lean = 0; rig.animate(dt)
 	if want_out and vehicle is Aeroplane and vehicle.flying: want_out = false
