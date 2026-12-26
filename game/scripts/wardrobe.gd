@@ -304,10 +304,24 @@ static func more() -> Array:
 static func heroes() -> Array:
 	var C := _r(HOOD, {"grow": 0.010, "len": 0.060, "push": 0.66, "bottom": "man_shirt", "baggy": 0.62, "cuff": 0.30, "cargo": 1, "with": [["kada_r", Color(0.82, 0.83, 0.86)]], "k": "Heroes"})
 	return [["Navy border hoodie, dark cargos", Color(0.105, 0.130, 0.225), Color(0.150, 0.140, 0.135), 1850, "hero_stripe", _r(C, {"print": "hood_kovil"})], ["Rust border hoodie, olive cargos", Color(0.560, 0.190, 0.115), Color(0.225, 0.220, 0.180), 1850, "hero_stripe", _r(C, {"print": "hood_kovil2"})]]
+## New in the shops. Always the last ones: whoever adds clothes puts them behind these, never in between.
+static func latest() -> Array:
+	var KU := {"top": "man_kurta", "bottom": "man_kurta", "accent": "man_kurta"}; var LU := {"top": "man_lungi", "bottom": "man_lungi", "accent": "man_lungi"}; var J := {"baggy": 0.45, "cuff": 0.6, "bottom": "man_shirt", "patb": "denim"}; var g := Color(0.95, 0.74, 0.22); var Z := Color(0.90, 0.66, 0.20); var ON := {"half": "woman_sari", "lehenga": "woman_sari", "puan": "woman_tee", "mekhela": "woman_sari", "anarkali": "woman_salwar", "kurti": "woman_kurta"}      # as in Attire, which is not loaded yet
+	var f := func(n: String, s: String, top: Color, bottom: Color, ac: Color, oc: Color, p: int, k: String, a := "", ai := 0, x := []) -> Array: return [n, top, bottom, p, ON[s], {"k": k, "w": 1, "o": s, "oc": oc, "ac": ac, "a": a, "ai": ai, "x": x}]
+	return [
+		f.call("Half sari, green with a pink shawl", "half", Z, Color(0.05, 0.40, 0.26), Color(0.72, 0.10, 0.36), Color(0.90, 0.36, 0.56), 4200, "Festive", "buti", 1, ["jhumka", "gold"]), f.call("Half sari, mustard and maroon", "half", Z, Color(0.90, 0.58, 0.08), Color(0.48, 0.04, 0.12), Color(0.58, 0.05, 0.16), 4600, "Festive", "temple", 1, ["jhumka", "gold"]),
+		f.call("Lehenga, midnight blue", "lehenga", Z, Color(0.07, 0.10, 0.34), Color(0.10, 0.12, 0.40), Color(0.93, 0.44, 0.52), 12800, "Festive", "bloom", 1, ["jhumka", "gold", "tikka"]), f.call("Lehenga, rose and cream", "lehenga", Z, Color(0.90, 0.44, 0.52), Color(0.86, 0.36, 0.46), Color(0.96, 0.90, 0.76), 13900, "Festive", "leaf", 1, ["jhumka", "gold", "tikka"]),
+		f.call("Anarkali, wine red, churidar", "anarkali", Color(0.48, 0.05, 0.16), Color(0.92, 0.70, 0.30), Color(0.94, 0.74, 0.34), g, 2900, "Traditional", "buti", 1, ["jhumka"]), f.call("Anarkali, peacock blue, churidar", "anarkali", Color(0.03, 0.36, 0.44), Color(0.94, 0.92, 0.86), Color(0.94, 0.92, 0.86), g, 2700, "Traditional", "leaf", 0, ["jhumka"]),
+		f.call("Indigo kurti with jeans", "kurti", Color(0.14, 0.20, 0.48), Color(0.34, 0.42, 0.58), W, W, 1150, "Everyday", "bandhani", 0, ["hoops"]), f.call("Sunshine kurti with jeans", "kurti", Color(0.95, 0.70, 0.20), Color(0.24, 0.29, 0.42), W, W, 1150, "Everyday", "leaf", 1, ["hoops"]),
+		f.call("Woven puan of the hills", "puan", Color(0.94, 0.93, 0.90), Color(0.10, 0.09, 0.10), Color(0.92, 0.90, 0.84), Color(0.78, 0.08, 0.10), 2200, "Festive", "", 0, ["hoops", "beadrow"]), f.call("Mekhela chador, cream and red", "mekhela", Color(0.70, 0.07, 0.10), Color(0.94, 0.89, 0.75), Color(0.66, 0.06, 0.10), Color(0.95, 0.91, 0.80), 5200, "Festive", "", 1, ["jhumka", "gold"]),
+		["Peach sari with silver", Color(0.86, 0.86, 0.90), Color(0.96, 0.62, 0.50), 3200, "woman_sari", {"k": "Traditional", "w": 1, "ac": Color(0.52, 0.16, 0.30), "a": "dots", "ai": 2}], ["Black sari, thin gold border", g, Color(0.05, 0.05, 0.06), 3900, "woman_sari", {"k": "Traditional", "w": 1, "ac": Color(0.62, 0.06, 0.12), "a": "", "ai": 0}],
+		["Festival set: green silk shirt, gold veshti", Color(0.04, 0.34, 0.20), Color(0.97, 0.94, 0.82), 2600, "hero", _r(LU, {"grow": 0.006, "ac": g, "k": "Traditional"})], ["Festival set: plum silk shirt, white veshti", Color(0.32, 0.06, 0.26), Color(0.97, 0.96, 0.93), 2600, "hero", _r(LU, {"grow": 0.006, "ac": g, "k": "Traditional"})],
+		["Saffron kurta, white pyjama", Color(0.92, 0.48, 0.10), W, 1500, "hero", _r(KU, {"print": "buttons", "k": "Traditional"})], ["Emerald kurta with zari", Color(0.02, 0.34, 0.26), Color(0.94, 0.90, 0.78), 2500, "hero", _r(KU, {"print": "zari", "k": "Traditional"})],
+		["Teal check shirt, blue jeans", Color(0.10, 0.42, 0.44), Color(0.28, 0.36, 0.54), 1100, "hero", _r(J, {"top": "man_shirt", "accent": "man_shirt", "grow": 0.008, "pat": "check", "ink": Color(0.90, 0.88, 0.80), "k": "Everyday"})], ["Brick check shirt, dark jeans", Color(0.56, 0.18, 0.12), Color(0.14, 0.16, 0.24), 1100, "hero", _r(J, {"top": "man_shirt", "accent": "man_shirt", "grow": 0.008, "pat": "plaid", "ink": Color(0.12, 0.10, 0.10), "k": "Everyday"})]]
 ## Gives the hero that look: at the start of a new game, and once as a present in an old one. Clothes somebody has chosen stay on.
 static func gift(fresh: bool) -> bool:
 	if GameState.more.get("look", 0) == 1: return false
-	GameState.more["look"] = 1; var i := Goods.OUTFITS.size() - heroes().size()
+	GameState.more["look"] = 1; var i := Goods.OUTFITS.size() - heroes().size() - latest().size()
 	for k in heroes().size(): if not i + k in GameState.wardrobe: GameState.wardrobe.append(i + k)
 	for id in ["messenger", "smart"]:
 		if not Goods.owned(id): GameState.bag[id] = 1
@@ -456,9 +470,10 @@ static func gear(what: String, b: MeshBuilder, j: Callable, E: Vector3, c: Color
 			dome(b, "cloth", top + Vector3(0, 0.088, -0.005), 0.072, 0.086, [Vector2(1.0, 0), Vector2(0.7, 0.018), Vector2(0, 0.024)], c.darkened(0.05)); var F := top + Vector3(0, 0.012, 0.128); b.quad("cloth", F + Vector3(-0.022, 0, 0), F + Vector3(0.022, 0, 0), F + Vector3(0.004, 0.085, -0.042), F + Vector3(-0.004, 0.085, -0.042), D)
 		"specs", "round", "glasses", "aviator", "round_dark", "sport_dark", "big_dark": spectacles(b, E, what.trim_suffix("_dark"), c, what.ends_with("_dark") or what in ["glasses", "aviator"])
 		"headset":
-			for s in [-1, 1]: b.xf = Transform3D(Basis(Vector3.BACK, -s * PI / 2), E + Vector3(s * 0.084, -0.022, -0.108)); b.lathe("gloss", Vector3.ZERO, [Vector2(0.0, 0.026), Vector2(0.030, 0.024), Vector2(0.036, 0.012), Vector2(0.034, 0.0)], 16, c)
-			b.xf = Transform3D(); var P := []; var R := []; for i in 15: var a := PI * i / 14.0; P.append(E + Vector3(cos(a) * 0.098, sin(a) * 0.128 - 0.018, -0.106)); R.append(0.008)
-			tube(b, "gloss", P, R, c, 6)
+			for s in [-1, 1]:
+				b.xf = Transform3D(Basis(Vector3.BACK, -s * PI / 2), E + Vector3(s * 0.080, -0.020, -0.094)); b.lathe("cloth", Vector3.ZERO, [Vector2(0.043, 0.014), Vector2(0.047, 0.006), Vector2(0.043, -0.004), Vector2(0.030, -0.004)], 18, Color(0.06, 0.06, 0.07)); b.lathe("gloss", Vector3.ZERO, [Vector2(0.0, 0.032), Vector2(0.024, 0.031), Vector2(0.037, 0.026), Vector2(0.042, 0.013)], 18, c)
+			b.xf = Transform3D(); var P := []; var R := []; for i in 19: var a := PI * i / 18.0; P.append(E + Vector3(cos(a) * 0.101, sin(a) * 0.140 - 0.010, -0.096)); R.append(0.0085)
+			tube(b, "gloss", P, R, c, 8, 1.7)
 		"neckphones":
 			var N: Vector3 = j.call("neck") - j.call("chest"); var P := []; var R := []; for i in 15: var a := lerpf(-2.3, 2.3, i / 14.0); P.append(N + Vector3(sin(a) * 0.086, -0.012 - 0.028 * (1.0 - cos(a)) * 0.5, 0.012 - cos(a) * 0.088)); R.append(0.008)
 			tube(b, "gloss", P, R, c, 6); for s in [-1, 1]: b.xf = Transform3D(Basis(Vector3.RIGHT, 0.9), N + Vector3(s * 0.070, -0.070, 0.082)); b.lathe("gloss", Vector3.ZERO, [Vector2(0.0, 0.026), Vector2(0.030, 0.024), Vector2(0.038, 0.012), Vector2(0.036, 0.0), Vector2(0, 0)], 14, c)

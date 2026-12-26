@@ -104,3 +104,16 @@ func v9_ears() -> void:
 	ok(with > 25 and with < 55, "many riders wear one, not all", with); var c: TrafficCar = null; var sd := 0; while Wardrobe.rider_lid(sd) == "" : sd += 1
 	c = TrafficCar.make("bike", Brain.make(sd, World.P.head.state, "driver")); T.add_child(c); T.cars.append(c); c.set_physics_process(false); c.global_position = P.global_position + road.d * 5; await secs(0.3); var r: CharacterRig = c.get_node("driver"); ok(r.skel.get_node_or_null("lid") != null, "the rider wears a helmet", r.get_meta("lid", ""))
 	var id: String = r.get_meta("lid"); var v: Vehicle = T.hijack(c); main.vehicles.append(v); P.enter_vehicle(v); await secs(0.3); ok(Goods.count(id) == 1 and GameState.worn.get("cap", "") == id, "it came along and is on your head", GameState.worn); ok(Cabin.soft(v) == 0.5, "half the harm"); Goods.use(id, P); ok(not GameState.worn.has("cap") and Cabin.soft(v) == 1.0, "taken off again")
+func v9_dress() -> void:      # dresses: indices, meshes, bones; and who wears them in the street
+	await street(); var n := Goods.OUTFITS.size(); var L := Wardrobe.latest(); ok(Goods.OUTFITS[n - 1][0] == L[-1][0] and HeroChoice.hers(HeroChoice.first()) and not HeroChoice.hers(HeroChoice.first() - 1) and Goods.OUTFITS[HeroChoice.first()][0] == HeroChoice.WOMEN[0][0], "old numbers stay", [HeroChoice.first(), n])
+	for s in Attire.STYLES:
+		var m := Attire.mesh(s); var good := m.get_surface_count() >= 4
+		for i in m.get_surface_count():
+			var a := m.surface_get_arrays(i); var w: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]; for k in range(0, w.size(), 40): if absf(w[k] + w[k + 1] + w[k + 2] + w[k + 3] - 1.0) > 0.03: good = false
+		ok(good, "mesh of " + s, m.get_surface_count())
+	HeroChoice.choose(true, P); for i in n: if HeroChoice.hers(i): GameState.wardrobe.append(i)
+	for i in range(n - L.size(), n): if HeroChoice.hers(i): GameState.outfit = i; Goods.dress(P); await secs(0.05); ok(P.rig.mesh.mesh.get_surface_count() >= 4 and P.look == Goods.OUTFITS[i][4], "she wears: " + Goods.OUTFITS[i][0])
+	HeroChoice.choose(false, P); for i in range(n - L.size(), n): if not HeroChoice.hers(i): GameState.wardrobe.append(i); GameState.outfit = i; Goods.dress(P); await secs(0.05); ok(P.look == Goods.OUTFITS[i][4], "he wears: " + Goods.OUTFITS[i][0])
+	var W: Array = main.traffic.residents.filter(func(b): return b.look.begins_with("woman")); var st := {}; var young := 0
+	for b in W: var t := People.dress(b); var o: String = t.who.get("o", ""); st[o] = st.get(o, 0) + 1; if String(t.who.p) in ["f0", "f1", "f2"]: young += 1
+	print("women ", W.size(), " of ", main.traffic.residents.size(), " young ", young, " ", st); ok(W.size() - st.get("", 0) > W.size() * 0.15, "many in new dresses", st); ok(young > W.size() * 0.35, "many are young", young)

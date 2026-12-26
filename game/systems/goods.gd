@@ -1,7 +1,7 @@
 class_name Goods
 ## Everything money can buy, and which kind of shop sells it. Brands and models of goods are invented; shop names come from the map.
 ## Outfits: [name, colour of the top, colour of the bottom, price, model of the hero]
-static var OUTFITS: Array = FIRST + Wardrobe.more() + HeroChoice.WOMEN + Wardrobe.heroes()      # hers stand at the end, so the numbers in old saves stay right
+static var OUTFITS: Array = FIRST + Wardrobe.more() + HeroChoice.WOMEN + Wardrobe.heroes() + Wardrobe.latest()      # hers stand at the end, so the numbers in old saves stay right
 const FIRST := [
 	["Teal T-shirt, blue jeans", Color(0.10, 0.36, 0.38), Color(0.36, 0.42, 0.56), 0, "hero"], ["White shirt, khaki trousers", Color(0.92, 0.91, 0.87), Color(0.62, 0.50, 0.34), 850, "hero_formal"], ["Maroon shirt, black trousers", Color(0.46, 0.08, 0.11), Color(0.13, 0.13, 0.15), 900, "hero_formal"], ["Mustard T-shirt, dark denim", Color(0.80, 0.52, 0.10), Color(0.20, 0.25, 0.40), 450, "hero"],
 	["Sky blue shirt, grey trousers", Color(0.52, 0.66, 0.86), Color(0.34, 0.35, 0.38), 950, "hero_formal"], ["Silk shirt and cream veshti", Color(0.74, 0.12, 0.28), Color(0.95, 0.90, 0.78), 1800, "hero_veshti"], ["Striped shirt, washed jeans", Color(1, 1, 1), Color(1, 1, 1), 1250, "hero_stripe"], ["Field jacket, striped shirt", Color(1, 1, 1), Color(1, 1, 1), 2900, "hero_jacket"],

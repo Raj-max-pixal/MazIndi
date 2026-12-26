@@ -19,7 +19,7 @@ var main: Node
 static func woman() -> bool: return String(GameState.more.get("hero", "")) == "woman"
 static func hers(i: int) -> bool: return i >= 0 and i < Goods.OUTFITS.size() and (Goods.OUTFITS[i] as Array).size() > 5 and Goods.OUTFITS[i][5].has("w")
 static func fits(i: int) -> bool: return hers(i) == woman()
-static func first() -> int: return Goods.OUTFITS.size() - WOMEN.size() - Wardrobe.heroes().size()
+static func first() -> int: return Goods.OUTFITS.size() - WOMEN.size() - Wardrobe.heroes().size() - Wardrobe.latest().size()
 ## What is in the wardrobe for the one you are now.
 static func closet() -> Array: return GameState.wardrobe.filter(func(i): return fits(int(i)))
 static func her() -> Dictionary:
@@ -38,6 +38,7 @@ static func dress(P: Player) -> void:
 	var o: Array = Goods.OUTFITS[GameState.outfit]; var R: Dictionary = o[5]; var H := her(); var skin: Color = People.TONES[clampi(int(H.t), 0, People.TONES.size() - 1)]; var hc: Color = Goods.ITEMS.get(GameState.worn.get("hair", "hair_black"), Goods.ITEMS.hair_black).c; var hair := People.BLACK if hc.r >= 1.0 and hc.r < 5 or hc == Color.WHITE else People.BLACK * hc
 	var cap: bool = GameState.worn.get("cap", "") != ""; var h: String = H.h; if cap and not h in ["bob01", "bob02"]: h = "ponytail01"
 	var t := {"skin": skin, "feet": skin, "top": o[1], "bottom": o[2], "accent": R.get("ac", Color(0.80, 0.62, 0.25)), "hair": hair, "who": {"k": o[4], "f": clampi(int(H.f), 0, People.FACES - 1), "p": H.p, "t": int(H.t), "c": hair, "h": h, "m": H.m, "fl": false, "hc": Color.TRANSPARENT, "g": 0, "w": [1.0, 1.0, 0.0, 1.0, 1.0], "a": R.get("a", ""), "ai": int(R.get("ai", 0)), "d": R.get("d", ""), "n": 7}}
+	if R.has("o"): t.who["o"] = R.o; t.who["oc"] = R.get("oc", t.accent); t.who["x"] = R.get("x", []); t.who.fl = h in ["bun", "plait", "ponytail01"] and R.o in ["half", "lehenga", "mekhela"]
 	var sig := str(t); var rig := P.rig
 	if P.look != o[4] or not rig.has_meta("her") or rig.get_meta("her") != sig:
 		var held := rig._held_n; P.set_look(o[4], t); rig = P.rig; rig.set_meta("her", sig); if held != "": rig.hold(held)
