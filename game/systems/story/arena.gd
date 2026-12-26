@@ -35,11 +35,12 @@ func enter(x: float, z: float, yaw: float) -> void:
 	var P: Player = main.player; if P.vehicle: P.leave_vehicle()
 	back = P.global_position; back_yaw = P.heading; home = at(x, z, 0.1); P.teleport(home, yaw)
 func leave() -> void:
-	now = null; var P: Player = main.player; if P.vehicle: P.leave_vehicle()
+	now = null; set_physics_process(false); var P: Player = main.player; if P.vehicle: P.leave_vehicle()
 	P.riding = null; if back != Vector3.INF: P.teleport(back + Vector3.UP * 0.2, back_yaw)
 	queue_free()
 func _physics_process(_dt: float) -> void:
 	var P: Player = main.player; var p: Vector3 = P.vehicle.global_position if P.vehicle else P.global_position; if back == Vector3.INF: return
+	if now != self: return
 	if p.y < UP - 40: P.teleport(home, P.heading); return
 	if absf(p.x) > HALF - 5 or absf(p.z) > HALF - 5:
 		var q := Vector3(clampf(p.x, -HALF + 6, HALF - 6), 0, clampf(p.z, -HALF + 6, HALF - 6)); q.y = y(q.x, q.z) + 0.1

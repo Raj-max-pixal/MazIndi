@@ -137,7 +137,8 @@ func v9_full() -> void:
 	await town("nagercoil"); GameState.hour = 15.0; await mission_("029", 1); var F: FullBike = T.full; ok(F.stand != Vector3.INF, "five friends wait", F.goal.distance_to(F.stand)); await to(F.stand); await secs(0.5); ok(F.folk.size() == 5 and is_instance_valid(F.bike), "and their bike"); if F.folk.is_empty(): return
 	F._agree(); var seen := []; for i in 150: await secs(0.2); var k := F.seated(); if not k in seen: seen.append(k); if k == 5: break
 	ok(seen == [0, 1, 2, 3, 4, 5], "one by one", seen); ok(F.bike.spec.top < F._top * 0.35, "slower", [F.bike.spec.top, F._top]); var a := []; GameInput.virtual = {"forward": 1.0}; for i in 30: await secs(0.1); a.append(F.bike.rotation.y)
-	ok(F.bike.speed > 2.0, "rides", F.bike.speed); var w := 0.0; for i in range(1, a.size()): w += absf(angle_difference(a[i - 1], a[i])); ok(w > 0.02, "and wobbles", w); GameInput.virtual = {}; F.bike.global_position = near(F.goal, 0.2); F.bike.speed = 0.0; var c := GameState.coins; await secs(0.8); ok(F.stats.done == 1 and GameState.coins - c == 200, "all five at the cinema", GameState.coins - c); ok(GameState.step == 2, "step", GameState.step)
+	ok(F.bike.speed > 2.0, "rides", F.bike.speed); var w := 0.0; for i in range(1, a.size()): w += absf(angle_difference(a[i - 1], a[i]))
+	ok(w > 0.02, "and wobbles", w); GameInput.virtual = {}; F.bike.global_position = near(F.goal, 0.2); F.bike.speed = 0.0; var c := GameState.coins; await secs(0.8); ok(F.stats.done == 1 and GameState.coins - c == 200, "all five at the cinema", GameState.coins - c); ok(GameState.step == 2, "step", GameState.step)
 	ok(F.folk.all(func(q): return q[0].get_parent() == F), "they got off")
 # --- 9 the dance
 func v9_battle() -> void:
