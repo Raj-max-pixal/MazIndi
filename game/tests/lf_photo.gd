@@ -38,3 +38,20 @@ func ink() -> void:
 		GameState.more["face"] = r.face; GameState.more["beard"] = r.beard; GameState.more["cut"] = ""; GameState.worn = {"hair": r.hair} if r.hair != "" else {}; await shot.call("made%d_%d" % [i, int(how)], 0.0, Vector3(0, 1.67, 1.3), Vector3(0, 1.66, 0))
 	var im := Image.load_from_file(arg("faces") + "/h012.png"); im.resize(3024, 3888); im.save_jpg(arg("out") + "/big.jpg"); for how in [false, true]: var r := PhotoFace.look(arg("out") + "/big.jpg", how); print("NOTE 12 megapixel photo ", [how, r.ok, r.get("ms")])
 func Goods_ink(g: CharacterRig) -> void: Ink.wear(g)
+class Stand extends Node:
+	var player: Player; var life: Node = null; var state := 2
+## The three festival corners on a plain floor.
+func feast() -> void:
+	var m := Stand.new(); m.player = P; add_child(m); get_viewport().size = Vector2i(960, 540); var fl := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(40, 40); fl.mesh = pm; var fm := StandardMaterial3D.new(); fm.albedo_color = Color(0.42, 0.36, 0.28); fl.material_override = fm; add_child(fl); var c := Camera3D.new(); add_child(c); c.current = true; c.fov = 50; c.look_at_from_position(Vector3(2.4, 2.4, 5.2), Vector3(0, 0.6, -0.3))
+	for f in ["Pongal", "Diwali", "Holi"]:
+		var h := Node3D.new(); add_child(h); FeastCorner.make(m, h, f, Vector3.ZERO, 0.0); var C: FeastCorner = h.get_child(0)
+		for q in C._flames: q.show()
+		await get_tree().create_timer(1.0).timeout
+		for q in C._p: q.restart(); q.emitting = true
+		await get_tree().create_timer(0.7).timeout; await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png("%s/feast_%s.png" % [arg("out"), f]); h.free()
+## Jeep, car and motorbike of the police with the word on them.
+func jeep() -> void:
+	get_viewport().size = Vector2i(960, 540); var c := Camera3D.new(); add_child(c); c.current = true; c.fov = 46; c.look_at_from_position(Vector3(0, 2.4, 9.0), Vector3(0, 0.8, 0)); World.P = Place.new(); World.P.head = {"state": "Tamil Nadu", "kind": "town"}
+	for q in [["police", -3.4, 0.5], ["police", 0.0, 2.6]]: var m := Vehicle.model(q[0]); add_child(m); m.position = Vector3(q[1], 0, 0); m.rotation.y = q[2]
+	World.P.head.kind = "city"; for q in [["police", 3.4, 1.2]]: var m := Vehicle.model(q[0]); add_child(m); m.position = Vector3(q[1], 0, 0); m.rotation.y = q[2]
+	await get_tree().create_timer(0.6).timeout; await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png("%s/jeep.png" % arg("out")); World.P = null
