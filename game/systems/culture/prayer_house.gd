@@ -4,7 +4,7 @@ class_name PrayerHouse extends Node3D
 const NAMES := {
 	"church": {"Tamil Nadu": ["நல்ல மேய்ப்பர் ஆலயம்", "Good Shepherd Church"], "Puducherry": ["நல்ல மேய்ப்பர் ஆலயம்", "Good Shepherd Church"], "Kerala": ["സമാധാന മാതാ പള്ളി", "Our Lady of Peace Church"], "Karnataka": ["ಶಾಂತಿ ದೇವಾಲಯ", "Church of Peace"], "Andhra Pradesh": ["శాంతి దేవాలయం", "Church of Peace"], "Telangana": ["శాంతి దేవాలయం", "Church of Peace"], "": ["शांति गिरजाघर", "Church of Peace"]},
 	"mosque": {"Tamil Nadu": ["அமைதிப் பள்ளிவாசல்", "Mosque of Peace"], "Puducherry": ["அமைதிப் பள்ளிவாசல்", "Mosque of Peace"], "Kerala": ["സമാധാന മസ്ജിദ്", "Mosque of Peace"], "Karnataka": ["ಶಾಂತಿ ಮಸೀದಿ", "Mosque of Peace"], "Andhra Pradesh": ["శాంతి మసీదు", "Mosque of Peace"], "Telangana": ["శాంతి మసీదు", "Mosque of Peace"], "": ["अमन मस्जिद", "Mosque of Peace"]},
-	"gurdwara": {"": ["गुरुद्वारा सेवा साहिब", "Gurdwara Seva Sahib"], "Punjab": ["ਗੁਰਦੁਆਰਾ ਸੇਵਾ ਸਾਹਿਬ", "Gurdwara Seva Sahib"]}}
+	"gurdwara": {"": ["गुरुद्वारा सेवा साहिब", "Gurdwara Seva Sahib"]}}
 const NORTH := ["Punjab", "Haryana", "Delhi", "Chandigarh", "Uttar Pradesh", "Uttarakhand", "Himachal Pradesh", "Rajasthan", "Jammu and Kashmir", "Ladakh", "Madhya Pradesh"]
 const FEAST := {"church": "Christmas", "mosque": "Eid"}
 const CALLS := [5.1, 12.75, 16.5, 18.6, 20.1]      # the five times of the mosque
