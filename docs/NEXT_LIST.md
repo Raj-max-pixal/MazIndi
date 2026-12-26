@@ -881,3 +881,64 @@ They are used as examples to look at. Nothing is copied out of them: no brand na
 - [ ] People: more saris, half saris, lehenga with flowers in the hair, tribal head dress and red ear rings from the north-east
 - [ ] Red car chase through a market: smoke from the tyres, police jeeps with blue and red light, painted lorry, blue city bus, boards on every house (own names)
 - [ ] Delivery rider missions with a yellow box: jump on the train, dance on its roof, ride standing on the bike, fight the angry cook, swim over the river
+
+## Wishes of 27 December 2026
+
+Written down as told. The work on it starts when the player says so. A video follows. The big story is talked about first and is not started before that.
+
+**Bugs, to be done first**
+- [ ] Hanging: the game still hangs badly on the player's laptop at medium quality. Find the cause there: a small report file that the game writes by itself (which moment, how long, what was loading), then fix it
+- [ ] Stuck in places like temples: no way out. Every place gets a clear exit, and a "bring me out" button that always works
+- [ ] The player gets stuck on roads
+- [ ] People on the street get stuck as well
+- [ ] Sand slows the vehicles down. Take that away: driving on sand like on the road
+- [ ] People who do something (exercise, Republic Day, dance, stalls) are not hit: the vehicle drives through them. They must fall, be injured or die like everybody else; children stay protected
+- [ ] The IT company stands in the air: green grass, white ground below it, looks like a fountain. Put it on the ground, with a real small fountain in front
+- [ ] Train: with a sleeper ticket the player sits, and the head is inside the seat above. With a sleeper ticket he lies on his berth; seated, nothing touches the head
+- [ ] Studying: sit down on a chair at a table with the book, not standing
+- [ ] Office work: go to the chair, sit down in front of the computer, then work
+
+**Voices and subtitles**
+- [ ] Real Tamil voices everywhere. Amma speaks Tamil well, many others still do not
+- [ ] Look at the free voice programs on GitHub (the player names Omni Voice Studio): quality in Tamil, licence, size
+- [ ] People speak the language of their state: Tamil Nadu in Tamil and so on
+- [ ] Subtitles for every talk, at the right side of the screen, not below where the keys are shown
+
+**Music and dance**
+- [ ] Tamil music: more own songs, also with singing
+- [ ] Dance with real steps: each key moves a part of the body (W shakes the hands and so on), the keys are shown on the screen
+- [ ] Beat the drum yourself: each key or click is one beat, Indian rhythms
+
+**Small games: do it yourself instead of hitting the green field**
+- [ ] The green field stays only for a few difficult tasks
+- [ ] Balloon shooting: aim and shoot yourself
+- [ ] Balloon shooting stalls and other beach games at every beach, not only at the Marina
+
+**Money, things and shops**
+- [ ] Money lies on the ground and glitters; walking near it is enough to take it
+- [ ] Search places: sometimes a football, a gift, gold or ammunition is hidden there
+- [ ] Buy costly things on loan with monthly payments, for example the 65 inch television
+- [ ] Shops can be changed and rebuilt: colours, shelves, board
+- [ ] Real cloth banners at the shops: folds, texture and normal map on every cloth, keeping the shape
+- [ ] Helmet: buy it, put it on and take it off; many riders wear one, and it comes along when their bike is stolen
+
+**World and picture**
+- [ ] Soft fog with sun rays when the sun is low, between hills and houses; only on strong computers by itself
+- [ ] Small potholes on the roads like in reality
+- [ ] More rivers, more flowers
+- [ ] Temples with a river: people bathe, leave their shoes, go in, pray, give money, receive pottu, food and blessings
+- [ ] Christmas: Santa comes, stars and lights
+- [ ] A calendar with all festivals and dates
+- [ ] Apartments: go inside, and rent a flat there
+- [ ] Better jump of the hero
+- [ ] Shooting made better
+
+**Characters and story**
+- [ ] The main hero is called Rian
+- [ ] The friend is called Arjun; he is the second one who can be played
+- [ ] The people of the pictures "Npc player demo image" as an example for people who talk with the player and in the story
+- [ ] The new logo of the player (`assets 2`) in the menu, the loading picture, the icon, the README and the website
+- [ ] Story mode, about two hours of talking scenes: to be talked about with the player first
+
+**Question of the player**
+- [ ] three.js: compare one street in it with the same street in our game and look honestly at which is clearer and faster
