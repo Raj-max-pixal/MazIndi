@@ -2,7 +2,7 @@ extends "res://tests/pic_culture.gd"
 ## Pictures of systems/story. --script=pic_story --part=sriver --city=varanasi --out=folder
 var T: Tales:
 	get: return main.tales
-const TOWN := {"srail": "mumbai", "svault": "chennai", "sriver": "varanasi", "stower": "varanasi", "sfish": "nagercoil", "sgate": "jaipur", "scamel": "jaipur", "sher": "chennai", "skings": "nagercoil", "sfull": "nagercoil", "sdance": "nagercoil", "nager": "nagercoil", "vara": "varanasi", "jaip": "jaipur"}
+const TOWN := {"srail": "mumbai", "svault": "chennai", "sriver": "varanasi", "stower": "varanasi", "sfish": "nagercoil", "sgate": "jaipur", "scamel": "jaipur", "sher": "chennai", "skings": "nagercoil", "sfull": "nagercoil", "sbuschase": "nagercoil", "sdance": "nagercoil", "nager": "nagercoil", "vara": "varanasi", "jaip": "jaipur"}
 func town() -> void:
 	print("NOTE town ", main.state, " ", World.P.id if World.P else "")
 	var id: String = TOWN[arg("part", "")]; if World.P.id != id: main.travel(id)
@@ -60,3 +60,6 @@ func sfull() -> void:
 	GameInput.virtual = {"forward": 1.0}; await w(2.0); var v := F.bike; await look("m_side", rel(v, Vector3(3.6, 1.6, 0.6)), rel(v, Vector3(0, 0.9, 0)), 48); await look("m_front", rel(v, Vector3(1.6, 1.7, 3.6)), rel(v, Vector3(0, 0.9, 0)), 48); main.hud.visible = true; main.cam.cam.current = true; await snap("m_play"); GameInput.virtual = {}
 func sdance() -> void:
 	GameState.hour = 19.3; await town(); var B: DanceBattle = T.battle; print("NOTE ring ", B.ring); P_at(B.spot("")); await settle(2.0); B.begin_battle(); await w(5.0); main.hud.visible = true; main.cam.cam.current = true; await snap("d_play"); await look("d_side", rel(B.set_, Vector3(5.0, 2.6, 6.0)), rel(B.set_, Vector3(0, 1.0, 0)), 56)
+func sbuschase() -> void:
+	GameState.hour = 9.0; await town(); var B: BusChase = T.bus; B.begin({"objective": "x"}); P_at(B.stand); await settle(3.0); var f := B.bus.global_basis.z; var r := B.bus.global_basis.x; P_at(B.door() + f * 0.4 + r * 0.3); await w(0.3)
+	await look("chase", B.bus.global_position + r * 8.0 - f * 9.0 + Vector3.UP * 2.6, B.bus.global_position + Vector3.UP * 1.4 - f * 1.5, 58); B.catch_(); await w(2.0); f = B.bus.global_basis.z; r = B.bus.global_basis.x; await look("hang", B.bus.global_position + r * 5.0 + f * 1.5 + Vector3.UP * 2.0, B.bus.global_transform * (BusChase.DOOR + Vector3.UP), 58)

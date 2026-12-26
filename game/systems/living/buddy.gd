@@ -125,9 +125,12 @@ func _get_off() -> void:
 	riding = null; if not is_instance_valid(rig): return
 	Seats.off(rig, body); rig.sit = 0.0; at.y = World.surface(at + Vector3.UP * 0.5, 1.0, 4.0); if at.y == INF: at.y = World.ground(at)
 	body.global_position = at; body.get_meta("spot").position = Vector3(0, 0, 0.5); _crumbs.clear()
+var _me := Vector3.INF
 func _walk(dt: float) -> void:
 	var P: Player = main.player; var me := P.global_position; var d := body.global_position.distance_to(me); var v := P.vehicle
 	if v and Seats.open(v): if d < 14.0 + v.size.z / 2: _get_on(v); return
+	if v == null and _me.distance_to(me) > 6.0 and _me != Vector3.INF and d > 6.0: var q := _beside(); body.global_position = Vector3(q.x, World.ground(q), q.z); _crumbs.clear()      # you stepped out of a room or jumped somewhere: there is no trail, but you came together
+	_me = me; d = body.global_position.distance_to(me)
 	if d > 55.0 and (v == null or absf(v.speed) < 1.0):      # took an auto and is there again
 		var q := _beside(); body.global_position = Vector3(q.x, World.ground(q), q.z); _crumbs.clear(); if v == null: say("I took an auto. You owe me forty rupees.")
 		return
@@ -136,7 +139,7 @@ func _walk(dt: float) -> void:
 	if foe:
 		goal = foe.global_position; if goal.distance_to(body.global_position) > 1.1: go = 5.0
 		elif _hit <= 0.0: _hit = 1.0; rig.punch(); Sfx.at("swing", body.global_position, -8); foe.on_punched(self, 0.75); hits += 1
-	elif d > 2.0 and _crumbs.size() > 1:
+	elif d > 2.0 and _crumbs.size() > 0:
 		while _crumbs.size() > 1 and _crumbs[0].distance_to(body.global_position) < 0.5: _crumbs.remove_at(0)
 		for i in range(_crumbs.size() - 1, 0, -1): if _crumbs[i].distance_to(body.global_position) < 1.2: _crumbs = _crumbs.slice(i); break      # a shorter way on the same trail
 		goal = _crumbs[0]; go = 1.4 if d < 3.0 else (3.4 if d < 7.0 else 6.4)

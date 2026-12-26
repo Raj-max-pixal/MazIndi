@@ -1558,6 +1558,40 @@
      "radius": 30
     }
    ]
+  },
+  {
+   "id": "030",
+   "title": "Reach the Bus",
+   "reward": 600,
+   "steps": [
+    {
+     "type": "say",
+     "objective": "Answer the phone",
+     "place": "nagercoil",
+     "npc": "Kavitha",
+     "lines": [
+      "Are you still at the bus stop? The 9B leaves now. Now, not later!",
+      "The conductor waits for nobody. But he gives everybody his hand."
+     ]
+    },
+    {
+     "type": "scene",
+     "scene": "bus_catch",
+     "objective": "Reach the bus. Run beside it and jump on at the back door",
+     "place": "nagercoil",
+     "at": "@bus"
+    },
+    {
+     "type": "say",
+     "objective": "Answer the phone",
+     "place": "nagercoil",
+     "npc": "Kavitha",
+     "lines": [
+      "You made it? You are breathing like a pressure cooker.",
+      "Tomorrow you get up ten minutes earlier. I say that to myself too, every day."
+     ]
+    }
+   ]
   }
  ]
 }

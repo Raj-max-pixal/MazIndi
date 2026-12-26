@@ -175,3 +175,13 @@ func _play_all(id: String) -> void:
 func v9_all26() -> void: await town("varanasi"); await _play_all("026")
 func v9_all28() -> void: await town("jaipur"); await _play_all("028")
 func v9_all27() -> void: await town("nagercoil"); await _play_all("027"); await _play_all("029")
+# --- 9 beside the bus
+func v9_bus() -> void:
+	Settings.v.npcs = 0; Settings.v.traffic = 0; await town("nagercoil"); GameState.hour = 10.0; await mission_("030", 1); var B: BusChase = T.bus; ok(B.stand != Vector3.INF and B.len_ > 300.0 and B.len_ <= 480.0, "a bus and a road", B.len_); await to(B.stand); await secs(2.4); ok(is_instance_valid(B.bus) and B.st == "go", "it leaves", B.st); var s0 := B.s
+	var got := false; for i in 260:
+		var g := B.door() + B.bus.global_basis.z * 0.5; var d := g - P.global_position; P.heading = atan2(d.x, d.z); main.cam.yaw = P.heading + PI; GameInput.virtual = {"forward": 1.0, "sprint": 1.0}; await secs(0.1); if P.global_position.distance_to(B.door()) < 1.7: got = true; break
+	GameInput.virtual = {}; ok(got and B.s > s0 + 2.0, "you can run it down", [B.s - s0, B.v]); await tap("interact"); await secs(0.8); ok(B.st == "ride" and P.riding == B, "on the step", B.st); ok(P.global_position.distance_to(B.bus.global_transform * BusChase.DOOR) < 0.5, "it carries you"); ok(B.v > 0.5, "and drives"); ok(P.rig.visible and main.cam._dist > 2.0, "the camera sees you", main.cam._dist)
+	for i in 400: await secs(0.25); if B.stats.done > 0: break
+	ok(B.stats.done == 1 and P.riding == null, "the next stop", [B.s, B.len_, B.v]); await secs(0.6); ok(GameState.step == 2, "next step", GameState.step); ok(absf(P.global_position.y - World.ground(P.global_position)) < 0.6, "on the ground"); await secs(0.5)
+	await mission_("030", 1); await to(B.stand); await secs(3.0); for i in 260: await secs(0.25); if B.stats.missed > 0: break
+	ok(B.stats.missed == 1, "who stands still, misses it", B.stats)
