@@ -278,13 +278,17 @@ func water_() -> bool: return spec.has("water") or spec.has("fly")
 func _crash(f: Vector3) -> void:
 	var d := driver; d.damage((absf(speed) - 9) * 2.2 * Cabin.soft(self)); if d.vehicle == self and GameState.health > 0 and size.x < 1.0 and not water_() and speed > 10: d.tumble(f * speed * 0.55 + Vector3.UP * 2.6)
 func _run_over(f: Vector3) -> void:
-	if absf(speed) < 2.5 or tipped != 0.0: return
+	if tipped != 0.0: return
+	if absf(speed) < 2.5:      # slowly through people: they make room
+		if Engine.get_physics_frames() % 5 == 0: for n in get_tree().get_nodes_in_group("npc"): var e: Vector3 = n.global_position - global_position; if e.length_squared() < 60.0 and absf(e.y) < 1.8 and absf(e.dot(f.cross(Vector3.UP))) < size.x / 2 + 0.3 and e.dot(f) * (1.0 if speed >= 0 else -1.0) > -size.z / 2 - 0.2 and e.dot(f) * (1.0 if speed >= 0 else -1.0) < size.z / 2 + 0.4 + absf(speed): n.jump_aside(global_position, f)
+		return
 	if driver.loose and absf(speed) > 3.0 and Engine.get_physics_frames() % 2 == 0: var s := signf(speed); if driver.loose.hit(global_position + f * s * (size.z / 2 + 0.25 + absf(speed) / 30.0) + Vector3.UP * 0.4, size.x / 2 + 0.25, f * speed * 0.9, 3, size.x > 1.0 or absf(speed) > 7) > 0: speed *= 0.93
 	for n in get_tree().get_nodes_in_group("npc"):
 		var d: Vector3 = n.global_position - global_position; if d.length_squared() > 60: continue
 		var fw := d.dot(f) * signf(speed); var sd := absf(d.dot(f.cross(Vector3.UP)))
 		if fw > -size.z / 2 and fw < size.z / 2 + 0.35 and sd < size.x / 2 + 0.25 and absf(speed) > 3.5 and n.has_method("struck"):
-			if n.named == "" and n.state != "down":
+			if n.named == "" and n.state != "down" and not Fight.adult(n): n.jump_aside(global_position, f)      # children are always quicker
+			elif n.named == "" and n.state != "down":
 				n.struck(global_position, absf(speed), driver)
 				speed *= 0.8
 				Sfx.play("hit", -3, 0.7)

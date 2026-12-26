@@ -58,7 +58,7 @@ func bare_(root: Node, c: Vector3, r: float) -> Dictionary:
 	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		if not mi.is_visible_in_tree() or mi.mesh == null: continue
 		var up: Node = mi; var skip := false; while up: skip = skip or up is CharacterRig or up is Vehicle or up is TrafficCar or up is Animal; up = up.get_parent()
-		if skip or mi.global_transform * mi.get_aabb().get_center() == Vector3.ZERO or (mi.global_transform * mi.get_aabb()).grow(r).has_point(c) == false: continue
+		var ow := ""; if skip or mi.global_transform * mi.get_aabb().get_center() == Vector3.ZERO or (mi.global_transform * mi.get_aabb()).grow(r).has_point(c) == false: continue
 		for si in mi.mesh.get_surface_count():
 			var A := mi.mesh.surface_get_arrays(si); var V: PackedVector3Array = A[Mesh.ARRAY_VERTEX]; var I = A[Mesh.ARRAY_INDEX]; var m := mi.get_active_material(si); var mn := str(m.resource_name) if m else ""; for k in Mats._m: if Mats._m[k] == m: mn = k
 			var n: int = I.size() if I != null and I.size() > 0 else V.size()
@@ -69,7 +69,9 @@ func bare_(root: Node, c: Vector3, r: float) -> Dictionary:
 				var g := World.ground((a + b + d) / 3); var lo := minf(a.y, minf(b.y, d.y)) - g; var hi := maxf(a.y, maxf(b.y, d.y)) - g; if lo > 0.7 or hi < 0.8: continue
 				var p := (a + b + d) / 3; p.y = g + 0.8; if Nav.at(World.P, p) >= 0: continue
 				q.transform.origin = p; if sp.intersect_shape(q, 1).size() > 0: continue
-				var key := "%s:%s:%s" % [mi.get_parent().name, mi.name, mn]; if not out.has(key): out[key] = [0.0, p.snapped(Vector3.ONE * 0.1)]
+				ow = ""; up = mi; while up and ow.count("<") < 2: if up.get_script(): ow += "<" + up.get_script().resource_path.get_file(); up = up.get_parent()
+				if mn.begins_with("leaf") or mn in ["goods", "terrain", "bark"] or ow == "" or mi.get_parent().get_script() == null and ow.begins_with("<world.gd"): continue
+				var key := "%s:%s" % [ow, mn]; if not out.has(key): out[key] = [0.0, p.snapped(Vector3.ONE * 0.1)]
 				out[key][0] += nn.length() / 2
 	return out
 func v9_bare() -> void:
@@ -80,7 +82,7 @@ func v9_bare() -> void:
 	for f in World.P.head.get("landmarks", []): if not had.has(f.type): had[f.type] = 1; L.append([Vector3(f.p[0], 0, f.p[2]), f.type])
 	print("NOTE places ", L.map(func(x): return x[1])); var all := {}
 	for i in L.size():
-		var c: Vector3 = near(L[i][0], 0.3); await at(c); await secs(1.5); var o := bare_(main, c, 28.0); for k in o: var kk: String = L[i][1] + " " + k; if o[k][0] > 1.5 and not all.has(kk): all[kk] = o[k]; print("NOTE ", kk, " ", o[k])
+		var c: Vector3 = near(L[i][0], 0.3); await at(c); await secs(1.5); var o := bare_(main, c, 28.0); for k in o: var kk: String = L[i][1] + " " + k; if o[k][0] > 4.0 and not all.has(kk): all[kk] = o[k]; print("NOTE ", kk, " ", o[k])
 ## Traffic, parked vehicles and services over some minutes: how deep in houses?
 func v9_street_in() -> void:
 	var id := "chennai"; for a in OS.get_cmdline_user_args(): if a.begins_with("--at="): id = a.substr(5)

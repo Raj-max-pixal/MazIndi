@@ -22,3 +22,10 @@ func p_a_bikes() -> void:
 		for q in 2: var dd := Vector3(sin(v.rotation.y), 0, cos(v.rotation.y)); var s2 := Vector3.UP.cross(dd); _look(v.global_position + s2 * (3.0 if q == 0 else 1.0) + dd * (0.6 if q == 0 else 3.0) + Vector3(0, 1.4, 0), v.global_position + Vector3(0, 0.95, 0), 40); F.append(await grab())
 		GameInput.virtual = {}; main.player.leave_vehicle(); main.vehicles.erase(v); v.queue_free(); await w_(0.2)
 	strip("a_steer", F, 4)
+func p_a_hand() -> void:
+	await _start("chennai", 10.5); hud_(); var g := flat_(); var o: Vector3 = g[0]; var d: Vector3 = g[1]; main.player.teleport(o + Vector3(0, 0.5, 0)); await w_(1.0); var yaw := atan2(d.x, d.z); var F: Array[Image] = []
+	for k in ["bike", "racer", "scooter"]:
+		var v := Vehicle.make(k, Transform3D(Basis(Vector3.UP, yaw), o + Vector3(0, 0.1, 0)), Color(0.05, 0.2, 0.6)); main.add_child(v); main.vehicles.append(v); main.player.enter_vehicle(v); await w_(0.8)
+		for q in 4: var h: Vector3 = v._bar.global_transform * (Stunts.GRIP[k] - v._bar.position); var s := Vector3.UP.cross(d); _look(h + [s * 0.6 + Vector3(0, 0.25, 0), d * 0.6 + Vector3(0, 0.3, 0), Vector3(0, 0.7, 0) + d * 0.05, d * 0.5 - Vector3(0, 0.3, 0) + s * 0.2][q], h, 40); F.append(await grab(Rect2i(230, 20, 500, 500), 0.5))
+		main.player.leave_vehicle(); main.vehicles.erase(v); v.queue_free(); await w_(0.2)
+	strip("a_hand", F, 4)

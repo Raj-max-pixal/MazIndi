@@ -4,6 +4,10 @@ class_name CharacterRig extends Node3D
 const DIR := "res://assets/characters/%s.glb"
 const SKIRTS := ["hero_veshti", "man_veshti", "man_lungi", "woman_sari", "woman_elder"]
 var skel: Skeleton3D
+var body: Node3D              # the model below the rig
+var aside := Vector3.ZERO     # out of the way of a vehicle, in metres of the world; whoever owns the figure goes on placing it as before
+var _asp := 0.0
+var _asw := 0.0               # 1: stands up from the seat to step aside
 var mesh: MeshInstance3D
 var speed := 0.0            # m/s along the ground
 var airborne := 0.0
@@ -87,7 +91,7 @@ var lite: MeshInstance3D      # drawn instead of the full body from a distance
 static func make(kind: String, tints_ := {}) -> CharacterRig:
 	var r := CharacterRig.new(); r.tints = tints_; var many := People.has(kind); if many and not tints_.has("who"): r.tints = tints_.duplicate(); r.tints["who"] = People.who(kind, hash([kind, str(tints_)]), -1, {"plain": tints_.get("plain", false), "kid": tints_.get("kid", false)})
 	tints_ = r.tints; var pr := {}; if many: pr = {"top": [tints_.who.a, tints_.who.ai], "bottom": [tints_.who.d, 0 if tints_.who.d == "denim" else tints_.who.ai]} if not kind in ["woman_sari", "woman_elder"] else {"bottom": [tints_.who.a, tints_.who.ai], "accent": [tints_.who.d, 0]}
-	var m: Node3D = load(DIR % kind).instantiate(); r.add_child(m)
+	var m: Node3D = load(DIR % kind).instantiate(); r.add_child(m); r.body = m
 	r.skel = m.find_children("*", "Skeleton3D", true, false)[0]; r.mesh = m.find_children("*", "MeshInstance3D", true, false)[0]
 	r.skirt = kind in SKIRTS; r._setup()
 	for i in r.mesh.mesh.get_surface_count():
@@ -263,8 +267,14 @@ func _knuckles(s: String, F: Vector3, T: Vector3) -> Vector3:
 	for p in P: var d := p - c; var u := d.dot(x); var w := d.dot(y); xx += u * u; yy += w * w; xy += u * w
 	var g := 0.5 * atan2(2.0 * xy, xx - yy); var k := x * cos(g) + y * sin(g); if k.dot(T) < 0: k = -k
 	_kn[key] = k * 0.03; return _kn[key]
+func _enter_tree() -> void: Crowd.figs[self] = true
+func _exit_tree() -> void: Crowd.figs.erase(self)
+## Moves the figure off its place by o; v is how fast the feet go.
+func step_to(o: Vector3, v: float, dt: float) -> void:
+	aside = o; _asp = v; _asw = move_toward(_asw, 1.0 if o != Vector3.ZERO else 0.0, dt * 3.0); var b := global_basis; body.position = b.inverse() * (o + Vector3(0, 0.36 * sit * _asw, 0)) if o != Vector3.ZERO or _asw > 0.0 else Vector3.ZERO
 func animate(dt: float) -> void:
 	if rag: return
+	var speed := maxf(speed, _asp) if aside != Vector3.ZERO else speed; var sit := sit * (1.0 - _asw)
 	_t += dt; var run := smoothstep(2.4, 4.6, speed); var mv := smoothstep(0.05, 0.9, speed); var spr := smoothstep(4.5, 6.5, speed)
 	var amp := lerpf(0.40, 0.72, run) + spr * 0.16
 	amp *= lerpf(gait[0], 1.0, run) * (1.0 - 0.34 * burden); if skirt: amp = minf(amp, 0.30)
