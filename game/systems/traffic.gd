@@ -240,6 +240,7 @@ func _along(p: Vector3) -> int:
 		e = best / 2; d = 1 if best % 2 == 0 else -1; s = 0.0 if d > 0 else P.elen[e]
 	return -1
 func _add_car(p: Vector3) -> void:
+	Watchdog.mark("a vehicle")
 	var P := World.P; var k: String = MIX[_rng.randi() % MIX.size()]; var e := _edge(p, 170); if e < 0 or P.elen[e] < 12: return
 	if _signals.hand.size() > 0: var near := P.nearest(P.npos[_signals.hand.k] + Vector3(_rng.randf_range(-1, 1), 0, _rng.randf_range(-1, 1)) * 110.0, 6, 3); if near[0] >= 0 and P.elen[near[0]] > 12: e = near[0]      # whoever comes near a crossing that is directed by hand wants to cross it
 	var d := 0 if P.eoneway(e) or _rng.randf() < 0.5 else 1; if not TrafficCar.usable(P, e * 2 + d, k): return

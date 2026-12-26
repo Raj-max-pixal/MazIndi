@@ -118,11 +118,13 @@ const STEPS := ["VERY LOW", "LOW", "MEDIUM", "HIGH"]
 var _good := 0.0
 var _bad := 0.0
 signal picked(preset: String)
+var most := -1             # built-in graphics share the memory of the computer: above Medium they run out of it
 func _auto(dt: float, fps: float) -> void:
+	if most < 0: most = 3 if card(RenderingServer.get_video_adapter_name()) == "good" else 2
 	var at := STEPS.find(v.preset); if at < 0: return
 	_good = _good + dt if fps > 54 and _adapt >= 1.0 else maxf(0.0, _good - dt * 2.0); _bad = _bad + dt if fps < 31 and fps > 1 else maxf(0.0, _bad - dt)
 	var to := at
-	if _good > 30.0 and at < mini(v.auto_most, 3): to = at + 1
+	if _good > 30.0 and at < mini(v.auto_most, most): to = at + 1
 	elif _bad > 8.0 and at > 0: to = at - 1; v.auto_most = to
 	if to == at: return
 	_good = 0.0; _bad = 0.0; use_preset(STEPS[to]); v.auto = true; apply(); picked.emit(STEPS[to])

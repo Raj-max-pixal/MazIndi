@@ -83,6 +83,7 @@ func _process(dt: float) -> void:
 	if not opts.is_empty():
 		for k in opts.size():
 			var a := "opt%d" % (k + 1); if Input.is_action_just_pressed(a) or GameInput.virtual.has(a + "!"): GameInput.virtual.erase(a + "!"); choose(k); return
+		if Input.is_action_just_pressed("pause"): choose(opts.size() - 1)      # the last answer is the polite no
 		return
 	if Input.is_action_just_pressed("pause"): skip()
 	elif _pressed(): Sfx.play("click", -14); next()

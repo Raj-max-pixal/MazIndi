@@ -53,6 +53,7 @@ func skip(hours: float, asleep := false) -> void:
 	GameState.hour += hours; while GameState.hour >= 24.0: GameState.hour -= 24.0; _new_day()
 	main.body.hours(hours); _last_h = GameState.hour; GameState.hunger = minf(1, GameState.hunger + hours * float(main.living.rules.hunger_awake)); main.sky.update()
 func _new_day() -> void:
+	Watchdog.mark("a new day")
 	main.new_day()
 	GameState.day += 1; GameState.shifts = 0; Tasks.morning(self); Neighbours.morning(main); Wear.morning()
 	if GameState.home.size() > 0 and not GameState.home.owned and GameState.day >= GameState.home.due:
@@ -125,6 +126,7 @@ func _process(dt: float) -> void:
 
 # --- rooms -----------------------------------------------------------------------
 func go_in(f: Dictionary) -> void:
+	Watchdog.mark("room " + str(f.get("type", f.get("t", ""))))
 	if main.missions.talking() or main.race.active(): return
 	if not Life.open_now(f): GameState.toast.emit("Closed", "%s opens at 6." % title(f) if not Town.shut(f) else "A new owner is painting. Come back in some days."); return
 	_stop_busy(); close(); _blink(); if room: room.queue_free()

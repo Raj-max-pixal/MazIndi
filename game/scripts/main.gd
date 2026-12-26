@@ -102,6 +102,7 @@ var way := PackedVector3Array()          # directions somebody gave you, drawn o
 var partner: Npc = null                  # who you are talking with
 var _ask: Array = []                     # the places on offer after "Which way to..."
 var menu := Menu.new()
+var watch := Watchdog.new()             # notices hanging, frees stuck keys
 var menu_cam := Camera3D.new()
 var focus := Node3D.new()
 var vehicles: Array[Vehicle] = []
@@ -115,7 +116,7 @@ var _look := 0.0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS; DisplayServer.window_set_min_size(Vector2i(960, 540)) if DisplayServer.get_name() != "headless" else null
 	for n in [sky, world, player, cam, traffic, missions, focus]: n.process_mode = Node.PROCESS_MODE_PAUSABLE
-	add_child(sky); add_child(world); add_child(focus); add_child(menu_cam); menu_cam.far = 5000; menu_cam.fov = 55; menu_cam.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	watch.main = self; add_child(watch); add_child(sky); add_child(world); add_child(focus); add_child(menu_cam); menu_cam.far = 5000; menu_cam.fov = 55; menu_cam.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	player.add_to_group("player"); add_child(player); cam.target = player; player.cam = cam; add_child(cam)
 	missions.player = player; add_child(missions); tasks.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(tasks); tasks.setup(self); traffic.player = player; add_child(traffic); for n in [race, sky_dive, fly]: n.player = player; n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
 	life.main = self; life.player = player; stands.main = self; carts.main = self; for n in [life, hubs, stands, carts]: n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
@@ -234,6 +235,7 @@ func _play() -> void:
 	if fly_in.size() > 0: _arrive_flying()
 	hud.arrive(h.name, "%s, %s" % [h.area, h.state])
 	if teach: teach = false; tutor.start()
+	if watch.said != "": hud.toast("The game had stood still", watch.said); watch.said = ""
 	if gift and old: hud.toast("New clothes for you", "Two hoodies, a shoulder bag and a watch. They are in your wardrobe and in My things.")
 	living.back_in(); pets.arrive(); if Settings.v.dive and Settings.persist and not Web.on() and life.room == null and player.vehicle == null: dive.begin()
 	if GameInput.mode() != GameInput.Mode.KEYBOARD: BodySync.start()
@@ -268,7 +270,7 @@ func pause() -> void: state = PAUSED; get_tree().paused = true; GameInput.enable
 ## A shop or the phone takes the keys and shows the mouse; the street goes on.
 func busy(yes: bool) -> void: _handed = Engine.get_process_frames(); GameInput.enabled = not yes; if not Touch.on: Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if yes else Input.MOUSE_MODE_CAPTURED
 func resume() -> void: _handed = Engine.get_process_frames(); menu.close(); _resume_input()
-func save() -> bool: _kept = 0.0; return missions.save()
+func save() -> bool: _kept = 0.0; Watchdog.mark("saving"); return missions.save()
 var _kept := 0.0
 ## Every five minutes, when nothing is going on.
 func _keep(dt: float) -> void:
