@@ -39,6 +39,16 @@ static func lite(n: String) -> Mesh:
 		for j in ix: X.append(o + j)
 	var arr := []; arr.resize(Mesh.ARRAY_MAX); arr[Mesh.ARRAY_VERTEX] = V; arr[Mesh.ARRAY_NORMAL] = N; arr[Mesh.ARRAY_COLOR] = C; arr[Mesh.ARRAY_INDEX] = X
 	var out := ArrayMesh.new(); out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr); var s := StandardMaterial3D.new(); s.vertex_color_use_as_albedo = true; s.roughness = 0.42; s.metallic_specular = 0.6; out.surface_set_material(0, s); _c[k] = out; return out
+## One palm leaf: an arching rib of n pieces with the two sides hanging from it.
+static func _frond(b: MeshBuilder, m: String, top: Vector3, a: float, up: float, long: float, n: int, w: float, light: float, bow: float, tint := Color.WHITE) -> void:
+	var o := Vector3(cos(a), 0, sin(a)); var sd := Vector3(-sin(a), 0, cos(a)); var p := top; var v := (o + Vector3.UP * up).normalized(); var L := long / n; var f0 := 0.10
+	for g in n:
+		var e := p + v * L; var v2 := (v + Vector3.DOWN * bow).normalized(); var f1 := lerpf(0.22, 0.60, (g + 1.0) / n); var c := tint * light * lerpf(0.66, 1.05, clampf(up * 0.4 + 0.5, 0, 1)); c.a = 1.0
+		for s: float in [1.0, -1.0]:
+			var q0 := p + (sd * s * cos(f0) + Vector3.DOWN * sin(f0)) * w; var q1 := e + (sd * s * cos(f1) + Vector3.DOWN * sin(f1)) * w; var nn := (Vector3.UP + sd * s * 0.55 + o * 0.35).normalized(); var y := 1.0 - float(g + 1) / n
+			if s > 0: b.card(m, q0, p, e, q1, nn, c, Rect2(0, y, 0.5, 1.0 / n))
+			else: b.card(m, p, q0, q1, e, nn, c, Rect2(0.5, y, 0.5, 1.0 / n))
+		p = e; v = v2; f0 = f1
 static func mesh(n: String) -> Mesh:
 	if _c.has(n): return _c[n]
 	var b := MeshBuilder.new(); var r := RandomNumberGenerator.new(); r.seed = hash(n)
@@ -62,9 +72,7 @@ static func mesh(n: String) -> Mesh:
 			for i in 2: var d := Vector3(w, 0, 0).rotated(Vector3.UP, i * PI / 2 + 0.4); b.card(q[0], -d + Vector3.UP * y0, d + Vector3.UP * y0, d + Vector3.UP * (H + y0), -d + Vector3.UP * (H + y0), Vector3(0, 1, 0.2), Color(0.82, 0.82, 0.82), Rect2(i * 0.5, 0, 0.5, 1))
 		"far_palm":
 			b.quad("far_palmbark", Vector3(-0.16, 0, 0), Vector3(0.16, 0, 0), Vector3(1.0, 8.6, 0), Vector3(0.75, 8.6, 0), Color(0.6, 0.55, 0.5)); b.quad("far_palmbark", Vector3(0, 0, -0.16), Vector3(0, 0, 0.16), Vector3(0.87, 8.6, 0.12), Vector3(0.87, 8.6, -0.12), Color(0.6, 0.55, 0.5)); var top := Vector3(0.87, 8.6, 0)
-			for i in 9:
-				var a := i * 2.39996; var up := lerpf(0.8, -0.35, i / 8.0); var o := Vector3(cos(a), 0, sin(a)); var sd := Vector3(-sin(a), 0, cos(a)) * 0.75; var p := top; var v := (o + Vector3.UP * up).normalized()
-				for g in 2: var e := p + v * 1.75; b.card("far_palm", p + sd, p - sd, e - sd, e + sd, Vector3.UP + o * 0.4, Color(0.8, 0.8, 0.8) * lerpf(0.7, 1.0, up * 0.5 + 0.5), Rect2(0, 0.5 - g * 0.5, 1, 0.5)); p = e; v = (v + Vector3.DOWN * 0.62).normalized()
+			for i in 11: _frond(b, "far_palm", top, i * 2.39996, lerpf(0.95, -0.42, i / 10.0), 4.1, 3, 0.62, 0.8, 0.52)
 		"boulder_a", "boulder_b", "rock", "shrub_a", "shrub_b", "fern", "chair", "crate", "box_a", "box_b", "tyre", "cement", "wood_crate", "trash": _c[n] = nature(n); return _c[n]
 		"grass":     # real blades: no see-through cards, so it stays cheap and crisp
 			for i in 22:
@@ -80,11 +88,12 @@ static func mesh(n: String) -> Mesh:
 			for i in 8:
 				var d: Vector3 = pr[i + 1] - pr[i]; var k := b.xf; b.xf = Transform3D(Basis(Quaternion(Vector3.UP, d.normalized())), pr[i]); b.lathe("palmbark", Vector3.ZERO, [Vector2(0.21 - i * 0.012, 0), Vector2(0.185 - i * 0.012, d.length() + 0.02)], 8, Color(0.95, 0.92, 0.88)); b.xf = k
 			var top: Vector3 = pr[8]
-			for i in 17:
-				var a := i * 2.39996; var up := lerpf(1.0, -0.45, i / 16.0); var o := Vector3(cos(a), 0, sin(a)); var sd := Vector3(-sin(a), 0, cos(a)); var p := top; var v := (o + Vector3.UP * up).normalized(); var L := 3.5 / 4
-				for g in 4:
-					var e := p + v * L; var w := 0.62; var droop := Vector3.DOWN * 0.16; b.card("leaf_palm", p + sd * w + droop, p - sd * w + droop, e - sd * w + droop, e + sd * w + droop, Vector3.UP + o * 0.4, Color(1, 1, 1) * lerpf(0.62, 1.0, clampf(up * 0.5 + 0.5, 0, 1)), Rect2(0, 0.75 - g * 0.25, 1, 0.25)); p = e; v = (v + Vector3.DOWN * 0.30).normalized()
-			for i in 6: b.xf = Transform3D(Basis(), top + Vector3(cos(i), -0.35, sin(i)) * 0.28); b.lathe("flat", Vector3.ZERO, [Vector2(0.01, -0.15), Vector2(0.13, -0.05), Vector2(0.13, 0.05), Vector2(0.01, 0.15)], 7, Color(0.42, 0.50, 0.15))
+			# long arching leaves, each folded along its rib so that it is never a flat card; the old ones hang down brown
+			for i in 22: _frond(b, "leaf_palm", top, i * 2.39996, lerpf(1.25, -0.40, i / 21.0), 4.3 if i > 3 else 3.2, 5, 0.66, 1.0, 0.33)
+			for i in 3: _frond(b, "leaf_palm", top + Vector3.DOWN * 0.12, i * 2.1 + 0.7, -1.5, 2.6, 3, 0.5, 1.0, 0.25, Color(1.25, 0.80, 0.55))
+			b.lathe("palmbark", top + Vector3.DOWN * 0.5, [Vector2(0.10, 0), Vector2(0.20, 0.22), Vector2(0.17, 0.62), Vector2(0.03, 0.95)], 7, Color(0.85, 0.80, 0.62))
+			for i in 9: var ca := i * 2.39996; b.xf = Transform3D(Basis(Vector3(sin(ca), 0, cos(ca)), 0.3), top + Vector3(cos(ca) * 0.30, -0.34 - 0.13 * (i % 3), sin(ca) * 0.30)); b.lathe("flat", Vector3.ZERO, [Vector2(0.01, -0.16), Vector2(0.10, -0.10), Vector2(0.135, 0.0), Vector2(0.10, 0.10), Vector2(0.02, 0.15)], 7, Color(0.40, 0.50, 0.13) if i % 4 else Color(0.62, 0.46, 0.14))
+			b.xf = Transform3D()
 		"lamp":
 			b.lathe("metal", Vector3.ZERO, [Vector2(0.09, 0), Vector2(0.08, 0.8), Vector2(0.055, 0.85), Vector2(0.045, 6.4)], 7, Color(0.42, 0.44, 0.46)); b.box("metal", Vector3(0, 6.42, 0.75), Vector3(0.06, 0.06, 1.6), Color(0.42, 0.44, 0.46)); b.box("flat", Vector3(0, 6.42, 1.65), Vector3(0.24, 0.10, 0.62), Color(0.3, 0.31, 0.33)); b.box("bulb", Vector3(0, 6.355, 1.65), Vector3(0.18, 0.04, 0.5), Color.WHITE, "dlrfb")
 		"pole":
