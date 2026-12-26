@@ -942,3 +942,35 @@ Written down as told. The work on it starts when the player says so. A video fol
 
 **Question of the player**
 - [ ] three.js: compare one street in it with the same street in our game and look honestly at which is clearer and faster
+
+### The video and the menu picture of 27 December 2026
+
+The video shows the trailer of another Indian game, Mumbai Gullies. It is an example for mood and camera only. Its name, logo, pictures and streets are not copied.
+
+**A trailer of our own, and the opening of the story**
+- [ ] Starts low before a round city tower, the camera moves sideways, green moving letters run around the building, the sun is bright behind it
+- [ ] A blue street plate on a curled iron holder slides into the picture, in the local language and English
+- [ ] Night street with an old stone building in orange lamp light and haze: somebody runs across the road, a car follows close behind
+- [ ] Milk and tea kiosk at night: bright blue light in the dark, people stand before it, somebody walks by close to the camera, wet ground shines
+- [ ] Hand with a phone very close, everything behind it soft
+- [ ] The name of the game painted as a large coloured picture on a street wall, with our own hero; wet road and black-yellow kerb before it
+- [ ] At the end our logo in glowing letters on black
+
+**Street and traffic**
+- [ ] Dense traffic in lanes: painted milk van, red city bus, black-yellow autos and taxis, all close together
+- [ ] Traffic police stop vehicles in the shade of a bridge, seen from inside an auto
+- [ ] Green boards over the whole road; words painted on the rear window of a taxi
+- [ ] Chase: the police jeep with a blue light behind the red car; camera at the front wheel, from above through leaves, and low behind the car
+- [ ] Red and white posts and black-yellow kerbs in the middle of the road
+
+**People**
+- [ ] Young people walk while playing on the phone and do not look; sometimes one bumps into the player, stops and says sorry
+- [ ] Somebody runs after the player on foot in a mission, with the camera close behind
+
+**Rain**
+- [ ] Flood in the rain is too much: less water, only at low places, rising slowly and going away again; no flood in a normal rain
+
+**Menu**
+- [ ] Menu of wooden boards that hang on ropes, with leaves on top, drawn by ourselves (the picture belongs to somebody else and is not used)
+- [ ] The chosen board gets another colour, and its letters too; Exit turns red
+- [ ] The words of our menu stay as they are: play, resume, settings, controls
