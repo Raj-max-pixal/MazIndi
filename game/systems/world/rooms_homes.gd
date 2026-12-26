@@ -23,7 +23,7 @@ func _dado(a: Vector3, b: Vector3, cuts: Array, y: float) -> void:      # the lo
 		var e := minf(L, c - 0.5)
 		if e - s > 0.05:
 			var o := a + d * s + n + Vector3.UP * (y + 0.005); var w := d * (e - s)
-			_panel("gloss", o, w, Vector3.UP * 1.22, LOWER, 0.4, 0.72); _b.quad("gloss", o + n * 0.03 + Vector3.UP * 1.20, o + w + n * 0.03 + Vector3.UP * 1.20, o + w + n * 0.03 + Vector3.UP * 1.245, o + n * 0.03 + Vector3.UP * 1.245, LOWER.darkened(0.55))
+			_panel("gloss", o + w, -w, Vector3.UP * 1.22, LOWER, 0.4, 0.72); _b.quad("gloss", o + w + n * 0.03 + Vector3.UP * 1.20, o + n * 0.03 + Vector3.UP * 1.20, o + n * 0.03 + Vector3.UP * 1.245, o + w + n * 0.03 + Vector3.UP * 1.245, LOWER.darkened(0.55))
 		s = c + 0.5
 func _step(c: Vector3, s: Vector3) -> void:      # dark polished stone with a pale worn edge
 	_b.box("gloss", c, s, Color(0.17, 0.15, 0.15), "fblrtd")
@@ -71,7 +71,8 @@ func _stairs(S: Vector3) -> void:
 	_b.xf = Transform3D(Basis(Vector3.BACK, PI / 2), Vector3(SX - 0.09, 1.95, 0.55)); _b.lathe("gold", Vector3.ZERO, [Vector2(0.24, 0), Vector2(0.24, 0.02), Vector2(0.20, 0.035), Vector2(0.17, 0.02), Vector2(0.12, 0.03), Vector2(0.07, 0.05), Vector2(0, 0.06)], 28, Color(0.92, 0.70, 0.34)); _b.xf = Transform3D()
 	for i in 6: _b.box("paint", Vector3(1.35 + (i % 3) * 0.36, 1.30 + int(i / 3.0) * 0.28, z - 0.06), Vector3(0.32, 0.24, 0.10), [Color(0.60, 0.16, 0.12), Color(0.18, 0.34, 0.30)][i % 2], "bltrd"); _b.box("gloss", Vector3(1.35 + (i % 3) * 0.36, 1.36 + int(i / 3.0) * 0.28, z - 0.112), Vector3(0.20, 0.02, 0.004), Color(0.03, 0.03, 0.03), "b")
 	_text("Keep the stairs clean.\nWater comes 6 to 8.", Vector3(-1.6, 1.75, z - 0.03), PI, 0.8, 0.26, Color(0.45, 0.08, 0.06)); _plant(Vector3(-0.75, 0, BZ + 0.45), 1.1); _plant(Vector3(-0.8, FLOOR2, z - 0.45), 0.9)
-	_box("metal", Vector3(-1.75, 0.45, z - 0.35), Vector3(0.5, 0.05, 1.2) * Vector3(1.6, 1, 0.35), Color(0.2, 0.3, 0.45)); _cycle(Vector3(-2.3, 0, 3.6))
+	_box("metal", Vector3(-1.75, 0.45, z - 0.35), Vector3(0.5, 0.05, 1.2) * Vector3(1.6, 1, 0.35), Color(0.2, 0.3, 0.45)); for sx in [-0.34, 0.34]: for sz in [-0.15, 0.15]: _b.box("metal", Vector3(-1.75 + sx, 0.22, z - 0.35 + sz), Vector3(0.04, 0.44, 0.04), Color(0.14, 0.2, 0.3), "fblr")
+	_cycle(Vector3(-2.3, 0, 3.6))
 	# the flats: a niche behind each opening, so that an open door shows somebody's home
 	for i in DOORS.size():
 		var q: Array = DOORS[i]; var B := Basis(Vector3.UP, q[1]); var o: Vector3 = q[0]; _b.xf = Transform3D(B, o); var c: Color = [Color(0.70, 0.84, 0.80), Color(0.93, 0.84, 0.66), Color(0.86, 0.76, 0.84), Color(0.80, 0.86, 0.70)][i]

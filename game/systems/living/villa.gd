@@ -43,7 +43,7 @@ func _build(n: int) -> void:
 		3: _garden()
 		4: _walls(); _people(); _spots()
 func _ground() -> void:
-	_body.collision_layer = 17; _body.collision_mask = 0; add_child(_body); var b := MeshBuilder.new(); var g := Color(0.20, 0.34, 0.12); var H := HALF
+	_body.collision_layer = 17; _body.collision_mask = 0; add_child(_body); var b := MeshBuilder.new(); var g := Color(0.23, 0.29, 0.13); var H := HALF
 	b.box("plaster", Vector3(0, -1.6, 0), Vector3(H * 2 + 0.3, 3.18, H * 2 + 0.3), Color(0.60, 0.56, 0.50), "fblr"); _solid(Vector3(0, -1.5, 0), Vector3(H * 2 + 0.3, 3.0, H * 2 + 0.3))
 	for i in 6: for k in 6: var x := -H + i * H / 3.0; var z := -H + k * H / 3.0; b.box("grass", Vector3(x + H / 6.0, -0.02, z + H / 6.0), Vector3(H / 3.0, 0.04, H / 3.0), g.lightened(0.05 * ((i + k) % 2)), "t")      # mown in squares
 	# the drive: pale stone with a dark edge, from the gate to the door, and a place for three cars
@@ -81,7 +81,7 @@ func _house() -> void:
 		b.quad("rooftile", c + Vector3(ex, y0, ez), c + Vector3(ex, y0, -ez), c + Vector3(rx, y0 + 2.1, 0), c + Vector3(rx, y0 + 2.1, 0), rt.darkened(0.1)); b.quad("rooftile", c + Vector3(-ex, y0, -ez), c + Vector3(-ex, y0, ez), c + Vector3(-rx, y0 + 2.1, 0), c + Vector3(-rx, y0 + 2.1, 0), rt.darkened(0.1))
 	for sx in [-3.3, 0.3]: b.box("lampw", Vector3(sx, 2.5, Z + 0.12), Vector3(0.14, 0.34, 0.12), Color(1.0, 0.88, 0.62), "fblrtd")
 	_put(b)
-	var l := Label3D.new(); l.text = W.h; l.font = Style.font(false, 700); l.font_size = 64; l.outline_size = 0; l.pixel_size = 0.0046; l.modulate = Color(0.88, 0.68, 0.32); l.position = Vector3(2.75, 1.45, HALF + 0.22); l.visibility_range_end = 45; add_child(l)
+	var l := Label3D.new(); l.text = W.h; l.font = Style.font(false, 700); l.font_size = 64; l.outline_size = 0; l.pixel_size = minf(0.0046, 1.36 / maxf(1.0, l.font.get_string_size(l.text, HORIZONTAL_ALIGNMENT_CENTER, -1, 64).x)); l.modulate = Color(0.88, 0.68, 0.32); l.position = Vector3(2.75, 1.45, HALF + 0.22); l.visibility_range_end = 45; add_child(l)
 func _mesh_steps(b: MeshBuilder, c: Vector3, w: float) -> void:
 	for i in 3: b.box("marble", c + Vector3(0, 0.07 + 0.147 * i, 0.75 - i * 0.28), Vector3(w, 0.147, 0.30), Color(0.92, 0.90, 0.87).darkened(0.03 * i), "ftlr")
 	var q := _solid(c + Vector3(0, 0.16, 0.42), Vector3(w, 0.1, 1.25)); q.rotation.x = 0.42
@@ -115,19 +115,20 @@ func _walls() -> void:
 		var n := Node3D.new(); n.position = Vector3(sx * (gw - 0.33), 0.04, H); var g := MeshBuilder.new(); var iron := Color(0.05, 0.05, 0.055); var L := gw - 0.35
 		for y in [0.10, 1.05, 2.0]: g.box("metal", Vector3(-sx * L / 2, y, 0), Vector3(L, 0.05, 0.05), iron, "fblrtd")
 		for i in 9: var x: float = -sx * (0.03 + (L - 0.06) * i / 8.0); var h: float = 2.1 + 0.28 * (i / 8.0); g.box("metal", Vector3(x, h / 2, 0), Vector3(0.03, h, 0.03), iron, "fblr"); g.lathe("gold", Vector3(x, h, 0), [Vector2(0.02, 0), Vector2(0.035, 0.04), Vector2(0, 0.13)], 6, Color(0.88, 0.68, 0.32))
-		for i in 16: var a := TAU * i / 16; g.box("gold", Vector3(-sx * L * 0.5 + cos(a) * 0.32, 1.52 + sin(a) * 0.32, 0.03), Vector3(0.10, 0.05, 0.02), Color(0.88, 0.68, 0.32), "fblrtd")
+		for i in 20: var a := TAU * i / 20; g.xf = Transform3D(Basis(Vector3.BACK, a), Vector3(-sx * L * 0.5 + cos(a) * 0.32, 1.52 + sin(a) * 0.32, 0.03)); g.box("gold", Vector3.ZERO, Vector3(0.03, 0.104, 0.02), Color(0.88, 0.68, 0.32), "fblrtd")
+		g.xf = Transform3D()
 		_put(g, 150.0, n); add_child(n); gate.append(n)
 	bar = _solid(Vector3(0, 1.1, H), Vector3(gw * 2 - 0.6, 2.4, 0.2))
 
 # --- people -----------------------------------------------------------------------------------------------------------
 func _man(look: String, x: float, z: float, a: float, act: String, n: String, tint := {}, sit := 0.0) -> Interior.Person: var q := Cast.person(self, F.main, look, at(x, z), a, act, n, tint); q.position = Vector3(x, 0.02, z); q.rotation.y = a; q.sit = sit; s.folk.append(q); return q
 func _people() -> void:
-	guard = _man("man_formal", 2.45, HALF + 0.75, 0.0, "fold", W.guard, {"top": Color(0.24, 0.30, 0.42), "bottom": Color(0.10, 0.11, 0.15), "plain": true}); guard.position.y = -down * 0.3
+	guard = _man("man_formal", 4.0, HALF + 0.75, 0.0, "fold", W.guard, {"top": Color(0.24, 0.30, 0.42), "bottom": Color(0.10, 0.11, 0.15), "plain": true}); guard.position.y = -down * 0.3
 	gardener = _man("man_lungi", -4.0, 6.7, -1.2, "fill", "Gardener", {}); _man("man_work", 4.0, 4.1, PI / 2, "wipe", "Driver", {"top": Color(0.93, 0.93, 0.92), "bottom": Color(0.16, 0.17, 0.22), "plain": true})
 	boss = _man(W.look, -4.6, 0.2, 0.4, "", W.n, {"top": W.top, "bottom": W.bottom, "accent": Color(0.90, 0.72, 0.30)}); s.call_ = "Mind the roses, please!|The red car first.|Has the fish man been here?"; s.bub = Bubble.on(gardener, 2.0)
 func _spot(x: float, z: float, label: String, f: Callable) -> void: var q := Fair.Spot.new(); q.label = label; q.f = f; q.position = Vector3(x, 0, z); add_child(q)
 func _spots() -> void:
-	_spot(2.1, HALF + 1.2, "Talk to %s at the gate" % W.guard, ask); _spot(-4.4, 0.9, "Talk to %s" % W.n, talk); _spot(-1.5, -2.0, "Go into the house", go_in); _spot(-7.4, -0.2, "Sit on the swing", swing); _spot(1.0, 8.7, "Ask for the gate to be opened", func(): let(8.0))
+	_spot(3.7, HALF + 1.3, "Talk to %s at the gate" % W.guard, ask); _spot(-4.4, 0.9, "Talk to %s" % W.n, talk); _spot(-1.5, -2.0, "Go into the house", go_in); _spot(-7.4, -0.2, "Sit on the swing", swing); _spot(1.0, 8.7, "Ask for the gate to be opened", func(): let(8.0))
 func let(secs: float) -> void: _hold = maxf(_hold, secs); Sfx.at("lock", at(0, HALF), -8)
 func ask() -> void:
 	var L: Life = F.main.life; var B := book(); var k := kind; var did: bool = int(B.work.get(k, -1)) == GameState.day; var j: Array = WORK[(GameState.day + (1 if k == "manor" else 0)) % WORK.size()]; var o := []

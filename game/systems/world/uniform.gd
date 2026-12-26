@@ -26,7 +26,7 @@ static func cap(rig: CharacterRig) -> void:
 static func letter(m: Node3D, k: String) -> void:
 	var jeep := Livery.file(k) != k; var w := word(); var blue := Color(0.03, 0.07, 0.30); var L: Array      # [text, place, turn, width, height]
 	if k == "police_bike": L = [[w, Vector3(0.385, 0.76, -0.72), PI / 2, 0.34, 0.12], [w, Vector3(-0.385, 0.76, -0.72), -PI / 2, 0.34, 0.12]]
-	elif jeep: L = [[w, Vector3(0.735, 0.80, -1.12), PI / 2, 0.85, 0.20], [w, Vector3(-0.735, 0.80, -1.12), -PI / 2, 0.85, 0.20], [w, Vector3(0.0, 1.18, 0.655), 0.0, 0.7, 0.10], [w, Vector3(-0.30, 0.92, -1.925), PI, 0.50, 0.14]]
-	else: L = [[w, Vector3(0.915, 0.62, -0.05), PI / 2, 1.0, 0.17], [w, Vector3(-0.915, 0.62, -0.05), -PI / 2, 1.0, 0.17], [w, Vector3(0, 0.86, -2.03), PI, 0.7, 0.13]]
+	elif jeep: L = [[w, Vector3(0.0, 1.17, 0.67), 0.0, 1.0, 0.17], [w, Vector3(-0.47, 0.92, -1.93), PI, 0.40, 0.18], [w, Vector3(0.0, 1.93, 0.40), 0.0, 0.8, 0.26, 1]]
+	else: L = [[w, Vector3(0.918, 0.50, -0.15), PI / 2, 1.2, 0.27], [w, Vector3(-0.918, 0.50, -0.15), -PI / 2, 1.2, 0.27], [w, Vector3(0, 0.86, -2.03), PI, 0.7, 0.16]]
 	for q: Array in L:
-		var l := Label3D.new(); l.text = q[0]; l.font = Style.font(false, 800); l.font_size = 64; l.outline_size = 0; l.modulate = blue; l.double_sided = false; var s := l.font.get_string_size(l.text, HORIZONTAL_ALIGNMENT_CENTER, -1, 64); l.pixel_size = minf(float(q[3]) / maxf(s.x, 1), float(q[4]) / maxf(s.y * 0.62, 1)); l.position = q[1]; l.rotation.y = q[2]; l.visibility_range_end = 45; l.name = "word"; m.add_child(l)
+		var l := Label3D.new(); l.text = q[0]; l.font = Style.font(false, 800); l.font_size = 64; l.outline_size = 0 if q.size() < 6 else 26; l.modulate = blue if q.size() < 6 else Color.WHITE; l.outline_modulate = blue; l.double_sided = false; var s := l.font.get_string_size(l.text, HORIZONTAL_ALIGNMENT_CENTER, -1, 64); l.pixel_size = minf(float(q[3]) / maxf(s.x, 1), float(q[4]) / maxf(s.y * 0.62, 1)); l.position = q[1]; l.rotation.y = q[2]; l.visibility_range_end = 45; l.name = "word"; m.add_child(l)

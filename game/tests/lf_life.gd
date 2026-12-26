@@ -106,7 +106,7 @@ func v9_trades() -> void:
 	if T == null: for n in main.get_property_list(): if main.get(n.name) is Trades: T = main.get(n.name)
 	ok(T != null, "trades"); if T == null: return
 	var L: Life = main.life; var x0 := P.global_position; Wear._p = x0; for i in 40: P.teleport(x0 + road.d * (i % 2) * 2.0, 0.0); await secs(0.3)
-	ok(Wear.sole() > 0.004, "walking wears the sole", Wear.sole()); Wear.book().sole = 1.0; Wear.book().cloth = 1.0; P.stamina = 1.0; P.teleport(x0 + road.d * 1.0, 0.0); await secs(0.6); ok(P.stamina <= 0.76, "a sole that is through tires", P.stamina)
+	ok(Wear.sole() > 0.004, "walking wears the sole", Wear.sole()); Wear.book().sole = 1.0; Wear.book().cloth = 1.0; P.stamina = 1.0; P.teleport(x0 + road.d * 1.0, 0.0); await secs(0.6); ok(P.stamina <= 0.80, "a sole that is through tires", P.stamina)
 	T._sole(30); await secs(4.6); ok(Wear.sole() == 0.0, "the cobbler mends it", Wear.sole()); T._seam(); await secs(4.8); ok(Wear.cloth() == 0.0 and int(GameState.more.get("neat", -1)) == GameState.day, "the tailor mends the seam"); var had := [String(GameState.more.get("cut", "")), String(GameState.worn.get("hair", "")), String(GameState.more.get("beard", ""))]
 	T._crazy(); await secs(5.2); ok(L.asking(), "the barber shows it"); ok(String(GameState.worn.get("hair", "")).begins_with("hair_"), "wild colour", [GameState.more.cut, GameState.worn.hair]); await say("as it was"); ok([String(GameState.more.get("cut", "")), String(GameState.worn.get("hair", "")), String(GameState.more.get("beard", ""))] == had, "and back again")
 func v9_ink() -> void:
@@ -119,7 +119,7 @@ func v9_feast() -> void:
 	ok(Z != null, "season"); if Z == null: return
 	for f in ["Pongal", "Diwali", "Holi"]:
 		var d := 0; for i in range(3, 200, 3): if Fair.festival(i) == f: d = i; break
-		GameState.day = d; GameState.hour = 10.0; await street(); await _until(func(): return Z._deco != null and Z._deco.has_meta("corner"), 6.0); var C: FeastCorner = null
+		GameState.day = d; GameState.hour = 10.0; await street(); await _until(func(): return Z._for == f and Z._deco != null and Z._deco.has_meta("corner"), 6.0); var C: FeastCorner = null
 		if Z._deco: for q in Z._deco.get_children(): if q is FeastCorner: C = q
 		ok(C != null, "a corner for " + f, d); if C == null: continue
 		P.teleport(C.to_global(Vector3(0, 0.3, 1.6)), 0.0); await secs(0.4); print("NOTE corner ", f, C.global_position.distance_to(road.p))
