@@ -9,6 +9,12 @@ New: beach with a lifeguard tower, umbrellas, deck chairs to lie in, an ice box 
 New: railway platforms with name boards in three languages, platform numbers, benches and water taps.
 New: lightning with late thunder, rainbows, dust wind; wet roads make braking longer.
 New: the player grows older, at a pace you choose. Gates, dividers and arrows on the roads.
+New: real shop names. 32,812 names from the open map in 65 towns stand on the street boards near their true spots, offices on small flag boards. Own letters, no logos.
+New: cloth banners in the language of the state hang across some roads.
+New: an iron footbridge over the tracks at stations; five small shrines with lamps in the temple.
+New: trail bike Kaadu and sand buggy Manal, in the showrooms and for hire in the dunes.
+New: trick calls on the phone (never read out a code), a food stall that was not clean, a red edge of the picture when you are hit.
+Fixed: wheels sank into very steep ground.
 Fixed: flower and vegetable beds had no texture; desert sand was too white.
 
 ## 0.14.0

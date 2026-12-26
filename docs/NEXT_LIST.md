@@ -57,16 +57,16 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [~] Delhi: funny roadside barber, wild hair and beard colours **A salon with haircuts and beards is there; the roadside barber is not**
 - [~] Delhi: steal an auto, seen from the driver's seat **Any auto can be taken and driven from the driver's seat**
 - [x] Varanasi: cycle delivery with a huge tower of boxes that can fall **Mission "Fourteen Boxes".**
-- [ ] Crowded old streets: cows, stalls, wires, dust, puddles, golden haze. Normal city areas stay clean
+- [~] Crowded old streets: cows, stalls, wires, dust, puddles, golden haze. Normal city areas stay clean **Cows, stalls, wires, dust wind, puddles are there; the golden haze only in the evening.**
 - [x] Emoji reactions above people's heads **Done.**
 
 ## Video 2: Kovai (a friend, Unreal)
 - [x] "I love <city>" sign with a plaza, benches, lamps and play area **Done, with benches and lamps.**
-- [ ] Detailed houses and flats: brick, stains, posters, tangled wires
+- [~] Detailed houses and flats: brick, stains, posters, tangled wires **Stains, posters, wires, window cages, meter boxes, boards; brick walls without plaster are rare.**
 - [x] Shop boards in the language of each state **Shops, buses of nine states, and now street name plates in five scripts**
 - [~] Green flyovers, yellow-black barriers, zebra crossings, arrows, wet shining roads **Barriers, arrows and crossings are there. Flyovers still to look at.**
 - [~] Town buses with destination boards, better bus stands **Boards with number and place. Bus stands still to improve.**
-- [ ] Lakeside walk, hills, large statue, village street with small temples
+- [~] Lakeside walk, hills, large statue, village street with small temples **Lake and river banks in inland cities, statues at some places; the hill walk is missing.**
 - [ ] Cloudy skies; night with neon and lit bus windows
 - [ ] Better faces, hair, printed clothes and checked shirts
 
@@ -105,7 +105,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [x] White letters, red I, heart and LOVE on a wooden boat-like base over a plinth **"I ♥" and the name of the town, on the wooden boat base.**
 - [x] Paving stones with a red-yellow star pattern, plants in green pots, hedges, steel railings, sharp shadows **On the letters square, with pots, benches and railings.**
 - [ ] Road behind: red-cream town bus, green-white bus, yellow autos, silver hatchback, dark sedans, scooters, lorry, green direction boards
-- [ ] Row of small shops with coloured boards, palms, electric poles, many wires, pylon
+- [~] Row of small shops with coloured boards, palms, electric poles, many wires, pylon **Boards with real names, awnings, palms, poles and wires; no pylon.**
 - [~] Hero 1: short hair, grey T-shirt with a dark red print on the back, black jeans, black-white shoes, wrist band **Clothes in the shop under "Heroes"; no print on the back.**
 **Fish stall**
 - [x] Shed of rusty tin sheets, wooden poles, sloping roof, black smoke marks, god calendar on the wall **"Rosammal Fish Fry", our own.**
@@ -113,7 +113,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [~] Whole fish with cuts, orange-red masala, burnt edges, oil shine, smoke **Fish, oil and smoke; cuts and burnt edges only simple.**
 - [~] Woman cook: orange flowered sari, pink blouse, hair tied back, bindi, earrings, bangles; turns fish with a flat spoon; plate of leaves, steel vessels, buckets **Sari and blouse; jewellery simple.**
 - [~] Hand takes a fish from the hot pan; she is shocked, shouts, waves her arm and comes out; one police star; he runs down the road with the fish **Mission "Only One Fish": pay, take or work for it**
-- [ ] Old road: potholes, patches, oil marks, cracks, broken edge, dry leaves, paper; autos and bikes going past
+- [~] Old road: potholes, patches, oil marks, cracks, broken edge, dry leaves, paper; autos and bikes going past **Potholes, patches, cracks, leaves; no broken edge.**
 - [~] Hero 2: white vest with sweat, strong arms, blue jeans, watch, short beard **White cotton tee and jeans; no real vest without sleeves yet.**
 **Beach**
 - [ ] Orange-pink sunset, sun path on the water, birds, rocky hill with small houses, palms
@@ -121,7 +121,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [~] Sand with footprints; waves that come in, foam in lace patterns, wet sand, water going back **Footprints in sand are done.**
 - [ ] Fight with body and legs: rush in, push, knee, front kick; first man falls on sand, second falls back into the waves; both stay down holding themselves
 - [~] Opponents in vests and shorts with slippers; red ice box; red-white water scooter on a trolley **Ice box and water scooter on its trolley stand on the beach; the fight there is not made.**
-- [ ] Run into the water, swing a leg over, stand, sit, then ride off with spray and wake; others riding far out
+- [~] Run into the water, swing a leg over, stand, sit, then ride off with spray and wake; others riding far out **Water scooter in the sea with spray and wake; climbing on is short, few others ride far out.**
 - [~] Hero 3: thick black hair, beard, black shirt with grey palm trees, black cargo trousers, white shoes, watch **Palm tree shirt and cargos in the shop.**
 **Bus**
 - [~] Private bus, green with white, yellow and purple waves; big white Tamil name on the glass (invented name), stickers, red and green route boards, yellow number plate, garland, large mirrors **Waves, name, garland, stickers and boards. Large mirrors still to check.**
@@ -144,7 +144,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [ ] Small dark helicopter with one rotor crossing the sky; purple route on the map with distance
 **Railway station**
 - [ ] Blue-cream coach: open door, hand rails, steps, barred windows, Hindi letters and coach number
-- [ ] Hold the rail, look out, step down to the platform, walk away
+- [~] Hold the rail, look out, step down to the platform, walk away **Holding the rail at the open train door is in "The Last Local"; not on every train.**
 - [x] Yellow name board in the state language, English and Hindi on yellow posts **37 real station names in the state's language, Hindi and English.**
 - [~] Red tiles, worn cement, white edge line, blue roof sheds, footbridge, blue platform number, red benches, tall lights **Red tiles, benches, platform numbers, water taps, coach marks, tall lights, and an iron footbridge over the tracks that can be walked.**
 - [ ] Rocky hill behind; man with an office bag, women in sari and churidar, people walking and waiting
@@ -155,16 +155,16 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [x] Stage cloth roof in red, green and purple stripes with wavy edge, printed round orange cloth inside, red-yellow poles **On the festival stage.**
 - [x] Pink pleated side cloth with cream-gold top, banana leaves and mango leaves tied on, wooden box speakers **Done.**
 - [~] Pink goddess banner in Tamil with small lamps; large yellow-red festival poster with garlands and rows of invented faces **Banner and poster with invented faces; one garland only.**
-- [ ] Temple tower in blue, red, gold with rows of statues, steps, blue painted side walls
+- [~] Temple tower in blue, red, gold with rows of statues, steps, blue painted side walls **Painted towers with rows of figures stand at the big temples; blue side walls are missing.**
 - [x] Burning fire pot on an orange three-leg stand with flower garlands and yellow cloth **Done.**
 - [~] Women with joined hands: green, cream, red, yellow saris, blue churidar, long hair with flowers **Five women at the fire pot. Flowers in the hair not checked.**
 - [~] Friend 1: shaved head, beard, blue-white flower shirt, light jeans. Friend 2: beard, white T-shirt, folded green checked lungi, barefoot **Blue-white flower shirt in the shop.**
-- [ ] Dance in time together: arm swings, knee bends, low steps, arms wide; lungi cloth moves
+- [~] Dance in time together: arm swings, knee bends, low steps, arms wide; lungi cloth moves **Dance contest and festival dancers move together; the lungi cloth does not move by itself.**
 - [ ] Film camera: from inside the drain, very low, circling, close on faces, over the fire, through a window, through palm leaves, past a trunk
 **Village and auto**
-- [ ] Walk up to the yellow auto with grey hood and blue seats, prompt "Drive" on it, get in, drive with a large speed number (km/h)
-- [ ] Camera behind, at the side, in front and from a roof; auto hits a pole and stops
-- [ ] Black tar road with cracks and stains, sandy sides, open drains with cement bars, dirty water and rubbish
+- [~] Walk up to the yellow auto with grey hood and blue seats, prompt "Drive" on it, get in, drive with a large speed number (km/h) **Walk up, "Take the auto", drive off, large km/h number. Colours of the auto are our own.**
+- [~] Camera behind, at the side, in front and from a roof; auto hits a pole and stops **Behind, front, from above and driver's seat by one key; crashing into a pole stops and bends it. No roof camera.**
+- [~] Black tar road with cracks and stains, sandy sides, open drains with cement bars, dirty water and rubbish **Cracks, stains, potholes and roadside drains; rubbish only simple.**
 - [ ] White two-floor houses with stains, lilac, pink and green houses with red tiled roofs, tin sheds, grey plank houses, roof with moss and tyres
 - [ ] Coconut palms with nuts and moving leaves, banana trees, grass and bushes, poles with loose wires, blue sky with white clouds
 
@@ -195,7 +195,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [ ] Police bikes on both sides, market with blue covers and vegetables, leave the auto and run through the cloth and spice market
 - [~] Street food stall: eats, stomach pain, falls; wakes at the hospital in the rain **A stall can be bad: pain a minute later, a tablet or a doctor helps. Falling down and waking up in the hospital is not made.**
 - [ ] The friend comes in a small white car: "get in"; rain drive past round white pillared buildings, wet road, wipers
-- [ ] Dinner in a costly restaurant: stone walls, copper cups, open kitchen with fire oven, waiter in cream coat, talk with subtitles
+- [~] Dinner in a costly restaurant: stone walls, copper cups, open kitchen with fire oven, waiter in cream coat, talk with subtitles **Restaurant with a waiter, menu and talk; no open kitchen with a fire oven yet.**
 - [ ] Night: small supermarket, chips and drinks, trouble at the counter, run; police jeep with blue lights
 - [ ] Chase over the lit cable bridge, escape along the river, "Mission passed: Scammed"
 - [ ] Small rented room: fan, flower bed sheet, steel cupboard, lie down and sleep; morning kitchen with tea and flat bread
@@ -283,7 +283,7 @@ The post says Opus 5.6 made them. How strong the computers were is not told.
 ## State by state (look up each one first)
 - [x] Autos in the right colours for each state: Delhi green-yellow, Tamil Nadu yellow, Kerala black with yellow, and the others **Sources differ for Karnataka, Uttar Pradesh and Rajasthan; the most common one is taken.**
 - [~] Buses of each state and city in their own colours, with route boards in the local language, no copied logos **Own colours for nine states. Route boards in the local language still to do.**
-- [ ] Clothes, food, shop boards, house shapes, temples, police uniform and way of speaking for each state
+- [~] Clothes, food, shop boards, house shapes, temples, police uniform and way of speaking for each state **House shapes, food at the stalls, boards and banners differ for each state; police uniform and way of speaking do not yet.**
 - [~] Spoken lines and subtitles in the local language and English; faces and lips move while talking **Tamil is recorded; the other languages still use the Windows voice**
 - [x] First-person view for walking, bikes, autos and cars **Key V: near, far, through the eyes.**
 
