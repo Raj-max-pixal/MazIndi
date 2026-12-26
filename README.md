@@ -8,7 +8,7 @@
 <a href="CHANGELOG.md"><img src="assets%202/button-new.svg" height="52" alt="What is new"></a>
 <a href="docs/PLAY.txt"><img src="assets%202/button-keys.svg" height="52" alt="How to play"></a>
 
-Version 0.14.0 for Windows, 0.11.0 in the browser · made with Godot 4.7.2
+Version 0.15.0 for Windows, 0.11.0 in the browser · made with Godot 4.7.2
 
 **[Play now](https://rajasaranya.me/MazIndi/)** · [See it move](#see-it-move) · [What you can do](#what-you-can-do) · [Keys](#keys) · [Pictures](#pictures) · [Build it](#build-it-yourself) · [What is missing](#what-is-missing)
 

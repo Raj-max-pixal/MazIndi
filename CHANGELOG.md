@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.15.0
+Changed: **less lag**. People at far places now really rest. Script work per frame in the test street went from 15.4 to 4.9 ms (measured on the build computer, not on a weak laptop).
+New: story scenes from the player's list: a village dance contest, a box tower to climb, hanging from a train door, a boat ride past the river steps, a camel ride over the dunes, a fish shed job, a king's dream, choosing the hero (man or woman).
+New: church, mosque and gurdwara to visit; a villa; neighbours; festival corners; tattoos; your own face from a photo (stays on your computer).
+New: village festival stage with a striped roof, banner in the state's language, singers and dancers.
+New: beach with a lifeguard tower, umbrellas, deck chairs to lie in, an ice box with soda. Clothes under "Heroes" in the dress shop.
+New: railway platforms with name boards in three languages, platform numbers, benches and water taps.
+New: lightning with late thunder, rainbows, dust wind; wet roads make braking longer.
+New: the player grows older, at a pace you choose. Gates, dividers and arrows on the roads.
+Fixed: flower and vegetable beds had no texture; desert sand was too white.
+
 ## 0.14.0
 New: a housing colony with a gate and watchman, two blocks of flats with washing on the balconies, a small shrine, a play area. In the morning there are flower sellers, a milkman, a fruit cart, a sweeper, a wet car, children on the way to school and pigeons. Six newspapers wait to be thrown onto balconies.
 Changed: people who meet in the street stop for a word more often.
