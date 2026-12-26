@@ -235,10 +235,12 @@ func corners_near(k: Vector2i, w: Vector2, r: float) -> int:
 	return c
 ## The way on foot from a to b along the streets, as points on the road.
 var _star: AStar3D
-func route(a: Vector3, b: Vector3) -> PackedVector3Array:
+func ways() -> void:      # the net of all streets; made while the place is loading, it takes too long for a moment in the game
 	if not _star:
 		_star = AStar3D.new(); _star.reserve_space(nodes.size()); for n in nodes: _star.add_point(n, npos[n])
 		for e in elen.size(): if ecls(e) > 0 and ecls(e) <= 11 and enode(e, 0) != enode(e, 1): _star.connect_points(enode(e, 0), enode(e, 1))
+func route(a: Vector3, b: Vector3) -> PackedVector3Array:
+	ways()
 	var o := PackedVector3Array(); var s := nearest(a, 11, 4); var t := nearest(b, 11, 6); if s[0] < 0 or t[0] < 0: return o
 	if s[0] == t[0]: return PackedVector3Array([along(s[0], s[1])[0], along(t[0], t[1])[0]])
 	var best := PackedInt64Array(); var bl := INF; var s_end := 0; var t_end := 0

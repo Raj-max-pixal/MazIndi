@@ -41,7 +41,9 @@ func share() -> float: return 1.0 if Web.on() else float(kept.size()) / maxf(1.0
 ## One of everything in front of the camera for a few pictures, hidden behind the loading screen.
 func show_all(at: Transform3D) -> void:
 	if Web.on(): return
-	var k := DayNight.rich(); if _shown == 1 + int(k): return
+	for q in People.KINDS: for f in People.FACES: People.head(q, f, false)      # every face once: unpacking them one by one stopped the game for a moment whenever somebody new came
+	for q in People.KINDS: for h in (["scarf", "burqa"] if People.fem(q) else ["kufi", "cap"]): if Folk.WRAPS[h] == "" or People.hair(q, Folk.WRAPS[h]): Folk.wrap(q, h)
+	People._open.clear(); var k := DayNight.rich(); if _shown == 1 + int(k): return
 	_shown = 1 + int(k); var root := Node3D.new(); main.add_child(root); root.global_transform = at; var L: Array[Node3D] = []
 	for n in ["neem", "rain", "palm", "oak", "jack", "bougain", "scooter", "auto", "car", "chair", "crate", "tank", "pole", "lamp", "stall", "trash", "tyre", "cement", "fern", "shrub_a", "shrub_b", "rock", "boulder_a", "box_a", "box_b", "wood_crate", "far_neem", "far_palm"]:
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true; mm.mesh = Props.mesh(n); mm.instance_count = 1; mm.set_instance_transform(0, Transform3D()); mm.set_instance_color(0, Color.WHITE); var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; L.append(mi)

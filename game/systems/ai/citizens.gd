@@ -227,7 +227,9 @@ func send(n: Npc) -> bool:
 	var want := due(b); if want == b.step and b.trail.is_empty(): return false
 	var to: Vector3 = b.plan[want][3]; if to == Vector3.INF or n.global_position.distance_to(to) < 3: n.brain.trail = PackedVector3Array(); b.step = want; return false
 	var w := P.route(n.global_position, to); if w.size() < 2: b.trail = PackedVector3Array(); b.step = want; return false
-	b.visitor = false; b.trail = w; b.trail.append(to); b.run = 0.0; b.haste = maxf(1.4, _length(b.trail) / 28.0); n.follow(beside(w, n.side), to); return true
+	b.visitor = false; b.trail = w; b.trail.append(to); b.run = 0.0; b.haste = maxf(1.4, _length(b.trail) / 28.0); n.follow(beside(w.slice(0, 9), n.side), to)
+	if w.size() > 9: n.rest = w.slice(8); n.door_ = to; if n.legs.size() > 0: n.legs.remove_at(n.legs.size() - 1)      # the door comes at the end of the last part
+	return true
 func beside(w: PackedVector3Array, side: float) -> PackedVector3Array:
 	var o := PackedVector3Array()
 	for i in range(1, w.size()):

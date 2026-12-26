@@ -19,7 +19,7 @@ var _bad := {}                  # toast title -> [seconds]
 var _near := INF
 var _away := 0.0
 var _goal := Vector3.INF
-func _ready() -> void: process_mode = Node.PROCESS_MODE_PAUSABLE; GameState.toast.connect(heard)
+func _ready() -> void: process_mode = Node.PROCESS_MODE_PAUSABLE; GameState.toast.connect(heard); (func(): ui.help.load_book()).call_deferred()      # read while the game starts, not at the first message in the street
 func _process(dt: float) -> void:
 	var m := ui.help.main; if m == null or m.state != m.PLAY or ui.on or m.photo.on or m.dive.t >= 0: return
 	clock += dt; if not GameState.more.has("helper") and clock > 25 and _calm(m): GameState.more["helper"] = 1; ui.offer("o_first", "", 14.0); _quiet = clock + 120; return

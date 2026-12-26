@@ -284,7 +284,7 @@ func _process(dt: float) -> void:
 		LOADING:
 			var f := world.loading() if world.focus else 0.0; menu.set_loading(f * 0.6 + warm.share() * 0.4)
 			if f >= 1 and _t > 0.4 and warm.left() == 0 and _after_load.is_valid():
-				var g := _after_load; _after_load = Callable(); await warm.show_all(get_viewport().get_camera_3d().global_transform if get_viewport().get_camera_3d() else Transform3D()); menu.show_loading(false); g.call()
+				var g := _after_load; _after_load = Callable(); World.P.ways(); Lite.later = false; await warm.show_all(get_viewport().get_camera_3d().global_transform if get_viewport().get_camera_3d() else Transform3D()); menu.show_loading(false); Lite.later = not Web.on(); g.call()
 		MENU: menu_cam.global_transform = Transform3D(Basis.from_euler(Vector3(0.05, _look + 0.22 * sin(_t * 0.05), 0)), _eye + Vector3(0, 0.3 * sin(_t * 0.07), 0))
 		PLAY:
 			if Web.on(): _web_mouse(); if state != PLAY: return

@@ -125,7 +125,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [~] Hero 3: thick black hair, beard, black shirt with grey palm trees, black cargo trousers, white shoes, watch **Palm tree shirt and cargos in the shop.**
 **Bus**
 - [~] Private bus, green with white, yellow and purple waves; big white Tamil name on the glass (invented name), stickers, red and green route boards, yellow number plate, garland, large mirrors **Waves, name, garland, stickers and boards. Large mirrors still to check.**
-- [ ] Running beside the coming bus, mission line "Reach the bus"
+- [x] Running beside the coming bus, mission line "Reach the bus" **Story mission Reach the Bus: run beside it, jump on at the back door, ride, get off.**
 - [ ] Crowd: men in white shirts and dhotis, yellow shirt, women in saris, students with bags; fruit cart with a red umbrella, blue umbrella, tea stalls
 - [ ] Banner with many invented faces on a stall roof, tall mast light, large tree, metal barriers
 - [~] Hero 4: grey flowered shirt with rolled sleeves, green backpack that bounces, blue jeans, watch **Shirt and jeans in the shop; backpack exists, it does not bounce.**
@@ -141,7 +141,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [ ] Wet road mirroring the yellow sky, white lane lines, white SUV, black sedan, bikes, divider
 - [ ] Red showroom with a large roof sign (invented name), tower with antennas, shops with lit boards
 - [ ] Tall shop posters with a woman model's photo: invented faces, no real actress
-- [~] Small dark helicopter with one rotor crossing the sky; purple route on the map with distance **A small dark helicopter crosses the sky every few minutes; the purple route on the map is not made.**
+- [x] Small dark helicopter with one rotor crossing the sky; purple route on the map with distance **A small dark helicopter crosses the sky every few minutes; a purple line on the maps leads to the story mark, with the metres.**
 **Railway station**
 - [ ] Blue-cream coach: open door, hand rails, steps, barred windows, Hindi letters and coach number
 - [~] Hold the rail, look out, step down to the platform, walk away **Holding the rail at the open train door is in "The Last Local"; not on every train.**

@@ -71,6 +71,7 @@ func _draw() -> void:
 	_flush()
 	if zoom > 0.8: _streets(P)
 	if under: return
+	var sp: PackedVector3Array = main.nav.story; if sp.size() > 1: var pts := PackedVector2Array(); for q in sp: pts.append(to(q.x, q.z)); draw_polyline(pts, Color("3c1470"), 9, true); draw_polyline(pts, Compass.STORY, 6, true)
 	var gp: PackedVector3Array = main.way; if gp.size() > 1: var pts := PackedVector2Array(); for q in gp: pts.append(to(q.x, q.z)); draw_polyline(pts, Signs.EDGE, 9, true); draw_polyline(pts, Color("4c9bff"), 6, true)
 	var taken: Array[Rect2] = []; var f := Style.font(false, 700)
 	for q in P.head.get("pois", []):

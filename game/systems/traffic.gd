@@ -177,7 +177,7 @@ func escaped(t: Npc) -> void: t.stolen = false; if t == thief: thief = null
 func _physics_process(dt: float) -> void:
 	clock += dt; Talk.clock += dt
 	_t -= dt; if _t > 0 or not player or not World.P or residents.is_empty(): return
-	_t = 0.15; var p := player.global_position; _event -= 0.15
+	_t = 0.15; var t0 := Time.get_ticks_usec(); var p := player.global_position; _event -= 0.15
 	for i in range(cars.size() - 1, -1, -1):      # a wreck is towed when nobody looks, so that a crash never empties the street
 		var w := cars[i]; if not w.wrecked or w.stuck < 20.0: continue
 		if w.stuck > 75.0 and w.global_position.distance_to(p) > 9.0 or not _in_view(w.global_position): stats["towed"] = stats.get("towed", 0) + 1; w.queue_free(); cars.remove_at(i)
@@ -186,11 +186,11 @@ func _physics_process(dt: float) -> void:
 	for i in range(people.size() - 1, -1, -1):
 		var o := people[i]; var away := o.global_position.distance_to(p); if o.has_meta("wanted") and away < 140: continue
 		if o.has_meta("keep"): continue      # waits at the kerb for you, also far ahead
-		if away > 85 or people.size() > Settings.v.npcs + 3 * law.stars() and (away > 30 or Settings.v.npcs == 0): o._leave(); o.brain.npc = null; citizens.gone(o); o.queue_free(); people.remove_at(i)
+		if away > 108 or people.size() > Settings.v.npcs + 3 * law.stars() and (away > 30 or Settings.v.npcs == 0): o._leave(); o.brain.npc = null; citizens.gone(o); o.queue_free(); people.remove_at(i)
 	for k in taken.keys(): if not is_instance_valid(taken[k]): taken.erase(k)
 	if closed: law.clear()
-	elif cars.size() - mini(dead, 6) < roundi(Settings.v.traffic * Growth.crowd()) + (6 if _signals.hand.size() > 0 and Settings.v.traffic > 0 else 0): for i in (4 if cars.size() < Settings.v.traffic * 0.7 else 1): _add_car(p)
-	fresh -= 0.15; for i in (12 if fresh > 0 else 1): if people.size() < roundi(Settings.v.npcs * Growth.crowd()): _add_visitor(p) if law.stars() == 0 and _rng.randf() < 0.5 and people.filter(func(o): return o.brain.visitor).size() < Settings.v.npcs * 0.55 else _add_npc(p)
+	elif cars.size() - mini(dead, 6) < roundi(Settings.v.traffic * Growth.crowd()) + (6 if _signals.hand.size() > 0 and Settings.v.traffic > 0 else 0): for i in (4 if cars.size() < Settings.v.traffic * 0.7 else 1): if i == 0 or Time.get_ticks_usec() - t0 < 5000: _add_car(p)
+	fresh -= 0.15; for i in (12 if fresh > 0 else 1): if (i == 0 or Time.get_ticks_usec() - t0 < 12000) and people.size() < roundi(Settings.v.npcs * Growth.crowd()): _add_visitor(p) if not _bare() and law.stars() == 0 and _rng.randf() < 0.5 and people.filter(func(o): return o.brain.visitor).size() < Settings.v.npcs * 0.55 else _add_npc(p)
 	if _event <= 0: _event = 90.0 + 80.0 * _rng.randf(); if law.stars() == 0 and not closed and not player.air and not player.vehicle and GameState.playtime > 60: start_theft()
 	for c in cars:
 		if c.speed < 3.5 or player.vehicle: continue
@@ -221,6 +221,23 @@ func _add_visitor(p: Vector3) -> void:
 func _edge(p: Vector3, r: float) -> int:
 	var q := p + Vector3(_rng.randf_range(-r, r), 0, _rng.randf_range(-r, r)); var g: PackedInt32Array = World.P.grid.get(Vector2i(floori(q.x / 50), floori(q.z / 50)), PackedInt32Array()); return g[_rng.randi() % g.size()] if g.size() > 0 else -1
 const MIX := ["auto", "auto", "auto", "car", "hatch", "hatch", "suv", "taxi", "scooter", "moped", "moped", "bike", "bike", "bus", "bus", "lorry", "pickup", "tractor", "digger", "cycle", "cycle", "escooter", "cruiser", "streetbike", "racer", "sedan", "van", "tipper", "coach", "raja", "raja", "kutti", "kutti", "rani", "jeep", "vandi", "vandi"]
+## Fewer than four in ten walk on your own street.
+func _bare() -> bool: return people.filter(func(o): return o.has_meta("own")).size() < Settings.v.npcs * 0.4
+## A place on the street you are in, ahead or behind, so that this street is never the empty one.
+var _own_s := 0.0
+func _along(p: Vector3) -> int:
+	var P := World.P; var b := P.nearest(p, 10, 3); if b[0] < 0: return -1
+	var e: int = b[0]; var s: float = b[1]; var d := 1 if _rng.randf() < 0.5 else -1
+	if player.pace() > 1.0 and _rng.randf() < 0.5: var f: Vector3 = P.along(e, s)[1]; d = 1 if f.dot(Vector3(sin(player.heading), 0, cos(player.heading))) > 0 else -1      # rather ahead while you walk
+	var left := _rng.randf_range(12.0, 95.0)
+	for i in 8:
+		var room := P.elen[e] - s if d > 0 else s
+		if left <= room: _own_s = s + d * left; return e
+		left -= room; var n: int = P.enode(e, 1 if d > 0 else 0); var t: Vector3 = P.along(e, P.elen[e] if d > 0 else 0.0)[1] * d; var best := -1; var bd := 0.45      # straight on
+		for q in P.nodes[n]: if q / 2 != e and P.ecls(q / 2) <= 10 and P.ecls(q / 2) > 0: var u: Vector3 = P.along(q / 2, 0.0 if q % 2 == 0 else P.elen[q / 2])[1] * (1.0 if q % 2 == 0 else -1.0); if u.dot(t) > bd: bd = u.dot(t); best = q
+		if best < 0: return -1
+		e = best / 2; d = 1 if best % 2 == 0 else -1; s = 0.0 if d > 0 else P.elen[e]
+	return -1
 func _add_car(p: Vector3) -> void:
 	var P := World.P; var k: String = MIX[_rng.randi() % MIX.size()]; var e := _edge(p, 170); if e < 0 or P.elen[e] < 12: return
 	if _signals.hand.size() > 0: var near := P.nearest(P.npos[_signals.hand.k] + Vector3(_rng.randf_range(-1, 1), 0, _rng.randf_range(-1, 1)) * 110.0, 6, 3); if near[0] >= 0 and P.elen[near[0]] > 12: e = near[0]      # whoever comes near a crossing that is directed by hand wants to cross it
@@ -237,15 +254,16 @@ func _add_npc(p: Vector3) -> void:
 	if true: for q in World.spots: if sellers < Settings.v.npcs * 0.35 and q[0] == "vendor" and not taken.has(q[1]) and q[1].distance_to(p) < 60 and _rng.randf() < 0.5: post = q; break
 	var _shore := Vector3.INF; if World.P.sea and GameState.hour > 4 and GameState.hour < 19 and _rng.randf() < 0.5 and people.filter(func(o): return o.brain.job == "fisher").size() < 3: for q in World.spots: if q[0] == "wade" and q[1].distance_to(p) < 70 and q[1].distance_to(p) > 9 and _rng.randf() < 0.4: _shore = q[1]; break
 	var want := "street vendor" if post.size() > 0 and not DayNight.dark() else ("fisher" if _shore != Vector3.INF else ("police" if law.stars() == 0 and cops == 0 and _rng.randf() < 0.02 else ""))
-	if post.is_empty() and want == "" and _passer(p): return
+	var here := _bare(); if post.is_empty() and want == "" and not here and _passer(p): return
 	for i in 40: var c: Brain = residents[_rng.randi() % residents.size()]; if not c.away() and (c.due() == "out" and c.trail.is_empty() and Citizens.now(c)[1] != "field" or i > 30 and not Citizens.now(c)[1] in ["work", "field"]) and (c.job == want if want != "" else not c.job in ["fisher", "street vendor", "police"]): b = c; break
 	if not b: return
 	if want == "fisher": b.visitor = false; var f := Npc.make(b); f.mgr = self; f.player = player; add_child(f); people.append(f); f.e = -1; f.goal = _shore; f.global_position = _shore; f._think(); f.acted.connect(func(a): stats[a] = stats.get(a, 0) + 1); return
-	b.visitor = false; var e := _edge(p, 32 if fresh > 0 else 60); if e < 0 or P.ecls(e) > 10 or P.ecls(e) == 0: return
-	var sp := _rng.randf() * P.elen[e]; var at := Npc.lane(P, e, sp, 1, 1.0); var far := at.distance_to(p)
-	if want != "street vendor" and (far < (5 if fresh > 0 else (8 if people.size() < 6 else 28)) or far > 75): return
-	if absf(at.y - p.y) > 40 or want != "street vendor" and _in_view(at): return
+	b.visitor = false; var own := want != "street vendor" and (here or _rng.randf() < 0.5); var e := _along(p) if own else _edge(p, 32 if fresh > 0 else 60); if e < 0 or P.ecls(e) > 10 or P.ecls(e) == 0: return
+	var sp := _own_s if own else _rng.randf() * P.elen[e]; var at := Npc.lane(P, e, sp, 1, 1.0); var far := at.distance_to(p)
+	if want != "street vendor" and (far < (5 if fresh > 0 else (8 if people.size() < 6 else 28)) or far > (100 if own else 75)): return
+	if absf(at.y - p.y) > 40 or want != "street vendor" and (not own or far < 58) and _in_view(at): return      # far down your own street they are small and may simply be there
 	var n := Npc.make(b); n.mgr = self; n.player = player; add_child(n); people.append(n); if b.health < 60: b.health = 80
+	if own: n.set_meta("own", true)
 	if want == "street vendor": n.post = post
 	b.trail = PackedVector3Array(); b.step = Citizens.due(b); n.place(e, sp, 1 if _rng.randf() < 0.5 else -1)
 	if post.size() > 0 and want == "street vendor": n._do("sell", {"vendor": post}); n.global_position = post[1]

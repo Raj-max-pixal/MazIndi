@@ -27,7 +27,7 @@ static func bodies() -> Array:         # six people, each frozen once
 	return _bodies
 ## The light figure in the pose it has right now, without bones.
 static func _freeze(r: CharacterRig, m: Material) -> ArrayMesh:
-	var src: ArrayMesh = r.lite.mesh; var a := src.surface_get_arrays(0); var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]; var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]; var b: PackedInt32Array = a[Mesh.ARRAY_BONES]; var w: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]; var k := b.size() / v.size(); var B: Array[Transform3D] = []; var sk: Skin = r.lite.skin
+	Lite.now(r.lite); var src: ArrayMesh = r.lite.mesh; var a := src.surface_get_arrays(0); var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]; var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]; var b: PackedInt32Array = a[Mesh.ARRAY_BONES]; var w: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]; var k := b.size() / v.size(); var B: Array[Transform3D] = []; var sk: Skin = r.lite.skin
 	for i in sk.get_bind_count():
 		var j := sk.get_bind_bone(i); if j < 0: j = r.skel.find_bone(sk.get_bind_name(i))
 		B.append(r.skel.get_bone_global_pose(j) * sk.get_bind_pose(i))

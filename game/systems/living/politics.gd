@@ -57,7 +57,7 @@ func _process(dt: float) -> void:
 	if crowd.size() > 0 and out: _live(dt)
 	_slow -= dt; if _slow > 0 or not out or main.fly.on: return
 	_slow = 2.0; var h := phase(); var p: Vector3 = main.player.global_position; var t: float = GameState.hour; if h >= 5 and not town().has("list"): _keep()
-	if h >= 5 and h <= 11 and (_deco == null or p.distance_to(_deco_at) > 110): banners(p)
+	if h >= 5 and h <= 11 and (_deco == null or p.distance_to(_deco_at) > 110): banners(p, true)
 	if h == 11 and t >= 8 and t < 18: if _booth == null: booth()
 	elif _booth: _booth.queue_free(); _booth = null
 	if crowd.size() > 0 or main.fair.parade.size() > 0 or main.player.pace() > 9: return
@@ -78,10 +78,13 @@ static func symbol(b: MeshBuilder, k: String, c: Vector3, s: float, ink := Color
 func _word(n: Node3D, t: String, p: Vector3, yaw: float, w: float, h: float, c := Color(0.98, 0.96, 0.90)) -> void:
 	var l := Label3D.new(); l.text = t; l.font = Style.font(false, 800); l.font_size = 72; l.pixel_size = minf(h / 90.0, w / maxf(1, l.font.get_string_size(t, 0, -1, 72).x)); l.modulate = c; l.outline_size = 0; l.double_sided = false; l.position = p; l.rotation.y = yaw; l.visibility_range_end = 70; n.add_child(l)
 ## Cloth banners on two bamboo poles beside the road, and small flags on a string over it.
-func banners(p: Vector3) -> void:
+## slow: one board per frame, so that nobody feels it.
+func banners(p: Vector3, slow := false) -> void:
 	if _deco: _deco.queue_free()
-	_deco = Node3D.new(); add_child(_deco); _deco_at = p; var P := World.P; var C := who(); var b := MeshBuilder.new(); var done: Array = []; var r := RandomNumberGenerator.new(); r.seed = int(p.x) * 7 + int(p.z)
-	for i in 90:
+	_deco = Node3D.new(); add_child(_deco); _deco_at = p; var P := World.P; var C := who(); var b := MeshBuilder.new(); var done: Array = []; var n0 := 0; var r := RandomNumberGenerator.new(); r.seed = int(p.x) * 7 + int(p.z)
+	var mine := _deco; for i in 90:
+		if slow and (i % 5 == 4 or done.size() > n0):
+			n0 = done.size(); await get_tree().process_frame; if not is_instance_valid(mine) or mine != _deco or World.P != P: return
 		if done.size() >= 9: break
 		var a := r.randf() * TAU; var e := P.nearest(p + Vector3(cos(a), 0, sin(a)) * r.randf_range(8, 100), 6, 2); if e[0] < 0 or P.ebridge(e[0]) or P.ewidth(e[0]) > 14 or P.elen[e[0]] < 16: continue
 		var c := P.along(e[0], clampf(e[1], 7, P.elen[e[0]] - 7)); var n: Vector3 = c[1].cross(Vector3.UP).normalized(); var at: Vector3 = c[0] + n * (P.ewidth(e[0]) / 2 + 1.1); at.y = World.ground(at); if done.any(func(q): return q.distance_to(at) < 17) or P.on_road(at, 0.3) or main.fair._lake(at, 1.0): continue

@@ -103,6 +103,7 @@ class Act extends Node3D:
 		_spot = Fair.Spot.new(); _spot.label = label; _spot.position = p; _spot.f = f; add_child(_spot)
 	func ring(k: int, r: float, looks: Array) -> void:
 		for i in k:
+			if i > 0: await get_tree().process_frame; if over or not is_inside_tree(): return      # they come one by one: seven new people at once stop the game for a moment
 			var g := TAU * (i + 0.5) / k + _r.randf_range(-0.2, 0.2); var w := Vector3(cos(g), 0, sin(g)) * r; if World.P.on_road(global_position + w, 0.0) or Nav.at(World.P, global_position + w) >= 0: continue
 			var q := man(looks[_r.randi() % looks.size()], w * 1.8, atan2(-w.x, -w.z)); q.go = w; q.pace = 1.2; crowd.append(q)
 	func cast() -> void:

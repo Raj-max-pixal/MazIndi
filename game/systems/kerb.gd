@@ -41,10 +41,12 @@ func _physics_process(dt: float) -> void:
 		if v.driver or v.stolen or v.has_meta("own") or v.global_position.distance_to(q[2]) > 3.0: gone[q[1]] = true; parked.remove_at(i); continue      # yours now: it stays where you leave it
 		if v.global_position.distance_to(p) > FAR + 40.0: main.vehicles.erase(v); v.queue_free(); parked.remove_at(i)
 	if parked.size() >= roundi(MANY * clampf(Settings.v.traffic / 7.0, 0.5, 1.3)): return
-	var c := Vector2i(floori(p.x / 50), floori(p.z / 50)); var best := INF; var pick_ := []; var seen := {}
+	var t0 := Time.get_ticks_usec(); var c := Vector2i(floori(p.x / 50), floori(p.z / 50)); var best := INF; var pick_ := []; var seen := {}
 	for x in range(-2, 3): for z in range(-2, 3): for e: int in P.grid.get(c + Vector2i(x, z), []):
 		if seen.has(e): continue
-		seen[e] = true; if not _of.has(e): _of[e] = places(P, e).map(func(q): var t := spot(P, e, q); return [t, q[2], q[3], room(P, t, e, Vehicle.SPECS[q[2]].size)])
+		seen[e] = true; if not _of.has(e):
+			if Time.get_ticks_usec() - t0 > 3000 and _fresh <= 0: _wait = 0.05; continue      # the other streets next time
+			_of[e] = places(P, e).map(func(q): var t := spot(P, e, q); return [t, q[2], q[3], room(P, t, e, Vehicle.SPECS[q[2]].size)])
 		var L: Array = _of[e]; for i in L.size():
 			var q: Array = L[i]; var d: float = q[0].origin.distance_to(p); if not q[3] or d > FAR or d > best or gone.has([e, i]) or parked.any(func(m): return m[1] == [e, i]): continue
 			if d < NEAR and _fresh <= 0 or d < 7.0 or main.traffic._in_view(q[0].origin) and d < 70 and _fresh <= 0: continue

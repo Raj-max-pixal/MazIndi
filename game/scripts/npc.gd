@@ -148,7 +148,12 @@ func _do(a: String, near := {}, pal: Npc = null) -> void:
 		rig.act = d[0]; if a == "hail_auto": mgr.hail(self)
 		if a == "sit_ground": goal = global_position
 var legs := PackedVector3Array()      # the rest of the way, point by point
-func follow(w: PackedVector3Array, door: Vector3) -> void: _leave(); e = -1; legs = w; legs.append(door); action = "walk"; state = "commute"; goal = legs[0]; legs.remove_at(0); _t = 900; _held = 0.0; rig.act = ""; rig.hold("bag" if _rng.randf() < 0.4 else "")
+var rest := PackedVector3Array()      # the far part of a long way, still as street points: worked out bit by bit while walking
+var door_ := Vector3.INF
+func _more() -> void:
+	if rest.is_empty() or legs.size() > 3: return
+	legs.append_array(mgr.citizens.beside(rest.slice(0, 9), side)); rest = rest.slice(8) if rest.size() > 9 else PackedVector3Array(); if rest.is_empty(): legs.append(door_)
+func follow(w: PackedVector3Array, door: Vector3) -> void: _leave(); rest = PackedVector3Array(); e = -1; legs = w; legs.append(door); action = "walk"; state = "commute"; goal = legs[0]; legs.remove_at(0); _t = 900; _held = 0.0; rig.act = ""; rig.hold("bag" if _rng.randf() < 0.4 else "")
 func till(at: Vector3) -> void: _leave(); e = -1; action = "farm"; state = "act"; goal = at; _t = _rng.randf_range(14, 30); rig.act = "sweep"; rig.hold("broom"); _heading += _rng.randf_range(-1.2, 1.2)      # a farmer at work
 func say(k: String) -> void: var h := Local.shout(k, _rng); bark(h if h != "" and _rng.randf() < 0.75 else BARK[k][_rng.randi() % BARK[k].size()])
 func bark(t: String, keep := 2.8) -> void:
@@ -357,7 +362,7 @@ func _physics_process(dt: float) -> void:
 			v = 0.0 if _wait else speed * 1.15; face = atan2(to.x, to.z) + _avoid(pp)
 			if brain.needs.social > 0.30 and _rng.randf() < dt * 0.22 * brain.social: var pal := _pal(); if pal: _do("chat", {}, pal); return      # stops for a word on the way
 			if to.length() < 0.7:
-				if legs.is_empty(): mgr.at_work(self); return
+				_more(); if legs.is_empty(): mgr.at_work(self); return
 				goal = legs[0]; legs.remove_at(0)
 			if _t <= 0: _resume()
 		"stand", "talk":
@@ -448,6 +453,7 @@ func _walk(v: float, dt: float) -> void:
 ## No way through to where they wanted to go: something else, from the street.
 func _give_up() -> void:
 	mgr.stats["gave_up"] = mgr.stats.get("gave_up", 0) + 1
+	if state == "commute": _more()
 	if state == "commute" and legs.size() > 0: goal = legs[0]; legs.remove_at(0); return
 	job["on"] = false; if state in ["task", "go", "act", "commute", "board"]: _resume()
 	else: _away = -_away; _ahead()

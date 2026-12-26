@@ -2,6 +2,13 @@
 
 ## 0.15.0
 Changed: **less lag**. People at far places now really rest. Script work per frame in the test street went from 15.4 to 4.9 ms (measured on the build computer, not on a weak laptop).
+Changed: **far fewer hangs while walking and driving**. Heavy work (far figures, long walks home, new streets, boards, crowds) is now done in small pieces or beside the game. Frames over 25 ms in 4 test walks and drives went from 28 to 41 each down to 0 to 2 in the last run (3 to 30 in the run before); the longest single hang from 161 to 39 ms (62 in the run before). Build computer, no picture drawn; not measured on a weak laptop.
+Changed: more of the people walk in the street you are in, not only in the streets behind the houses.
+New: a purple line on the maps leads along the streets to the next story mark, with the metres to go. Your own pin keeps its blue line.
+New: story mission "Reach the Bus": run beside the moving bus, jump on at the back door, ride, get off.
+New: 55 more Tamil voice lines: king story, bus conductor, talk in the street.
+New: in the bazaar cloth hangs over the lane, with cloth rolls, sacks, hand carts and a bullock cart; a small dark helicopter crosses the sky; a gas cylinder stands at the tea stall.
+Fixed: a partner who goes out with you no longer stays behind after a jump to another spot.
 New: story scenes from the player's list: a village dance contest, a box tower to climb, hanging from a train door, a boat ride past the river steps, a camel ride over the dunes, a fish shed job, a king's dream, choosing the hero (man or woman).
 New: church, mosque and gurdwara to visit; a villa; neighbours; festival corners; tattoos; your own face from a photo (stays on your computer).
 New: village festival stage with a striped roof, banner in the state's language, singers and dancers.

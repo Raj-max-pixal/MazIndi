@@ -33,11 +33,31 @@ func _route(a: Vector3, b: Vector3) -> PackedVector3Array:
 func stop(unpin := true) -> void:
 	to = Vector3.INF; name_ = ""; left = 0.0; turn = ""; main.way = PackedVector3Array(); _mine = PackedVector3Array(); _card.hide()
 	if unpin and World.P and GameState.pin != Vector2.INF and Place.at_latlon(GameState.pin) == World.P.id: GameState.pin = Vector2.INF; GameState.pin_name = ""
-func leave_place() -> void: to = Vector3.INF; _mine = PackedVector3Array(); _card.hide(); for s in _signs: s.hide()
+## The purple way: from you to the mark of the story. It stands beside the blue way of your own pin and never touches it.
+const STORY := Color("a55bff")
+var story := PackedVector3Array()
+var story_left := 0.0
+var _story_a := Vector3.INF
+var _story_b := Vector3.INF
+var _story_t := 0.0
+func _story() -> void:
+	var M: Node = main.missions; var s: Dictionary = M.step(); var p := here()
+	if M.marker == Vector3.INF or not s.get("type", "") in ["talk", "ride", "goto", "drive", "fight", "collect", "photo", "gate", "choose", "scene"] or main.race.active() or main.fly.on or main.player.air or _flat(p, M.marker) < 25.0: _no_story(); return
+	if story.size() < 2 and _flat(p, _story_a) < 25.0 and _flat(M.marker, _story_b) < 12.0: return      # no street leads there from here
+	if _flat(p, _story_a) > 45.0 or _flat(M.marker, _story_b) > 12.0: _story_a = p; _story_b = M.marker; story = World.P.route(p, M.marker)
+	if story.size() < 2: story = PackedVector3Array(); story_left = 0.0; return
+	var bd := INF; var bi := 0; var bp := story[0]      # what lies behind you goes away
+	for i in mini(story.size() - 1, 40):
+		var q := Geometry3D.get_closest_point_to_segment(p, story[i], story[i + 1]); var d := _flat(q, p) + i * 0.02; if d < bd: bd = d; bi = i; bp = q
+	var w := PackedVector3Array([bp]); w.append_array(story.slice(bi + 1)); if w.size() > 1: story = w
+	story_left = _flat(p, story[0]); for i in range(1, story.size()): story_left += _flat(story[i], story[i - 1])
+func _no_story() -> void: story = PackedVector3Array(); story_left = 0.0; _story_a = Vector3.INF; _story_b = Vector3.INF
+func leave_place() -> void: _no_story(); to = Vector3.INF; _mine = PackedVector3Array(); _card.hide(); for s in _signs: s.hide()
 func _flat(a: Vector3, b: Vector3) -> float: return Vector2(a.x - b.x, a.z - b.z).length()
 func _process(dt: float) -> void:
 	if main.state != main.PLAY or World.P == null: _card.hide(); return
 	_st -= dt; if _st <= 0: _st = 0.6; _show_signs()
+	_story_t -= dt; if _story_t <= 0: _story_t = 0.4; _story(); return
 	_t -= dt; if _t > 0: return
 	_t = 0.25; _step()
 func _step() -> void:

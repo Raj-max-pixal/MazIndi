@@ -31,8 +31,10 @@ func _process(_dt: float) -> void:
 	if _key != World.P.id: _key = World.P.id; clear()
 	var p: Vector3 = main.player.global_position
 	if _last == Vector3.INF or _last.distance_to(p) > 35.0: _last = p; _look(p)
-	if not _todo.is_empty(): var n: int = _todo.pop_back(); up[n] = _corner(n)
+	if _busy == 0 and not _todo.is_empty(): var n: int = _todo.pop_back(); up[n] = _corner(n)
+var _busy := 0                      # direction boards still being worked out: one way per frame, a long way takes some milliseconds
 func clear() -> void:
+	_busy = 0
 	for n in up: if is_instance_valid(up[n]): up[n].queue_free()
 	up.clear(); _todo.clear(); _last = Vector3.INF; _goals.clear()
 	for t in PLACES: for f in main.life.facilities(): if f.t == t: _goals.append([PLACES[t], Life.front(f, 2.0)])
@@ -80,10 +82,13 @@ func _plates(o: Node3D, n: int, names: Dictionary) -> void:
 			_write(q, t, W - 0.12, H * (0.42 if sub != "" else 0.62), Vector3(W / 2 + 0.04, H * 0.20 if sub != "" else 0.0, s * 0.018), 0.0 if s > 0 else PI, Color(1, 1, 0.97), 45); if sub != "": _write(q, sub, W - 0.12, H * 0.40, Vector3(W / 2 + 0.04, -H * 0.22, s * 0.018), 0.0 if s > 0 else PI, Color(1, 1, 0.97), 45)
 		y -= H + 0.05
 func _direction(o: Node3D, s: Array, n: int) -> void:
+	_busy += 1; await _board(o, s, n); _busy = maxi(0, _busy - 1)
+func _board(o: Node3D, s: Array, n: int) -> void:
 	var P := World.P; var d: Vector3 = s[1]; var c: Vector3 = P.npos[n]; var L := []
-	for g in _goals:
+	for g in _goals.duplicate():
 		if L.size() >= 3: break
 		var air: float = g[1].distance_to(c); if air < 90 or air > 2600: continue
+		await get_tree().process_frame; if not is_instance_valid(o) or World.P != P: return
 		var w: PackedVector3Array = P.route(c, g[1]); if w.size() < 3: continue
 		var far := 0.0; var f := Vector3.ZERO
 		for i in range(1, w.size()): far += w[i].distance_to(w[i - 1]); if f == Vector3.ZERO and far > 14.0: f = (w[i] - c); f.y = 0; f = f.normalized()

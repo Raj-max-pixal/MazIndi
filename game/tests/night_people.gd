@@ -134,3 +134,21 @@ func v9_child() -> void:      # nothing in the game can hurt or grab a child
 	for i in 3: n.on_shot(P, 60.0, road.d); n.on_punched(P, 1.9, true)
 	await secs(0.3); ok(not n.dead and n.brain.health == h and n.state != "down" and n.state != "hurt", "shots and blows do nothing to a child", [n.brain.health, n.state]); main.fight.grab(n); ok(main.fight.got.is_empty(), "cannot be grabbed")
 	var g: Node = Kids.Walker.new(); ok(not g is CollisionObject3D and not g.has_method("on_shot") and not g.has_method("on_punched"), "the children of the street have no body to hit"); g.free()
+## Until the light figure is ready the full one is seen far away too; then it steps back. Whoever set another distance keeps it.
+func v9_wait() -> void:
+	Lite.later = true; var a := CharacterRig.make("man_tee", Tales.col("man_tee", 91)); add_child(a); var b := CharacterRig.make("man_tee", Tales.col("man_tee", 92)); b.until(0.0); add_child(b); var v := Vehicle.model("hatch", Color(0.31, 0.57, 0.22)); add_child(v)
+	ok(a.mesh.visibility_range_end == Lite.WAIT and a.lite.mesh.get_surface_count() == 0, "full figure while it waits", a.mesh.visibility_range_end)
+	for i in 300: await get_tree().process_frame; if Lite._open.is_empty(): break
+	ok(Lite._open.is_empty() and a.lite.mesh.get_surface_count() == 1 and a.mesh.visibility_range_end == Lite.near(true), "then the light one", [Lite._open.size(), a.mesh.visibility_range_end]); ok(b.mesh.visibility_range_end == 0.0, "an own distance is kept", b.mesh.visibility_range_end)
+	var l: MeshInstance3D = v.get_node("lite"); ok(l.mesh.get_surface_count() == 1 and l.visibility_range_begin == Lite.near(), "cars too"); for q in [a, b, v]: q.queue_free()
+## The purple way leads along streets to the mark of the story, shortens while you go, and your own pin does not touch it.
+func v9_storyway() -> void:
+	var M: Node = main.missions; var N: Compass = main.nav; GameState.mission = 0; GameState.step = 0; M.begin(); main.way = PackedVector3Array(); N.stop()
+	var far := World.P.route(P.global_position, World.clamp_pos(P.global_position + Vector3(260, 0, 180))); if far.size() < 2: far = World.P.route(P.global_position, World.clamp_pos(P.global_position + Vector3(-260, 0, -180)))
+	ok(far.size() > 2, "a street way exists", far.size()); if far.size() < 3: return
+	P.global_position = far[0] + Vector3.UP * 0.4; M.marker = far[-1]; var kind: String = M.step().get("type", ""); await secs(1.0)
+	ok(N.story.size() > 1 and N.story_left > 60, "the story way is there", [kind, N.story.size(), N.story_left]); ok(main.way.size() == 0, "it is not the own way"); if N.story.size() < 2: return
+	var before := N.story_left; ok(before >= Vector2(far[-1].x - P.global_position.x, far[-1].z - P.global_position.z).length() - 12.0, "street metres, not as the crow flies", before)
+	P.global_position = far[far.size() / 2] + Vector3.UP * 0.4; await secs(1.0); ok(N.story_left < before - 15.0, "it shortens", [before, N.story_left])
+	N.go(far[0], "Pin"); await secs(0.8); ok(main.way.size() > 1 and N.story.size() > 1 and main.way[-1] != N.story[-1], "pin and story side by side"); N.stop(); await secs(0.6); ok(N.story.size() > 1, "the pin goes, the story stays")
+	P.global_position = far[-1] + Vector3.UP * 0.4; await secs(0.8); ok(N.story.size() == 0 and N.story_left == 0.0, "gone when you are there", N.story.size()); M.begin()
