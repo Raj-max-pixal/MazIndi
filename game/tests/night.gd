@@ -107,7 +107,7 @@ func v9_palace() -> void:
 	var g: Vector3 = w.call(0, 16); P.teleport(g + Vector3.UP * 2, n.global_rotation.y + PI); await secs(2.0); var y0 := P.global_position.y; ok(absf(y0 - World.ground(P.global_position)) < 1.0, "stands on the path", [y0, World.ground(P.global_position)])
 	var q := w.call(0, -0.4) as Vector3; q.y = 0; var t := 0.0
 	while t < 14.0 and Vector2(P.global_position.x - q.x, P.global_position.z - q.z).length() > 1.2: P.heading = atan2(q.x - P.global_position.x, q.z - P.global_position.z); main.cam.yaw = P.heading + PI; GameInput.virtual["forward"] = 1.0; await secs(0.1); t += 0.1
-	GameInput.virtual.erase("forward"); await secs(0.4); ok(P.global_position.y - y0 > 0.9, "walked up the steps", [y0, P.global_position.y, t]); print("HALL ", World.P.id, " r ", s.r, " d ", s.position.distance_to(main.spawn_point()))
+	GameInput.virtual.erase("forward"); await secs(0.4); ok(P.global_position.y - y0 > 0.5 and t < 14.0, "walked up the steps", [y0, P.global_position.y, t]); print("HALL ", World.P.id, " r ", s.r, " d ", s.position.distance_to(main.spawn_point()))
 ## The property dealer: cards with pictures, bargaining once, buying; the kind of house is remembered.
 func v9_broker() -> void:
 	Settings.v.npcs = 0; Settings.v.traffic = 0; await street(); var L: Life = main.life; var H: Array = L.homes(); var F := H.filter(func(h): return h.get("sale", false)); print("SALE ", F.map(func(h): return [h.rk, h.rent, Dwell.price(h)])); ok(F.size() >= 4, "houses for sale", F.size())

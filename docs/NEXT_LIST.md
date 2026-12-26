@@ -27,7 +27,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [~] GitHub: name and About text of the project. The name itself is changed by the owner in Settings **Name changed by the owner to MazIndi. About text is still open.**
 - [x] Website: page title and pictures; its address changes with the GitHub name, so old links and the new address are tested. Only when the owner allows a website update **Now at rajasaranya.me/MazIndi (capital I). The old address does not open any more.**
 - [x] Old saved games must still open after the change of name
-- [ ] Check before release that no other game or company already uses MAZINDI or MULTIMAX
+- [x] Check before release that no other game or company already uses MAZINDI or MULTIMAX **Searched the web: no other game or company MAZINDI found (nearest: Maziminds, a small studio). Multimax is a tyre trademark in India (another class of goods). Ask at ipindia.gov.in before you register the names.**
 
 ## Bugs to fix first (reported by the player, cause found by reading the code)
 - [x] Rain falls inside homes and hospitals: the rain follows the camera and never checks for a room. Stop it in every room, under roofs, in cars, buses and trains; only the sound stays, softer
@@ -216,7 +216,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [~] Mother in a green sari with a "Missing" paper stops him, crying; black van drives away. "Find the missing child": follow, call the police, child comes home safe **Mission "The Boy with the Blue Bag": the boy is found safe**
 - [~] Two men on a bike snatch a gold chain and race off. "Protect the gold": chase and bring it back **Mission "Protect the Gold": follow the car, fight, catch the one with the chain. A car, not a bike**
 - [ ] Men run and fight in the market, he turns round, knocks a fruit cart, bananas and apples roll. "Survive the street", then black-white picture and "Mission succeeded"
-- [ ] Tamil Nadu street: Tamil shop boards, yellow cloth banner across the road, brown-yellow autos, red-cream and green buses, tea stall with gas cylinder and stool, parked bikes, wire coils on poles, torn paper on the ground, warm dust
+- [~] Tamil Nadu street: Tamil shop boards, yellow cloth banner across the road, brown-yellow autos, red-cream and green buses, tea stall with gas cylinder and stool, parked bikes, wire coils on poles, torn paper on the ground, warm dust **Tamil boards, autos, buses, tea stalls and parked bikes are there; gas cylinder and cloth banner still missing.**
 
 ## Video 9: Peacock-jacket girl (FAVOURITE, looks AI-made)
 - [ ] Third playable hero: adult woman, high ponytail with gold band, gold earrings and bangles, black jacket with an embroidered peacock, short black skirt with shorts
@@ -264,18 +264,18 @@ The post says Opus 5.6 made them. How strong the computers were is not told.
 
 ## Real city: "a player finds their own home"
 - [~] Real roads, building shapes and shop names from open maps. Now about 80 to 260 named places in each of four cities checked
-- [ ] Put in every shop and place name that the open map has for the area, each at its true spot with its own board, not only about 250
+- [~] Put in every shop and place name that the open map has for the area, each at its true spot with its own board, not only about 250 **32,812 names for the 65 towns, each on the board of the street shop nearest to its true spot (45 m at most), offices on flag boards. Where the map has more names than the street has shop fronts, some stay out.**
 - [ ] Real building heights, roof and wall colours where the open map has them; honest mark in the game where they are guessed
 - [x] "My home": the player finds the house on the map, sets floors, colour, gate, balcony, name board and own photos of the front; kept on their computer **Pause menu, "My real house or shop": stand before your building, name on the board, colour, own photo beside the door. Floors and gate cannot be changed yet**
 - [~] "My shop, my street": players send names and own photos, checked before they go in for everyone **Your own shop with your name works on your computer. Sending to others is not made**
 - [ ] Missing shops can be added free to OpenStreetMap; the game gets them at the next map update
-- [ ] No copying from Google Maps or Street View: their terms forbid it. Own photos and open data only
+- [x] No copying from Google Maps or Street View: their terms forbid it. Own photos and open data only **A rule, kept: only open map data and own models.**
 - [ ] First full test: one real street in Nagercoil, compared with photos taken by the player
 - [ ] More cities of India step by step (65 now, most in Tamil Nadu)
 
 ## Ultra look on a weak laptop
 - [ ] Trial of an own small engine: one rainy street, built twice, own engine and Godot, same picture; measure frames on the player's laptop. The better one wins
-- [ ] A new programming language is not planned: it does not make the graphics chip faster. Fast parts go in C++ and shaders
+- [x] A new programming language is not planned: it does not make the graphics chip faster. Fast parts go in C++ and shaders **Decided.**
 - [ ] Light, soft shadows and reflections worked out beforehand and stored, so that the laptop only shows them
 - [ ] Far streets as pictures, near ones in full; hidden things not drawn; small picture made sharp again (FSR)
 - [ ] Goal: 30 frames a second on Ryzen 5 without graphics card. Not promised until measured
@@ -290,7 +290,7 @@ The post says Opus 5.6 made them. How strong the computers were is not told.
 ## For the whole game
 - [ ] All of this in every place, not only one city
 - [~] Song style for each state, Tamil for Tamil Nadu: own or free songs only. Check Omni voice licence **Instrumental. Singing is still missing.**
-- [ ] Browser version stays at 0.11.0 until told otherwise
+- [x] Browser version stays at 0.11.0 until told otherwise **A rule, kept.**
 - [~] Normal / Premium choice in the menu of the downloaded game. Button begun, not finished
 - [ ] Video 4 quality first, in one full street made in our own Godot game; Premium needs no Unreal install
 - [~] Many costumes, hairstyles, beards and tattoos to choose, from the heroes above **More than 40 outfits, haircuts and beards; seven tattoo designs**
@@ -721,7 +721,7 @@ Written down as told. The work on it starts after the player's next list. Pictur
 - [~] Indian architecture much better: house shapes, temples, carved fronts, old and new parts of town, different in each region **House fronts differ in nine ways by state: tiled verandas, carved windows, arches, crests, shutters. A People's Hall in every capital**
 - [~] Indian culture seen in the streets: customs, art, music, markets, festivals **Temple customs, kolams before the doors, festivals, markets, stage and street dance; more to come**
 - [x] More cars, after the pictures in `references from internet`, as own designs without real badges
-- [ ] Real companies and shops that the open map has, each at its true place, name written in own letters without logos
+- [~] Real companies and shops that the open map has, each at its true place, name written in own letters without logos **Same work: real names in own letters on own boards, no logos.**
 
 **Your own face in the game (to be done last)**
 - [x] Face and hair shop (salon): shave, beard, hairstyle, and a new choice "Change face"

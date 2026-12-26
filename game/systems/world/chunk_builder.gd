@@ -24,6 +24,9 @@ var base := MeshBuilder.new()
 var detail := MeshBuilder.new()
 var near := {}                       # goods that are only drawn close by: 25 m square -> MeshBuilder
 var _fronts := {}                    # building -> the shops in it that you can enter
+var named := 0                       # boards with a real name
+var _said := ""                      # the name on the board just made
+var _names: Array = []               # names of the open map for this chunk that no board has yet
 var _trades: Array = []              # [position, trade] of the shops so far, so that neighbours differ
 var solids: Array = []               # [Transform3D, size]
 var hull := PackedVector3Array()     # wall collision
@@ -49,7 +52,7 @@ func H(x: float, z: float) -> float: return P.height(x + O.x, z + O.z)
 
 func build(p: Place, c: Vector2i) -> ChunkBuilder:
 	P = p; C = c; O = Vector3((c.x + 0.5) * P.CH - P.R, 0, (c.y + 0.5) * P.CH - P.R); r.seed = hash("%s/%d/%d" % [P.id, c.x, c.y])
-	_kept = Civic.near_chunk(P, O); _ground(); _buildings(true); _streets(); _plants(); return self
+	_kept = Civic.near_chunk(P, O); _names = P.names.get(c, []).duplicate(); _ground(); _buildings(true); _streets(); _plants(); return self
 ## Low-detail version for the skyline: n x n chunks starting at c0.
 func build_far(p: Place, c0: Vector2i, n: int) -> ChunkBuilder:
 	P = p; O = Vector3((c0.x + n * 0.5) * P.CH - P.R, 0, (c0.y + n * 0.5) * P.CH - P.R); var step := 5
@@ -188,8 +191,9 @@ func _front(a: Vector3, b: Vector3, L: float, ref: float, top: float, flags: int
 			var mine: Dictionary = {}; for f in own: if f.front.k == i: mine = f
 			if not shop and mine.is_empty(): continue
 			base.xf = keep.translated_local(Vector3(-L / 2 + w * (i + 0.5), 0, 0)); detail.xf = base.xf; var t := _shop(w, sd + i * 5, col, minf(1.5, depth * 0.5), mine)
-			var main_: bool = i == 0 or not mine.is_empty() or r.randf() < 0.4; var p := base.xf * Vector3(0, 0, 1.0); spots.append(["shop" if main_ else "trade", O + Vector3(p.x, H(p.x, p.z) + 0.15, p.z), atan2(-n.x, -n.z), t])
+			var main_: bool = i == 0 or not mine.is_empty() or r.randf() < 0.4; var p := base.xf * Vector3(0, 0, 1.0); spots.append(["shop" if main_ else "trade", O + Vector3(p.x, H(p.x, p.z) + 0.15, p.z), atan2(-n.x, -n.z), t, _said])
 		base.xf = keep; detail.xf = keep
+		if fl >= 2 and top - ref > FH * 1.7: for i in k: if i % 2 == 0 or w > 3.6: var o_ := Names.take(_names, O + keep * Vector3(-L / 2 + w * (i + 0.5), 0, 0), true); if o_.size() > 0: Names.flag(base, -L / 2 + w * i + 0.28, FH + 1.30, o_); named += 1
 	if sd % 3 == 0: var g := _near_at(base.xf.origin); g.xf = base.xf; var sx := (L / 2 - 0.25) * (1 if sd % 2 else -1); var hy := minf(FH, top - ref) - 0.12 + (0.0 if not shop else 0.35); g.box("concrete", Vector3(sx, hy + 0.05, 0.16), Vector3(0.10, 0.07, 0.42), trim, "flrd"); WaterFx.jet(g, Vector3(sx, hy + 0.04, 0.36), Vector3(0, 0, 0.75), sqrt(2 * hy / 9.8), 0.035, 0.11, true); WaterFx.pool(g, Vector3(sx, 0.10, 0.36 + 0.75 * sqrt(2 * hy / 9.8)), 0.42, 0.9, false, true)      # rain runs off the roof through a spout
 	if flags & 3 == 0: base.xf = Transform3D(); detail.xf = base.xf; return
 	var bays := maxi(1, int(L / 3.1)); var bw := L / bays; var balc := sd % 4
@@ -265,13 +269,15 @@ func _near_at(p: Vector3) -> MeshBuilder:
 ## One shop: its trade follows from the map, and is never the one of the shop next door. f: the shop you can enter here, if any.
 func _shop(W: float, sd: int, col: Color, D: float, f: Dictionary) -> String:
 	var here := base.xf.origin; var t: String = Shops.trade_of(f) if not f.is_empty() else ""; var village: bool = P.head.kind in ["village", "hill", "ruins"]
+	var nm: Array = Names.take(_names, here + O, false) if t == "" else []; if nm.size() > 0: t = nm[3]
 	if t == "":
 		var k := absi(hash(Vector2i(roundi(here.x + O.x), roundi(here.z + O.z)))) + sd
 		for i in 40:
 			t = Shops.STREET[(k + i) % Shops.STREET.size()]
 			if (village and t in ["computers", "electronics", "coffee", "fastfood", "jewel", "sports", "bags"]) or _trades.any(func(q): return q[1] == t and q[0].distance_squared_to(here) < 900.0): continue
 			break
-	_trades.append([here, t]); var b := _near_at(here); b.xf = base.xf; Shops.build(base, b, W, D, FH, t, col, absi(sd) + absi(roundi(here.x * 3.0)), Hubs.SIGN.get(f.t, Color(0.2, 0.2, 0.25)) if not f.is_empty() else Shops.NONE); return t
+	_said = nm[0] if nm.size() > 0 else ""; _trades.append([here, t]); var b := _near_at(here); b.xf = base.xf; Shops.build(base, b, W, D, FH, t, col, absi(sd) + absi(roundi(here.x * 3.0)), Hubs.SIGN.get(f.t, Color(0.2, 0.2, 0.25)) if not f.is_empty() else (Shops.NONE if nm.is_empty() else Names.paint_of(nm[0]))); if nm.size() > 0: Names.board(base, W, FH, nm); named += 1
+	return t
 
 # --- streets ------------------------------------------------------------------
 func _free(x: float, z: float) -> bool:

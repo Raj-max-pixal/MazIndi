@@ -484,6 +484,7 @@ class Bake:
         head = {"facilities": fac, "rails": rails, "runways": runways, "signals": signals, "pois": pois, "v": 1, "id": self.k, "name": c["name"], "area": c["area"], "state": c["state"], "kind": c["kind"], "lat": self.la, "lon": self.lo, "R": R, "chunk": CH, "nc": nc, "grid": G, "n": self.N, "far": self.F, "far_n": 161, "sea": bool(sea.area > 100), "names": names, "stops": stops, "landmarks": LM, "spawn": [sp[0], float(self.at(T, sp[0], sp[1])), sp[1]], "look": c["look"], "sec": {}}
         lk = {}
         for e in E: lk[e["c"]] = lk.get(e["c"], 0) + e["g"].length
+        if c.get("names"): import names; head["boards"] = names.pick({**r, "n": r["en"], "x": r["g"].x, "z": r["g"].y} for r in place)
         head["facts"] = {"streets": len(E), "km": round(sum(lk.values()) / 1000, 1), "buildings": len(B), "surveyed_heights": sum(1 for _, b in bg if b.get("num_floors") or b.get("height")), "narrow_km": round(sum(v for k, v in lk.items() if k >= 6) / 1000, 1), "facilities_mapped": sum(1 for q in fac if not q.get("guess")), "facilities_inferred": sum(1 for q in fac if q.get("guess")), "rail_km": round(sum(q["m"] for q in rails) / 1000, 2), "bus_stops": len(stops), "trees": len(pl), "release": self.c.get("release", "2026-12-16.0")}
         blob = b""
         for k, v in sec.items():

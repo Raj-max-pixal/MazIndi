@@ -70,6 +70,7 @@ static func get_mat(n: String) -> Material:
 		"trainwin": r = shader("shader_type spatial; global uniform float night; void fragment(){ ALBEDO=vec3(0.035,0.045,0.05); ROUGHNESS=0.10; SPECULAR=0.8; EMISSION=vec3(1.0,0.86,0.62)*night*0.55; }")
 		"carglass": r = shader("shader_type spatial; void fragment(){ ALBEDO=vec3(0.02,0.026,0.03); ROUGHNESS=0.06; SPECULAR=0.8; }")
 		"signpaint": r = shader("shader_type spatial; global uniform float night; varying vec3 c; void vertex(){ c=COLOR.rgb; } void fragment(){ vec3 k=c*c*0.7+c*0.3; ALBEDO=k; ROUGHNESS=0.5; EMISSION=k*night*0.45; }")
+		"letters": r = shader("shader_type spatial; global uniform float night; uniform sampler2D tex : filter_linear_mipmap_anisotropic; varying vec4 c; void vertex(){ c=COLOR; } void fragment(){ vec3 p=c.rgb*c.rgb*0.7+c.rgb*0.3; vec3 k=mix(p,mix(vec3(0.03,0.025,0.03),vec3(0.93,0.88,0.74),step(0.5,c.a)),texture(tex,UV).r); ALBEDO=k; ROUGHNESS=0.5; EMISSION=k*night*0.45; }", {"tex": load("res://assets/letters.png")})
 		"beacon": r = shader("shader_type spatial; render_mode unshaded; global uniform float night; varying vec3 c; void vertex(){ c=COLOR.rgb; float d=length((MODELVIEW_MATRIX*vec4(0.0,0.0,0.0,1.0)).xyz); VERTEX*=1.0+night*clamp(d/160.0,0.0,6.0); } void fragment(){ ALBEDO=c*mix(0.55,2.2,night); }")
 		"lampw": r = shader(GLOW, {"power": 3.0, "day": 0.25})
 		"lampr": r = shader(GLOW, {"col": Color(1, 0.06, 0.04), "power": 1.6, "day": 0.05})

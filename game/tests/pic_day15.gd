@@ -81,3 +81,11 @@ func p_offroad() -> void:
 	GameState.coins = 5000; for k in ["buggy", "trail"]:
 		D.hire(k, 1); await get_tree().create_timer(2.0).timeout; for q in main.get_children(): if q is CanvasLayer: q.hide()
 		var v: Vehicle = main.player.vehicle; var X := v.global_transform; _look(X * Vector3(3.4, 1.5, 3.6), X * Vector3(0, 0.7, 0), 50); await shot("off_" + k); _look(X * Vector3(-2.6, 1.3, -3.0), X * Vector3(0, 0.7, 0), 50); await shot("off_%s_back" % k)
+## A street with real names on its boards: the chunk with the most of them.
+func p_names() -> void:
+	await _start(OS.get_environment("PLACE") if OS.get_environment("PLACE") else "nagercoil", 10.5); var pt := Vector3.ZERO; var m := 0
+	for k in World.P.names: if World.P.names[k].size() > m: m = World.P.names[k].size(); pt = Vector3((k.x + 0.5) * World.P.CH - World.P.R, 0, (k.y + 0.5) * World.P.CH - World.P.R)
+	main.player.teleport(Vector3(pt.x, World.P.height(pt.x, pt.z) + 2.0, pt.z), 0.0); await get_tree().create_timer(5.0).timeout; for q in main.get_children(): if q is CanvasLayer: q.hide()
+	var L: Array = World.spots.filter(func(q): return q[0] in ["shop", "trade"] and q.size() > 4 and q[4] != ""); L.sort_custom(func(a, b): return a[1].distance_to(pt) < b[1].distance_to(pt)); print("BOARDS ", L.size())
+	for i in mini(3, L.size()):
+		var q: Array = L[i * 4 % L.size()]; var f := Vector3(-sin(q[2]), 0, -cos(q[2])); _look(q[1] + f * 7.5 + f.cross(Vector3.UP) * 6.0 + Vector3.UP * 2.0, q[1] + Vector3.UP * 2.8, 60); await get_tree().create_timer(0.3).timeout; await shot("names%d" % i)

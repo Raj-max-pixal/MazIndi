@@ -100,7 +100,7 @@ def main():
         download(key, a.lat, a.lon, a.r * 1.1 + 100, raw, ix, lambda f, t: say(.08 + .32 * f, t))
         if not any(r["subtype"] == "road" for r in json.loads((raw / f"{key}_segment.json").read_text())): raise RuntimeError("There are no mapped roads here. Pick a spot nearer to a village or a road.")
         say(.42, "Laying out streets and houses"); import bake, contact, shore
-        c = auto({"name": a.name, "at": [a.lat, a.lon], "r": a.r, "airport": a.airport, "roomy": True, "release": ix["release"], **({"area": a.area} if a.area else {})}, raw, key); b = bake.Bake(key, raw, c); b.say = lambda f, t: say(.42 + .5 * f, t); line = b.run(raw)
+        c = auto({"name": a.name, "at": [a.lat, a.lon], "r": a.r, "airport": a.airport, "roomy": True, "names": True, "release": ix["release"], **({"area": a.area} if a.area else {})}, raw, key); b = bake.Bake(key, raw, c); b.say = lambda f, t: say(.42 + .5 * f, t); line = b.run(raw)
         say(.94, "Measuring the water"); shore.bake(str(raw / f"{key}.place")); contact.bake(str(raw / f"{key}.place")); Image.open(raw / f"{key}_map.png").convert("RGB").resize((512, 512)).save(raw / f"{key}_map.jpg", quality=84)
         for e in (".sea", ".occ", "_map.jpg", ".place"):
             if (raw / f"{key}{e}").exists(): shutil.copy(raw / f"{key}{e}", out / f"{key}{e}")
