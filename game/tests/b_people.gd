@@ -47,3 +47,24 @@ func v9_mirror() -> void:
 	for a in [Vector2(1280, 720), Vector2(1366, 768), Vector2(1920, 1080), Vector2(1024, 768)]:      # the picture is 720 high (or 1280 wide) in the game's own measure, whatever the screen
 		var k: float = minf(a.x / 1280.0, a.y / 720.0); var v: Vector2 = a / k; ok((560.0 + v.x) / 2.0 + 100 < v.x, "%d x %d" % [a.x, a.y], (560.0 + v.x) / 2.0)
 var passed_quiet := 0
+func v9_inai() -> void:
+	await street(); GameState.hour = 11.0; Dating.book().seek = "women"; var D: Dating = main.culture.dating; var faces := {}; var names := {}; var jobs := {}; var ages := [99, 0]; var cities := {}
+	for i in 600: var q := Dating.who(i); var t := Dating.tints(q); names[q.n] = 1; jobs[q.job] = 1; cities[q.city] = 1; ages = [mini(ages[0], q.age), maxi(ages[1], q.age)]; faces[People.sign_(t)] = 1
+	ok(ages[0] >= 21 and ages[1] < 50, "all of them are grown up", ages); ok(names.size() > 55 and jobs.size() >= 28 and cities.size() > 30, "many different people", [names.size(), jobs.size(), cities.size()]); ok(faces.size() > 560, "different faces and clothes", faces.size())
+	main.phone.open("inai"); await secs(0.2); for i in 60: D.choose(main.phone, int(D.next().id), true)
+	ok(D.next().size() > 0, "no end after sixty"); await secs(18.0); ok(Dating.pals().size() > 25, "some like you too, not all", Dating.pals().size()); var id := int(Dating.pals().keys()[0]); for k in Dating.pals().keys(): if int(k) != id: Dating.pals().erase(k)
+	var m := Dating.pal(id); var q := Dating.who(id); var w0 := float(m.w); D.write(main.phone, id, "my name is Raj", ""); await until_(m); ok(m.get("name", "") == "Raj", "remembers your name", m.said[-1][1])
+	D.write(main.phone, id, "How was your day?", ""); await until_(m); m.erase("ask_me"); print(m.said); D.write(main.phone, id, "how was your day today", ""); await until_(m); ok(m.said.any(func(s): return s[1] in HeartTalk.AGAIN), "knows what was asked already", m.said[-1][1]); m.erase("ask_me")
+	main.phone.close(); D.write(main.phone, id, "Do you like the rain?", "rain"); await until_(m); ok(int(m.get("new", 0)) > 0, "the answer comes with the phone in the pocket", m.last); m.erase("ask_me")
+	m["ask_me"] = "food"; main.phone.open("inai"); D.chat(main.phone, id); await secs(0.1); D._tell(main.phone, id, "Cold dosa from yesterday"); await until_(m); ok(m.me.food == "Cold dosa from yesterday", "asks you and keeps it", m.last); ok(float(m.w) > w0, "it gets warmer", m.w)
+	print("later: ", HeartTalk.recall(q, m, 0), " | ", HeartTalk.recall(q, m, 1)); GameState.day += 1; m.w = 0.4; m.erase("prop"); for i in 30: D._first()
+	ok(int(m.get("wrote", -1)) == GameState.day, "writes first", m.last); m.w = 0.6; for i in 40:
+		if m.get("prop", false): break
+		m["topics"] = []; D.write(main.phone, id, "Tell me more %d" % i, ["day", "city", "food", "music"][i % 4]); m.erase("ask_me"); await until_(m); m.erase("ask_me"); m.w = 0.6
+	ok(m.get("prop", false), "one day the question comes from there", m.last); D.ask(main.phone, id); ok(main.culture.meet.on(), "a meeting in a real place", m.last); ok(main.culture.meet.man.rig.tints.who.f == Dating.tints(q).who.f and main.culture.meet.man.rig.tints.who.h == Dating.tints(q).who.h, "the same face as in the picture")
+	var s0: int = m.said.size(); D.write(main.phone, id, "send nude photo", ""); await until_(m); ok(m.last in HeartTalk.LIMIT and float(m.w) < 0.5, "a clear limit", m.last); D.write(main.phone, id, "you are sexy", ""); await secs(40); ok(Dating.pal(id).is_empty(), "the second time it is over", s0)
+	main.phone.close(); var o := Dating._old(200007, true); Dating.pals()["200007"] = {"st": "match", "w": 0.3, "said": [[0, "a"], [1, "b"]], "no": 0, "ask": -1}; ok(Dating.who(200007).n == o.n, "friends of old saves stay", o.n); main.phone.open("inai"); D.chat(main.phone, 200007); await secs(0.1); ok(main.phone._page.get_child_count() > 1, "and can be read"); main.phone.close()
+func until_(m: Dictionary) -> void:
+	for i in 80:
+		if not m.has("due"): return
+		await secs(0.5)
