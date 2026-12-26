@@ -16,7 +16,11 @@ def main():
     ap.add_argument("--video", help="use a video file instead of the webcam (testing)")
     ap.add_argument("--supervised", action="store_true", help="exit when the game stops pinging")
     ap.add_argument("--log", action="store_true", help="print recognised gestures")
+    ap.add_argument("--photo", help="print the points of the face in this picture and stop")
     a = ap.parse_args()
+    if a.photo:
+        from tracking.photo import main as photo
+        return photo(a.photo)
     try:
         link = Link()
     except OSError:

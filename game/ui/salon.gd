@@ -5,8 +5,12 @@ const PRICE := {"face": 500, "hair": 120, "beard": 60}
 const TABS := [["face", "Change face"], ["hair", "Hair"], ["beard", "Beard"]]
 static var tab := "face"
 static var was := {}
-static func book() -> Dictionary: return {"face": (GameState.more.get("face", {}) as Dictionary).duplicate(), "cut": String(GameState.more.get("cut", "")), "beard": String(GameState.more.get("beard", ""))}
-static func start() -> void: was = book(); tab = "face"
+static var pic: Image                  # the face from the photo, only in memory
+static var says := ""
+static var _run := false
+static var _ask: FileDialog
+static func book() -> Dictionary: return {"dye": String(GameState.worn.get("hair", "")), "face": (GameState.more.get("face", {}) as Dictionary).duplicate(), "cut": String(GameState.more.get("cut", "")), "beard": String(GameState.more.get("beard", ""))}
+static func start() -> void: was = book(); tab = "face"; says = ""; pic = null; if PhotoFace.kept(): pic = Image.load_from_file(PhotoFace.COPY)
 ## Sets the whole face at once from numbers: unknown names are left out, all others are kept between -1 and 1.
 static func put(d: Dictionary, P: Player = null) -> void:
 	var f := {}; for q in Wardrobe.FACE: if d.has(q[0]) and absf(float(d[q[0]])) > 0.02: f[q[0]] = snappedf(clampf(float(d[q[0]]), -1.0, 1.0), 0.05)
@@ -15,12 +19,41 @@ static func put(d: Dictionary, P: Player = null) -> void:
 	GameState.more["face"] = f; if P: Goods.dress(P)
 static func changed() -> int:      # what it costs
 	var n := book(); var c := 0; if n.face.hash() != was.face.hash(): c += PRICE.face
-	if n.cut != was.cut: c += PRICE.hair
+	if n.cut != was.cut or n.dye != was.dye: c += PRICE.hair
 	if n.beard != was.beard: c += PRICE.beard
 	return c
 static func back(P: Player) -> void:
 	if was.is_empty(): return
-	var same := changed() == 0; GameState.more["face"] = was.face.duplicate(); GameState.more["cut"] = was.cut; GameState.more["beard"] = was.beard; if not same: Goods.dress(P)
+	var same := changed() == 0; GameState.more["face"] = was.face.duplicate(); GameState.more["cut"] = was.cut; GameState.more["beard"] = was.beard; _dye(was.dye); if not same: Goods.dress(P)
+static func _dye(id: String) -> void:
+	if id == "": GameState.worn.erase("hair")
+	else: GameState.worn["hair"] = id
+## Your own face: choose a picture, it is looked at on this computer only, and the sliders are set to what comes nearest.
+static func _photo(v: VBoxContainer, P: Player, S: Store) -> void:
+	var h := HBoxContainer.new(); h.name = "photo"; h.add_theme_constant_override("separation", 10); v.add_child(h); if pic: var t := TextureRect.new(); t.texture = ImageTexture.create_from_image(pic); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; t.custom_minimum_size = Vector2(84, 112); h.add_child(t)
+	var c := VBoxContainer.new(); c.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(c); var f := HFlowContainer.new(); c.add_child(f)
+	if Web.on(): c.add_child(Style.label("A face from your photo needs the Windows version.", 15, Style.DIM)); return
+	var b := Style.button("Looking at your photo..." if _run else "Make my face from a photo", 18, func(): choose(P, S)); b.disabled = _run; b.set_meta("id", "photo"); f.add_child(b)
+	if pic and not PhotoFace.kept(): f.add_child(Style.button("Keep a small copy", 15, func(): PhotoFace.keep(pic); says = "A small copy lies on this computer only."; S.fill()))
+	if pic or PhotoFace.kept(): var d := Style.button("Delete my photo", 15, func(): PhotoFace.wipe(); pic = null; says = "Deleted. The face stays as it is."; S.fill()); d.set_meta("id", "wipe"); f.add_child(d)
+	var l := Style.label(says if says != "" else "Your photo never leaves this computer. Nothing is sent and nothing is kept unless you say so.", 15, Style.DIM); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; c.add_child(l)
+static func choosing() -> bool: return is_instance_valid(_ask) and _ask.visible
+static func choose(P: Player, S: Store) -> void:
+	if _run: return
+	if not is_instance_valid(_ask):
+		_ask = FileDialog.new(); _ask.access = FileDialog.ACCESS_FILESYSTEM; _ask.file_mode = FileDialog.FILE_MODE_OPEN_FILE; _ask.use_native_dialog = true; _ask.title = "Choose a photo of your face"; _ask.filters = PackedStringArray(["*.jpg, *.jpeg, *.png, *.webp, *.bmp ; Pictures"]); S.add_child(_ask); _ask.file_selected.connect(func(p: String): from(p, P, S)); var d := OS.get_system_dir(OS.SYSTEM_DIR_PICTURES); if DirAccess.dir_exists_absolute(d): _ask.current_dir = d
+	_ask.popup_centered(Vector2i(820, 560))
+## Works beside the game. An unclear picture changes nothing.
+static func from(path: String, P: Player, S: Store, helper := true) -> bool:
+	if _run: return false
+	_run = true; if S.on: S.fill()
+	var box := [{}]; var job := WorkerThreadPool.add_task(func(): box[0] = PhotoFace.look(path, helper)); while not WorkerThreadPool.is_task_completed(job): await S.get_tree().process_frame
+	WorkerThreadPool.wait_for_task_completion(job); _run = false; var r: Dictionary = box[0]; if not S.on or S._t != "salon": return false
+	if not r.get("ok", false): says = String(PhotoFace.WHY.get(r.get("why", ""), PhotoFace.WHY.none)) + " Your old face stays."; S.fill(); return false
+	var d: Dictionary = book().face; for q in Wardrobe.FACE: d.erase(q[0])
+	d.merge(r.face, true); pic = r.pic; if r.hair != "": _dye("" if r.hair == "hair_black" else r.hair)
+	GameState.more["beard"] = r.beard; Body.book().beard = 0.0; put(d, P); if P == null: Goods.dress(S.main.player)
+	says = "That is the nearest I can make. The sliders below correct it."; tab = "face"; S.fill(); return true
 static func fill(S: Store, v: VBoxContainer) -> void:
 	var P: Player = S.main.player; var h := HFlowContainer.new(); v.add_child(h); S._sub.text = "Move a slider and look in the mirror. A and D turn you round. You pay only for what you keep."
 	for t in TABS:
@@ -28,6 +61,7 @@ static func fill(S: Store, v: VBoxContainer) -> void:
 	for t in S._types: if t != "salon": h.add_child(Style.button(Goods.LABEL.get(t, GoodsNew.LABEL.get(t, t)), 17, func(): back(P); S._t = t; S.fill()))
 	match tab:
 		"face":
+			_photo(v, P, S)
 			var g := HFlowContainer.new(); g.add_theme_constant_override("h_separation", 4); v.add_child(Style.label("Skin", 16, Style.DIM)); v.add_child(g)
 			for i in People.TONES.size():
 				var b := Style.button(" ", 15, func(): var d: Dictionary = book().face; d["tone"] = i; put(d, P); S.fill()); b.custom_minimum_size = Vector2(44, 34); g.add_child(b); var c: Color = People.TONES[i] * Color(0.86, 0.68, 0.55); c.a = 1; var on: bool = int(book().face.get("tone", -1)) == i; var bx := Style.box(c, 5, 6); bx.set_border_width_all(3 if on else 0); bx.border_color = Style.MARI; for st in ["normal", "hover", "pressed", "focus"]: b.add_theme_stylebox_override(st, bx)

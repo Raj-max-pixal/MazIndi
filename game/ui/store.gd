@@ -34,7 +34,7 @@ func _untry() -> void:
 	if _try == "": return
 	GameState.outfit = _was.outfit; GameState.worn = _was.worn.duplicate(); _try = ""; Goods.dress(main.player)
 func _process(dt: float) -> void:
-	if not on: return
+	if not on or Salon.choosing(): return
 	if Input.is_action_just_pressed("pause"): close(); return
 	if _soon.size() > 0: _wait -= dt; if _wait <= 0: _wait = 0.12; var L := _soon.duplicate(); _soon.clear(); for f in L: f.call()      # a slider moves faster than a body can be sewn
 	var P: Player = main.player; if not P.posing: return

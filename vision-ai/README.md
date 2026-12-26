@@ -22,4 +22,6 @@ Turns webcam movement into game controls. The game starts and stops it by itself
 
 **Privacy:** frames are processed in memory and never written to disk. Data goes only to 127.0.0.1, UDP ports 47800 and 47801. MediaPipe is pinned to 0.10.32 because 1.5.0 opens an internet connection to a Google logging address. A socket trace of 0.10.32 starting all three trackers on Linux showed no internet connection.
 
+**Your face from a photo:** the salon in the game can use this add-on to find the points of a face in a picture you choose (`python main.py --photo me.jpg` prints them). It works without the add-on too.
+
 **Test without a webcam:** `python main.py --video clip.mp4 --log`
