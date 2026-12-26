@@ -30,7 +30,7 @@ static func make(k: String, f: Force) -> Responder:
 	var d := TrafficCar.driver(look, randi()); if d: d.name = "driver"; r.add_child(d); if Force.is_police(k): Uniform.cap(d)
 	return r
 func _ready() -> void:
-	sync_to_physics = false; collision_layer = 8; collision_mask = 0; add_to_group("traffic"); physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; var c := CollisionShape3D.new(); var b := BoxShape3D.new(); b.size = size; c.shape = b; c.position.y = size.y / 2 + 0.3; add_child(c)
+	sync_to_physics = false; collision_layer = 8; collision_mask = 0; add_to_group("traffic"); physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; Vehicle.solid(self, {"special": "suv", "towing": "pickup"}.get(kind, kind), size)
 	_siren.stream = Sfx.stream("siren" if kind != "ambulance" else "siren_amb"); _siren.unit_size = 9; _siren.max_distance = 170; _siren.volume_db = -9; add_child(_siren); if kind != "towing": _siren.play()
 	var y := size.y + 0.30; var am := kind == "towing"; for q in [[-0.32, Color(0.1, 0.3, 1.0) if not am else Color(1, 0.55, 0.05)], [0.32, Color(1.0, 0.08, 0.05) if not am else Color(1, 0.55, 0.05)]]:
 		var m := MeshInstance3D.new(); var x := BoxMesh.new(); x.size = Vector3(0.42 if size.x > 1 else 0.10, 0.13, 0.2); m.mesh = x; var s := StandardMaterial3D.new(); s.albedo_color = q[1]; s.emission_enabled = true; s.emission = q[1]; m.material_override = s; m.position = Vector3(q[0] * (1.0 if size.x > 1 else 0.5), y, 0.15 if size.x > 1 else -0.9); add_child(m); _blue.append(s)

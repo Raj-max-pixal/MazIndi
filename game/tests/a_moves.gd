@@ -56,7 +56,8 @@ func _resp(id: String) -> void:
 				if n % 4 == 0: var s := World.surface(p + Vector3.UP * 0.6, 1.0, 9.0); var h := p.y - (s if s != INF else p.y); air = maxf(air, absf(h) if h < 0 or h > 0.0 else 0.0); if absf(h) > 0.45: bad["%s y %.1f" % [k, h]] = p.snapped(Vector3.ONE * 0.1); off += 1
 				if n % 4 == 0: deep = maxf(deep, Walls.inside(Transform3D(u.global_basis, p), u.size) if absf(p.y - World.ground(p)) < 2.5 else 0.0)
 			got += int(u.there); if not u.there: print("NOTE not there ", k, " ", u.global_position, " goal ", c, " i ", u._i, "/", u._way.size(), " v ", u.speed)
-			u.queue_free(); for o in u.out: if is_instance_valid(o): o.queue_free()
+			for o in u.out: if is_instance_valid(o): main.traffic.people.erase(o); o.brain.npc = null; o.queue_free()
+			u.queue_free()
 	print("NOTE samples ", n, " off ", off, " ", bad.keys().slice(0, 12), bad.values().slice(0, 4)); ok(off < n / 400.0, id + ": wheels on the road", [snappedf(air, 0.01), off]); ok(deep < 0.15, id + ": in no house", snappedf(deep, 0.01)); ok(got >= sent - 1, id + ": they arrive", [got, sent])
 const Walls := preload("res://tests/a_walls.gd")
 func v9_resp() -> void: await _resp("chennai")
@@ -97,3 +98,37 @@ func v9_walkers() -> void:
 				bad += 1; n.set_meta("in", int(n.get_meta("in", 0)) + 1); if bad % 60 == 1: print("NOTE in ", V[i].kind, " f ", f, " ", l.snapped(Vector3.ONE * 0.1), " thing ", n._thing, " ", n.state, " goal ", n.goal.distance_to(n.global_position))
 			if n.global_position.distance_to(n.get_meta("to")) < 1.6: n.set_meta("ok", f); got += 1
 	print("NOTE ", N.map(func(n): return [n.state, n.get_meta("ok", -1)] if is_instance_valid(n) else null)); ok(bad == 0, "nobody walks through a vehicle", bad); ok(got >= 5, "and they get past it", got); for v in V: main.vehicles.erase(v); v.queue_free()
+func wall_(h: float, thick: float, off := 3.0) -> StaticBody3D:
+	var b := StaticBody3D.new(); b.collision_layer = 16; b.collision_mask = 0; var c := CollisionShape3D.new(); var x := BoxShape3D.new(); x.size = Vector3(4, h, thick); c.shape = x; c.position.y = h / 2; b.add_child(c); main.add_child(b); var o: Vector3 = road.p + road.d * off; b.global_position = Vector3(o.x, World.surface(o + Vector3.UP, 1.0, 4.0), o.z); b.rotation.y = road.yaw; return b
+func stuck_() -> bool: var q := PhysicsShapeQueryParameters3D.new(); var c := CapsuleShape3D.new(); c.radius = 0.24; c.height = 1.4; q.shape = c; q.transform.origin = P.global_position + Vector3.UP * 0.95; q.collision_mask = 25; q.exclude = [P.get_rid()]; return P.get_world_3d().direct_space_state.intersect_shape(q, 1).size() > 0
+func v9_climb() -> void:
+	Settings.v.traffic = 0; Settings.v.npcs = 0; await street()
+	for q in [[1.2, 0.25], [1.6, 0.25], [2.0, 0.25], [2.3, 0.25], [1.5, 2.5], [2.0, 2.5], [2.3, 2.5], [2.8, 2.5]]:
+		await street(); var b := wall_(q[0], q[1]); P.teleport(road.p + Vector3.UP * 0.1, road.yaw); P.cam.yaw = road.yaw + PI; await secs(0.3); var n := P.over.count; GameInput.virtual = {"forward": 1.0}; var hi := 0.0; var mad := 0.0; var y0 := P.global_position.y; var last := P.global_position
+		for f in 200:
+			if f % 20 == 10 and P.over.count == n: GameInput.virtual = {"forward": 1.0, "jump": 1.0, "jump!": 1.0}
+			if f % 20 == 14 and P.over.count == n: GameInput.virtual = {"forward": 1.0}
+			if P.over.count > n: GameInput.virtual = {}
+			await get_tree().physics_frame; hi = maxf(hi, P.global_position.y - y0); mad = maxf(mad, P.global_position.distance_to(last)); last = P.global_position
+		GameInput.virtual = {}; await secs(0.5); var z: float = (P.global_position - road.p).dot(road.d); var y := P.global_position.y - y0
+		if q[0] > 2.4: ok(P.over.count == n, "2.8 m is too high", [y, z])
+		elif q[1] > 1: ok(absf(y - q[0]) < 0.15 and P.is_on_floor(), "%.1f m: stands on it" % q[0], [snappedf(y, 0.01), snappedf(z, 0.01), snappedf(mad, 0.01)])
+		else: ok(y < 0.2 and z > 3.1, "%.1f m thin: over it" % q[0], [snappedf(y, 0.01), snappedf(z, 0.01), "step", snappedf(mad, 0.01), P.over.kind])
+		ok(not stuck_(), "   stuck in nothing"); b.queue_free()
+	for k in ["car", "suv", "sedan", "pickup", "auto", "taxi"]:
+		for side in 2:
+			await street(); var o: Vector3 = road.p + road.d * 4.0; var v := Vehicle.make(k, Transform3D(Basis(Vector3.UP, road.yaw + PI if side == 0 else road.yaw + PI / 2), o + Vector3(0, 0.1, 0)), Color.WHITE); main.add_child(v); main.vehicles.append(v); await secs(0.3); var n := P.over.count; var L := []
+			for f in 330:
+				GameInput.virtual = {"forward": 1.0} if f % 60 < 34 else {}; if f % 60 in [28, 29, 30]: GameInput.virtual = {"forward": 1.0, "jump": 1.0, "jump!": 1.0}
+				await get_tree().physics_frame; if f % 60 == 58: var l := v.global_transform.affine_inverse() * P.global_position; L.append([snappedf(l.y, 0.01), snappedf(l.z, 0.1)])
+			GameInput.virtual = {}; var top := 0.0; for l in L: top = maxf(top, l[0])
+			ok(top > 0.7 and not stuck_(), "%s from %s" % [k, ["the front", "the side"][side]], [L, P.over.count - n]); main.vehicles.erase(v); v.queue_free()
+func v9_roll() -> void:
+	Settings.v.traffic = 0; Settings.v.npcs = 0
+	for h in [1.0, 2.2, 2.9, 4.0, 7.0]:
+		await street(); GameState.health = 100; P._hurt = 0; P.teleport(road.p + Vector3.UP * (h + 0.1), road.yaw); P.cam.yaw = road.yaw + PI; GameInput.virtual = {"forward": 1.0}; var kinds := {}; for f in 150:
+			await get_tree().physics_frame; if P.over.on(): kinds[P.over.kind] = 1
+			if P.rig.rag: kinds["rag"] = 1
+			if P.rig.playing() == "land": kinds["land"] = 1
+		GameInput.virtual = {}; print("NOTE drop ", h, " ", kinds.keys(), " health ", GameState.health); if P.rig.rag: P._get_up()
+		ok({1.0: "land", 2.2: "roll", 2.9: "roll", 4.0: "roll", 7.0: "rag"}[h] in kinds, "drop %.1f" % h)

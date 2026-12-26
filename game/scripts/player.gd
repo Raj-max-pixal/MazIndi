@@ -125,12 +125,17 @@ func _physics_process(dt: float) -> void:
 	var wet := Sea.height(global_position) - global_position.y; var dive := wet > 1.15 and g.held("crouch"); if wet > 1.15 and _swim < 0.1 and velocity.y < -3: Sfx.play("splash", -4)
 	_swim = move_toward(_swim, 1.0 if wet > 1.15 else 0.0, dt * 3); if wet > 0.5: var k := 1.9 if sprinting else 1.5; h = h.limit_length(lerpf(3.6, k, clampf(wet - 0.5, 0, 1)))
 	velocity.x = h.x; velocity.z = h.z
-	var jump_ := g.just("jump"); if jump_ and wet < 0.4 and is_on_floor() and grip == "" and not carrying and over.start(self, Vector3(h.x, 0, h.z)): return
+	var jump_ := g.just("jump"); if grip == "" and not carrying and wet < 0.4 and (jump_ or not is_on_floor() and g.held("jump") and velocity.y < 4.0 and Engine.get_physics_frames() % 4 == 0) and over.start(self, Vector3(h.x, 0, h.z)): return      # in the air the hands catch an edge as long as the key is held
 	_coyote = 0.12 if is_on_floor() else _coyote - dt; _jump_buf = 0.12 if jump_ else _jump_buf - dt
 	if wet > 1.25: velocity.y = lerpf(velocity.y, -1.8 if dive else (2.2 if g.held("jump") and wet > 1.7 else clampf((wet - 1.35) * 4.0, -3.0, 1.2 if wet > 2.4 else 4.0)), 0.2); _fall_v = 0
-	elif _jump_buf > 0 and _coyote > 0: velocity.y = 6.4; _coyote = 0; _jump_buf = 0; Sfx.play("jump", -8)
+	elif _jump_buf > 0 and _coyote > 0: velocity.y = 6.4; _coyote = 0; _jump_buf = 0; rig.play(""); Sfx.play("jump", -8)
 	elif not is_on_floor(): velocity.y -= GRAVITY * dt; _fall_v = velocity.y
 	else:
+		if _fall_v < -8.0 and _fall_v > -14.5 and mv.length() > 0.3 and wet < 0.3 and not carrying:      # over the shoulder and on, instead of falling flat
+			var fr := _fall_v; _fall_v = 0; over.pace = Vector2(velocity.x, velocity.z).length()
+			if fr < -11.0: _falling = true; damage((-fr - 11.0) * 2.5); _falling = false
+			if GameState.health > 0: over.roll(self); return
+		if _fall_v < -4.5 and _fall_v >= -11: rig.play("land", 0.34 + 0.05 * (-_fall_v - 4.5)); Sfx.play("step1", -6, 0.75)
 		if _fall_v < -11: var fv := _fall_v; _fall_v = 0; _falling = true; damage((-fv - 11) * 7); _falling = false; if GameState.health > 0: tumble(Vector3(velocity.x, -2.0, velocity.z)); return
 		_fall_v = 0
 	move_and_slide()
@@ -142,7 +147,7 @@ func _physics_process(dt: float) -> void:
 	elif _stance > 0 and mv.length() < 0.2: target = cam.yaw + PI
 	elif dir.length() > 0.1: target = atan2(dir.x, dir.z)
 	heading = lerp_angle(heading, target, 1 - exp(-12 * dt)); rig.rotation.y = heading
-	rig.speed = fast if _dodge <= 0 else 0.0; rig.airborne = move_toward(rig.airborne, 0.0 if is_on_floor() else 1.0, dt * 6); rig.crouch = move_toward(rig.crouch, 1.0 if _crouch else 0.0, dt * 6)
+	rig.speed = fast if _dodge <= 0 else 0.0; rig.airborne = move_toward(rig.airborne, 0.0 if is_on_floor() else 1.0, dt * 6); rig.rise_ = lerpf(rig.rise_, clampf(velocity.y / 6.4, -1, 1), 0.3); rig.crouch = move_toward(rig.crouch, 1.0 if _crouch else 0.0, dt * 6)
 	rig.stance = move_toward(rig.stance, 1.0 if _stance > 0 and not gun else 0.0, dt * 6); rig.lean = lerpf(rig.lean, (signf(_dodge_dir.rotated(Vector3.UP, -heading).x) * -0.9) if _dodge > 0 else 0.0, 0.2); rig.act = "swim" if _swim > 0.5 else (_emote if fast < 0.3 and _stance <= 0 else ""); rig.sit = 0; if arms and rig.act == "": rig.act = arms.pose()
 	if grip != "": rig.act = grip
 	if shield and rig.act == "" and fast < 0.4: rig.act = "shieldup" if rig.guard > 0.4 else "shieldarm"
