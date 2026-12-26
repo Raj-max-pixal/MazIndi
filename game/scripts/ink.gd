@@ -25,7 +25,7 @@ static func dark(k: String, x: float, y: float) -> float:
 			return v
 		"kolam":
 			var v := 0.0; for i in range(-1, 2): for j in range(-2, 3): var d := Vector2(x - i * 0.5, y - j * 0.5).length(); v = maxf(v, 1.0 - smoothstep(0.035, 0.06, d))
-			var u := x * TAU; var w := y * TAU; if absf(x) < 0.80 and absf(y) < 1.30: v = maxf(v, _line(sin(u) + sin(w), 0.22) if (int(floor(x * 2.0 + 20.0)) + int(floor(y * 2.0 + 20.0))) % 2 == 0 else _line(sin(u) - sin(w), 0.22))
+			var u := x * TAU; var w := y * TAU; if absf(x) < 0.80 and absf(y) < 1.30: v = maxf(v, _line(sin(u) + sin(w), 0.36) if (int(floor(x * 2.0 + 20.0)) + int(floor(y * 2.0 + 20.0))) % 2 != 0 else _line(sin(u) - sin(w), 0.36))
 			return v
 		"vine":
 			var cx := 0.28 * sin(y * 3.2); var v := _line(x - cx, 0.055) * float(absf(y) < 1.6); for i in range(-4, 5):
@@ -78,4 +78,8 @@ static func wear(rig: CharacterRig) -> void:
 		var q := MeshInstance3D.new(); q.mesh = m; q.transform = rig.mesh.transform; q.skin = rig.mesh.skin; q.skeleton = rig.mesh.skeleton; q.layers = rig.mesh.layers; q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; q.set_meta("ink", place)
 		var t := StandardMaterial3D.new(); t.albedo_texture = picture(book()[place]); t.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; t.texture_repeat = false; t.roughness = 0.55; t.render_priority = 1; q.material_override = t; par.add_child(q)
 ## Is there bare skin at this place in the clothes one wears now?
-static func seen(rig: CharacterRig, place: String) -> bool: return patch(rig, place).get_surface_count() > 0
+static func seen(rig: CharacterRig, place: String) -> bool:
+	var m := patch(rig, place); for i in m.get_surface_count():
+		var A := m.surface_get_arrays(i); var U: PackedVector2Array = A[Mesh.ARRAY_TEX_UV]; var J: PackedInt32Array = A[Mesh.ARRAY_INDEX]
+		for k in range(0, J.size(), 3): if ((U[J[k]] + U[J[k + 1]] + U[J[k + 2]]) / 3.0).distance_to(Vector2(0.5, 0.5)) < 0.14: return true
+	return false

@@ -10,7 +10,9 @@ func _prayer(k: String, festive := false) -> void:
 	if k == "gurdwara": await look(n + "5", T.at(0.6, 0.6, 2.0), T.at(4.8, -4.5, 0.6), 66)
 func church() -> void: await _prayer("church")
 func mosque() -> void: await _prayer("mosque")
-func gurdwara() -> void: await _prayer("gurdwara")
+func gurdwara() -> void:
+	main.travel("delhi"); while main.state != main.PLAY or World.P.id != "delhi": await get_tree().process_frame
+	await _prayer("gurdwara")
 func churchf() -> void: await _prayer("church", true)
 func mosquef() -> void: await _prayer("mosque", true)
 func stairs() -> void:

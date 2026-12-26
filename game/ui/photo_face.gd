@@ -190,8 +190,8 @@ static func tone(c: Color) -> int:      # the skin of the game that is as light 
 static func hair(c: Color, bald: bool) -> String:
 	if bald: return ""
 	var l := lum(c); var hi := maxf(c.r, maxf(c.g, c.b)); var sat := (hi - minf(c.r, minf(c.g, c.b))) / maxf(0.01, hi)
-	if l < 0.20: return "hair_black"
-	if sat < 0.16: return "hair_grey"
+	if sat < 0.2: return "hair_black" if l < 0.30 else "hair_grey"
+	if l < 0.16: return "hair_black"
 	if l > 0.33: return "hair_blond"
 	return "hair_red" if c.r > c.g * 1.75 else "hair_brown"
 static func beard(q: Dictionary) -> String:

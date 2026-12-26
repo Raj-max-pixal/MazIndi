@@ -20,3 +20,21 @@ func read() -> void:
 	while FileAccess.file_exists("%s/h%03d.png" % [arg("out"), i]):
 		var r := PhotoFace.look("%s/h%03d.png" % [arg("out"), i], false); ms += int(r.get("ms", 0)); r.erase("pic"); r["cand"] = PhotoFace.seen; out.store_line(JSON.stringify(r)); i += 1
 	print("RESULT read %d, %.0f ms each" % [i, float(ms) / maxi(1, i)])
+
+## Tattoos, the wild haircuts of the barber, and a photo beside the face the game makes of it.
+func ink() -> void:
+	var vp := SubViewport.new(); vp.size = Vector2i(420, 620); vp.own_world_3d = true; vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS; add_child(vp); get_viewport().disable_3d = true; var we := WorldEnvironment.new(); var v := Environment.new(); v.background_mode = Environment.BG_COLOR; v.background_color = Color(0.45, 0.55, 0.60); v.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; v.ambient_light_color = Color(0.85, 0.88, 0.95); v.ambient_light_energy = 0.75; v.tonemap_mode = Environment.TONE_MAPPER_AGX; we.environment = v; vp.add_child(we)
+	var s := DirectionalLight3D.new(); s.rotation = Vector3(-0.6, 0.4, 0); vp.add_child(s); var c := Camera3D.new(); vp.add_child(c); c.current = true; var D := Ink.DESIGNS.keys(); GameState.more["face"] = {}
+	var shot := func(n: String, yaw: float, from: Vector3, at: Vector3, act := "") -> void:
+		P.look = ""; var g := _hero(Vector3.ZERO, yaw, act); remove_child(g); vp.add_child(g); g.set_process(false); Goods_ink(g); c.fov = 24; c.look_at_from_position(from, at); for k in 3: await RenderingServer.frame_post_draw
+		vp.get_texture().get_image().save_png("%s/%s.png" % [arg("out"), n]); vp.remove_child(g); g.queue_free()
+	for i in 10: GameState.outfit = i; P.look = ""; var g := _hero(Vector3.ZERO, 0.0); print("NOTE outfit ", i, " ", Ink.PLACES.keys().map(func(q): return Ink.seen(g, q))); g.free()
+	GameState.outfit = 0
+	for i in 4: GameState.more["ink"] = {"forearm_L": D[i], "forearm_R": D[(i + 3) % 7], "upperarm_L": D[(i + 5) % 7], "upperarm_R": D[(i + 6) % 7]}; await shot.call("ink%d" % i, [0.0, 0.0, -0.9, 0.9][i], Vector3(0, 1.3, 2.6), Vector3(0, 1.2, 0))
+	GameState.more["ink"] = {}
+	for i in 6: var q: Array = Trades.CRAZY[i]; GameState.more["cut"] = q[1]; GameState.worn = {"hair": q[2]}; GameState.more["beard"] = q[3]; await shot.call("crazy%d" % i, 0.35, Vector3(0, 1.68, 1.1), Vector3(0, 1.66, 0))
+	for i in [12, 17, 26, 40]: for how in [false, true]:
+		var r := PhotoFace.look(arg("faces") + "/h%03d.png" % i, how); if not r.ok: print("NOTE no ", i, r); continue
+		GameState.more["face"] = r.face; GameState.more["beard"] = r.beard; GameState.more["cut"] = ""; GameState.worn = {"hair": r.hair} if r.hair != "" else {}; await shot.call("made%d_%d" % [i, int(how)], 0.0, Vector3(0, 1.67, 1.3), Vector3(0, 1.66, 0))
+	var im := Image.load_from_file(arg("faces") + "/h012.png"); im.resize(3024, 3888); im.save_jpg(arg("out") + "/big.jpg"); for how in [false, true]: var r := PhotoFace.look(arg("out") + "/big.jpg", how); print("NOTE 12 megapixel photo ", [how, r.ok, r.get("ms")])
+func Goods_ink(g: CharacterRig) -> void: Ink.wear(g)
