@@ -262,7 +262,7 @@ const BEARDS := {"": "Clean shaven", "moustache": "Moustache", "handlebar": "Big
 ## The cut of the beard, painted on the skin. What grows by itself is put over it by Body.
 static func beard(m: StandardMaterial3D) -> void:
 	var b := String(GameState.more.get("beard", "")); if b == "" or not BEARDS.has(b): return
-	m.detail_enabled = true; m.detail_uv_layer = BaseMaterial3D.DETAIL_UV_1; m.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MIX; m.detail_albedo = People.tex("mark_%s.png" % b)
+	m.detail_enabled = true; m.detail_uv_layer = BaseMaterial3D.DETAIL_UV_1; m.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MIX; m.detail_albedo = People.tex("heromark_%s.png" % b)
 static func hair_mat(m: StandardMaterial3D, c: Color) -> void:
 	var h := hair_style(); if h == "": return
 	People._cards(m, "hair_%s.png" % People.PIC.get(h, h), 0.35, People.BLACK * c if c != Color.WHITE else People.BLACK)
