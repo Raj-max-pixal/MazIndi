@@ -54,7 +54,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [x] Mumbai: bike race beside the train, police jeeps behind, jump into the train door **Mission "The Last Local".**
 - [x] People hanging from the train and sitting on its roof **Walk between them, sit down, duck under the bridge.**
 - [x] Jaipur: police elephant with a light bar chases a thief through the pink gate **Mission "The Slowest Police in India".**
-- [~] Delhi: funny roadside barber, wild hair and beard colours **A salon with haircuts and beards is there; the roadside barber is not**
+- [x] Delhi: funny roadside barber, wild hair and beard colours **A salon with haircuts and beards is there; the roadside barber is not** **A barber under a tree works on the footpath; wild colours in the salon.**
 - [~] Delhi: steal an auto, seen from the driver's seat **Any auto can be taken and driven from the driver's seat**
 - [x] Varanasi: cycle delivery with a huge tower of boxes that can fall **Mission "Fourteen Boxes".**
 - [~] Crowded old streets: cows, stalls, wires, dust, puddles, golden haze. Normal city areas stay clean **Cows, stalls, wires, dust wind, puddles are there; the golden haze only in the evening.**
@@ -97,7 +97,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 **Hero, light, screen**
 - [ ] Hero: short black hair, plain grey T-shirt, black sling bag that swings, blue jeans, white shoes, wrist watch; natural run
 - [~] Low golden sun at the end of the street, haze, leaf shadows on the road, long shadows, dark to bright when the door opens **Low sun, haze and falling leaves; the dark-to-bright moment is open**
-- [ ] Round map with a thick orange route, time, yellow diamond markers with distance, box "MORNING ROUTINE: Head out of the society"
+- [~] Round map with a thick orange route, time, yellow diamond markers with distance, box "MORNING ROUTINE: Head out of the society" **Round map with an orange marker and the distance; the route itself is drawn on the road and the big map, not thick on the round one.**
 
 ## Video 3: Krishnagiri (looks AI-made)
 **City sign**
@@ -141,7 +141,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [ ] Wet road mirroring the yellow sky, white lane lines, white SUV, black sedan, bikes, divider
 - [ ] Red showroom with a large roof sign (invented name), tower with antennas, shops with lit boards
 - [ ] Tall shop posters with a woman model's photo: invented faces, no real actress
-- [ ] Small dark helicopter with one rotor crossing the sky; purple route on the map with distance
+- [~] Small dark helicopter with one rotor crossing the sky; purple route on the map with distance **A small dark helicopter crosses the sky every few minutes; the purple route on the map is not made.**
 **Railway station**
 - [ ] Blue-cream coach: open door, hand rails, steps, barred windows, Hindi letters and coach number
 - [~] Hold the rail, look out, step down to the platform, walk away **Holding the rail at the open train door is in "The Last Local"; not on every train.**
@@ -177,7 +177,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [~] People react to the player: turn the head, come near, follow, step back, talk about it **When you are known or play as the woman.**
 **Fight and police**
 - [ ] A man grabs her arm: fists up, dodge, punches, name and health bar of the opponent; he falls into the fruit cart and fruit rolls away
-- [~] Policeman in khaki with a stick notices ("?" over the head), blows and runs; three stars; red screen edge when hit; she slips past **Police, stars and the red screen edge at a hit are there; the "?" over the head is not.**
+- [~] Policeman in khaki with a stick notices ("?" over the head), blows and runs; three stars; red screen edge when hit; she slips past **Police, stars and the red screen edge at a hit are there; the "?" over the head is not.** **Police, "!" over the officer who means you, stars and the red screen edge at a hit; no slipping past yet.**
 - [ ] Jump on a parked classic motorbike and escape
 **Chase**
 - [ ] River walk, narrow lanes, under hanging clothes that brush over the camera, hens fly up, hay on the ground, dogs, people jump aside
@@ -216,7 +216,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [~] Mother in a green sari with a "Missing" paper stops him, crying; black van drives away. "Find the missing child": follow, call the police, child comes home safe **Mission "The Boy with the Blue Bag": the boy is found safe**
 - [~] Two men on a bike snatch a gold chain and race off. "Protect the gold": chase and bring it back **Mission "Protect the Gold": follow the car, fight, catch the one with the chain. A car, not a bike**
 - [ ] Men run and fight in the market, he turns round, knocks a fruit cart, bananas and apples roll. "Survive the street", then black-white picture and "Mission succeeded"
-- [~] Tamil Nadu street: Tamil shop boards, yellow cloth banner across the road, brown-yellow autos, red-cream and green buses, tea stall with gas cylinder and stool, parked bikes, wire coils on poles, torn paper on the ground, warm dust **Tamil boards, autos, buses, tea stalls and parked bikes are there; gas cylinder and cloth banner still missing.** **Tamil boards, cloth banner across the road, autos, buses, tea stalls and parked bikes are there; the gas cylinder at the tea stall is missing.**
+- [x] Tamil Nadu street: Tamil shop boards, yellow cloth banner across the road, brown-yellow autos, red-cream and green buses, tea stall with gas cylinder and stool, parked bikes, wire coils on poles, torn paper on the ground, warm dust **Tamil boards, autos, buses, tea stalls and parked bikes are there; gas cylinder and cloth banner still missing.** **Tamil boards, cloth banner across the road, autos, buses, tea stalls and parked bikes are there; the gas cylinder at the tea stall is missing.** **Tamil boards, cloth banner across the road, autos, buses, tea stalls with gas cylinder and stools, parked bikes, wires, posters.**
 
 ## Video 9: Peacock-jacket girl (FAVOURITE, looks AI-made)
 - [ ] Third playable hero: adult woman, high ponytail with gold band, gold earrings and bangles, black jacket with an embroidered peacock, short black skirt with shorts
@@ -227,7 +227,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [~] Dance battle in a ring of people with a strong wrestler in blue shorts: press the right button in time; win or lose, crowd claps or laughs **Arrows at the right moment, win or lose.**
 - [ ] Old red motorbike through the market; stretch a leg to push a cycle rider away
 - [~] Passengers get on one by one: man, woman in orange sari, grandmother in purple, a dog; counter 1 to 5; bike becomes slower and wobbles. Children only sit, no crash with them **Mission "Five on One": five adult friends, slower and wobbling. No grandmother, no dog.**
-- [ ] Cloth market: rolls of cloth, sacks, cloth hanging over the road, spilled bananas, hand carts, bullock
+- [x] Cloth market: rolls of cloth, sacks, cloth hanging over the road, spilled bananas, hand carts, bullock **In the bazaar: lengths of cloth over the lane, rolls, cloth tables, sacks, bananas, hand carts, and a bullock cart at the gate.**
 - [ ] Village men with sticks block the arch, five stars; she raises an arm, they make way; two police riders come on both sides in the dust
 
 ## Video 10: Seven games from one post (screen recording, last one, FAVOURITES: rally car, 500 cities, Kyoto opening)

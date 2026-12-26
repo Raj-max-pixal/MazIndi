@@ -96,3 +96,9 @@ func p_banner() -> void:
 		var b := ChunkBuilder.new().build(World.P, Vector2i(x, y)); if b.banners > 0: var v: PackedVector3Array = b.base.surfs["banner"].v; hit = b.O + v[16]; dir = b.base.surfs["banner"].n[0]
 	print("BANNER ", hit); main.player.teleport(Vector3(hit.x, World.P.height(hit.x, hit.z) + 0.3, hit.z), 0.0); await get_tree().create_timer(4.0).timeout; for q in main.get_children(): if q is CanvasLayer: q.hide()
 	main.player.hide(); _look(hit + dir * 13.0 - Vector3.UP * 3.6, hit, 65); await get_tree().create_timer(0.3).timeout; await shot("banner")
+
+func p_lane() -> void:
+	await _start(OS.get_environment("PLACE") if OS.get_environment("PLACE") else "chennai", 10.0); var st: Fair.Site = main.fair.site("bazaar"); var Z: Node3D; for c in st.get_children(): if c is Bazaar: Z = c
+	main.player.teleport(Z.to_global(Vector3(0, 1.0, 0)), 0.0); await get_tree().create_timer(4.0).timeout; for q in main.get_children(): if q is CanvasLayer: q.hide()
+	main.player.hide(); var L: float = Z.LONG; _look(Z.to_global(Vector3(0.6, 1.7, -L / 2 + 7.5)), Z.to_global(Vector3(-0.2, 1.7, -L / 2)), 65); await get_tree().create_timer(0.3).timeout; await shot("lane")
+	_look(Z.to_global(Vector3(-8.6, 2.2, L / 2 + 6.5)), Z.to_global(Vector3(-4.2, 0.9, L / 2 - 0.2)), 60); await get_tree().create_timer(0.3).timeout; await shot("cart")

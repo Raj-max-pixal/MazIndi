@@ -50,9 +50,32 @@ func build(F: Fair, st: Fair.Site) -> void:
 	# the gate towards the street
 	for z in [LONG / 2 + 0.6]:
 		var y: float = hh.call(0, z); for s in [-1, 1]: b.box("wood", Vector3(s * 2.9, y + 2.0, z), Vector3(0.16, 4.4, 0.16), Color(0.42, 0.28, 0.16), "fblr"); b.box("signpaint", Vector3(0, y + 4.0, z), Vector3(6.2, 0.80, 0.08), Color(0.70, 0.14, 0.10), "fblrtd"); var l := Label3D.new(); l.text = {"Tamil Nadu": "SANTHAI", "Puducherry": "SANTHAI", "Kerala": "CHANTHA", "Karnataka": "SANTE", "Andhra Pradesh": "SANTHA", "Telangana": "SANTHA"}.get(P.head.state, "BAZAAR") + " · MARKET LANE"; l.font = Style.font(false, 800); l.font_size = 64; l.pixel_size = 0.0075; l.modulate = Color(1, 0.90, 0.55); l.outline_size = 0; l.position = Vector3(0, y + 4.0, z + 0.05); add_child(l)
+	_cloths(b, n, hh, r); _cart(F, st, b, n, hh, B, body)
 	for q in [b, n]: var mi := MeshInstance3D.new(); mi.mesh = q.commit(); mi.visibility_range_end = 170 if q == b else 60; add_child(mi)
 	for i in 8: var z := (-13.0 + i * 3.7) * LONG / 30.0; var x := (0.7 if i % 2 else -0.7); var g := B * Vector3(x, 0, z); var m := F._man(st, g.x, g.z, rotation.y + (PI / 2 if i % 2 else -PI / 2), "", ["look", "talk", "", "point", "talk", "", "look", "film"][i])
 	var go := B * Vector3(1.2, 0, LONG / 2 - 0.5); F._beast(st, "goat", go.x, go.z, 1.2, 1.0, 1); for i in 3: var h := B * Vector3(-1.0 + i * 0.5, 0, -LONG / 2 + 1.0); F._beast(st, "hen", h.x, h.z, 1.4, 1.2, i)
+## The cloth lane at the far end: lengths of cloth hang over the road and blow in the wind, rolls lean at the walls and lie on low tables.
+func _cloths(b: MeshBuilder, n: MeshBuilder, hh: Callable, r: RandomNumberGenerator) -> void:
+	for i in 4:
+		var z := -LONG / 2 + 0.7 + i * 1.6; var y: float = hh.call(0, z) + 3.15; b.box("wood", Vector3(0, y, z), Vector3(SIDE * 2 + 1.0, 0.05, 0.05), Color(0.62, 0.48, 0.28), "fblrtd")
+		for k in 7:
+			var x := -SIDE + 0.32 + k * 0.60; var c := Color.from_hsv(r.randf(), 0.55 + 0.3 * r.randf(), 0.45 + 0.4 * r.randf()); var low := 0.72 + 0.35 * r.randf() if absf(x) < 1.0 else 1.5; var w := 0.26; var g := Color.from_hsv(fposmod(c.h + 0.12, 1.0), 0.7, 0.75)
+			for s in [1.0, -1.0]: b.quad("cloth", Vector3(x - w * s, y - low, z + 0.03 * s), Vector3(x + w * s, y - low, z + 0.03 * s), Vector3(x + w * s, y, z + 0.02 * s), Vector3(x - w * s, y, z + 0.02 * s), c); b.quad("cloth", Vector3(x - w * s, y - low - 0.09, z + 0.03 * s), Vector3(x + w * s, y - low - 0.09, z + 0.03 * s), Vector3(x + w * s, y - low, z + 0.03 * s), Vector3(x - w * s, y - low, z + 0.03 * s), g)
+	for s in [-1.0, 1.0]:
+		for k in 7:      # rolls: standing against the shops
+			var z := -LONG / 2 + 0.5 + k * 0.23; var x: float = s * (SIDE - 0.14); var y: float = hh.call(x, z) + 0.05; n.lathe("cloth", Vector3(x, y, z), [Vector2(0, 0), Vector2(0.085, 0), Vector2(0.085, 1.25 + 0.2 * r.randf()), Vector2(0.03, 1.46)], 9, Color.from_hsv(r.randf(), 0.6, 0.62))
+		var tx: float = s * (SIDE - 0.45); var tz := -LONG / 2 + 3.1; var ty: float = hh.call(tx, tz) + 0.05; Shops.table(n, Vector3(tx, ty, tz), 0.7, 1.1, 0.45, Shops.WOOD); for k in 10: n.box("cloth", Vector3(tx, ty + 0.51 + 0.10 * (k / 5), tz - 0.42 + (k % 5) * 0.21), Vector3(0.58, 0.095, 0.17), Color.from_hsv(r.randf(), 0.65, 0.60), "fblrt")
+## A bullock cart that has brought sacks waits beside the gate.
+func _cart(F: Fair, st: Fair.Site, b: MeshBuilder, n: MeshBuilder, hh: Callable, B: Basis, body: StaticBody3D) -> void:
+	var o := Vector3(-SIDE - 5.0, 0, LONG / 2 - 1.6); if World.P.on_road(st.position + B * o, 1.0) or World.P.on_road(st.position + B * (o + Vector3(0, 0, 3.2)), 0.4): return
+	o.y = maxf(hh.call(o.x, o.z), hh.call(o.x, o.z + 2.0)); var W := Color(0.44, 0.30, 0.18); b.box("wood", o + Vector3(0, 0.92, 0), Vector3(1.5, 0.08, 2.5), W, "fblrtd"); for s in [-1.0, 1.0]:
+		b.box("wood", o + Vector3(s * 0.72, 1.18, 0), Vector3(0.05, 0.06, 2.5), W.darkened(0.2), "fblrtd"); for k in 6: b.box("wood", o + Vector3(s * 0.72, 1.05, -1.15 + k * 0.46), Vector3(0.05, 0.24, 0.05), W, "fblr")
+		b.box("wood", o + Vector3(s * 0.32, 0.92, 2.35), Vector3(0.08, 0.08, 2.4), W.darkened(0.1), "fblrtd"); var keep := b.xf; b.xf = Transform3D(Basis(Vector3.FORWARD, PI / 2 * s), o + Vector3(s * 0.88, 0.72, -0.1))
+		b.lathe("wood", Vector3.ZERO, [Vector2(0.60, -0.04), Vector2(0.72, -0.04), Vector2(0.72, 0.04), Vector2(0.60, 0.04), Vector2(0.60, -0.04)], 22, Color(0.50, 0.16, 0.10)); b.lathe("wood", Vector3.ZERO, [Vector2(0, -0.12), Vector2(0.10, -0.12), Vector2(0.10, 0.14), Vector2(0, 0.14)], 10, W.darkened(0.3)); for k in 10: var a := TAU * k / 10; var d := Vector3(cos(a), 0, sin(a)); var e := Vector3(-sin(a), 0, cos(a)) * 0.025; for f: float in [0.03, -0.03]: var p := d * 0.08 + Vector3.UP * f; var q := d * 0.62 + Vector3.UP * f; var h := e * signf(f); b.quad("wood", p - h, p + h, q + h, q - h, Color(0.86, 0.66, 0.20))
+		b.xf = keep
+	b.box("wood", o + Vector3(0, 1.16, 3.40), Vector3(1.7, 0.10, 0.10), W, "fblrtd"); for k in 6: Shops.sack(n, o + Vector3(-0.42 + (k % 3) * 0.42, 0.96 + 0.42 * (k / 3) * 0.0, -0.75 + 0.75 * (k / 3)), 0.21, 0.56, ["rice", "dal", "dchilli"][k % 3], k)
+	var c := CollisionShape3D.new(); var x := BoxShape3D.new(); x.size = Vector3(1.9, 1.5, 2.6); c.shape = x; c.position = o + Vector3(0, 0.75, 0); body.add_child(c)
+	for s in [-1.0, 1.0]: var g := B * (o + Vector3(s * 0.62, 0, 3.2)); F._beast(st, "cow", g.x, g.z, 0.0, 0.0, int(s) + 3); st.beasts[-1][0].rotation.y = rotation.y
 func _stall(b: MeshBuilder, n: MeshBuilder, k: String, W: float, r: RandomNumberGenerator, col: Color, i: int) -> void:      # local: x along the lane, z towards it
 	var wall := [Color(0.80, 0.70, 0.52), Color(0.60, 0.72, 0.68), Color(0.82, 0.58, 0.48), Color(0.88, 0.84, 0.74)][i % 4] as Color; b.box("plaster", Vector3(0, 1.6, -2.95), Vector3(W + 0.25, 3.2, 0.18), wall, "fblrt"); for s in [-1, 1]: b.box("plaster", Vector3(s * (W / 2 + 0.06), 1.6, -1.5), Vector3(0.14, 3.2, 3.0), wall.darkened(0.08), "fblrt")
 	b.box("metal", Vector3(0, 3.28, -1.35), Vector3(W + 0.3, 0.06, 3.3), Color(0.46, 0.42, 0.40), "fblrtd"); b.box("signpaint", Vector3(0, 2.92, 0.0), Vector3(W - 0.3, 0.52, 0.07), [Color(0.12, 0.32, 0.24), Color(0.52, 0.10, 0.12), Color(0.12, 0.24, 0.46), Color(0.60, 0.34, 0.06)][i % 4], "fblrtd")

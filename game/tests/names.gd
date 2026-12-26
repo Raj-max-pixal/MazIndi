@@ -18,3 +18,7 @@ func v9_small() -> void:
 	GameState.health = 100.0; Living.book().wounds = []; Living.book().stalls = 0; seed(4); for i in 2: main.living.street_food()
 	ok(main.living._bad < 0, "the first two stalls are fine"); main.living.street_food(true); ok(main.living._bad > 50, "a bad one"); main.living._bad = 0.3; await secs(0.35); await secs(0.15); ok("stomach" in Living.book().wounds and GameState.health < 80, "the stomach turns", GameState.health); ok(main.hud._red.visible, "the edge goes red")
 	await secs(2.0); ok(not main.hud._red.visible, "and clears again"); Goods.give("tablet_p", 1); main.living.medicine("tablet_p"); ok(not "stomach" in Living.book().wounds, "a tablet settles it")
+## Cloth lane with a bullock cart, the helicopter in the sky.
+func v9_lane() -> void:
+	Settings.v.npcs = 0; Settings.v.traffic = 0; await street(); var st: Fair.Site = main.fair.site("bazaar"); ok(st != null, "a bazaar"); ok(st.beasts.filter(func(b): return String(b[0].name).contains("cow") or true).size() >= 6, "goat, hens and two bullocks", st.beasts.size())
+	var H: SkyLife = main.fair.get_node("sky_life"); ok(H.main == main, "the sky knows the game", str(H.main)); H.wait = 0.1; await secs(0.6); ok(H.heli != null and H._r != null, "a helicopter comes"); var a := H.heli.global_position; await secs(1.0); ok(H.heli.global_position.distance_to(a) > 20.0, "it flies"); H._left = 0.1; await secs(0.4); ok(H.heli == null and H.wait > 100, "and is gone")

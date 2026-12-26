@@ -198,7 +198,10 @@ func _start(k: String, who: Node3D, at: Vector3, victim: Npc = null) -> void:
 	Around.mood(self, Around.of(k))
 	_leave(); target = who; _far = at; rig.hold(""); state = k; rig.act = {"shout": "shout", "cower": "cower", "call_police": "call", "film": "film", "watch": "look"}.get(k, ""); _t = {"flee": 8.0, "cower": 6.0, "shout": 3.5, "call_police": 5.0, "film": 10.0, "watch": 9.0, "help": 14.0, "fight": 16.0, "chase": 14.0, "arrest": 60.0}.get(k, 4.0) * _rng.randf_range(0.8, 1.2); acted.emit(k)
 	if k in ["call_police", "film"]: rig.hold("phone")
-	if k == "arrest": rig.hold("lathi")
+	if k == "arrest":
+		rig.hold("lathi"); if who is Player:      # everybody can see whom he means
+			if not _say: _say = Bubble.on(self, 2.05)
+			_say.put("!", 1.3)
 	if k == "help": target = victim if victim else null; if not target: state = "watch"
 	if k == "flee": _flee_from(at)
 	if k in BARK and _rng.randf() < 0.75: say(k)
