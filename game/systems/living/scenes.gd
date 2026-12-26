@@ -75,12 +75,18 @@ func _couple() -> void:
 		for b in L:
 			if not b.brain.look.begins_with("woman") or b.global_position.distance_to(P) < 28.0 or ("foreign" in a.brain.folk) != ("foreign" in b.brain.folk): continue
 			if ("muslim" in a.brain.folk) != ("muslim" in b.brain.folk): continue
-			b._leave(); b.state = "puppet"; b.rig.act = ""; b.rig.hold(""); b.global_position = a.global_position; a.set_meta("pair", true); b.set_meta("pair", true); walks.append([a, b, 0.0, 60.0]); stats.walk += 1; return
+			# close by they walk over to each other; from further off only where you see neither of the two
+			var gap: Vector3 = (a.global_position - b.global_position) * Vector3(1, 0, 1); var T: Traffic = main.traffic
+			if gap.length() < 9.0:
+				if gap.length() > 0.95 and not Nav.clear(World.P, b.global_position, gap.normalized(), gap.length()): continue
+			elif T._in_view(a.global_position) or T._in_view(b.global_position): continue
+			else: b.global_position = a.global_position
+			b._leave(); b.state = "puppet"; b.rig.act = ""; b.rig.hold(""); a.set_meta("pair", true); b.set_meta("pair", true); walks.append([a, b, 0.0, 60.0]); stats.walk += 1; return
 func _beside(w: Array, dt: float) -> bool:
 	if not is_instance_valid(w[0]) or not is_instance_valid(w[1]): return false
 	var a: Npc = w[0]; var b: Npc = w[1]; w[3] -= dt; if a.dead or b.dead or b.state != "puppet" or not a.state in ["act", "go", "commute"] or w[3] <= 0 or a.rig.rag: return false
 	var f := Vector3(sin(a._heading), 0, cos(a._heading)); var side := f.cross(Vector3.UP); var to := a.global_position + side * 0.62; if Nav.at(World.P, to) >= 0: to = a.global_position - f * 0.8
-	var was := b.global_position; var q := was.lerp(to, 1.0 - exp(-5.0 * dt)); q.y = move_toward(was.y, World.ground(q) + 0.03, dt * 3.0); b.global_position = q; b._heading = lerp_angle(b._heading, a._heading, 1.0 - exp(-6.0 * dt)); b.rotation.y = b._heading; var v := Vector2(q.x - was.x, q.z - was.z).length() / maxf(dt, 0.001); b.rig.speed = lerpf(b.rig.speed, minf(v, 2.0), 0.15)
+	var was := b.global_position; var q := was.move_toward(was.lerp(to, 1.0 - exp(-5.0 * dt)), 2.8 * dt); q.y = move_toward(was.y, World.ground(q) + 0.03, dt * 3.0); b.global_position = q; b._heading = lerp_angle(b._heading, a._heading, 1.0 - exp(-6.0 * dt)); b.rotation.y = b._heading; var v := Vector2(q.x - was.x, q.z - was.z).length() / maxf(dt, 0.001); b.rig.speed = lerpf(b.rig.speed, minf(v, 2.0), 0.15)
 	w[2] -= dt; if w[2] <= 0: w[2] = randf_range(6, 12); if a.global_position.distance_to(main.player.global_position) < 14.0: (a if randf() < 0.5 else b).bark(["Hold my hand, the road is bad.", "Your mother called me first!", "Ice cream or tea?", "Slowly, my sandals.", "Look, that one is our bench."][randi() % 5])
 	if b.global_position.distance_squared_to(main.player.global_position) < 4900: b.rig.animate(dt)
 	return true

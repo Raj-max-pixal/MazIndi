@@ -15,7 +15,7 @@ func _go() -> void:
 			for n in T.people:
 				if not is_instance_valid(n) or n.dead: continue
 				var p: Vector3 = n.global_position; var k: int = n.get_instance_id()
-				if _was.has(k) and Vector2(p.x - _was[k].x, p.z - _was[k].z).length() > 1.6 and n.visible and p.distance_to(main.player.global_position) < 90: jumps += 1; states["jump " + n.state] = states.get("jump " + n.state, 0) + 1
+				if _was.has(k) and Vector2(p.x - _was[k].x, p.z - _was[k].z).length() > 1.6 and n.visible and p.distance_to(main.player.global_position) < 90 and (T._in_view(p) or T._in_view(_was[k])): jumps += 1; states["jump " + n.state] = states.get("jump " + n.state, 0) + 1
 				_was[k] = p
 				if i % 15 or i < 120: continue
 				seen += 1; if Nav.at(World.P, p) >= 0 and not (n.action in ["sell", "serve"]) and not (n.state == "commute" and n.legs.is_empty()): bad += 1; who[k] = 1; var s: String = "%s/%s" % [n.state, n.action]; states[s] = states.get(s, 0) + 1

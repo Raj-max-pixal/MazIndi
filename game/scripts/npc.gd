@@ -446,14 +446,14 @@ func _round(face: float, sg: float, dt: float) -> float:
 	_turn = -_turn; return face
 func _walk(v: float, dt: float) -> void:
 	var P := World.P; var to := global_position + Vector3(sin(_heading), 0, cos(_heading)) * v * dt
-	if not _may_enter() and Nav.at(P, to + Vector3(sin(_heading), 0, cos(_heading)) * signf(v) * 0.2) >= 0:
+	if not _may_enter() and (Nav.at(P, to + Vector3(sin(_heading), 0, cos(_heading)) * signf(v) * 0.2) >= 0 or Nav.at(P, to) >= 0):
 		if Nav.at(P, global_position) >= 0: to = global_position.move_toward(Nav.free_(P, global_position), absf(v) * dt)      # pushed inside by something: straight out again
 		else:      # a thin corner right before the feet, which the longer look ahead passes by: slide along it, and give up when that does not help
 			_held += dt * 1.5; if _held > 7.0: _held = 0.0; _give_up(); return
 			for k in [0.6, 1.2, 1.7]:
 				for t in ([_turn, -_turn] if _turn != 0 else [1.0, -1.0]):
 					var a: float = _heading + t * k; var q := Vector3(sin(a), 0, cos(a)) * signf(v)
-					if Nav.at(P, global_position + q * 0.3) < 0: _turn = t; _hug = 1.6; global_position += q * absf(v) * dt; return
+					if Nav.at(P, global_position + q * 0.3) < 0 and Nav.at(P, global_position + q * absf(v) * dt) < 0: _turn = t; _hug = 1.6; global_position += q * absf(v) * dt; return
 			return
 	global_position = to
 ## No way through to where they wanted to go: something else, from the street.

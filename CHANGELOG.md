@@ -7,6 +7,8 @@ Changed: through your own eyes you now see wheel or handlebar and your hands, on
 Fixed: the sports car had a hole in its back. Now a closed dark panel, a thin red light line and the number between four exhaust pipes.
 Fixed: long numbers were cut off in the vehicle panel.
 Fixed: some people stood still for minutes at a thin house corner. They slide round it now, or choose another way.
+Fixed: 0.15.0 let some people appear inside houses on footpaths that the map draws through a building. Measured in three towns: nobody inside a wall now.
+Fixed: two people who start to walk together walk over to each other, they no longer jump.
 
 ## 0.15.0
 Changed: **less lag**. People at far places now really rest. Script work per frame in the test street went from 15.4 to 4.9 ms (measured on the build computer, not on a weak laptop).

@@ -259,13 +259,15 @@ func _add_npc(p: Vector3) -> void:
 	if not b: return
 	if want == "fisher": b.visitor = false; var f := Npc.make(b); f.mgr = self; f.player = player; add_child(f); people.append(f); f.e = -1; f.goal = _shore; f.global_position = _shore; f._think(); f.acted.connect(func(a): stats[a] = stats.get(a, 0) + 1); return
 	b.visitor = false; var own := want != "street vendor" and (here or _rng.randf() < 0.5); var e := _along(p) if own else _edge(p, 32 if fresh > 0 else 60); if e < 0 or P.ecls(e) > 10 or P.ecls(e) == 0: return
-	var sp := _own_s if own else _rng.randf() * P.elen[e]; var at := Npc.lane(P, e, sp, 1, 1.0); var far := at.distance_to(p)
+	var sp := _own_s if own else _rng.randf() * P.elen[e]; var dn := 1 if _rng.randf() < 0.5 else -1; if own and dn < 0: sp = P.elen[e] - sp      # counted from the end where they come from
+	var at := Npc.lane(P, e, sp, dn, 1.0); var far := at.distance_to(p)
+	if want != "street vendor" and not P.ebridge(e) and (Nav.at(P, at) >= 0 or Nav.at(P, Npc.lane(P, e, sp, dn, -1.0)) >= 0): return      # some footpaths of the map run through a house
 	if want != "street vendor" and (far < (5 if fresh > 0 else (8 if people.size() < 6 else 28)) or far > (100 if own else 75)): return
 	if absf(at.y - p.y) > 40 or want != "street vendor" and (not own or far < 58) and _in_view(at): return      # far down your own street they are small and may simply be there
 	var n := Npc.make(b); n.mgr = self; n.player = player; add_child(n); people.append(n); if b.health < 60: b.health = 80
 	if own: n.set_meta("own", true)
 	if want == "street vendor": n.post = post
-	b.trail = PackedVector3Array(); b.step = Citizens.due(b); n.place(e, sp, 1 if _rng.randf() < 0.5 else -1)
+	b.trail = PackedVector3Array(); b.step = Citizens.due(b); n.place(e, sp, dn)
 	if post.size() > 0 and want == "street vendor": n._do("sell", {"vendor": post}); n.global_position = post[1]
 	n.acted.connect(func(a): stats[a] = stats.get(a, 0) + 1)
 ## A resident whose own day brings them past here: walking to work, coming home, out in the field.
