@@ -64,9 +64,9 @@ func _pause(v: VBoxContainer) -> void:
 	if not Touch.on: B.board("Photo mode", func(): main.photo.open(main))
 	if town:
 		B.board("My real house or shop", func(): main.resume(); main.myplace.open())
-		for b in B.row([["You are", Callable()], ["The man", _be.bind(false)], ["The woman", _be.bind(true)]]).slice(1):
-			b.disabled = main.missions.talking() or main.life.room != null and main.store.on; if (b.text == "The woman") == HeroChoice.woman(): b.set_meta("now", 1)
-func _be(w: bool) -> void: HeroChoice.choose(w, main.player); open("pause")
+		for b in B.row([["You are", Callable()]] + HeroChoice.WHO.map(func(q): return [q[1], _be.bind(q[0])])).slice(1):
+			b.disabled = main.missions.talking() or main.life.room != null and main.store.on; if b.text == HeroChoice.title(): b.set_meta("now", 1)
+func _be(id: String) -> void: HeroChoice.be(id, main.player); open("pause")
 func _gap(v: Control, h: float) -> void: var c := Control.new(); c.custom_minimum_size.y = h; v.add_child(c)
 func _save() -> void: main.hud.toast("Saved", "Your progress is safe.") if main.save() else main.hud.toast("Could not save", "Check that your disk is not full.")
 ## Normal runs on every laptop. Premium is the same game with film light, for a PC with a graphics card.

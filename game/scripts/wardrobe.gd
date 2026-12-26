@@ -307,7 +307,7 @@ static func heroes() -> Array:
 ## Gives the hero that look: at the start of a new game, and once as a present in an old one. Clothes somebody has chosen stay on.
 static func gift(fresh: bool) -> bool:
 	if GameState.more.get("look", 0) == 1: return false
-	GameState.more["look"] = 1; var i := Goods.OUTFITS.size() - heroes().size()
+	GameState.more["look"] = 1; var i := Goods.OUTFITS.size() - heroes().size() - HeroChoice.LATE.size()
 	for k in heroes().size(): if not i + k in GameState.wardrobe: GameState.wardrobe.append(i + k)
 	for id in ["messenger", "smart"]:
 		if not Goods.owned(id): GameState.bag[id] = 1

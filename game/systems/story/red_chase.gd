@@ -2,7 +2,8 @@ class_name RedChase extends Node3D
 ## One take through the market: you drive the red car, two police jeeps stay behind you, tyres smoke, and boxes fly.
 ## The jeeps drive in your own tracks, so they find every way that you find.
 const GAP := [10.0, 19.0]
-const TIME := 110.0
+const TIME := 120.0
+const CATCH := 4.5                   # seconds you may stand before they have you
 var main: Node
 var way := PackedVector3Array()
 var len_ := 0.0
@@ -120,11 +121,11 @@ func step(s: Dictionary, dt: float) -> int:
 		var j := jeeps[i]; var gap := track.size() - 1.0 - j.at - 2.2; var want := clampf(v + (gap - GAP[i]) * 0.55, 0.0, 25.0 if i == 0 else 24.0); if gap < 6.0 + i * 8.0: want = 0.0
 		j.sp = move_toward(j.sp, want, dt * (9.0 if want > j.sp else 16.0)); j.at = minf(j.at + j.sp * dt, track.size() - 2.5); _pose(j, 1 - exp(-7.0 * dt))
 	for q in things.duplicate(): if here.distance_squared_to(q[1]) < pow(1.7 + q[2], 2): _burst(q); car.speed *= 0.86
-	var close: float = track.size() - 1.0 - jeeps[0].at; held = held + dt if v < 1.6 and close < 13.0 else maxf(0.0, held - dt)
-	M.objective.emit("Drive to the other end of the market    %d m    %d s" % [int(Vector2(goal.x - here.x, goal.z - here.z).length()), maxi(0, int(left))] if held < 0.5 else "GO, GO! They have you in %.1f" % maxf(0.0, 3.0 - held), M.mission().title)
-	if P.vehicle != car and held < 3.0: held += dt * 0.6
-	if held >= 3.0 or left <= 0.0: stats.caught += 1; Tales.toast("Cut! Cut! Cut!", "They caught you. The director wants it once more, from the start." if held >= 3.0 else "Too slow. My grandmother overtakes you. Once more!", true); if P.vehicle == car: P.leave_vehicle(); P.teleport(at(9.0)[0] + Vector3.UP * 0.2, P.heading)
-	if held >= 3.0 or left <= 0.0: begin(s); return 0
+	var close: float = track.size() - 1.0 - jeeps[0].at; held = held + dt if v < 1.6 and close < 13.0 else maxf(0.0, held - dt * 2.0)
+	M.objective.emit("Drive to the other end of the market    %d m    %d s" % [int(Vector2(goal.x - here.x, goal.z - here.z).length()), maxi(0, int(left))] if held < 0.5 else "GO, GO! They have you in %.1f" % maxf(0.0, CATCH - held), M.mission().title)
+	if P.vehicle != car and held < CATCH: held += dt * 0.6
+	if held >= CATCH or left <= 0.0: stats.caught += 1; Tales.toast("Cut! Cut! Cut!", "They caught you. The director wants it once more, from the start." if held >= CATCH else "Too slow. My grandmother overtakes you. Once more!", true); if P.vehicle == car: P.leave_vehicle(); P.teleport(at(9.0)[0] + Vector3.UP * 0.2, P.heading)
+	if held >= CATCH or left <= 0.0: begin(s); return 0
 	if Vector2(goal.x - here.x, goal.z - here.z).length() < 13.0: stats.done += 1; GameState.count("red_chase"); Tales.toast("CUT! What a take!", "%d boxes flew. The fruit is already paid." % stats.boxes); return 1
 	return 0
 func stop() -> void: _clear()

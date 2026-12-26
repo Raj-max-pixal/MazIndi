@@ -22,3 +22,9 @@ func p_load() -> void:
 	if f.is_empty(): f = main.life.homes()[0].duplicate(); f.erase("rk"); f.t = "laptops"
 	main.life.go_in(f); await get_tree().create_timer(1.0).timeout; for c in main.get_children(): if c is CanvasLayer: c.hide()
 	var L: Array = main.life.room.find_children("*", "MeshInstance3D", true, false).filter(func(m): return m.mesh is QuadMesh and m.mesh.size.x < 0.19); print("LAPTOPS ", L.size()); if L.size() > 0: var m: MeshInstance3D = L[0]; _look(m.global_transform * Vector3(0.25, 0.25, 1.1), m.global_position, 50); await shot("d_laptop")
+## The three heroes, from the front, the side and behind.
+func p_heroes() -> void:
+	await _start("nagercoil", 10.0); var P: Player = main.player; main.hud.root.hide(); P.teleport(P.global_position, 0.0); for id in ["arjun", "woman"]:
+		HeroChoice.be(id, P); await get_tree().create_timer(1.2).timeout
+		var c := P.global_position; for q in [["front", 0.35, 2.3, 1.05, 34.0], ["back", PI + 0.25, 2.1, 1.15, 30.0], ["face", 0.55, 1.0, 1.50, 30.0]]:
+			var a: float = P.heading + q[1]; _look(c + Vector3(sin(a), 0, cos(a)) * q[2] + Vector3.UP * (q[3] + 0.15), c + Vector3.UP * q[3], q[4]); await get_tree().create_timer(0.3).timeout; await shot("d_hero_%s_%s" % [id if id != "" else "rayan", q[0]])
