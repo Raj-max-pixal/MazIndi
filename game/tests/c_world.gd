@@ -45,3 +45,17 @@ func v9_out() -> void:
 	var f: Dictionary = main.life.homes()[0]; main.life.go_in(f); await secs(0.4); ok(main.life.room != null, "in a room"); ok(A.bring_out() == "", "out of a room"); await secs(0.4); ok(main.life.room == null and P.global_position.y < 900, "on the ground again", P.global_position)
 	var v := Vehicle.make("car", Transform3D(Basis(), m.position + Vector3.UP * 0.5)); main.add_child(v); main.vehicles.append(v); P.enter_vehicle(v); await secs(0.4); ok(A.bring_out() == "", "with the car"); await secs(1.0); ok(P.vehicle == v and World.P.on_road(v.global_position, 0.5), "the car stands on the road", v.global_position); ok(v.global_transform.basis.y.y > 0.95, "on its wheels")
 	P.leave_vehicle(); await secs(0.4); main.traffic.law.heat = Law.STEPS[2] + 0.1; main.traffic.law.blind = 0.0; var u := A.bring_out(); ok(u != "", "not in a chase", u)
+
+## One storm in 28 days, rain only on the third day after it; water stands only in hollows and drains away.
+func v9_month() -> void:
+	var storm := {}; var wet := {}; var h := 0.0; var bad := 0
+	for d in 84: for q in 240:
+		var t := q / 10.0; var c := Weather.calendar(d, t); if c[0] >= 0.9: storm[d] = true
+		elif c[0] > 0: wet[d] = true
+		h += 0.1 * float(c[0] > 0); var e := Weather.calendar(d + int((t + c[1] + 0.01) / 24.0), fmod(t + c[1] + 0.01, 24.0)); bad += int(e[0] != c[2])
+	ok(storm.keys() == [15, 43, 71], "one storm a month", storm.keys()); ok(wet.keys() == [18, 46, 74], "rain on the third day after it", wet.keys()); ok(bad == 0, "the forecast is true"); ok(h / 84.0 < 0.25, "hardly ever wet", "%.1f hours in 84 days" % h)
+	Settings.v.npcs = 0; Settings.v.traffic = 0; await street(); var F: Fair = main.fair; var W: Weather = main.weather; Settings.v.weather = 1; Weather.rain = 0.5; W.target = 0.5; F.flood = 0.0; W.set_process(false); await secs(5); ok(F.flood == 0.0 and not F._water.visible, "normal rain leaves no flood", F.flood)
+	Weather.rain = 1.0; await secs(20); ok(F.flood > 0.05 and F.flood < 0.4, "a storm fills slowly", F.flood); F.flood = 1.0; F._pools(P.global_position); var big := 0; var deep := 0.0; var P1 := World.P
+	print("pools here ", F.pools, " of 1296"); for i in 12:
+		var e := i * 37 % P1.elen.size(); var a: Vector3 = P1.along(e, 1.0)[0]; var t0 := Time.get_ticks_usec(); F._pools(a); var us := Time.get_ticks_usec() - t0; print("  ", F.pools, " squares, ", us, " us"); big = maxi(big, F.pools)
+	ok(big < 700, "never the whole street", big); Weather.rain = 0.0; F.flood = 1.0; await secs(30); ok(F.flood < 0.8, "and drains", F.flood); W.set_process(true)
