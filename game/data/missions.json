@@ -70,7 +70,12 @@
    "place": "nagercoil",
    "look": "woman_sari",
    "seed": 103,
-   "near": "food#1"
+   "near": "@fish#cook",
+   "tint": {
+    "bottom": "e8620f",
+    "top": "eb6b8f",
+    "accent": "f5b333"
+   }
   },
   "Anand": {
    "place": "nagercoil",
@@ -95,6 +100,30 @@
    "look": "man_shirt",
    "seed": 131,
    "near": "food#0"
+  },
+  "Zubair": {
+   "place": "mumbai",
+   "look": "man_shirt",
+   "seed": 131,
+   "near": "rail#0"
+  },
+  "Kashi": {
+   "place": "varanasi",
+   "look": "man_kurta",
+   "seed": 137,
+   "near": "clothes#1"
+  },
+  "Velayudhan": {
+   "place": "nagercoil",
+   "look": "man_veshti",
+   "seed": 139,
+   "near": "library#0"
+  },
+  "Ranjit": {
+   "place": "jaipur",
+   "look": "man_formal",
+   "seed": 149,
+   "near": "@gate"
   }
  },
  "missions": [
@@ -1207,6 +1236,228 @@
        "pay": 3000,
        "reply": "No. Then we would be like him. Take it, and do not call me again."
       }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "025",
+   "title": "The Last Local",
+   "reward": 1500,
+   "steps": [
+    {
+     "type": "say",
+     "objective": "Answer the phone",
+     "place": "mumbai",
+     "npc": "Zubair",
+     "lines": [
+      "The last local leaves without you if you sleep, hero.",
+      "My bike stands beside the track. Ride next to the train, jump into the door, and give the bike to nobody."
+     ]
+    },
+    {
+     "type": "scene",
+     "scene": "train_race",
+     "objective": "Ride beside the train and press [E] at an open door",
+     "place": "mumbai",
+     "at": "@train"
+    },
+    {
+     "type": "scene",
+     "scene": "train_roof",
+     "objective": "Climb up with [SPACE], then sit down on the roof with [E]",
+     "place": "mumbai"
+    },
+    {
+     "type": "scene",
+     "scene": "train_duck",
+     "objective": "A low bridge comes. Hold [C] and duck!",
+     "place": "mumbai"
+    },
+    {
+     "type": "scene",
+     "scene": "train_home",
+     "objective": "The train slows down. Climb down and step off with [F]",
+     "place": "mumbai"
+    },
+    {
+     "type": "say",
+     "objective": "Answer the phone",
+     "place": "mumbai",
+     "npc": "Zubair",
+     "lines": [
+      "The whole platform talks about you. My mother also. She is angry.",
+      "Next time buy a ticket like a normal person. The money is on its way."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "026",
+   "title": "Fourteen Boxes",
+   "reward": 1100,
+   "steps": [
+    {
+     "type": "talk",
+     "objective": "Meet Kashi, the box seller",
+     "place": "varanasi",
+     "npc": "Kashi",
+     "lines": [
+      "Fourteen boxes, three shops, one cycle. The boy who did it yesterday is in bed today.",
+      "Slowly in the bends. If the tower leans, steer to the side where it leans. And do not brake like a hero!"
+     ]
+    },
+    {
+     "type": "scene",
+     "scene": "tower_ride",
+     "objective": "Bring the boxes to the shop",
+     "place": "varanasi",
+     "at": "@tower"
+    },
+    {
+     "type": "goto",
+     "objective": "Go down to the river steps",
+     "place": "varanasi",
+     "to": "@river",
+     "radius": 9
+    },
+    {
+     "type": "scene",
+     "scene": "river_lamp",
+     "objective": "Float a lamp on the river for your tired arms",
+     "place": "varanasi",
+     "at": "@river#low"
+    },
+    {
+     "type": "talk",
+     "objective": "Go back to Kashi",
+     "place": "varanasi",
+     "npc": "Kashi",
+     "lines": [
+      "All three shops called. They want you again tomorrow.",
+      "No? Then tea. Tea does not fall down."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "027",
+   "title": "The King Who Overslept",
+   "reward": 1800,
+   "steps": [
+    {
+     "type": "talk",
+     "objective": "Listen to old Velayudhan near the library",
+     "place": "nagercoil",
+     "npc": "Velayudhan",
+     "lines": [
+      "Sit, child. Two hundred and eighty years ago a king rode out from this land. He had few men and one good shield.",
+      "Hold the shield up when the sword goes up, he said. Strike when it comes down. That is all the wisdom of kings.",
+      "Now go home and sleep. My stories go with people into the night."
+     ]
+    },
+    {
+     "type": "scene",
+     "scene": "kings_battle",
+     "objective": "Win the field in front of the fort",
+     "place": "nagercoil"
+    },
+    {
+     "type": "talk",
+     "objective": "Tell Velayudhan about your dream",
+     "place": "nagercoil",
+     "npc": "Velayudhan",
+     "lines": [
+      "Elephants that kneel? Yes, yes. That is how it was.",
+      "And nobody had to die in it. In my stories also not. That is why children like them."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "028",
+   "title": "The Slowest Police in India",
+   "reward": 1300,
+   "steps": [
+    {
+     "type": "talk",
+     "objective": "Meet Inspector Ranjit near the pink gate",
+     "place": "jaipur",
+     "npc": "Ranjit",
+     "lines": [
+      "Our jeep has no petrol. Our motorbike has no wheels. But we have her, and she never forgets a face.",
+      "The bag thief is in this street again. Help her, she is a lady of forty years."
+     ]
+    },
+    {
+     "type": "scene",
+     "scene": "gate_chase",
+     "objective": "Walk with the police elephant, or hold the thief yourself",
+     "place": "jaipur",
+     "at": "@gate"
+    },
+    {
+     "type": "goto",
+     "objective": "He hid the bag at the camel driver's place. Go there",
+     "place": "jaipur",
+     "to": "@camel",
+     "radius": 8
+    },
+    {
+     "type": "scene",
+     "scene": "camel_ride",
+     "objective": "Ride the camel over the dunes to the mark",
+     "place": "jaipur"
+    },
+    {
+     "type": "say",
+     "objective": "Call Ranjit",
+     "place": "jaipur",
+     "npc": "Ranjit",
+     "lines": [
+      "You found the bag in the sand? She knew it. She is dancing with one leg.",
+      "Come any evening. She likes bananas."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "029",
+   "title": "Five on One",
+   "reward": 900,
+   "steps": [
+    {
+     "type": "say",
+     "objective": "Answer the phone",
+     "place": "nagercoil",
+     "npc": "Kavitha",
+     "lines": [
+      "My brother and his friends want to go to the cinema. They are five, and they have one motorbike.",
+      "They need somebody who can ride. Please bring them all, not only four."
+     ]
+    },
+    {
+     "type": "scene",
+     "scene": "full_ride",
+     "objective": "Take the five friends to the cinema",
+     "place": "nagercoil",
+     "at": "@full"
+    },
+    {
+     "type": "scene",
+     "scene": "battle_dance",
+     "objective": "They bet on you: win the dance battle against Bheem",
+     "place": "nagercoil",
+     "at": "@battle"
+    },
+    {
+     "type": "say",
+     "objective": "Answer the phone",
+     "place": "nagercoil",
+     "npc": "Kavitha",
+     "lines": [
+      "They came home on foot, singing. All five. I counted twice.",
+      "They say you can dance. I will believe it when I see it."
      ]
     }
    ]

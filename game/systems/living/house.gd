@@ -329,7 +329,7 @@ func _drying(q: Array) -> void:
 	L._do("sweep", 2.6, func(): B.hung = 0; Living.book().clothes = {}; main.body.wash_clothes(); GameState.count("laundry"); _rack(); GameState.toast.emit("Clean clothes", "Dry, folded and in the wardrobe. The iron stands ready."), q[0], INF, "Folding")
 func _iron(q: Array) -> void:
 	if not power(): GameState.toast.emit("No electricity", "The iron stays cold."); return
-	var o := []; for i in GameState.wardrobe: var n: String = Goods.OUTFITS[int(i)][0]; var crisp := ironed(int(i)); o.append([n + ("  (ironed)" if crisp else ""), _iron_it.bind(int(i), q)])
+	var o := []; for i in HeroChoice.closet(): var n: String = Goods.OUTFITS[int(i)][0]; var crisp := ironed(int(i)); o.append([n + ("  (ironed)" if crisp else ""), _iron_it.bind(int(i), q)])
 	o.sort_custom(func(a, b): return a[0].contains(Goods.OUTFITS[GameState.outfit][0]) and not b[0].contains(Goods.OUTFITS[GameState.outfit][0])); L._list("Ironing board", "Ironed clothes last two days. At work people notice, and pay a little better.", o)
 func _iron_it(i: int, q: Array) -> void: L._do("wipe", 4.5, func(): book().iron[str(i)] = GameState.day + 1; book().kwh = float(book().kwh) + 0.3; GameState.count("iron"); GameState.toast.emit("Not one crease", "%s: sharp until tomorrow night." % Goods.OUTFITS[i][0]), q[0], INF, "Ironing")
 static func ironed(i: int) -> bool: return int(book().iron.get(str(i), -1)) >= GameState.day

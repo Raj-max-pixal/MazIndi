@@ -26,6 +26,7 @@ static func fill(S: Store, v: VBoxContainer) -> void:
 	for t in TABS:
 		var b := Style.button(t[1], 17, func(): tab = t[0]; S.fill()); h.add_child(b); if t[0] == tab: b.add_theme_stylebox_override("normal", Style.box(Style.VERM, 5, 12))
 	for t in S._types: if t != "salon": h.add_child(Style.button(Goods.LABEL.get(t, GoodsNew.LABEL.get(t, t)), 17, func(): back(P); S._t = t; S.fill()))
+	if HeroChoice.woman(): HeroChoice.page(S, v); return
 	match tab:
 		"face":
 			var g := HFlowContainer.new(); g.add_theme_constant_override("h_separation", 4); v.add_child(Style.label("Skin", 16, Style.DIM)); v.add_child(g)

@@ -30,7 +30,7 @@ func _process(dt: float) -> void:
 	_snd.pitch_scale = clampf(0.5 + speed / top * 0.6, 0.4, 1.3); _snd.volume_db = lerpf(-26, -5, clampf(speed / 8.0, 0, 1)); _place()
 	if s - total > L.len: queue_free(); return
 	var p := _player(); if p and speed > 3 and not p.vehicle is Aeroplane:
-		for i in cars.size(): var q := cars[i].global_transform.affine_inverse() * p.global_position; if absf(q.x) < 1.9 and absf(q.z) < 11.0 and q.y > -1 and q.y < 3.6 and p.riding == null: p._hurt = 0; p.damage(120); return
+		for i in cars.size(): var q := cars[i].global_transform.affine_inverse() * p.global_position; if absf(q.x) < 1.42 and absf(q.z) < 11.0 and q.y > -1 and q.y < 3.6 and p.riding == null: p._hurt = 0; p.damage(120); return
 static func long_(l: Dictionary, kind: String) -> int:
 	var room := 1e9; for h in l.halts: room = minf(room, h.len)
 	return 4 if kind == "metro" else clampi(int(minf(room, l.len * 0.5) / 22.0) - 1, 3, 9)
@@ -68,6 +68,11 @@ func _place() -> void:
 func near(p: Vector3) -> float:
 	var d := INF; for c in cars: var q := c.global_transform.affine_inverse() * p; if absf(q.y - 1.0) < 2.5: d = minf(d, Vector2(maxf(absf(q.x) - 1.6, 0), maxf(absf(q.z) - 10.4, 0)).length())
 	return d
+## The doors of a coach stand open: a dark entrance, the leaf folded back, yellow rails on both sides and two boards to step on.
+static func _open_door(b: MeshBuilder, X: float, y0: float, z: float, sd: float, c: Color, f: String) -> void:
+	b.box("flat", Vector3(X, y0 + 1.05, z), Vector3(0.02, 2.05, 0.95), Color(0.035, 0.035, 0.04), f); b.box("interior", Vector3(X + sd * 0.012, y0 + 1.98, z), Vector3(0.012, 0.07, 0.6), Color(0.9, 0.85, 0.7), f); b.box("paint", Vector3(X + sd * 0.012, y0 + 1.05, z - 0.40), Vector3(0.012, 2.0, 0.14), c.lightened(0.18), f); b.box("trimgrey", Vector3(X + sd * 0.014, y0 + 0.02, z), Vector3(0.02, 0.05, 0.95), Color(0.7, 0.7, 0.68), f)
+	for q in [-0.58, 0.60]: b.box("rail", Vector3(X + sd * 0.07, y0 + 1.1, z + q), Vector3(0.035, 1.3, 0.035), Color(0.85, 0.70, 0.12), "fblr"); for h in [0.46, 1.74]: b.box("rail", Vector3(X + sd * 0.03, y0 + h, z + q), Vector3(0.09, 0.035, 0.035), Color(0.85, 0.70, 0.12), "fbtd")
+	for q in [[-0.24, 0.30], [-0.55, 0.24]]: b.box("trimgrey", Vector3(X + sd * q[1] / 2, y0 + q[0], z), Vector3(q[1], 0.035, 0.90), Color(0.42, 0.42, 0.42), "fblrtd")
 # --- models: original livery, drawn once and shared ------------------------------
 static func car(t: String) -> Mesh:
 	if _mesh.has(t): return _mesh[t]
@@ -95,7 +100,8 @@ static func car(t: String) -> Mesh:
 				b.box("trimgrey", Vector3(X, y0 + 1.36, z), Vector3(0.02, 0.92, 1.42 if t == "coach" else 1.9), Color(0.75, 0.75, 0.74) if t == "coach" else c, f); b.box("trainwin", Vector3(X + sd * 0.008, y0 + 1.36, z), Vector3(0.02, 0.80, 1.28 if t == "coach" else 1.8), Color.WHITE, f)
 				if t == "coach": for j in 3: b.box("paint", Vector3(X + sd * 0.02, y0 + 1.14 + j * 0.2, z), Vector3(0.012, 0.018, 1.28), Color(0.6, 0.6, 0.6), f)
 			for z in [-L / 2 + 1.2, L / 2 - 1.2] if t == "coach" else [-L / 2 + 2.9 + (L - 5.8) / 5.0, L / 2 - 2.9 - (L - 5.8) / 5.0]:
-				b.box("paint", Vector3(X, y0 + 1.05, z), Vector3(0.02, 2.05, 0.95 if t == "coach" else 1.6), c.darkened(0.45) if t == "coach" else Color(0.55, 0.57, 0.60), f); b.box("trainwin", Vector3(X + sd * 0.01, y0 + 1.45, z), Vector3(0.02, 0.7, 0.5 if t == "coach" else 1.3), Color.WHITE, f); if t == "coach": b.box("rail", Vector3(X + sd * 0.05, y0 + 1.1, z + 0.6), Vector3(0.04, 1.3, 0.04), Color(0.8, 0.75, 0.3), "fblr")
+				if t == "coach": _open_door(b, X, y0, z, sd, c, f); continue
+				b.box("paint", Vector3(X, y0 + 1.05, z), Vector3(0.02, 2.05, 1.6), Color(0.55, 0.57, 0.60), f); b.box("trainwin", Vector3(X + sd * 0.01, y0 + 1.45, z), Vector3(0.02, 0.7, 1.3), Color.WHITE, f)
 	for e in [-1.0, 1.0]:
 		var f := "f" if e > 0 else "b"; var Z: float = e * (z1 + 0.012)
 		if t == "coach": b.box("paint", Vector3(0, y0 + 1.05, Z), Vector3(0.95, 2.0, 0.05), G, f)

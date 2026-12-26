@@ -185,7 +185,7 @@ static var _hm := {}
 var phone_col := Color(0.05, 0.05, 0.06)
 func hold(n: String) -> void:
 	if n == _held_n: return
-	_held_n = n; club = n in Arms.CLUBS; if _held: _held.queue_free(); _held = null
+	_held_n = n; club = n in Arms.CLUBS or n == "sword"; if _held: _held.queue_free(); _held = null
 	if n == "": return
 	if n == "umbrella": _held = BoneAttachment3D.new(); _held.bone_name = "hand_R"; skel.add_child(_held); var u := Umbrella.new(); u.rig = self; _held.add_child(u); return
 	var key := n if n != "phone" else "phone" + phone_col.to_html(); if not _hm.has(key):
@@ -202,6 +202,8 @@ func hold(n: String) -> void:
 			"lathi": b.lathe("flat", Vector3(0, -0.75, 0), [Vector2(0.016, 0), Vector2(0.018, 1.15)], 7, Color(0.45, 0.28, 0.14))
 			"bag": b.box("flat", Vector3(0, -0.30, 0), Vector3(0.34, 0.34, 0.14), Color(0.70, 0.55, 0.22)); b.box("flat", Vector3(0, -0.06, 0), Vector3(0.18, 0.14, 0.02), Color(0.55, 0.42, 0.16))
 			"load": b.lathe("flat", Vector3(0, 0.05, 0), [Vector2(0.10, 0), Vector2(0.30, 0.10), Vector2(0.33, 0.24), Vector2(0.24, 0.36), Vector2(0.0, 0.42)], 12, Color(0.62, 0.52, 0.36))
+			"sword": b.box("metal", Vector3(0, 0.50, 0), Vector3(0.010, 0.80, 0.045), Color(0.86, 0.88, 0.92), "fblrtd"); b.box("metal", Vector3(0, 0.93, 0), Vector3(0.008, 0.08, 0.026), Color(0.86, 0.88, 0.92), "fblrtd"); b.box("gold", Vector3(0, 0.085, 0), Vector3(0.05, 0.035, 0.17), Color.WHITE, "fblrtd"); b.lathe("cloth", Vector3(0, -0.10, 0), [Vector2(0.0, 0), Vector2(0.020, 0.01), Vector2(0.016, 0.17)], 8, Color(0.30, 0.05, 0.05)); b.lathe("gold", Vector3(0, -0.14, 0), [Vector2(0.0, 0), Vector2(0.038, 0.02), Vector2(0.0, 0.05)], 10, Color.WHITE)
+			"ladle": b.box("metal", Vector3(0, 0.30, 0), Vector3(0.022, 0.62, 0.010), Color(0.62, 0.62, 0.64), "fblrtd"); b.box("metal", Vector3(0, 0.66, 0.0), Vector3(0.12, 0.13, 0.008), Color(0.55, 0.55, 0.57), "fblrtd")
 			"cap": b.lathe("flat", Vector3(0, 0, 0), [Vector2(0.100, -0.03), Vector2(0.101, 0.018)], 18, Color(0.10, 0.075, 0.05)); b.lathe("flat", Vector3(0, 0, 0), [Vector2(0.102, 0.018), Vector2(0.128, 0.052), Vector2(0.122, 0.066), Vector2(0.0, 0.076)], 18, Color(0.36, 0.28, 0.16)); b.box("flat", Vector3(0, -0.026, 0.108), Vector3(0.15, 0.008, 0.07), Color(0.07, 0.055, 0.045)); b.box("flat", Vector3(0, 0.032, 0.112), Vector3(0.03, 0.034, 0.012), Color(0.72, 0.58, 0.25))
 			_: Arms.shape(b, n)
 		_hm[key] = b.commit()

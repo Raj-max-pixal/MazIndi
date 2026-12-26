@@ -245,7 +245,7 @@ var _grab := 40.0                     # seconds standing still until somebody tr
 var _knock := 0.0
 var _hand: Npc = null
 ## Only what has doors and a roof can be locked: not a scooter, an auto or a tractor.
-static func shuts(v: Vehicle) -> bool: return v != null and v.size.x > 1.2 and v.spec.has("seat") and not v.kind in ["auto", "tractor", "digger", "horse"] and not v is Boat and not v is Aeroplane
+static func shuts(v: Vehicle) -> bool: return v != null and v.size.x > 1.2 and v.spec.has("seat") and not v.kind in ["auto", "tractor", "digger", "horse", "camel"] and not v is Boat and not v is Aeroplane
 static func sealed(v: Vehicle) -> bool: return shuts(v) and v.has_meta("st") and bool(v.get_meta("st").get("inside", false))
 func bolt(v: Vehicle) -> void:
 	var s := st(v); s["inside"] = not s.get("inside", false); Sfx.at("lock", v.global_position, -2, 1.0 if s.inside else 1.2); GameState.toast.emit("Doors locked" if s.inside else "Doors open", "Nobody pulls you out, nobody gets in." if s.inside else "Anybody can open them now.")

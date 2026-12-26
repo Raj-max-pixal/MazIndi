@@ -91,6 +91,7 @@ var morning := Morning.new()            # exercise in the open
 var busrun := BusRun.new()              # passengers of the bus you drive
 var feast := Feast.new()                # the wedding meal
 var culture := Culture.new()            # calls, meetings, temples, restaurants (systems/culture)
+var tales := Tales.new()                # trains to jump on, the river steps, the kings: systems/story
 var nav := Compass.new()                # leads the way, finds places
 var way := PackedVector3Array()          # directions somebody gave you, drawn on the map
 var partner: Npc = null                  # who you are talking with
@@ -128,7 +129,7 @@ func _ready() -> void:
 	add_child(reply); bag.main = self; typing.main = self; add_child(bag); add_child(typing); Profiles.use()
 	var pict := Picture.new(); pict.main = self; add_child(pict); var air_ := Air.new(); air_.main = self; air_.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(air_); add_child(maker); player.sky = sky_dive; var ls := Loose.new(self); ls.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(ls); player.loose = ls; wreck = Wreck.new(self); wreck.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(wreck); weather.sky = sky; add_child(weather)
 	hud.main = self; menu.main = self; add_child(hud); add_child(menu); for n in [rate, petcare, sealife, morning, feast, busrun]: n.main = self; n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
-	culture.main = self; add_child(culture); nav.main = self; nav.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(nav); store.main = self; phone.main = self; add_child(store); add_child(phone); touch.main = self; add_child(touch); helper.main = self; add_child(helper); helper.ui = HelperUi.new(helper); add_child(helper.ui)
+	culture.main = self; add_child(culture); tales.main = self; tales.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(tales); nav.main = self; nav.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(nav); store.main = self; phone.main = self; add_child(store); add_child(phone); touch.main = self; add_child(touch); helper.main = self; add_child(helper); helper.ui = HelperUi.new(helper); add_child(helper.ui)
 	Settings.picked.connect(func(p): hud.toast("Graphics: " + p.capitalize(), "Chosen by itself for this computer. Settings, Graphics can switch that off.")); missions.objective.connect(hud.set_objective); missions.dialogue.connect(hud.set_dialogue); missions.dialogue.connect(_speak); missions.completed.connect(hud.mission_done); GameState.toast.connect(hud.toast)
 	traffic.law.changed.connect(hud.set_stars); if GameState.has_save(): GameState.load_game()
 	maker.finished.connect(menu.built)
@@ -139,7 +140,7 @@ func _ready() -> void:
 
 ## Opens the saved place if it is not the current one, then runs f when the streets around the player are ready.
 func _load_then(f: Callable) -> void:
-	state = LOADING; _after_load = Callable(); menu.show_loading(true, Place.index()[GameState.place]); get_tree().paused = false; GameInput.enabled = false; hud.hide(); kids.clear(); town.clear(); season.clear(); street.clear(); race.stop(); sky_dive.stop(); fly.stop(); end_talk(); way = PackedVector3Array(); nav.leave_place(); life.leave_place(); pets.clear(); player.leave_vehicle(); player.set_physics_process(false)
+	state = LOADING; _after_load = Callable(); menu.show_loading(true, Place.index()[GameState.place]); get_tree().paused = false; GameInput.enabled = false; hud.hide(); kids.clear(); town.clear(); season.clear(); street.clear(); race.stop(); sky_dive.stop(); fly.stop(); end_talk(); way = PackedVector3Array(); nav.leave_place(); tales.leave(); life.leave_place(); pets.clear(); player.leave_vehicle(); player.set_physics_process(false)
 	if Web.on(): menu.add_note("Building the streets. The first time can take a minute: please wait.")
 	await get_tree().process_frame; await get_tree().process_frame
 	if Web.on() and (not World.P or World.P.id != GameState.place):
@@ -150,7 +151,7 @@ func _load_then(f: Callable) -> void:
 	if not World.P or World.P.id != GameState.place:
 		for v in vehicles: if is_instance_valid(v): v.queue_free()
 		tasks.leave(); vehicles.clear(); traffic.clear(); force.clear(); world.open(GameState.place); Venues.add(World.P, life); Shops.find(World.P); hubs.open(World.P); fair.open(World.P); kerb.arrive(); holes.arrive(); petrol.arrive(); own.open(World.P); identity.open(World.P); morning.open(World.P); haul.open(World.P); stands.open(World.P); traffic.settle(World.P); _park(); missions.people_here()
-	life.arrive(); town.arrive(); season.arrive(); street.arrive(); civic.arrive(); flagday.arrive(); growth.arrive(); outdoors.arrive(); shade.arrive(); pairs.arrive(); buddy.arrive(); rounds.arrive(); politics.arrive(); whispers.arrive(); customs.arrive(); around.arrive(); ventures.arrive(); wild.arrive(); forest.stop(); culture.arrive(); if go_to != Vector2.INF: _at_pin()
+	life.arrive(); town.arrive(); season.arrive(); street.arrive(); civic.arrive(); flagday.arrive(); growth.arrive(); outdoors.arrive(); shade.arrive(); pairs.arrive(); buddy.arrive(); rounds.arrive(); politics.arrive(); whispers.arrive(); customs.arrive(); around.arrive(); ventures.arrive(); wild.arrive(); forest.stop(); culture.arrive(); tales.arrive(); if go_to != Vector2.INF: _at_pin()
 	if GameState.position == Vector3.ZERO: GameState.position = spawn_point(); GameState.yaw = PI - deg_to_rad(World.P.head.look)
 	player.respawn = spawn_point(); player.teleport(GameState.position, GameState.yaw); focus.position = GameState.position; world.focus = focus; _t = 0; traffic.fresh = 2.5; _after_load = f
 var touch := Touch.new()
@@ -311,7 +312,7 @@ func _interact() -> void:
 	elif player.air: hud.set_prompt("", ""); _air_prompt()
 	elif race.active(): hud.set_prompt("")
 	elif life.flight or player.vehicle is Aeroplane and player.vehicle.auto != "": hud.say_prompt("Flight to %s" % (life.flight.get_meta("to") if life.flight else ""))
-	elif customs.tick() or around.tick() or fight.tick(): pass
+	elif tales.tick() or customs.tick() or around.tick() or fight.tick(): pass
 	elif life.tick(): pass
 	elif player.vehicle is Aeroplane: _plane_line(player.vehicle)
 	elif player.vehicle:
@@ -328,7 +329,7 @@ func _interact() -> void:
 		for v in vehicles: if is_instance_valid(v): var d := _gap(v, p); if d < vb: vb = d; veh = v
 		if not veh: for c in traffic.cars: if c.speed < 7: var d := _gap(c, p); if d < vb: vb = d; jack = c
 		var say := ""
-		if veh: say = ({"scooter": "Ride ", "moped": "Ride ", "vandi": "Ride ", "bike": "Ride ", "police_bike": "Ride ", "surf": "Take the ", "jetski": "Ride ", "cycle": "Ride ", "horse": "Ride ", "escooter": "Ride ", "cruiser": "Ride ", "streetbike": "Ride ", "racer": "Ride "}.get(veh.kind, "Drive ")) + veh.spec.name
+		if veh: say = ({"scooter": "Ride ", "moped": "Ride ", "vandi": "Ride ", "bike": "Ride ", "police_bike": "Ride ", "surf": "Take the ", "jetski": "Ride ", "cycle": "Ride ", "horse": "Ride ", "camel": "Climb on the ", "escooter": "Ride ", "cruiser": "Ride ", "streetbike": "Ride ", "racer": "Ride "}.get(veh.kind, "Drive ")) + veh.spec.name
 		elif jack: say = "Take the " + jack.prompt_name()
 		if say == "" and not _near and offer.is_empty() and pets.mine and pets.mine.visible and pets.mine.global_position.distance_to(p) < 1.6 and player.pace() < 0.3: say = "[N]  " + String(pets.mine.own.name)
 		if say.begins_with("[N]"): hud.set_prompt(""); hud.say_prompt(say)

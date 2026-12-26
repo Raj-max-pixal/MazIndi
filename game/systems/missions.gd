@@ -40,7 +40,9 @@ func people_here() -> void:
 	people.clear(); var P := World.P
 	for n in data.people:
 		var q: Dictionary = data.people[n]; var here_: bool = q.place == P.id; var near: String = q.get("near", ""); if not here_: near = q.get("also", {}).get(P.id, ""); if near == "": continue
-		var b := Brain.make(int(q.seed), P.head.state, "street vendor"); b.look = q.look; var p := Npc.make(b, n); p.state = "stand"; add_child(p); var c := spot(near) if near != "" else Vector3(q.at[0], 0, q.at[1]); var at := P.roadside(c, 1.0, 0.95); if near != "": at = _beside_door(c)
+		var b := Brain.make(int(q.seed), P.head.state, "street vendor"); b.look = q.look; if q.has("tint"): b.tints = People.wear(q.look, int(q.seed), 44, {"plain": true}); for k in q.tint: b.tints[k] = Color(q.tint[k])
+		var p := Npc.make(b, n); p.state = "stand"; add_child(p); var c := spot(near) if near != "" else Vector3(q.at[0], 0, q.at[1]); var at := P.roadside(c, 1.0, 0.95); if near.begins_with("@"): at = c
+		elif near != "": at = _beside_door(c)
 		p.global_position = at; var e := P.nearest(at, 8, 4); if e[0] >= 0: p.e = e[0]; p.s = e[1]
 		var d: Vector3 = P.along(e[0], e[1])[0] - at; p._heading = atan2(d.x, d.z); p.set_meta("yaw", p._heading); people[n] = p
 func here(st: Dictionary) -> bool: return World.P != null and st.get("place", "chennai") == World.P.id
@@ -55,7 +57,8 @@ func _beside_door(c: Vector3) -> Vector3:
 		return q
 	return best
 func spot(v) -> Vector3:
-	var P := World.P; if v is Array: return Vector3(v[0], P.height(v[0], v[1]), v[1])
+	var P := World.P; if v is String and v.begins_with("@"): return get_parent().tales.place(v.substr(1))
+	if v is Array: return Vector3(v[0], P.height(v[0], v[1]), v[1])
 	var t: String = v.get_slice("~", 0).get_slice("#", 0); var k := 0 if v.contains("~") else int(v.get_slice("#", 1)); var c := Vector3(P.head.spawn[0], 0, P.head.spawn[2]); var o: Array = []
 	if v.contains("~"): c = spot(v.get_slice("~", 1))      # "hotel~office#0": the nearest hotel that is a short walk from that office
 	for f in P.head.get("facilities", []): if f.t == t and (not v.contains("~") or Vector2(f.p[0] - c.x, f.p[2] - c.z).length() > 80): o.append(f)
@@ -82,7 +85,7 @@ func _clear() -> void:
 	_rider = null; _lead = null; _say_i = 0
 	for n in crew: if is_instance_valid(n): n._leave(); n.queue_free()
 	for q in items: if is_instance_valid(q): q.queue_free()
-	crew.clear(); items.clear(); _on = false; _far_t = 0.0
+	crew.clear(); items.clear(); _on = false; _far_t = 0.0; get_parent().tales.end_scene()
 func begin() -> void:
 	settle(); _clear(); _goal = Vector3.INF
 	time_left = -1; _arm = 0.5; var s := step(); marker = Vector3.INF; player.carrying = false
@@ -99,7 +102,8 @@ func begin() -> void:
 		"talk": marker = people[s.npc].global_position
 		"ride": marker = people[s.npc].global_position if people.has(s.npc) else spot(s.at)
 		"goto", "drive": marker = spot(s.to)
-		_: marker = spot(s.at)
+		_: marker = spot(s.at) if s.has("at") else Vector3.INF
+	if marker == Vector3.INF: _beam.hide(); objective.emit(s.objective, mission().title); return
 	_beam.global_position = marker + Vector3.UP * 13; _beam.show(); objective.emit(s.objective, mission().title)
 func talking() -> bool: return _lines.size() > 0
 func talk_to(n: Npc) -> void:
@@ -128,7 +132,8 @@ func save() -> bool:
 	get_parent().living.remember()
 	if L.room: GameState.position = L.out_at; GameState.yaw = L.room.f.yaw; GameState.place = World.P.id; return GameState.save_game()
 	if player.vehicle is Aeroplane: GameState.position = Vector3.ZERO; GameState.place = World.P.id; return GameState.save_game()
-	GameState.position = Vector3(player.global_position.x, World.ground(player.global_position) + 0.3, player.global_position.z) if player.air else player.global_position + (Vector3(0, 0.2, 0) if not player.vehicle else Vector3(1.8, 0.4, 0)); GameState.yaw = player.heading; GameState.place = World.P.id; return GameState.save_game()
+	if Arena.now: GameState.position = Arena.now.back + Vector3.UP * 0.2; GameState.yaw = Arena.now.back_yaw; GameState.place = World.P.id; return GameState.save_game()
+	GameState.position = Vector3(player.global_position.x, World.ground(player.global_position) + 0.3, player.global_position.z) if player.air or player.riding else player.global_position + (Vector3(0, 0.2, 0) if not player.vehicle else Vector3(1.8, 0.4, 0)); GameState.yaw = player.heading; GameState.place = World.P.id; return GameState.save_game()
 func _physics_process(dt: float) -> void:
 	if not player or player.air or get_parent().life.room or get_parent().life.shift.size() > 0 or get_parent().race.active(): return
 	var s := step(); _arm -= dt; if get_parent().tasks.busy(): return
@@ -292,4 +297,9 @@ func _chosen(s: Dictionary, q: Dictionary) -> void:
 	get_parent().life.close(); GameState.more["choice_" + str(s.key)] = q.k; if q.has("pay"): GameState.coins = maxi(0, GameState.coins + int(q.pay))
 	if q.has("deed"): Deeds.add(int(q.deed))
 	GameState.toast.emit(s.npc, q.reply); _talk(s.npc, q.reply); finish_step()
+## A scene with its own rules, from systems/story: it says when it is over.
+func _do_scene(s: Dictionary, dt: float) -> void:
+	if not _on: _on = true; get_parent().tales.begin_scene(s)
+	var r: int = get_parent().tales.scene(s, dt); if r > 0: finish_step()
+	elif r < 0: begin()
 func _talk(who: String, t: String) -> void: Voice.say(t, absi(hash(who)) % 97, people.has(who) and String(people[who].brain.look).begins_with("woman"), 1.0, true)

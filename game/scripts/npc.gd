@@ -357,7 +357,7 @@ func _physics_process(dt: float) -> void:
 		"stand", "talk":
 			if d < 16: face = atan2(pp.x - global_position.x, pp.z - global_position.z)
 			elif has_meta("yaw"): face = get_meta("yaw")
-			if named != "": rig.act = "talk" if state == "talk" and _t > 0 else ""
+			if named != "": rig.act = "talk" if state == "talk" and _t > 0 else String(get_meta("work", ""))
 			if state == "talk" and _t <= 0:
 				if named != "":
 					state = "stand"

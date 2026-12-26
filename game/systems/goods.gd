@@ -1,7 +1,7 @@
 class_name Goods
 ## Everything money can buy, and which kind of shop sells it. Brands and models of goods are invented; shop names come from the map.
 ## Outfits: [name, colour of the top, colour of the bottom, price, model of the hero]
-static var OUTFITS: Array = FIRST + Wardrobe.more()
+static var OUTFITS: Array = FIRST + Wardrobe.more() + HeroChoice.WOMEN      # hers stand at the end, so the numbers in old saves stay right
 const FIRST := [
 	["Teal T-shirt, blue jeans", Color(0.10, 0.36, 0.38), Color(0.36, 0.42, 0.56), 0, "hero"], ["White shirt, khaki trousers", Color(0.92, 0.91, 0.87), Color(0.62, 0.50, 0.34), 850, "hero_formal"], ["Maroon shirt, black trousers", Color(0.46, 0.08, 0.11), Color(0.13, 0.13, 0.15), 900, "hero_formal"], ["Mustard T-shirt, dark denim", Color(0.80, 0.52, 0.10), Color(0.20, 0.25, 0.40), 450, "hero"],
 	["Sky blue shirt, grey trousers", Color(0.52, 0.66, 0.86), Color(0.34, 0.35, 0.38), 950, "hero_formal"], ["Silk shirt and cream veshti", Color(0.74, 0.12, 0.28), Color(0.95, 0.90, 0.78), 1800, "hero_veshti"], ["Striped shirt, washed jeans", Color(1, 1, 1), Color(1, 1, 1), 1250, "hero_stripe"], ["Field jacket, striped shirt", Color(1, 1, 1), Color(1, 1, 1), 2900, "hero_jacket"],
@@ -30,7 +30,7 @@ const SELLS := {"clothes": ["outfits"], "shoes": ["sandal", "sneaker", "sneaker_
 const LABEL := {"clothes": "Dress", "shoes": "Shoes", "access": "Accessories", "jewel": "Jewellery", "mobile": "Mobiles", "electric": "Electronics", "flower": "Flowers", "gift": "Gifts and toys", "books": "Books", "sports": "Sports", "bakery": "Bakery and sweets", "grocery": "Grocery", "market": "Market", "pharmacy": "Medicines", "fuel": "Snacks", "salon": "Salon", "snacks": "Snacks", "arms": "Licensed arms", "gang": "Under the table", "tiffin": "Tiffin", "rice": "Rice", "curry": "Curry", "street": "Street food", "sweet": "Sweets", "drink": "Drinks"}
 const HELLO := {"clothes": "New stock today. Try anything on.", "shoes": "Tell me your size, I will bring the pair.", "access": "Caps, glasses, watches, bags.", "jewel": "All pieces are hallmarked.", "mobile": "Have a look, all phones are switched on.", "electric": "Delivery to your house is free.", "flower": "Fresh this morning. For the temple or for somebody special?", "gift": "Shall I wrap it?", "books": "Read a page first if you like.", "sports": "Play today, boss?", "bakery": "Straight from the oven.", "grocery": "What do you need?", "market": "Fresh, fresh! Best price here!", "pharmacy": "Do you have a prescription?", "fuel": "Air check is free.", "snacks": "The show has begun, but the popcorn is hot.", "salon": "Sit, sit. What shall we do today?"}
 
-static func ids(t: String) -> Array: return range(OUTFITS.size()).map(func(i): return "o%d" % i) if t == "clothes" else SOLD.get(t, [])
+static func ids(t: String) -> Array: return range(OUTFITS.size()).filter(HeroChoice.fits).map(func(i): return "o%d" % i) if t == "clothes" else SOLD.get(t, [])
 static func info(id: String) -> Dictionary:
 	if id.begins_with("o") and id.substr(1).is_valid_int(): var o: Array = OUTFITS[clampi(int(id.substr(1)), 0, OUTFITS.size() - 1)]; return {"n": o[0], "p": o[3], "slot": "outfit", "c": o[1], "c2": o[2], "m": o[4]}
 	return ITEMS.get(id, {})
@@ -80,6 +80,8 @@ static func use(id: String, player: Player) -> String:
 
 # --- what the hero looks like ---------------------------------------------------------
 static func dress(player: Player) -> void:
+	if HeroChoice.woman(): HeroChoice.dress(player); return
+	if HeroChoice.hers(GameState.outfit): GameState.outfit = 0
 	var o: Array = OUTFITS[clampi(GameState.outfit, 0, OUTFITS.size() - 1)]; var R: Dictionary = o[5] if o.size() > 5 else {}; var skin: Color = Wardrobe.tone(); var tint := {"skin": skin, "feet": skin, "top": o[1], "bottom": o[2], "accent": Color(0.80, 0.62, 0.25)}
 	if o[4] == "hero_formal": tint.accent = Color(0.10, 0.07, 0.05)      # the belt
 	var hc: Color = ITEMS.get(GameState.worn.get("hair", "hair_black"), ITEMS.hair_black).c; tint["hair"] = hc; tint["brow"] = hc if hc.r < 5 else Color(2, 1.5, 1.2)
