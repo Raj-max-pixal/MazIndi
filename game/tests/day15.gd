@@ -73,3 +73,21 @@ func v9_ageing() -> void:
 	ok(Ageing.years() == 22.0 and Ageing.grey() == 0.0, "young at the start"); GameState.more["ageing"] = 2; for i in 40: Ageing.new_day(P)
 	ok(absf(Ageing.years() - 32.0) < 0.01, "four days are a year", Ageing.years()); GameState.more["ageing"] = 0; Ageing.new_day(P); ok(absf(Ageing.years() - 32.0) < 0.01, "or none"); GameState.more["years"] = 45.0; var c := Ageing.hair(Goods.ITEMS.hair_black.c); ok(c.r > Goods.ITEMS.hair_black.c.r + 0.3, "grey at 67", c); ok(Ageing.breath() < 1.0 and Ageing.breath() > 0.6, "shorter breath", Ageing.breath())
 	Goods.dress(P); ok(P.rig != null, "dressed again"); GameState.worn["hair"] = "hair_red"; ok(Ageing.hair(Color(0.4, 0.1, 0.1)) == Color(0.4, 0.1, 0.1), "colour from the barber covers it"); main.menu.open("numbers"); ok(main.menu.page == "numbers", "the page opens")
+func v9_wetroad() -> void:
+	await street(); var o := []
+	for r in [0.0, 1.0]:
+		Settings.v.weather = 2 if r > 0 else 1; main.weather.set_rain(r > 0, true); await secs(0.4); Weather.rain = r; var v := Vehicle.new(); v.kind = "sedan"; main.add_child(v); v.global_position = P.global_position; main.garage.state(v); v.driver = P; o.append(main.garage.grip(v)); v.driver = null; v.queue_free()
+	ok(o[1] < o[0] - 0.2, "tyres hold less in the wet", o)
+	var stop := func(g: float) -> float: return 20.0 * 20.0 / (2.0 * minf(Vehicle.SPECS.sedan.brake, 12.5 * 0.95 * g))
+	ok(stop.call(o[1]) > stop.call(o[0]) * 1.1, "from 72 km/h the way to stop is longer", [stop.call(o[0]), stop.call(o[1])])
+## Every material named in the code can be made: no missing pictures.
+func v9_mats() -> void:
+	var re := RegEx.create_from_string("\\.(?:quad|box|lathe|get_mat)\\(\"([a-z_0-9]+)\""); var names := {}; var todo := ["res://systems", "res://scripts", "res://ui"]
+	while todo.size() > 0:
+		var d: String = todo.pop_back(); for q in DirAccess.get_directories_at(d): todo.append(d + "/" + q)
+		for f in DirAccess.get_files_at(d):
+			if f.ends_with(".gd"): for m in re.search_all(FileAccess.get_file_as_string(d + "/" + f)): names[m.get_string(1)] = f
+	var bad := []; for n in names:
+		if n == "signs": continue      # painted per state
+		var r: Material = Mats.get_mat(n); if r is StandardMaterial3D and r.normal_enabled and (r.albedo_texture == null or r.normal_texture == null): bad.append([n, names[n]])
+	ok(names.size() > 30 and bad.is_empty(), "all %d materials exist" % names.size(), bad)
