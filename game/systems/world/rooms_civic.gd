@@ -4,6 +4,7 @@ const MORE := {"subway": [Vector3(5.2, 3.0, 26.0), [Color(0.90, 0.88, 0.82), Col
 var bell: Node3D
 var _petals := Vector3.ZERO
 static func fresh(f: Dictionary) -> Interior:
+	if f.get("rk", "") in ["stairs", "nflat"]: return RoomsHomes.fresh(f)
 	if not MORE.has(f.get("rk", "")): return RoomsNew.new()
 	if not Interior.SIZE.has("mandir"): for k in MORE: Interior.SIZE[k] = MORE[k][0]; Interior.PAINT[k] = MORE[k][1]; Interior.OWN.append(k)
 	return RoomsCivic.new()

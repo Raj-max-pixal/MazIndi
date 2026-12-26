@@ -202,6 +202,7 @@ func _creatures() -> void:
 func _spots() -> void:
 	F._spot(s, 2.2, 11.4, "Work for the watchman", papers); F._spot(s, 2.6, 5.3, "Flowers from the bench", flowers); F._spot(s, -3.4, 11.0, "Fruit and vegetables", fruit); F._spot(s, 6.3, 9.4, "Take off your shoes and pray", pray); F._spot(s, -0.9, -3.6, "Help to wash the car", wash)
 	F._spot(s, 1.4, 10.2, "Buy milk · ₹30", milk)
+	for i in 2: var sx := -1.0 if i == 0 else 1.0; F._spot(s, sx * (FRONT - 0.75), -3.0, "Go in: stairs of block %s" % ["A", "B"][i], _stairs.bind(i, sx))
 	for q in [[-FRONT, -8.0, 1], [FRONT, -8.0, 1], [-FRONT, 2.0, 1], [FRONT, 2.0, 1], [-FRONT, -8.0, 2], [FRONT, 2.0, 2]]:
 		var sx: float = signf(q[0]); var at := Vector3(q[0] - sx * 0.5, _top(q[0]) + q[2] * H + 0.6, q[1]); _goal.append([at, false]); var m := MeshInstance3D.new(); var b := MeshBuilder.new(); for k in 2: b.lathe("bulb", Vector3(0, -0.22 + k * 0.22, 0), [Vector2(0, 0), Vector2(0.17, 0.22)] if k == 0 else [Vector2(0.17, 0), Vector2(0, 0.22)], 4, Color(1.0, 0.80, 0.10))
 		m.mesh = b.commit(); m.position = at + Vector3(-sx * 0.35, 1.0, 0); m.hide(); s.add_child(m); _mark.append(m)
@@ -299,3 +300,7 @@ func _park() -> void:
 		if q[0] == "cycle":      # two milk cans over the back wheel
 			var b := MeshBuilder.new(); for sx in [-0.26, 0.26]: b.lathe("metal", Vector3(sx, 0.42, -0.55), [Vector2(0.14, 0), Vector2(0.15, 0.30), Vector2(0.08, 0.38), Vector2(0.09, 0.46), Vector2(0, 0.48)], 12, Color(0.80, 0.81, 0.82))
 			var m := MeshInstance3D.new(); m.mesh = b.commit(); v.add_child(m)
+
+## Through the wooden door of a block to its staircase (systems/world/rooms_homes.gd).
+func _stairs(i: int, sx: float) -> void:
+	var yaw := s.global_rotation.y - sx * PI / 2; var p := s.to_global(Vector3(sx * (FRONT + 0.2), 0, -3.0)); Neighbours.stairs(F.main, p, yaw, i)
