@@ -216,3 +216,17 @@ func v9_cart() -> void:
 	if N_: N_.global_position = c.global_position + Vector3(0.6, 0, 0.3); N_.state = "down"; N_._t = 5.0; await secs(0.6); ok(c.down, "somebody falls into it")
 	c.queue_free(); c = mk.call(Vector3(0, 0, 0)); P.teleport(at + Vector3(9, 0.4, 0), 0.0); var K := {"size": Vector3(1.7, 1.4, 3.9)}; var car := Node3D.new(); main.add_child(car); car.global_position = c.global_position + Vector3(0, 0, -9); for i in 80: car.global_position.z += 0.18; c._touch(car, K.size, 10.8, Vector3.BACK); await get_tree().physics_frame; if c.down: break
 	ok(c.down and car.global_position.z < c.global_position.z - 1.0, "a car tips it at the first touch", car.global_position.z - c.global_position.z); car.queue_free(); c.queue_free(); P.teleport(at, 0.0)
+## Hens fly up from your feet, a cow lets you stroke her, bus stops have their new roofs.
+func v9_yard() -> void:
+	Settings.v.npcs = 4; var F: Fair = main.fair; var S_: Fair.Site = null; for q in F.sites: if q.beasts.any(func(b): return b[0].kind == "hen") and q.beasts.any(func(b): return b[0].kind in ["cow", "buffalo"]): S_ = q
+	ok(S_ != null, "a yard with hens and a cow"); if S_ == null: return
+	var h: Array = S_.beasts.filter(func(b): return b[0].kind == "hen")[0]; var a: Animal = h[0]; var g := a.global_position; P.teleport(g + Vector3(-5, 0.4, 0), 0.0); await secs(1.0); ok(a.get_meta("fright", 0.0) <= 0.0, "quiet while nobody comes")
+	g = a.global_position; var top := 0.0; var wing := 0.0; var fly := false; for i in 150:
+		var d := (a.global_position - P.global_position) * Vector3(1, 0, 1); P.velocity = d.normalized() * 4.0; P.global_position += d.normalized() * 0.07 if not fly else Vector3.ZERO; F.roam(S_, h, 1.0 / 60); await get_tree().physics_frame; fly = fly or a.act == "fly"; wing = maxf(wing, absf(a.skel.get_bone_pose_rotation(a._b.wingL).get_euler().z)); top = maxf(top, a.position.y - F._y(S_, a.position.x, a.position.z))
+	ok(fly and top > 0.5, "the hen flies up", top); ok(wing > 1.0, "with open wings", [wing, a._w]); await secs(2.0); ok(a.act != "fly" and absf(a.position.y - F._y(S_, a.position.x, a.position.z)) < 0.05, "and lands again"); ok(Nav.at(World.P, a.global_position) < 0, "not inside a house")
+	var c: Animal = S_.beasts.filter(func(b): return b[0].kind in ["cow", "buffalo"])[0][0]; var st: Node = null; for n in c.get_children(): if n is Fair.Stroke: st = n
+	P.teleport(c.global_position + Vector3(1.4, 0.4, 0.6), 0.0); await secs(0.6); ok(st != null and st.prompt() != "", "stroke the cow", st.prompt() if st else ""); st.interact(P); await secs(1.0); var p0 := c.global_position; ok(P.rig.act == "stroke", "hand on the neck", P.rig.act); await secs(1.2); ok(c.global_position.distance_to(p0) < 0.02, "she stands still"); await secs(2.0); ok(P.rig.act != "stroke" and st.prompt() != "", "and it ends")
+## Stuck in the ground up to the waist: out again by itself.
+func v9_sunk() -> void:
+	await secs(0.5); var g := World.ground(P.global_position); for deep in [0.4, 0.9, 1.4]:
+		P.global_position.y = g - deep; await secs(1.0); ok(P.global_position.y > World.ground(P.global_position) - 0.15, "out of %.1f m" % deep, P.global_position.y - g)

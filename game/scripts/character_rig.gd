@@ -177,6 +177,7 @@ func _gesture(n: String) -> Dictionary:
 		"mic": return {"r": [Vector3(-0.30, -0.70, 0.45), Vector3(0.30, 0.72, 0.42), 0.8], "l": [Vector3(0.55, -0.35 + 0.3 * a, 0.45), Vector3(0.25, 0.35 + 0.3 * b, 0.7), 0.1], "side": b * 0.08, "head": Vector2(a * 0.2, 0.0)}
 		"limp": return {"side": 0.10, "bend": 0.10}
 		"hands": return {"r": [Vector3(-0.42, -0.70, 0.35), Vector3(0.95, 0.10, 0.10), 0.1], "l": [Vector3(0.42, -0.70, 0.35), Vector3(-0.95, 0.10, 0.10), 0.1]}
+		"stroke": return {"r": [Vector3(-0.22, -0.22, 0.95), Vector3(-0.05 + 0.10 * b, 0.10 + 0.24 * a, 1.0), 0.45], "bend": 0.10}
 		"wipe": return {"r": [Vector3(-0.30, -0.10, 0.85), Vector3(0.0 + 0.4 * b, 0.35 + 0.2 * a, 0.9), 0.3]}
 		"spray": return {"r": [Vector3(-0.15, -0.65, 0.6), Vector3(0.05, -0.1, 0.98), 0.9], "l": [Vector3(0.10, -0.55, 0.75), Vector3(-0.25, 0.15 + 0.08 * b, 0.95), 0.8]}
 	return Moves.gesture(n, _t)

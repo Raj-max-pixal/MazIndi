@@ -59,6 +59,7 @@ func set_look(k: String, tint: Dictionary) -> void:
 	rig.add_child(_parcel)
 
 ## Standing for the mirror: while clothes are tried on in a shop the body keeps its place and its pose. The only thing that moves it is pose_turn, and only here.
+var _sunk := 0.0
 var posing := false:
 	set(v):
 		if v == posing: return
@@ -153,6 +154,10 @@ func _physics_process(dt: float) -> void:
 	var lim := World.clamp_pos(global_position)
 	if lim != global_position: global_position = lim
 	var gy := World.ground(global_position); if global_position.y < gy - 1.5: global_position.y = gy + 0.2; velocity.y = 0   # never fall through the world
+	# pushed knee-deep or waist-deep into the ground by a cart, an animal or a door: out again. In a cellar or passage the ray finds the floor under the feet, and nothing happens
+	if global_position.y < gy - 0.3 and absf(World.surface(global_position, 1.65, 0.4) - gy) < 0.25: _sunk += dt
+	else: _sunk = 0.0
+	if _sunk > 0.25: _sunk = 0.0; global_position.y = gy + 0.1; velocity = Vector3.ZERO
 
 ## Standing still with empty hands for a moment: nobody shoots, they come and arrest you.
 var _still := 0.0

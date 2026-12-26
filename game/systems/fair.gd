@@ -130,7 +130,10 @@ func _man(s: Site, x: float, z: float, yaw: float, look := "", act := "", sit :=
 	t.merge(tint, true); q.rig = CharacterRig.make(L, t); q.add_child(q.rig); q.position = Vector3(x, _y(s, x, z), z); q.yaw = yaw; q.rotation.y = yaw; q.act = act; q.sit = sit; q.player = main.player; s.add_child(q); s.folk.append(q); return q
 func _spot(s: Site, x: float, z: float, label: String, f: Callable, hours := []) -> void: var q := Spot.new(); q.label = label; q.f = f; q.hours = hours; q.position = Vector3(x, _y(s, x, z), z); s.add_child(q)
 func _mesh(s: Node3D, b: MeshBuilder) -> void: var m := MeshInstance3D.new(); m.mesh = b.commit(); m.visibility_range_end = 160; s.add_child(m)
-func _beast(s: Site, k: String, x: float, z: float, w: float, h: float, coat := 0) -> void: var a := Animal.make(k, coat); a.position = Vector3(x, _y(s, x, z), z); a.rotation.y = _r.randf() * TAU; s.add_child(a); s.beasts.append([a, Vector2(x, z), Vector2(w, h), Vector2(x, z), 0.0, 0.0])
+func _beast(s: Site, k: String, x: float, z: float, w: float, h: float, coat := 0) -> void:
+	var a := Animal.make(k, coat); a.position = Vector3(x, _y(s, x, z), z); a.rotation.y = _r.randf() * TAU; s.add_child(a)
+	if k in ["cow", "buffalo"]: var st := Stroke.new(); st.a = a; st.main = main; st.position = Vector3(0, 0.2, 0.5); a.add_child(st)
+	s.beasts.append([a, Vector2(x, z), Vector2(w, h), Vector2(x, z), 0.0, 0.0])
 func _voice(s: Site, n: Node3D, t: String) -> void: s.call_ = t; s.bub = Bubble.on(n, 2.0)
 func _sign(s: Site, t: String, x: float, z: float, yaw: float, w := 2.6) -> void:
 	var b := MeshBuilder.new(); var y := _y(s, x, z); b.xf = Transform3D(Basis(Vector3.UP, yaw), Vector3(x, y, z)); for q in [-w / 2 + 0.1, w / 2 - 0.1]: b.box("wood", Vector3(q, 1.0, 0), Vector3(0.08, 2.0, 0.08), Color(0.36, 0.24, 0.14), "fblr")
@@ -283,12 +286,37 @@ func _make_wedding(s: Site) -> void:
 ## Animals wander inside their own ground.
 func roam(_s: Site, b: Array, dt: float) -> void:
 	var a: Animal = b[0]; b[4] -= dt
+	if a.kind == "hen" and _flutter(_s, b, dt): return
+	if a.has_meta("calm"): var cm: float = a.get_meta("calm") - dt; a.set_meta("calm", cm); b[4] = 2.0; b[5] = 0.0; a.act = ""; a.nod = 0.25 + 0.12 * sin(cm * 2.2); if cm <= 0: a.remove_meta("calm"); a.nod = 0.0
 	if a.act == "eat" and b[4] < 0: a.act = ""
 	if a.act in ["", "graze"] or b[4] < 0:
 		if b[4] < 0: b[4] = randf_range(3, 11); var u := randf(); a.act = "" if u < 0.6 else ("graze" if a.kind in ["cow", "buffalo", "deer", "horse", "goat", "hen", "elephant"] else ("sit" if u < 0.8 else "lie")); b[5] = 1.0 if u < 0.6 else 0.0; b[3] = b[1] + Vector2(randf_range(-1, 1) * b[2].x, randf_range(-1, 1) * b[2].y)
 	var q := Vector2(a.position.x, a.position.z); var d: Vector2 = b[3] - q; var v: float = minf({"elephant": 0.8, "hen": 0.4, "monkey": 1.1}.get(a.kind, 0.7), d.length()) * b[5]; if a.act != "": v = 0.0
 	if v > 0.05: a.rotation.y = lerp_angle(a.rotation.y, atan2(d.x, d.y), 1 - exp(-2.0 * dt)); var f := Vector3(sin(a.rotation.y), 0, cos(a.rotation.y)); a.position += f * v * dt; a.position.x = clampf(a.position.x, b[1].x - b[2].x - 0.6, b[1].x + b[2].x + 0.6); a.position.z = clampf(a.position.z, b[1].y - b[2].y - 0.6, b[1].y + b[2].y + 0.6)
 	a.position.y = _y(_s, a.position.x, a.position.z); a.speed = v; var pp: Vector3 = main.player.global_position - a.global_position; a.turn = clampf(angle_difference(a.global_rotation.y, atan2(pp.x, pp.z)), -0.9, 0.9) if pp.length() < 7 and v < 0.1 else 0.0; a.animate(dt)
+## Hens do not wait for shoes and wheels: up with beating wings, a few metres in a low arc, down again. They stay near their yard.
+func _flutter(s: Site, b: Array, dt: float) -> bool:
+	var a: Animal = b[0]; var P: Player = main.player; var f: float = a.get_meta("fright", 0.0)
+	if f <= 0.0:
+		var d: Vector3 = (a.global_position - (P.vehicle.global_position if P.vehicle else P.global_position)) * Vector3(1, 0, 1); if d.length() > (4.2 if P.vehicle else 1.9) or P.pace() < 1.2: return false
+		var w := s.global_basis.inverse() * (d.normalized() if d.length() > 0.05 else Vector3.BACK).rotated(Vector3.UP, randf_range(-0.7, 0.7)); var to := Vector2(a.position.x + w.x * 3.4, a.position.z + w.z * 3.4)
+		var g := s.to_global(Vector3(to.x, 0, to.y)); if Nav.at(World.P, g) >= 0: to = b[1]
+		if to.distance_to(b[1]) > maxf(b[2].x, b[2].y) + 5.0: to = b[1]
+		a.set_meta("from", Vector2(a.position.x, a.position.z)); a.set_meta("to", to); f = 1.0; a.act = "fly"; Sfx.at("cluck", a.global_position, -8, randf_range(1.15, 1.4))
+	f = maxf(0.0, f - dt / 1.15); a.set_meta("fright", f); var t := 1.0 - f; var A: Vector2 = a.get_meta("from"); var B: Vector2 = a.get_meta("to"); var q := A.lerp(B, t); a.position = Vector3(q.x, _y(s, q.x, q.y) + sin(t * PI) * 0.85, q.y); if B != A: a.rotation.y = lerp_angle(a.rotation.y, atan2(B.x - A.x, B.y - A.y), 1 - exp(-12.0 * dt))
+	a.speed = 0.0; if f <= 0.0: a.act = ""; b[3] = q; b[4] = randf_range(2, 5); b[5] = 0.0
+	a.animate(dt); return true
+## A hand on the neck of a cow. She stands still for it, and says thank you in her way.
+class Stroke extends Node3D:
+	var a: Animal; var main: Node; var _on := false
+	func _ready() -> void: add_to_group("interactable")
+	func prompt() -> String: return "" if _on or not is_visible_in_tree() or main.player.vehicle else "Stroke the " + a.kind
+	func interact(p: Player) -> void:
+		if _on: return
+		_on = true; a.set_meta("calm", 4.5); var d := (a.global_position - p.global_position) * Vector3(1, 0, 1); p.heading = atan2(d.x, d.z); p._emote = "stroke"; Sfx.at("moo", a.global_position, -12, 1.0); await get_tree().create_timer(3.2, false).timeout
+		if is_instance_valid(p) and p._emote == "stroke": p._emote = ""
+		GameState.count("cow"); if int(GameState.tally.get("cow", 0)) == 1: GameState.toast.emit("She closes her eyes", "Warm neck, slow breath. Nobody hurries here.")
+		_on = false
 # --- what comes and goes ------------------------------------------------------------------------------
 func today() -> String: return festival(GameState.day)
 func new_day() -> void:

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.15.2 (in work)
+New: hens fly up from your feet and from your wheels, and come down a few metres further.
+New: stroke a cow or a buffalo. The animal stands still for it.
+New: bus stops with a curved roof, most of them green.
+Fixed: a cart or an animal could push you up to 1.5 m into the ground and you stayed there. You come out again within a second.
+
 ## 0.15.1
 New: fruit carts on the footpaths. A vehicle, a hard kick, a full-speed run or somebody falling into one tips it over, and the fruit rolls down the street. You can pay the seller for it.
 New: every vehicle near you has its own number plate, the one in its papers: yellow for taxis, autos, buses and lorries, green for electric scooters. A stolen one keeps its number.
