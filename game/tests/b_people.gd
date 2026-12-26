@@ -92,3 +92,15 @@ func v9_loan() -> void:
 	ok(int(r.late) == 1 and GameState.garage.size() == n + 1, "one missed: a warning"); for i in 28: GameState.day += 1; C.morning()
 	ok(GameState.garage.size() == n and Credit.book().is_empty(), "two missed: it goes back", GameState.garage.size()); GameState.coins = 10; ok(C.why(60000) != "", "no money, no loan", C.why(60000))
 	GameState.coins = 900000; main.motors.buy(id, 0, 2, false, -1, 2); main.motors._due = -1; var got: int = main.motors.sell(0); ok(Credit.book().is_empty() and got < main.motors.price(id, 0), "sold: the bank gets its part first", got); main.board.close(); main.vault.desk("Bank"); ok(main.life.asking(), "the clerk knows it too"); main.life.close(); C.desk(); ok(main.board.on, "and shows the list"); main.board.close()
+func v9_ears() -> void:
+	await street(); GameState.reset(); for id in ["buds_w", "buds_b", "buds_m", "head_r", "head_g", "lid_w", "lid_r", "lid_b", "half_b", "half_y"]: ok(Goods.ITEMS.has(id), "in the shops: " + id); Goods.give(id)
+	for o in [0, HeroChoice.hers(0)]:
+		var worn := func(): return P.rig.skel.get_children().filter(func(q): return q.has_meta("worn"))
+		for id in ["buds_w", "head_r", "lid_w", "half_y"]:
+			GameState.worn.erase("ears"); GameState.worn.erase("cap"); Goods.dress(P); await secs(0.1); var n: int = worn.call().size(); Goods.use(id, P); await secs(0.1); ok(worn.call().size() == n + 1, "%s is on the head" % id, [n, worn.call().size()])
+		break
+	GameState.worn = {}; Goods.dress(P); var ph: Phone = main.phone; ph.put_on(Tunes.every()[0]); await secs(0.6); ok(Sfx.hush == 1.0, "from the phone itself"); var v0 := ph._player.volume_db; Goods.use("buds_w", P); await secs(0.6); ok(Phone.on_ears() and ph._player.volume_db > v0 + 4, "louder in the ears", [v0, ph._player.volume_db]); ok(Sfx.hush < 0.5, "and the street goes quiet"); ph.put_on(""); await secs(0.6); ok(Sfx.hush == 1.0, "no music: the street is back")
+	GameState.worn = {}; Goods.dress(P); GameState.bag = {}; var with := 0; var T: Traffic = main.traffic; for i in 60: if Wardrobe.rider_lid(i * 137 + 5) != "": with += 1
+	ok(with > 25 and with < 55, "many riders wear one, not all", with); var c: TrafficCar = null; var sd := 0; while Wardrobe.rider_lid(sd) == "" : sd += 1
+	c = TrafficCar.make("bike", Brain.make(sd, World.P.head.state, "driver")); T.add_child(c); T.cars.append(c); c.set_physics_process(false); c.global_position = P.global_position + road.d * 5; await secs(0.3); var r: CharacterRig = c.get_node("driver"); ok(r.skel.get_node_or_null("lid") != null, "the rider wears a helmet", r.get_meta("lid", ""))
+	var id: String = r.get_meta("lid"); var v: Vehicle = T.hijack(c); main.vehicles.append(v); P.enter_vehicle(v); await secs(0.3); ok(Goods.count(id) == 1 and GameState.worn.get("cap", "") == id, "it came along and is on your head", GameState.worn); ok(Cabin.soft(v) == 0.5, "half the harm"); Goods.use(id, P); ok(not GameState.worn.has("cap") and Cabin.soft(v) == 1.0, "taken off again")

@@ -64,6 +64,7 @@ func _hand(up: bool) -> void: var P: Player = main.player; if P.vehicle == null 
 func _back() -> void: show_app("") if app != "" else close()
 func _process(dt: float) -> void:
 	_slide = move_toward(_slide, 1.0 if on and not shooting else 0.0, dt * 5.0); var k := 1 - pow(1 - _slide, 3); _body.offset_top = -(H + 18) * k; _body.offset_bottom = _body.offset_top + H; _body.visible = _slide > 0; if not on and _slide <= 0 and _flash.color.a <= 0: _root.hide()
+	_ear -= dt; if _ear <= 0: _ear = 0.4; ears()
 	_flash.color.a = move_toward(_flash.color.a, 0, dt * 3); if not on: _friends(dt); return
 	_bar.text = "%02d:%02d          %s          5G   %d%%" % [int(GameState.hour), int(fmod(GameState.hour, 1) * 60), World.P.head.name.left(12), 100]
 	if shooting: _shoot_keys(); return
@@ -323,12 +324,17 @@ func _app_folk() -> void:
 func _app_sky() -> void:
 	var v := _title(World.P.head.name, World.P.head.state); var h := GameState.hour; var hill: bool = World.P.head.kind == "hill"; var t := (17.0 if hill else 26.0) + 6.5 * sin((h - 8.5) / 24.0 * TAU) - 3 * Weather.rain; v.add_child(Style.label("%d°" % roundi(t), 84, Color.WHITE, true, 700)); _text(v, Herald.word(Weather.rain) if Weather.rain > 0.3 else ("Clear night" if World.night > 0.6 else "Sunny, some clouds"), 20); _text(v, "Sunrise 06:10     Sunset 18:20\nWeather here is made by the game.", 14, Style.DIM); main.herald.sky_page(self, v)
 func _app_music() -> void:
-	var v := _title("Music", "Playing: " + Tunes.title(tune) if song >= 0 else "Original music, made for this game"); if song >= 0: _btn(v, "Stop", func(): put_on(""); show_app("music"))
+	var v := _title("Music", ("Playing in your ears: " if on_ears() else "Playing: ") + Tunes.title(tune) if song >= 0 else "Original music, made for this game"); if song >= 0: _btn(v, "Stop", func(): put_on(""); show_app("music"))
 	_btn(v, "My music", show_app.bind("mymusic"), "Your own songs from your computer"); _text(v, "Radio", 20, Style.MARI); for id in Tunes.every(): _btn(v, Tunes.title(id), _choose.bind(id, Tunes.every()), Tunes.RADIO[id][1] if Tunes.RADIO.has(id) else "")
 func _app_mymusic() -> void:
 	var L := Tunes.find(true); var v := _title("My music", "%d songs" % L.size()); _text(v, "Put mp3, ogg or wav files into this folder. They stay on your computer; the game only plays them.", 15); _text(v, Tunes.folder(), 14, Style.MARI)
 	_btn(v, "Open the folder", func(): OS.shell_open(Tunes.folder())); _btn(v, "Look again", show_app.bind("mymusic")); for id in L: _btn(v, Tunes.title(id), _choose.bind(id, L))
 func _choose(id: String, L: Array) -> void: _next = L; put_on(id); show_app("music")
+## Music out of the small speaker of the phone, or with something on the ears: closer and clearer, and the street goes quiet.
+var _ear := 0.0
+static func on_ears() -> bool: return String(Goods.info(String(GameState.worn.get("ears", ""))).get("m", "")) in ["buds", "headset"] or String(GameState.worn.get("neck", "")) == "tie_b"
+func ears() -> void:
+	var on := on_ears(); _player.volume_db = -3.0 if on else (-8.0 if main.player.vehicle else -11.0); Sfx.hush = 0.30 if on and song >= 0 and _player.playing else 1.0
 ## The radio of any vehicle: the next station, then silence. The stations are those of the state you are in, and your own songs.
 func radio() -> void:
 	if Tunes.mine.is_empty(): Tunes.find()

@@ -364,6 +364,8 @@ static func hair_mat(m: StandardMaterial3D, c: Color) -> void:
 
 # --- caps, spectacles and everything else that is put on --------------------------------------------
 const GEAR := {
+	"buds_w": {"n": "Kaatru buds, wireless, white", "p": 1900, "slot": "ears", "m": "buds", "c": Color(0.93, 0.93, 0.92), "d": "Your music sounds in both ears, the street gets quiet"}, "buds_b": {"n": "Kaatru buds, wireless, black", "p": 1900, "slot": "ears", "m": "buds", "c": Color(0.05, 0.05, 0.06), "d": "Your music sounds in both ears, the street gets quiet"}, "buds_m": {"n": "Kaatru Mini, wireless, mint", "p": 1200, "slot": "ears", "m": "buds", "c": Color(0.42, 0.78, 0.66), "d": "Small ones for every day"}, "head_r": {"n": "Isai Studio headphones, red", "p": 5400, "slot": "ears", "m": "headset", "c": Color(0.62, 0.05, 0.07), "d": "The deepest drums of the shop"}, "head_g": {"n": "Isai Studio headphones, gold", "p": 7900, "slot": "ears", "m": "headset", "c": Color(0.80, 0.60, 0.28), "d": "The deepest drums of the shop"},
+	"lid_w": {"n": "Vetri helmet, white, full face", "p": 1650, "slot": "cap", "m": "helmet", "c": Color(0.90, 0.90, 0.88), "d": "Half as much harm when you fall from a bike"}, "lid_r": {"n": "Vetri helmet, red, full face", "p": 1650, "slot": "cap", "m": "helmet", "c": Color(0.66, 0.05, 0.06), "d": "Half as much harm when you fall from a bike"}, "lid_b": {"n": "Vetri helmet, blue, full face", "p": 1650, "slot": "cap", "m": "helmet", "c": Color(0.06, 0.16, 0.46), "d": "Half as much harm when you fall from a bike"}, "half_b": {"n": "Open helmet, black", "p": 750, "slot": "cap", "m": "halfhelmet", "c": Color(0.06, 0.06, 0.07), "d": "Light and airy. Half as much harm when you fall"}, "half_y": {"n": "Open helmet, yellow", "p": 750, "slot": "cap", "m": "halfhelmet", "c": Color(0.90, 0.60, 0.06), "d": "Light and airy. Half as much harm when you fall"},
 	"messenger": {"n": "Canvas shoulder bag, khaki", "p": 950, "slot": "back", "m": "messenger", "c": Color(0.30, 0.245, 0.155)},
 	"snap_black": {"n": "Snapback, worn backwards", "p": 450, "slot": "cap", "m": "snapback", "c": Color(0.06, 0.06, 0.07)}, "snap_red": {"n": "Red snapback, backwards", "p": 450, "slot": "cap", "m": "snapback", "c": Color(0.60, 0.07, 0.08)}, "cap_white": {"n": "White cricket cap", "p": 220, "slot": "cap", "m": "cap", "c": Color(0.92, 0.92, 0.90)}, "bucket": {"n": "Bucket hat, olive", "p": 520, "slot": "cap", "m": "bucket", "c": Color(0.32, 0.34, 0.22)}, "bucket_c": {"n": "Bucket hat, cream", "p": 520, "slot": "cap", "m": "bucket", "c": Color(0.90, 0.85, 0.72)}, "beanie": {"n": "Woollen cap", "p": 280, "slot": "cap", "m": "beanie", "c": Color(0.20, 0.24, 0.38)}, "beanie_m": {"n": "Monkey cap of the hills, maroon", "p": 240, "slot": "cap", "m": "beanie", "c": Color(0.42, 0.08, 0.12)},
 	"patka": {"n": "Orange head cloth", "p": 40, "slot": "cap", "m": "beanie", "c": Color(0.95, 0.52, 0.08)}, "topi": {"n": "White prayer cap", "p": 120, "slot": "cap", "m": "topi", "c": Color(0.95, 0.95, 0.93)}, "gandhi": {"n": "White khadi cap", "p": 90, "slot": "cap", "m": "gandhi", "c": Color(0.95, 0.94, 0.90)}, "turban_o": {"n": "Turban, saffron", "p": 650, "slot": "cap", "m": "turban", "c": Color(0.92, 0.42, 0.08)}, "turban_b": {"n": "Turban, navy", "p": 650, "slot": "cap", "m": "turban", "c": Color(0.10, 0.16, 0.36)}, "turban_p": {"n": "Rajasthani turban, pink", "p": 900, "slot": "cap", "m": "turban", "c": Color(0.86, 0.22, 0.44)}, "straw": {"n": "Straw hat", "p": 350, "slot": "cap", "m": "straw", "c": Color(0.82, 0.68, 0.40)},
@@ -372,7 +374,7 @@ const GEAR := {
 	"smart": {"n": "Smart watch, black", "p": 3900, "slot": "wrist", "m": "smart", "c": Color(0.05, 0.05, 0.06)}, "bands": {"n": "Friendship bands", "p": 60, "slot": "wrist", "m": "bands", "c": Color(0.90, 0.30, 0.15)}, "thread": {"n": "Red temple thread", "p": 10, "slot": "wrist", "m": "bands", "c": Color(0.72, 0.04, 0.05)}, "stud": {"n": "Ear stud, silver", "p": 350, "slot": "ears", "m": "stud", "c": Color(0.88, 0.89, 0.92)}, "stud_g": {"n": "Ear stud, gold", "p": 4200, "slot": "ears", "m": "stud", "c": Color(0.95, 0.70, 0.22)},
 	"sling": {"n": "Black sling bag", "p": 850, "slot": "back", "m": "sling", "c": Color(0.07, 0.07, 0.08)}, "jolna": {"n": "Cloth shoulder bag, jolna", "p": 260, "slot": "back", "m": "sling", "c": Color(0.62, 0.34, 0.12)},
 	"kolha": {"n": "Kolhapuri sandals", "p": 650, "slot": "shoes", "m": "sandals", "c": Color(0.80, 0.50, 0.28)}, "flip": {"n": "Blue rubber slippers", "p": 120, "slot": "shoes", "m": "sandals", "c": Color(0.35, 0.60, 1.25)}, "sneak_w": {"n": "White street sneakers", "p": 2600, "slot": "shoes", "m": "shoes02", "c": Color(2.6, 2.6, 2.5)}, "sneak_g": {"n": "Neon green runners", "p": 2300, "slot": "shoes", "m": "shoes02", "c": Color(0.9, 2.2, 0.5)}, "sneak_p": {"n": "Pink and black high street shoes", "p": 2800, "slot": "shoes", "m": "shoes02", "c": Color(2.3, 0.7, 1.4)}, "jutti": {"n": "Golden wedding shoes", "p": 1800, "slot": "shoes", "m": "shoes01", "c": Color(2.4, 1.7, 0.7)}, "loaf_b": {"n": "Oxblood loafers", "p": 2100, "slot": "shoes", "m": "shoes01", "c": Color(1.0, 0.35, 0.30)}, "white_f": {"n": "White dress shoes", "p": 2700, "slot": "shoes", "m": "shoes03", "c": Color(7.0, 7.0, 6.6)}}
-const SHELVES := {"access": ["messenger", "cap_white", "snap_black", "snap_red", "bucket", "bucket_c", "beanie", "beanie_m", "straw", "gandhi", "topi", "turban_o", "turban_b", "turban_p", "specs", "specs_b", "round", "round_d", "sport_g", "big_g", "idcard", "cross", "rudra", "pearls", "muffler", "angavas", "smart", "bands", "thread", "stud", "sling", "jolna"], "shoes": ["sneak_w", "sneak_g", "sneak_p", "kolha", "flip", "jutti", "loaf_b", "white_f"], "jewel": ["stud", "stud_g", "cross", "pearls"], "mobile": ["smart", "tie_b"], "sports": ["cap_white", "sneak_g"], "clothes": []}
+const SHELVES := {"electric": ["buds_w", "buds_b", "buds_m", "head_r", "head_g"], "access": ["lid_w", "lid_r", "lid_b", "half_b", "half_y", "buds_w", "buds_b", "head_r", "messenger", "cap_white", "snap_black", "snap_red", "bucket", "bucket_c", "beanie", "beanie_m", "straw", "gandhi", "topi", "turban_o", "turban_b", "turban_p", "specs", "specs_b", "round", "round_d", "sport_g", "big_g", "idcard", "cross", "rudra", "pearls", "muffler", "angavas", "smart", "bands", "thread", "stud", "sling", "jolna"], "shoes": ["sneak_w", "sneak_g", "sneak_p", "kolha", "flip", "jutti", "loaf_b", "white_f"], "jewel": ["stud", "stud_g", "cross", "pearls"], "mobile": ["smart", "tie_b", "buds_w", "buds_b", "buds_m", "head_r", "head_g"], "sports": ["lid_r", "lid_b", "half_y", "cap_white", "sneak_g"], "clothes": []}
 static func dome(b: MeshBuilder, mat: String, at: Vector3, rx: float, rz: float, prof: Array, c: Color, tilt := 0.0, n := 22) -> void:
 	var was := b.xf; b.xf = was * Transform3D(Basis(Vector3.RIGHT, tilt) * Basis.from_scale(Vector3(1, 1, rz / rx)), at); b.lathe(mat, Vector3.ZERO, prof.map(func(p): return Vector2(p.x * rx, p.y)), n, c); b.xf = was
 static func peak(b: MeshBuilder, at: Vector3, rx: float, rz: float, long: float, c: Color, back := false) -> void:      # the shade of a cap: a curved tongue, thick enough to be seen from the side
@@ -388,6 +390,35 @@ static func spectacles(b: MeshBuilder, E: Vector3, k: String, c: Color, dark: bo
 			if dark: b.quad("carglass", m, m + p, m + q, m, Color.WHITE)
 		b.box("gloss", y + Vector3(s * 0.0655, 0.007, -0.050), Vector3(0.003, 0.005, 0.108), c, "fblrtd"); if fine: b.box("gloss", y + Vector3(s * 0.0665, 0.002, -0.106), Vector3(0.003, 0.014, 0.006), c, "fblrtd")
 	b.box("gloss", y + Vector3(0, 0.004 if k != "aviator" else 0.012, 0), Vector3(0.017, S[3] + 0.001, 0.004), c, "fblrtd"); if k == "aviator": b.box("gloss", y + Vector3(0, 0.002, 0), Vector3(0.016, 0.002, 0.003), c, "fblrtd")
+## The shell of a helmet: smooth all around, from y0 at the brim to the top. The window of the face is |angle| < open between lo and hi; with a negative open only the window itself is built (the visor).
+static func shell(b: MeshBuilder, at: Vector3, c: Color, open: float, lo: float, hi: float, y0: float, k := 1.0, mat := "gloss") -> void:
+	var band := open > 6.0; var only := open < 0.0; var w := absf(open); var A := []; var N := 28
+	if only: for i in 13: A.append(lerpf(-w, w, i / 12.0))
+	else:
+		for i in N + 1: A.append(lerpf(-PI, PI, float(i) / N))
+		if not band: for g in [-w, w]: var best := 0; for i in A.size(): if absf(A[i] - g) < absf(A[best] - g): best = i; if i == A.size() - 1: A[best] = g
+	var Y := [lo, lerpf(lo, hi, 0.33), lerpf(lo, hi, 0.66), hi] if only else ([lo, hi] if band else [y0, minf(lo, y0) + 0.004 if lo <= y0 else lerpf(y0, lo, 0.5), maxf(lo, y0 + 0.006), lerpf(maxf(lo, y0), hi, 0.5), hi, 0.052, 0.074, 0.094, 0.110, 0.120, 0.1245]); Y.sort()
+	var at_ := func(a: float, y: float) -> Vector3: var t := clampf(y / 0.125, -1.0, 1.0); var r := sqrt(maxf(0.0, 1.0 - t * t)) if y > 0.0 else 1.0 - 0.16 * pow(absf(y) / 0.148, 2.0); var f := maxf(0.0, cos(a)); return Vector3(sin(a) * 0.112 * r, y, cos(a) * (0.137 + 0.006 * f * float(y < 0.0)) * r)
+	for i in A.size() - 1:
+		for j in Y.size() - 1:
+			var m: float = (A[i] + A[i + 1]) * 0.5; var y: float = (Y[j] + Y[j + 1]) * 0.5; if not only and not band and absf(m) < w and y > lo and y < hi: continue
+			var s := b.surf(mat); var n := s.v.size()
+			for q in [[A[i], Y[j]], [A[i + 1], Y[j]], [A[i + 1], Y[j + 1]], [A[i], Y[j + 1]]]: var p: Vector3 = at_.call(q[0], q[1]); s.v.append(at + p * Vector3(k, 1.0, k)); s.n.append(Vector3(p.x / 0.0125, p.y / (0.0156 if p.y > 0 else 0.06), p.z / 0.0188).normalized()); s.t.append_array([cos(q[0]), 0.0, -sin(q[0]), 1.0]); s.u.append(Vector2(q[0] / TAU + 0.5, q[1] * 4.0)); s.c.append(c)
+			s.i.append_array([n, n + 2, n + 1, n, n + 3, n + 2])
+			if not only and not band: var z := s.v.size(); for u in 4: s.v.append(at + (s.v[n + u] - at) * Vector3(0.955, 1.0, 0.955)); s.n.append(-s.n[n + u]); s.t.append_array([1.0, 0.0, 0.0, 1.0]); s.u.append(Vector2.ZERO); s.c.append(Color(0.05, 0.05, 0.055)); if u == 3: s.i.append_array([z, z + 1, z + 2, z, z + 2, z + 3])
+## The helmet of a rider in the street. One mesh for each colour and body, shared by all. "" takes it off.
+static var _lids := {}
+static func lid(rig: CharacterRig, id: String) -> void:
+	var h := rig.skel.get_node_or_null("lid"); if h: h.free()
+	rig.set_meta("lid", id); if id == "": return
+	var q: Dictionary = GEAR[id]; var node := rig.head if rig.head else rig.mesh; var k := "%s %d" % [id, node.mesh.get_instance_id()]
+	if not _lids.has(k): var b := MeshBuilder.new(); var H := rig.skel.get_bone_global_rest(rig.skel.find_bone("head")).origin; gear(q.m, b, func(n: String) -> Vector3: return rig.skel.get_bone_global_rest(rig.skel.find_bone(n)).origin, eyes(rig) - H, q.c); _lids[k] = b.commit()
+	var a := BoneAttachment3D.new(); a.name = "lid"; a.bone_name = "head"; var m := MeshInstance3D.new(); m.mesh = _lids[k]; m.visibility_range_end = 60.0; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; a.add_child(m); rig.skel.add_child(a)
+static func helmet() -> bool: return String(Goods.info(String(GameState.worn.get("cap", ""))).get("m", "")).ends_with("helmet")
+const LIDS := ["half_b", "lid_w", "lid_b", "half_y", "lid_r", "half_b", "lid_w"]
+static func rider_lid(sd: int, police := false) -> String:      # two of three riders wear one
+	if police: return "lid_w"
+	return "" if posmod(sd / 7, 3) == 0 else LIDS[posmod(sd, LIDS.size())]
 ## Builds a thing and says which bone carries it. j gives the resting place of a bone. "" when it is not known here.
 static func gear(what: String, b: MeshBuilder, j: Callable, E: Vector3, c: Color) -> String:
 	var top := E + Vector3(0, 0.034, -0.0985); var D := c.darkened(0.22)      # the middle of the head at the height of the forehead
@@ -395,8 +426,19 @@ static func gear(what: String, b: MeshBuilder, j: Callable, E: Vector3, c: Color
 		"cap", "snapback":
 			var B := what == "snapback"; dome(b, "cloth", top, 0.0915, 0.1130, [Vector2(0.99, -0.006), Vector2(1.0, 0.018), Vector2(0.965, 0.045), Vector2(0.86, 0.070), Vector2(0.64, 0.090), Vector2(0.34, 0.100), Vector2(0.0, 0.103)], c, -0.06); dome(b, "cloth", top + Vector3(0, 0.099, -0.006), 0.008, 0.008, [Vector2(1, 0), Vector2(0.8, 0.005), Vector2(0, 0.007)], D, 0.0, 8)
 			peak(b, top + Vector3(0, 0.004, 0.0), 0.090, 0.112, 0.068, c, B)
-		"helmet":
-			dome(b, "gloss", top + Vector3(0, -0.02, 0), 0.112, 0.134, [Vector2(0.92, -0.085), Vector2(1.0, -0.04), Vector2(1.02, 0.03), Vector2(0.94, 0.085), Vector2(0.72, 0.125), Vector2(0.38, 0.145), Vector2(0, 0.150)], c, -0.10); b.box("carglass", top + Vector3(0, -0.02, 0.128), Vector3(0.15, 0.075, 0.012), Color.WHITE)
+		"helmet":      # a shell all around, open for the eyes, with a dark visor
+			var C := top + Vector3(0, -0.022, 0.004); shell(b, C, c, 0.62, -0.062, 0.030, -0.148); shell(b, C, c.lightened(0.55) if c.get_luminance() < 0.5 else Color(0.70, 0.06, 0.06), 9.0, 0.078, 0.086, 0.070, 1.004)
+			shell(b, C, Color.WHITE, -0.66, -0.066, 0.036, -0.066, 1.012, "carglass"); for s in [-1, 1]: b.xf = Transform3D(Basis(Vector3.BACK, -s * PI / 2), C + Vector3(s * 0.112, -0.010, 0.030)); b.lathe("gloss", Vector3.ZERO, [Vector2(0.0, 0.010), Vector2(0.015, 0.009), Vector2(0.017, 0.0)], 12, c.darkened(0.45))
+			b.xf = Transform3D()
+		"halfhelmet":
+			var C := top + Vector3(0, -0.016, 0.002); shell(b, C, c, 0.90, -0.140, 0.020, -0.085); shell(b, C, Color(0.90, 0.90, 0.88), 9.0, 0.046, 0.054, 0.040, 1.004); peak(b, C + Vector3(0, 0.022, 0.004), 0.100, 0.122, 0.040, c)
+			var P := []; var R := []; for i in 13: var a := lerpf(-1.62, 1.62, i / 12.0); P.append(top + Vector3(sin(a) * 0.082, -0.050 - 0.125 * cos(a), 0.010 + 0.030 * cos(a))); R.append(0.0042)
+			tube(b, "cloth", P, R, Color(0.06, 0.06, 0.07), 6)
+		"buds":      # a small body in the ear, a short stem down along the cheek
+			for s in [-1, 1]:
+				var A := E + Vector3(s * 0.0850, -0.020, -0.0955); b.xf = Transform3D(Basis(Vector3.BACK, -s * PI / 2), A); b.lathe("gloss", Vector3.ZERO, [Vector2(0.0, 0.0125), Vector2(0.0070, 0.0110), Vector2(0.0098, 0.0060), Vector2(0.0095, 0.0), Vector2(0.006, -0.006)], 14, c); b.lathe("gloss", Vector3(0, 0.0008, 0), [Vector2(0.0, 0.0128), Vector2(0.0040, 0.0124)], 10, c.darkened(0.4))
+				b.xf = Transform3D(); tube(b, "gloss", [A + Vector3(s * 0.0060, 0.001, 0.002), A + Vector3(s * 0.0058, -0.012, 0.0055), A + Vector3(s * 0.0046, -0.025, 0.0085), A + Vector3(s * 0.0042, -0.0275, 0.0090)], [0.0044, 0.0041, 0.0038, 0.0012], c, 10)
+				b.box("metal", A + Vector3(s * 0.0044, -0.0268, 0.0089), Vector3(0.0045, 0.0022, 0.0045), Color(0.75, 0.75, 0.77), "fblrtd")
 		"bucket":
 			dome(b, "cloth", top, 0.0925, 0.1140, [Vector2(1.38, -0.040), Vector2(1.36, -0.043), Vector2(1.02, -0.002), Vector2(0.98, 0.040), Vector2(0.90, 0.076), Vector2(0.80, 0.084), Vector2(0.0, 0.088)], c); dome(b, "cloth", top, 0.0925, 0.1140, [Vector2(1.02, -0.005), Vector2(1.36, -0.044)], D)
 		"straw":
