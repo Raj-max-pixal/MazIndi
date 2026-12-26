@@ -83,6 +83,7 @@ func open(P: Place) -> void:
 func _temple() -> void:
 	if World.P == null or site("temple"): return
 	var dice := _r.state; _place_temple(); for k in ["church", "mosque"] + (["gurdwara"] if World.P.head.get("state", "") in PrayerHouse.NORTH else []): _place_house(k)
+	for k in ["villa", "manor"]: _place_villa(k)
 	_r.state = dice
 ## A church, a mosque and in the north a gurdwara, wherever there is free land for it.
 func _place_house(k: String) -> void:
@@ -91,6 +92,12 @@ func _place_house(k: String) -> void:
 	if at == Vector3.INF: at = free_land(15.5, 40.0, 1800.0, 0.24, true)
 	if at == Vector3.INF: print("no land for a ", k, " in ", World.P.id); return
 	var s := Site.new(); s.kind = k; s.r = 15.5; s.fair = self; s.position = at; s.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(s); sites.append(s); _level(s); PrayerHouse.make(self, s)
+## The houses of the rich: both families in a city, one in a town. They keep some distance from the noise.
+func _place_villa(k: String) -> void:
+	if World.P.head.kind in ["ruins", "island", "village"] or k == "manor" and World.P.head.kind != "city": return
+	_r.seed = hash(World.P.id) + hash(k) % 1000; var at := Vector3.INF; for q in [[120.0, 900.0, 0.08], [120.0, 2000.0, 0.14], [80.0, 3200.0, 0.22]]: if at == Vector3.INF: at = free_land(15.2, q[0], q[1], q[2])
+	if at == Vector3.INF: return
+	var s := Site.new(); s.kind = k; s.r = 15.2; s.fair = self; s.position = at; s.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(s); sites.append(s); _level(s); Villa.make(self, s)
 func _place_temple() -> void:
 	_r.seed = hash(World.P.id) + 777; var at := Vector3.INF; for q in [[50.0, 600.0, 0.10], [50.0, 700.0, 0.24], [60.0, 1500.0, 0.14], [60.0, 2600.0, 0.24], [40.0, 4000.0, 0.40]]: if at == Vector3.INF: at = free_land(17.5, q[0], q[1], q[2])
 	for q in [[1300.0, 0.14], [2600.0, 0.30]]: if at == Vector3.INF: at = free_land(17.5, 40.0, q[0], q[1], true)      # a crowded old town: between the houses, wall to wall
@@ -99,7 +106,7 @@ func _place_temple() -> void:
 ## No tree stands in the middle of what we build, and where the floor is laid no grass comes through.
 func _level(s: Site) -> void:
 	var P := World.P; var o := s.position; var r := s.r - 0.5; for i in range(0, P.trees.size(), 5): if absf(P.trees[i] - o.x) < r and absf(P.trees[i + 2] - o.z) < r and Vector2(P.trees[i] - o.x, P.trees[i + 2] - o.z).length() < r: P.trees[i + 4] = 0.0
-	if not s.kind in ["love", "court", "custom", "shed", "colony", "auction", "palace", "broker", "bazaar", "terminus", "temple", "church", "mosque", "gurdwara"] and not (s.kind == "cart" and Ventures.level() >= 2): return
+	if not s.kind in ["love", "court", "custom", "shed", "colony", "auction", "palace", "broker", "bazaar", "terminus", "temple", "church", "mosque", "gurdwara", "villa", "manor"] and not (s.kind == "cart" and Ventures.level() >= 2): return
 	var n := int(s.r / P.G) + 1; var cx := roundi((o.x + P.R) / P.G); var cz := roundi((o.z + P.R) / P.G); for x in range(-n, n + 1): for z in range(-n, n + 1): if Vector2(x, z).length() * P.G < s.r and cx + x >= 0 and cz + z >= 0 and cx + x < P.N and cz + z < P.N: P.hard[(cz + z) * P.N + cx + x] = 16
 func _make_love(s: Site) -> void: Around.make_love(self, s)
 func _make_colony(s: Site) -> void: Colony.make(self, s)

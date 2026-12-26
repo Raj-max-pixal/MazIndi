@@ -26,7 +26,7 @@ var _t := 0.0
 static func make(k: String, f: Force) -> Responder:
 	var r := Responder.new(); r.kind = k; r.force = f; var look: String = {"special": "suv", "towing": "pickup"}.get(k, k); var s: Dictionary = Vehicle.SPECS[look]; r.size = s.size; r.top = {"special": 21.0, "police": 20.0, "police_bike": 23.0, "ambulance": 18.0, "fire_engine": 15.0, "towing": 16.0}[k]; r.crew = {"special": 4, "police": 2, "police_bike": 1, "ambulance": 2, "fire_engine": 3, "towing": 1}[k]
 	r._model = Vehicle.model(look, Color.WHITE if k != "special" else Color(0.05, 0.06, 0.08)); r.add_child(r._model); for w in r._model.find_children("wheel*", "", true, false): r._wheels.append(w)
-	var d := TrafficCar.driver(look, randi()); if d: d.name = "driver"; r.add_child(d); if Force.is_police(k): d.wear_cap()
+	var d := TrafficCar.driver(look, randi()); if d: d.name = "driver"; r.add_child(d); if Force.is_police(k): Uniform.cap(d)
 	return r
 func _ready() -> void:
 	sync_to_physics = false; collision_layer = 8; collision_mask = 0; add_to_group("traffic"); physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; var c := CollisionShape3D.new(); var b := BoxShape3D.new(); b.size = size; c.shape = b; c.position.y = size.y / 2 + 0.3; add_child(c)

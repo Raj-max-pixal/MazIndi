@@ -54,7 +54,7 @@ func skip(hours: float, asleep := false) -> void:
 	main.body.hours(hours); _last_h = GameState.hour; GameState.hunger = minf(1, GameState.hunger + hours * float(main.living.rules.hunger_awake)); main.sky.update()
 func _new_day() -> void:
 	main.new_day()
-	GameState.day += 1; GameState.shifts = 0; Tasks.morning(self); Neighbours.morning(main)
+	GameState.day += 1; GameState.shifts = 0; Tasks.morning(self); Neighbours.morning(main); Wear.morning()
 	if GameState.home.size() > 0 and not GameState.home.owned and GameState.day >= GameState.home.due:
 		if have() >= GameState.home.rent: var c := mini(int(GameState.home.rent), GameState.bank.balance); GameState.bank.balance -= c; GameState.coins -= int(GameState.home.rent) - c; note("House rent", -int(GameState.home.rent)); GameState.home.due = GameState.day + 7; GameState.toast.emit("Rent paid", "₹%d for the week." % GameState.home.rent)
 		else: GameState.home = {}; GameState.toast.emit("You lost the house", "The rent was due and there was no money left.")
@@ -116,6 +116,7 @@ func _process(dt: float) -> void:
 		_wake -= dt; player.rig.position = Vector3(0, 0.02, 0); player.rig.down = 1.0; player.rig.rotation = Vector3(-PI / 2, player.heading, 0); player.rig.speed = 0; player.rig.animate(dt)
 		if _wake <= 0: _wake = 0; player.rig.down = 0; player.rig.rotation = Vector3.ZERO; player.set_physics_process(true); player.teleport(room.position + room.bed + Vector3(1.0, -0.45, 1.2), 0.0)
 	if busy.size() > 0: _busy(dt)
+	else: Wear.tick(player, dt)
 	Phone.deliver(player)
 	if flight:
 		main.hud.set_prompt(""); main.hud.say_prompt("Flight to %s" % flight.get_meta("to")); if flight.flying and flight.height() > 130: var g := _flight_to; flight.auto = ""; player.want_out = false; player.leave_vehicle(); flight.queue_free(); flight = null; g.call()
@@ -169,7 +170,7 @@ func _inside() -> bool:
 		"study":
 			if main.learn.at_desk(): return true
 			_do("read", 3.0, func(): player.rig.hold(""); skip(1.0); GameState.skill += 1; GameState.toast.emit("One hour of study", "Study level %d. Each level adds 2%% to every salary, up to 20%%." % GameState.skill), best[0], PI); player.rig.hold("paper")
-		_: Neighbours.at_spot(main, best) or main.culture.dining.at_spot(best) or main.petcare.at_spot(best) or main.civic.at_spot(best) or main.living.at_spot(best) or main.dwell.at_spot(best) or main.trade.at_spot(best) or main.shows.at_spot(best) or main.motors.at_spot(best) or main.learn.at_spot(best) or main.kin.at_spot(best) or main.vault.use(best)
+		_: Neighbours.at_spot(main, best) or Villa.at_spot(main, best) or main.culture.dining.at_spot(best) or main.petcare.at_spot(best) or main.civic.at_spot(best) or main.living.at_spot(best) or main.dwell.at_spot(best) or main.trade.at_spot(best) or main.shows.at_spot(best) or main.motors.at_spot(best) or main.learn.at_spot(best) or main.kin.at_spot(best) or main.vault.use(best)
 	return true
 func _barber() -> void:
 	ask(title(room.f), "Sit, sit. Your %s. What shall we do?" % ("beard has its own opinions" if Body.book().beard > 0.4 else "hair is winning"), [["Change face, hair or beard", _mirror], ["Shave · ₹40", _cut.bind(40, "Shave", main.body.shave)], ["Haircut · ₹90", _cut.bind(90, "Haircut", main.body.trim)], ["Shave, cut and head massage · ₹180", _cut.bind(180, "The full service", func(): main.body.shave(); main.body.trim(); player.stamina = 1; GameState.energy = minf(1, GameState.energy + 0.1))], ["Not today", close]])

@@ -98,6 +98,7 @@ static func model(k: String, tint := Color.WHITE, glow := true) -> Node3D:
 				var key := n + (tint.to_html() if n == "paint" else "")
 				if not _paint.has(key): var q: StandardMaterial3D = mi.mesh.surface_get_material(i).duplicate(); q.vertex_color_use_as_albedo = true; q.vertex_color_is_srgb = true; q.albedo_color = tint if n == "paint" else Color.WHITE; _paint[key] = q
 				mi.set_surface_override_material(i, _paint[key])
+	if k in ["police", "police_bike"]: Uniform.letter(m, k)
 	if glow and SPECS.has(k) and not SPECS[k].has("water") and not SPECS[k].has("fly"): Lite.vehicle(m, k, tint, tag)
 	if glow and SPECS.has(k) and not SPECS[k].has("water") and not SPECS[k].has("fly"):       # light thrown on the road by the lamps: soft when dry, long and bright on wet asphalt
 		var z: float = SPECS[k].size.z; var x: float = SPECS[k].size.x

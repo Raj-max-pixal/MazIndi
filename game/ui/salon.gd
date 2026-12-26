@@ -1,15 +1,15 @@
 class_name Salon
 ## The chair in front of the mirror: change the face with sliders, the hair, the beard and the body, look at it at once, pay only for what you keep.
 ## Everything is a number in GameState.more["face"] (-1..1 for each slider, see Wardrobe.FACE), so any later way of making a face only has to call put().
-const PRICE := {"face": 500, "hair": 120, "beard": 60}
-const TABS := [["face", "Change face"], ["hair", "Hair"], ["beard", "Beard"]]
+const PRICE := {"face": 500, "hair": 120, "beard": 60, "ink": 400}
+const TABS := [["face", "Change face"], ["hair", "Hair"], ["beard", "Beard"], ["ink", "Tattoo"]]
 static var tab := "face"
 static var was := {}
 static var pic: Image                  # the face from the photo, only in memory
 static var says := ""
 static var _run := false
 static var _ask: FileDialog
-static func book() -> Dictionary: return {"dye": String(GameState.worn.get("hair", "")), "face": (GameState.more.get("face", {}) as Dictionary).duplicate(), "cut": String(GameState.more.get("cut", "")), "beard": String(GameState.more.get("beard", ""))}
+static func book() -> Dictionary: return {"dye": String(GameState.worn.get("hair", "")), "face": (GameState.more.get("face", {}) as Dictionary).duplicate(), "cut": String(GameState.more.get("cut", "")), "beard": String(GameState.more.get("beard", "")), "ink": Ink.book().duplicate()}
 static func start() -> void: was = book(); tab = "face"; says = ""; pic = null; if PhotoFace.kept(): pic = Image.load_from_file(PhotoFace.COPY)
 ## Sets the whole face at once from numbers: unknown names are left out, all others are kept between -1 and 1.
 static func put(d: Dictionary, P: Player = null) -> void:
@@ -21,10 +21,11 @@ static func changed() -> int:      # what it costs
 	var n := book(); var c := 0; if n.face.hash() != was.face.hash(): c += PRICE.face
 	if n.cut != was.cut or n.dye != was.dye: c += PRICE.hair
 	if n.beard != was.beard: c += PRICE.beard
+	for k in Ink.PLACES: if n.ink.get(k, "") != was.ink.get(k, ""): c += PRICE.ink      # taking one off costs the same as putting one on
 	return c
 static func back(P: Player) -> void:
 	if was.is_empty(): return
-	var same := changed() == 0; GameState.more["face"] = was.face.duplicate(); GameState.more["cut"] = was.cut; GameState.more["beard"] = was.beard; _dye(was.dye); if not same: Goods.dress(P)
+	var same := changed() == 0; GameState.more["face"] = was.face.duplicate(); GameState.more["cut"] = was.cut; GameState.more["beard"] = was.beard; _dye(was.dye); GameState.more["ink"] = was.ink.duplicate(); if not same: Goods.dress(P)
 static func _dye(id: String) -> void:
 	if id == "": GameState.worn.erase("hair")
 	else: GameState.worn["hair"] = id
@@ -67,13 +68,31 @@ static func fill(S: Store, v: VBoxContainer) -> void:
 				var b := Style.button(" ", 15, func(): var d: Dictionary = book().face; d["tone"] = i; put(d, P); S.fill()); b.custom_minimum_size = Vector2(44, 34); g.add_child(b); var c: Color = People.TONES[i] * Color(0.86, 0.68, 0.55); c.a = 1; var on: bool = int(book().face.get("tone", -1)) == i; var bx := Style.box(c, 5, 6); bx.set_border_width_all(3 if on else 0); bx.border_color = Style.MARI; for st in ["normal", "hover", "pressed", "focus"]: b.add_theme_stylebox_override(st, bx)
 			for q in Wardrobe.FACE + [["body", "Body", "slim", "broad"]]: _row(v, q, P, S)
 			v.add_child(Style.button("As I was born", 16, func(): put({}, P); S.fill()))
-		"hair": for k in Wardrobe.CUTS: _pick(v, Wardrobe.CUTS[k], "cut", k, P, S)
+		"hair":
+			for k in Wardrobe.CUTS: _pick(v, Wardrobe.CUTS[k], "cut", k, P, S)
+			v.add_child(Style.label("Colour", 16, Style.DIM)); var g := HFlowContainer.new(); v.add_child(g)
+			for k in ["", "hair_brown", "hair_red", "hair_blond", "hair_grey", "hair_green", "hair_blue", "hair_pink", "hair_orange"]:
+				var b := Style.button(Goods.info(k).n if k != "" else "Black", 16, func(): _dye(k); Goods.dress(P); S.fill()); g.add_child(b); if book().dye == k or k == "" and book().dye == "hair_black": b.add_theme_stylebox_override("normal", Style.box(Style.VERM, 5, 12))
+		"ink": _ink(v, P, S)
 		"beard": for k in Wardrobe.BEARDS: _pick(v, Wardrobe.BEARDS[k], "beard", k, P, S)
 	var c := changed(); if c > 0: var b := Style.button("Keep it · ₹%d" % c, 20, func(): keep(S)); b.name = "keep"; v.add_child(b); v.move_child(b, 1); v.add_child(Style.button("Back as it was", 16, func(): back(P); S.fill()))
 static func keep(S: Store) -> bool:
 	var c := changed(); if c <= 0: return true
 	if not S.main.life.pay(c, "Salon"): return false
 	was = book(); GameState.count("salon"); S.main.hud.toast("That is you now", "Not bad at all."); S.fill(); return true
+## Tattoos: first the place, then the picture. Under a long sleeve you do not see it, and the page says so.
+static var where := "forearm_L"
+static func _ink(v: VBoxContainer, P: Player, S: Store) -> void:
+	var g := HFlowContainer.new(); v.add_child(g); for k in Ink.PLACES: var b := Style.button(Ink.PLACES[k], 16, func(): where = k; S.fill()); g.add_child(b); if k == where: b.add_theme_stylebox_override("normal", Style.box(Style.TEAL, 5, 12))
+	if not Ink.seen(P.rig, where): v.add_child(Style.label("Your sleeve covers this place. It shows in a shirt with short sleeves.", 15, Style.DIM))
+	for k in [""] + Ink.DESIGNS.keys():
+		var b := Style.button(Ink.DESIGNS.get(k, "Bare skin"), 18, _tattoo.bind(k, P, S))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL; v.add_child(b); if String(Ink.book().get(where, "")) == k: b.add_theme_stylebox_override("normal", Style.box(Style.VERM, 5, 12))
+	v.add_child(Style.label("₹%d for each. The needle is new, the plant in the corner has seen everything." % Ink.PRICE, 15, Style.DIM))
+static func _tattoo(k: String, P: Player, S: Store) -> void:
+	if k == "": Ink.book().erase(where)
+	else: Ink.book()[where] = k
+	Goods.dress(P); S.fill()
 static func _pick(v: Control, text: String, key: String, k: String, P: Player, S: Store) -> void:
 	var f := func():
 		GameState.more[key] = k; if key == "beard": Body.book().beard = 0.0
