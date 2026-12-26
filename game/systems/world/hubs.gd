@@ -115,8 +115,10 @@ func _platform(f: Dictionary) -> void:
 		if not metro and i in [0, n - 1]:
 			var ramp := bas * Vector3(0, 0, (-1.0 if i == 0 else 1.0)); var e := o + ramp * L2 / 2; var q := MeshBuilder.new(); var sx := bas.x * W / 2; q.xf.origin = -o; var lo := e + ramp * 5.5 - Vector3.UP * 0.05; var hi := e + Vector3.UP * h; var tri: Array = [hi - sx, hi + sx, lo + sx, lo - sx]; if (tri[1] - tri[0]).cross(tri[2] - tri[0]).y < 0: tri.reverse()
 			q.quad("concrete", tri[0], tri[1], tri[2], tri[3], Color(0.6, 0.58, 0.54)); _mesh(q, 400).position = o; var cv := CollisionShape3D.new(); var cs := ConvexPolygonShape3D.new(); cs.points = PackedVector3Array([hi - sx, hi + sx, lo + sx, lo - sx, hi - sx - Vector3.UP, hi + sx - Vector3.UP, lo + sx - Vector3.UP, lo - sx - Vector3.UP]); cv.shape = cs; _body.add_child(cv)
-		var mi := _mesh(mb, 700); mi.transform = Transform3D(bas, o)
+		if not metro: StationMore.dress(mb, i, n, on, W, L2, h, roof)
+		var mi := _mesh(mb, 700); mi.transform = Transform3D(bas, o); if not metro and roof: StationMore.signs(self, mi, i, n, on, W, h, best.halts.size())
 		if i in [1, n - 2]: _station_board(f, o + Vector3.UP * h + side * (W / 2 - 0.35), atan2(-side.x, -side.z), metro)
+		if not metro and i in [0, n - 1]: StationMore.board(self, f, o + Vector3.UP * h + bas * Vector3(on * 0.7, 0, (-1.0 if i == 0 else 1.0) * (L2 / 2 - 2.0)), atan2(dir.x, dir.z))
 	if metro: _stairs(f, best, s0 + ln * 0.5, sd, off + W / 2, h)
 func _stairs(f: Dictionary, L: Dictionary, s: float, sd: float, off: float, h: float) -> void:   # a lift tower from the street to the platform
 	var q := at(L, s); var side := Vector3.UP.cross(q[1]).normalized() * sd; var p: Vector3 = q[0] + side * (off + 1.6); var gy := P.height(p.x, p.z); var top: float = q[0].y + h + 3.4; var mb := MeshBuilder.new(); mb.box("glass", Vector3(0, (top - gy) / 2, 0), Vector3(2.6, top - gy, 2.6), Color(0.35, 0.5, 0.56, 0.3), "fblrt"); for x in [-1.3, 1.3]: for z in [-1.3, 1.3]: mb.box("paint", Vector3(x, (top - gy) / 2, z), Vector3(0.16, top - gy, 0.16), Color(0.8, 0.8, 0.82), "fblr")

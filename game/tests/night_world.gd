@@ -138,6 +138,7 @@ func _long() -> Array:      # a straight, wide enough street to drive on: [start
 	for e in P.elen.size():
 		if P.ebridge(e) or P.ecls(e) > 7 or P.ecls(e) == 0 or P.ewidth(e) < 5.0 or P.elen[e] < 70: continue
 		var a := P.along(e, 4.0); var z := P.along(e, P.elen[e] - 4.0); var st: float = a[0].distance_to(z[0]) / (P.elen[e] - 8.0); var s: float = P.elen[e] if st > 0.995 and P.elen[e] < 400 else 0.0; if s > bl: bl = s; b = [a[0], (z[0] - a[0]).normalized(), e]
+	if b.size() > 0: b[0] += Vector3.UP.cross(b[1]).normalized() * P.ewidth(b[2]) * 0.25      # on the left side, as one drives: divider blocks stand in the middle
 	return b
 func _sit(k: String, o: Vector3, d: Vector3, tint := Color.WHITE) -> Vehicle:
 	await at(o + Vector3.UP * 0.3); var v := Vehicle.make(k, Transform3D(Basis(Vector3.UP, atan2(d.x, d.z)), Vector3(o.x, World.ground(o + Vector3.UP), o.z)), tint); main.add_child(v); main.vehicles.append(v); Garage.state(v).on = true; Cabin.st(v).fuel = 1.0; await secs(0.2); main.player.enter_vehicle(v); await secs(0.3); return v

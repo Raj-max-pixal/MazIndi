@@ -51,12 +51,12 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [x] Roads too narrow: two vehicles must pass each other; main roads wider. The line of the real road stays **Done: about a quarter wider in all 65 towns; 1 to 3 percent of the houses had to go for it.**
 
 ## Video 1: Indian cities (looks AI-made)
-- [ ] Mumbai: bike race beside the train, police jeeps behind, jump into the train door
-- [ ] People hanging from the train and sitting on its roof
-- [ ] Jaipur: police elephant with a light bar chases a thief through the pink gate
+- [x] Mumbai: bike race beside the train, police jeeps behind, jump into the train door **Mission "The Last Local".**
+- [x] People hanging from the train and sitting on its roof **Walk between them, sit down, duck under the bridge.**
+- [x] Jaipur: police elephant with a light bar chases a thief through the pink gate **Mission "The Slowest Police in India".**
 - [~] Delhi: funny roadside barber, wild hair and beard colours **A salon with haircuts and beards is there; the roadside barber is not**
 - [~] Delhi: steal an auto, seen from the driver's seat **Any auto can be taken and driven from the driver's seat**
-- [ ] Varanasi: cycle delivery with a huge tower of boxes that can fall
+- [x] Varanasi: cycle delivery with a huge tower of boxes that can fall **Mission "Fourteen Boxes".**
 - [ ] Crowded old streets: cows, stalls, wires, dust, puddles, golden haze. Normal city areas stay clean
 - [x] Emoji reactions above people's heads **Done.**
 
@@ -72,9 +72,9 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 
 ## Video 4: Morning in an apartment society (FAVOURITE: the first street to build)
 **Inside the building**
-- [ ] Dark stairs: iron railing, landing above with a neighbour, cream walls with a brown-red lower half, damp stains
-- [ ] Marble floor with a black border line, door mat, tube light on the wall, pipes, electricity meter box, round wall plate
-- [ ] Neighbour in a green checked shirt standing by his door
+- [~] Dark stairs: iron railing, landing above with a neighbour, cream walls with a brown-red lower half, damp stains **In the flats beside the colony. Damp stains are simple.**
+- [~] Marble floor with a black border line, door mat, tube light on the wall, pipes, electricity meter box, round wall plate **Stairs and landing with mats and carved door frames; not every small part compared.**
+- [x] Neighbour in a green checked shirt standing by his door **Ring the bell.**
 - [~] Carved dark wood door with a steel bolt and handle: the hand opens it, and bright morning light floods in **door with bolt is there; it does not open yet**
 - [x] Steps outside with a steel railing and ball top
 **The society street**
@@ -101,17 +101,17 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 
 ## Video 3: Krishnagiri (looks AI-made)
 **City sign**
-- [ ] Jump: one foot on the low wall, hand on the steel railing, leap over with arms out, land in a crouch, stand up and walk
+- [~] Jump: one foot on the low wall, hand on the steel railing, leap over with arms out, land in a crouch, stand up and walk **Vault over low walls and railings with one hand.**
 - [ ] White letters, red I, heart and LOVE on a wooden boat-like base over a plinth
 - [ ] Paving stones with a red-yellow star pattern, plants in green pots, hedges, steel railings, sharp shadows
 - [ ] Road behind: red-cream town bus, green-white bus, yellow autos, silver hatchback, dark sedans, scooters, lorry, green direction boards
 - [ ] Row of small shops with coloured boards, palms, electric poles, many wires, pylon
 - [ ] Hero 1: short hair, grey T-shirt with a dark red print on the back, black jeans, black-white shoes, wrist band
 **Fish stall**
-- [ ] Shed of rusty tin sheets, wooden poles, sloping roof, black smoke marks, god calendar on the wall
-- [ ] Huge black iron pan on a round mud stove with ash and charcoal
-- [ ] Whole fish with cuts, orange-red masala, burnt edges, oil shine, smoke
-- [ ] Woman cook: orange flowered sari, pink blouse, hair tied back, bindi, earrings, bangles; turns fish with a flat spoon; plate of leaves, steel vessels, buckets
+- [x] Shed of rusty tin sheets, wooden poles, sloping roof, black smoke marks, god calendar on the wall **"Rosammal Fish Fry", our own.**
+- [x] Huge black iron pan on a round mud stove with ash and charcoal **Done.**
+- [~] Whole fish with cuts, orange-red masala, burnt edges, oil shine, smoke **Fish, oil and smoke; cuts and burnt edges only simple.**
+- [~] Woman cook: orange flowered sari, pink blouse, hair tied back, bindi, earrings, bangles; turns fish with a flat spoon; plate of leaves, steel vessels, buckets **Sari and blouse; jewellery simple.**
 - [~] Hand takes a fish from the hot pan; she is shocked, shouts, waves her arm and comes out; one police star; he runs down the road with the fish **Mission "Only One Fish": pay, take or work for it**
 - [ ] Old road: potholes, patches, oil marks, cracks, broken edge, dry leaves, paper; autos and bikes going past
 - [ ] Hero 2: white vest with sweat, strong arms, blue jeans, watch, short beard
@@ -170,11 +170,11 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 
 ## Video 6: Red-haired girl at the river steps (FAVOURITE, looks AI-made)
 **Start: walking in the crowd**
-- [ ] Second playable hero: adult woman, long red hair that moves, freckles, red short top, dark blue jeans, barefoot
+- [~] Second playable hero: adult woman, long red hair that moves, freckles, red short top, dark blue jeans, barefoot **Choose man or woman; own clothes and hair. Long red hair and freckles through the salon.**
 - [ ] Natural walk: slow, looks around, arms and hair swing; steps into a rubbish heap, lifts the foot, says "Ugh, disgusting"
-- [ ] Street children run up, stand around her and ask "Give money": give, or say no and they go. Dressed in shirts and shorts, never hurt
-- [ ] Man with a phone comes near, bends to her: "Mam, mam, can I take a selfie?" Film close-up with subtitles; answers: yes, no, "Get lost"
-- [ ] People react to the player: turn the head, come near, follow, step back, talk about it
+- [x] Street children run up, stand around her and ask "Give money": give, or say no and they go. Dressed in shirts and shorts, never hurt **Give or say no. They are never hurt.**
+- [~] Man with a phone comes near, bends to her: "Mam, mam, can I take a selfie?" Film close-up with subtitles; answers: yes, no, "Get lost" **Asks for a picture together: yes or no.**
+- [~] People react to the player: turn the head, come near, follow, step back, talk about it **When you are known or play as the woman.**
 **Fight and police**
 - [ ] A man grabs her arm: fists up, dodge, punches, name and health bar of the opponent; he falls into the fruit cart and fruit rolls away
 - [ ] Policeman in khaki with a stick notices ("?" over the head), blows and runs; three stars; red screen edge when hit; she slips past
@@ -184,8 +184,8 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [ ] Second part on a scooter: pink, blue and yellow old houses, carved balconies, shutters, cloth roofs, cow in the lane, fruit carts break
 - [ ] Short film moment: she looks back at a smiling fruit seller in an orange sari, then at the police behind her
 - [ ] Out to the river steps: police bikes with two riders crash, scooter rides up the stone steps, four stars
-- [ ] Jump from the steps: scooter and rider part in the air, splash, under water, swim, climb out wet
-- [ ] Dirty water warning in the game: "Wash at once", go to a tap. Simple health message, no insult to the river or people
+- [~] Jump from the steps: scooter and rider part in the air, splash, under water, swim, climb out wet **Stone slide with a plank at the river in Varanasi.**
+- [~] Dirty water warning in the game: "Wash at once", go to a tap. Simple health message, no insult to the river or people **"Wash at once", tap beside the steps.**
 **Look**
 - [ ] Old river front with tall houses, stairs, painted Hindi writing on walls, peeling plaster, boats, wires, low sun with haze
 
@@ -199,7 +199,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [ ] Night: small supermarket, chips and drinks, trouble at the counter, run; police jeep with blue lights
 - [ ] Chase over the lit cable bridge, escape along the river, "Mission passed: Scammed"
 - [ ] Small rented room: fan, flower bed sheet, steel cupboard, lie down and sleep; morning kitchen with tea and flat bread
-- [ ] River bath place at dawn: swim out, holy men in orange, flowers, boats. A holy man with a staff wins the fight if attacked
+- [~] River bath place at dawn: swim out, holy men in orange, flowers, boats. A holy man with a staff wins the fight if attacked **Steps, bathing, boats and lamps; no fight with the holy man.**
 - [ ] Dream hall in the clouds with a giant judge and golden light, then waking among the holy men. Invented figure, treated with respect
 - [ ] Stroke a cow (hand seen close), poor lanes with brick houses, air coolers, water cans, clothes lines
 - [ ] Run and climb on a blue train, crowded coach inside, people on the roof, large white marble monument across the river
@@ -220,13 +220,13 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 
 ## Video 9: Peacock-jacket girl (FAVOURITE, looks AI-made)
 - [ ] Third playable hero: adult woman, high ponytail with gold band, gold earrings and bangles, black jacket with an embroidered peacock, short black skirt with shorts
-- [ ] River steps at sunrise: mist, sun path, boats, umbrellas, small fires, lamps, woman washing clothes, priests
+- [~] River steps at sunrise: mist, sun path, boats, umbrellas, small fires, lamps, woman washing clothes, priests **Steps, boats, umbrellas, lamps, bathers, priests in Varanasi.**
 - [ ] A man asks for a photo; then many men come around her; she pushes two away with both arms and runs, they run behind (camera in front)
-- [ ] Runs along the platform beside a green train, catches the door, climbs to the roof, walks between people, sits down
+- [~] Runs along the platform beside a green train, catches the door, climbs to the roof, walks between people, sits down **Catch the door, climb to the roof, walk, sit down. The train has its own colours.**
 - [ ] On the roof: phone in close-up, a scam caller ("your account is stolen, buy gift cards"): cut the call or play along; hair in the wind; everybody ducks under the bridge
-- [ ] Dance battle in a ring of people with a strong wrestler in blue shorts: press the right button in time; win or lose, crowd claps or laughs
+- [~] Dance battle in a ring of people with a strong wrestler in blue shorts: press the right button in time; win or lose, crowd claps or laughs **Arrows at the right moment, win or lose.**
 - [ ] Old red motorbike through the market; stretch a leg to push a cycle rider away
-- [ ] Passengers get on one by one: man, woman in orange sari, grandmother in purple, a dog; counter 1 to 5; bike becomes slower and wobbles. Children only sit, no crash with them
+- [~] Passengers get on one by one: man, woman in orange sari, grandmother in purple, a dog; counter 1 to 5; bike becomes slower and wobbles. Children only sit, no crash with them **Mission "Five on One": five adult friends, slower and wobbling. No grandmother, no dog.**
 - [ ] Cloth market: rolls of cloth, sacks, cloth hanging over the road, spilled bananas, hand carts, bullock
 - [ ] Village men with sticks block the arch, five stars; she raises an arm, they make way; two police riders come on both sides in the dust
 
@@ -242,7 +242,7 @@ The post says Opus 5.6 made them. How strong the computers were is not told.
 - [~] Close things in every street: doors, flower pots, steps, railings, window boxes, lamps, name boards, roof tanks, street trees, crossing lights **Kolams, slippers, flower pots, tulsi stands and water pots before the doors**
 - [ ] Famous places shown from the air between the rides, then ridden through: for us arches, bridges, temples, markets
 **Desert ride (post: ride giant sandworms, hooks, boss fight)**
-- [ ] Rajasthan desert: dunes, red rocks, sand cloud behind, red cloth in the wind, long shadows. Ride a camel or jeep; a dream mission with an own giant creature, rope hook and big fight (no Dune names)
+- [~] Rajasthan desert: dunes, red rocks, sand cloud behind, red cloth in the wind, long shadows. Ride a camel or jeep; a dream mission with an own giant creature, rope hook and big fight (no Dune names) **Camel ride in the dunes with tents and flags. No giant creature yet.**
 **Rally car (post: every 3D model and its own engine)**
 - [ ] Driver's seat: helmet, gloves on a turning wheel, gear number, switches, moving wipers that clear the drops from the glass
 - [~] Rain road: puddles, water spray from the wheels, wet shine, mist, headlights in the haze, yellow trees; car slides in bends; side, front, back and high camera **Spray behind the wheels, wipers, lightning, thunder and rainbow. Sliding in the wet still to check.**
@@ -252,8 +252,8 @@ The post says Opus 5.6 made them. How strong the computers were is not told.
 - [ ] Streets as rich as this: every shop has a name board, lit window with goods inside, awning, wall painting, plants, lights on strings, steep road down to the sea
 - [x] City picker as glass globes: a small living city in each globe, go in through the glass **Pause menu, Travel.**
 **War of the old kings (post: medieval battle)**
-- [ ] Indian kings of long ago, own story: hundreds of soldiers, elephants, horses, archers, stone throwers, flags, smoke, evening sun
-- [ ] Fighting: sword and shield, block, push, hits with weight, slow motion on the last blow, camera inside the crowd. No flood of blood
+- [~] Indian kings of long ago, own story: hundreds of soldiers, elephants, horses, archers, stone throwers, flags, smoke, evening sun **Dream mission: fort, elephants, lines of soldiers, flags, evening sun. No archers and stone throwers.**
+- [~] Fighting: sword and shield, block, push, hits with weight, slow motion on the last blow, camera inside the crowd. No flood of blood **Hits, shield, push; the beaten kneel down. No blood.**
 **Mouse on a cheese wheel**
 - [~] Small arcade game in the games hall: balance on a rolling wheel over planks in the sky. Funny faces of the player's hero while playing **"Sky wheel". The funny faces are missing.**
 **Kyoto opening (post: 5 line prompt and real map data)**
@@ -293,7 +293,7 @@ The post says Opus 5.6 made them. How strong the computers were is not told.
 - [ ] Browser version stays at 0.11.0 until told otherwise
 - [~] Normal / Premium choice in the menu of the downloaded game. Button begun, not finished
 - [ ] Video 4 quality first, in one full street made in our own Godot game; Premium needs no Unreal install
-- [~] Many costumes, hairstyles, beards and tattoos to choose, from the heroes above **More than 40 outfits, haircuts and beards; tattoos are still open**
+- [~] Many costumes, hairstyles, beards and tattoos to choose, from the heroes above **More than 40 outfits, haircuts and beards; seven tattoo designs**
 - [ ] Study free references (Wikipedia, open photos) for clothes, temples, flats and stations of each state
 - [ ] Premium in Unreal: later, only if a PC with enough storage and Unreal is there. The plugin alone cannot make pictures
 - [~] Jaipur and Varanasi maps. Baked, not yet checked in the game
@@ -320,11 +320,11 @@ Written from the long message and its two documents. Same wishes are joined into
 - [~] Street cleaners with their own bright uniform
 - [x] Rubbish vehicle goes from house to house, rings the bell, asks for wet and dry waste; recycling yard **Done: it comes from 7 to 11 with its tune, and you can carry out your own rubbish.**
 - [x] Politicians in every city: posters on walls, party meetings on the road, rallies, peaceful protest, elections, phone message a day before. Invented leaders and parties **Done: four invented parties, banners, meeting, march, protest, vote. The winner's promise gets built.**
-- [~] Temple visits: go inside, pray, bell, festival; more temple functions. Churches and mosques too **Inside, bell, prayer, flowers and food done; no festival, no churches or mosques yet.**
+- [~] Temple visits: go inside, pray, bell, festival; more temple functions. Churches and mosques too **Inside, bell, prayer, flowers and food done; church, mosque and gurdwara with yard, hall, visitors and festival day.**
 - [~] Milk, newspaper and food delivery, guards, mechanics, farmers, fishermen, builders at work
 - [~] People washing vehicles, taking selfies and group photos, exercising in the park, families shopping **Washing, group photos and exercise done.**
-- [~] Rich people: own clothes, large houses, costly cars of our own design; poor and middle families too **Clothes done**
-- [ ] Mothers take children to school in the morning and fetch them at 3; a child cries, the mother scolds and comforts; a lost child is found. Children cross roads safely and are never beaten or hurt
+- [~] Rich people: own clothes, large houses, costly cars of our own design; poor and middle families too **Clothes, two large houses with guard, garden and cars; middle families in the flats.**
+- [x] Mothers take children to school in the morning and fetch them at 3; a child cries, the mother scolds and comforts; a lost child is found. Children cross roads safely and are never beaten or hurt **At the school gate, a lost child is found.**
 - [~] More than 6000 movements for people, step by step: walks, sitting, dancing, greeting, work. Counted honestly
 - [~] Talk choices: greet, calm, tease, provoke; people remember
 - [x] Good deeds: respect grows, people greet, thank and give flowers
@@ -370,7 +370,7 @@ Written from the long message and its two documents. Same wishes are joined into
 - [ ] Trail bikes, off-road buggies; upgrades can be seen on the engine
 - [~] Lock the car: asked when getting out
 - [~] Long jams, marked parking, breakdowns, road works that widen a road
-- [ ] Police jeeps by state, with the word for police in the local language. To look up: Tamil "Kaval" is on police jeeps, "Kazhagam" is on buses
+- [x] Police jeeps by state, with the word for police in the local language. To look up: Tamil "Kaval" is on police jeeps, "Kazhagam" is on buses
 
 ## Action and crime (adults only, invented story world)
 - [~] Aim: lock on, zoom, head shot, change shoulder; hold from behind; knife. No close look at wounds
@@ -726,10 +726,10 @@ Written down as told. The work on it starts after the player's next list. Pictur
 **Your own face in the game (to be done last)**
 - [x] Face and hair shop (salon): shave, beard, hairstyle, and a new choice "Change face"
 - [x] "Create a face": sliders for face shape, eyes, nose, mouth, chin, skin, and also for the body **15 for the face, one for the body**
-- [ ] "Upload a photo": every player can take a photo of their own face, and the game makes a hero that looks similar
-- [ ] The photo is worked on only on the player's own computer, is never sent anywhere, and can be deleted with one button
-- [ ] The result can be corrected with the same sliders; without a clear photo the game says so and keeps the old face
-- [ ] Tested on a weak laptop: how long it takes and how much space it needs
+- [x] "Upload a photo": every player can take a photo of their own face, and the game makes a hero that looks similar **Salon, "My face from a photo".**
+- [x] The photo is worked on only on the player's own computer, is never sent anywhere, and can be deleted with one button **One button deletes the copy.**
+- [x] The result can be corrected with the same sliders; without a clear photo the game says so and keeps the old face **Yes, and without a clear photo the old face stays.**
+- [~] Tested on a weak laptop: how long it takes and how much space it needs **In our test 1 second with the game alone, 1 to 14 seconds with the add-on. Not tested on the weak laptop.**
 
 ## Reported by the player, third list
 Written down as told. The work starts when the player says so.

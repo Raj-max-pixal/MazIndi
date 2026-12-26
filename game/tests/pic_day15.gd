@@ -52,3 +52,16 @@ func p_storm() -> void:
 func p_revel() -> void:
 	await _start("chennai", 18.0); var s: Fair.Site = main.fair.site("stage"); main.player.teleport(s.global_transform * Vector3(0, 0.5, 12), PI); await get_tree().create_timer(5.0).timeout; for c in main.get_children(): if c is CanvasLayer: c.hide()
 	_look(s.global_transform * Vector3(1.0, 2.4, 13.0), s.global_transform * Vector3(0, 2.6, -4), 62); await shot("revel")
+func p_shore() -> void:
+	await _start("chennai", 16.0); var B: Seaside = main.find_children("*", "Seaside", true, false)[0]; B.find_now(); main.player.teleport(B.spot(0, 13.0, 0.3), 0.0); for i in 400: await get_tree().process_frame; if B.built: break
+	for c in main.get_children(): if c is CanvasLayer: c.hide()
+	await get_tree().create_timer(2.0).timeout; _look(B.spot(2, 17.0, 2.6), B.spot(14, 5.0, 1.8), 62); await shot("shore"); _look(B.spot(-14, 11.5, 1.8), B.spot(-7, 4.0, 0.9), 60); await shot("chairs"); _look(B.spot(19, 12.0, 1.6), B.spot(21, 6.0, 0.9), 55); await shot("trolley")
+	var I := []; for i in Goods.OUTFITS.size(): if Goods.OUTFITS[i].size() > 5 and Goods.OUTFITS[i][5].get("k", "") == "Heroes": I.append(i)
+	for k in I.size():
+		GameState.outfit = I[k]; Goods.dress(main.player); var g: CharacterRig = main.player.rig.duplicate(); main.add_child(g); g.set_process(false); g.global_position = B.spot(-3.0 + k * 0.95, 9.0, 0.0); g.rotation.y = B.yaw + PI
+	main.player.hide(); _look(B.spot(-0.6, 13.6, 1.3), B.spot(-0.6, 9.0, 0.95), 48); await shot("heroes")
+func p_station() -> void:
+	await _start("nagercoil", 9.0); var f: Dictionary; for q in World.P.head.facilities: if q.t == "rail" and q.has("halt"): f = q; if q.n.contains("Junction"): break
+	var c: Vector3 = f.halt; main.player.teleport(c + Vector3.UP * 0.3, 0.0); await get_tree().create_timer(4.0).timeout; for q in main.get_children(): if q is CanvasLayer: q.hide()
+	var b: Label3D; for l in main.find_children("*", "Label3D", true, false): if l.text == "நாகர்கோவில் சந்திப்பு": b = l
+	var z := b.global_basis.z; _look(b.global_position + z * 9.0 + b.global_basis.x * 2.0, b.global_position - Vector3.UP * 0.4, 50); await shot("station"); _look(c + Vector3.UP * 1.7 + z * 14.0, c + Vector3.UP * 1.5 - z * 6.0, 65); await shot("platform")

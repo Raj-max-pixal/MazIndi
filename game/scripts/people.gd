@@ -13,7 +13,7 @@ const FULL := ["full", "full_g"]            # beards that stand off the face
 const TURBAN := [Color(0.86, 0.30, 0.10), Color(0.95, 0.72, 0.15), Color(0.72, 0.10, 0.14), Color(0.90, 0.42, 0.52), Color(0.94, 0.92, 0.86), Color(0.12, 0.22, 0.48), Color(0.16, 0.44, 0.30)]
 const RIM := [Color(0.05, 0.05, 0.06), Color(0.05, 0.05, 0.06), Color(0.28, 0.16, 0.08), Color(0.55, 0.50, 0.42)]
 ## How much of the cloth each pattern covers: for people far away, who are one colour.
-const PATTERN := {"check": 0.17, "gingham": 0.42, "plaid": 0.32, "window": 0.07, "pin": 0.09, "stripe": 0.28, "hoop": 0.35, "chest": 0.17, "fine": 0.17, "buti": 0.07, "dots": 0.06, "bandhani": 0.12, "paisley": 0.09, "zigzag": 0.25, "ikat": 0.15, "leaf": 0.12, "temple": 0.21, "bloom": 0.17, "denim": 0.14}
+const PATTERN := {"check": 0.17, "gingham": 0.42, "plaid": 0.32, "window": 0.07, "pin": 0.09, "stripe": 0.28, "hoop": 0.35, "chest": 0.17, "fine": 0.17, "buti": 0.07, "dots": 0.06, "bandhani": 0.12, "paisley": 0.09, "zigzag": 0.25, "ikat": 0.15, "leaf": 0.12, "temple": 0.21, "bloom": 0.17, "palms": 0.26, "petals": 0.24, "dust": 0.42, "denim": 0.14}
 const CREAM := Color(0.96, 0.90, 0.76)
 const GOLD := Color(0.93, 0.70, 0.22)
 const REGION := {"Tamil Nadu": "south", "Puducherry": "south", "Andhra Pradesh": "south", "Telangana": "south", "Karnataka": "south", "Kerala": "kerala", "Rajasthan": "desert", "Gujarat": "desert", "Punjab": "punjab", "Haryana": "punjab", "Chandigarh": "punjab", "Maharashtra": "west", "Goa": "west"}

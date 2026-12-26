@@ -91,3 +91,18 @@ func v9_mats() -> void:
 		if n == "signs": continue      # painted per state
 		var r: Material = Mats.get_mat(n); if r is StandardMaterial3D and r.normal_enabled and (r.albedo_texture == null or r.normal_texture == null): bad.append([n, names[n]])
 	ok(names.size() > 30 and bad.is_empty(), "all %d materials exist" % names.size(), bad)
+func v9_shore() -> void:
+	await street(); var B: Seaside = main.living.culture.beach if "culture" in main.living else null; if B == null: B = main.find_children("*", "Seaside", true, false)[0]
+	ok(B.find_now(), "a beach"); GameState.coins = 500; GameState.hour = 16.0; P.teleport(B.spot(0, 13.0, 0.3), 0.0); for i in 600: await get_tree().process_frame; if B.built: break
+	await secs(1.0); var n: Dictionary = B.s.get_meta("shore", {}); ok(n.has("tower") and n.get("umbrella", 0) >= 2 and n.has("board") and n.has("icebox") and n.has("trolley") and n.has("sign"), "all of it stands", n)
+	var c0 := GameState.coins; var e := GameState.energy; GameState.energy = 0.4; Shore.lie(B, Vector2(0, 8)); await secs(1.0); ok(P.rig.sit > 0.5 and GameState.coins == c0 - 30, "you lie in the chair", [P.rig.sit, GameState.coins]); await secs(8.0); ok(GameState.energy > 0.5 and main.life.busy.is_empty(), "rested, and up again", GameState.energy)
+func v9_heroes() -> void:
+	await street(); var n := 0; for i in Goods.OUTFITS.size():
+		var o: Array = Goods.OUTFITS[i]; if o.size() < 6 or o[5].get("k", "") != "Heroes": continue
+		n += 1; GameState.outfit = i; Goods.dress(P); await secs(0.1); ok(P.rig.mesh.mesh != null, o[0])
+	ok(n == 6, "six sets of the heroes", n); ok(Goods.ids("clothes").size() > 40, "all for sale", Goods.ids("clothes").size())
+func v9_station() -> void:
+	ok(StationMore.lines("Nagercoil Junction").size() == 3 and StationMore.lines("Mumbai CSMT").size() == 2 and StationMore.lines("Unknown Halt").size() == 1, "three, two or one line"); var f := Style.font(false, 700); var bad := []; for k in StationMore.N: for q in StationMore.N[k]: for c in q: if c != " " and not f.has_char(c.unicode_at(0)) and f.get_string_size(c, 0, -1, 30).x < 1: bad.append([k, c])
+	ok(bad.is_empty(), "all letters can be written", bad)
+	main.travel("nagercoil"); for i in 3000: await get_tree().process_frame; if main.state == 2 and World.P.id == "nagercoil": break
+	await secs(1.0); print("NOTE halts ", World.P.head.facilities.filter(func(q): return q.t == "rail").map(func(q): return [q.n, q.has("halt")]), " ", main.find_children("*", "Label3D", true, false).size()); var L: Array = main.find_children("*", "Label3D", true, false); ok(L.any(func(l): return l.text == "நாகர்கோவில் சந்திப்பு"), "the board in Tamil"); ok(L.any(func(l): return l.text == "नागरकोइल जंक्शन"), "in Hindi"); ok(L.any(func(l): return l.text == "1"), "platform 1")

@@ -88,7 +88,7 @@ func build() -> void:
 	for i in CARTS.size():
 		var q := _room(-21.0 + i * 5.6, 17.0, 1.7); if q == Vector2.INF: continue
 		n += 1; _cart(b, q, CARTS[i])
-	b.xf = Transform3D(); _games(b); _rides(b); _crowd(b); b.xf = Transform3D(); main.fair._mesh(s, b); _sky(); var h := _room(-25.0, 9.0, 2.6); if h != Vector2.INF: _horses(h)
+	b.xf = Transform3D(); _games(b); _rides(b); Shore.dress(self, b); _crowd(b); b.xf = Transform3D(); main.fair._mesh(s, b); _sky(); var h := _room(-25.0, 9.0, 2.6); if h != Vector2.INF: _horses(h)
 	s.call_ = "|".join(CARTS.map(func(c): return c[4])); if s.folk.size() > 0: s.bub = Bubble.on(s.folk[0], 2.0)
 func _basis(turn := 0.0) -> Basis: return Basis(Vector3.UP, yaw + turn)
 func _bulbs(b: MeshBuilder, a: Vector3, c: Vector3, k: int) -> void: for i in k + 1: var t := float(i) / k; b.box("bulb", a.lerp(c, t) - Vector3.UP * sin(t * PI) * 0.18, Vector3(0.055, 0.07, 0.055), [Color(1, 0.35, 0.2), Color(1, 0.85, 0.3), Color(0.3, 0.9, 0.5), Color(0.4, 0.6, 1.0)][i % 4], "fblrtd")
