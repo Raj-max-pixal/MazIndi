@@ -27,6 +27,7 @@ var garage := Garage.new()
 var kerb := Kerb.new()                  # vehicles that stand along every street
 var holes := Potholes.new()
 var stunts := Stunts.new()
+var crowd := Crowd.new()                # the people of scenes and the vehicles
 var petrol := Petrol.new()
 var arms_yellow := DiggerArms.new()   # shovel and arm of the yellow digger
 var own := OwnPlaces.new()              # mall, park, garage hall and what else the game adds to a town
@@ -129,7 +130,7 @@ func _ready() -> void:
 	outdoors.main = self; outdoors.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(outdoors); sport.main = self; add_child(sport); contest.main = self; add_child(contest); social.main = self; add_child(social); firms.main = self; add_child(firms); tutor.main = self; add_child(tutor); film.main = self; add_child(film); growth.main = self; add_child(growth)
 	living.main = self; living.process_mode = Node.PROCESS_MODE_PAUSABLE; player.living = living; add_child(living); house.main = self; house.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(house)
 	for n in [arms, force, garage, cabin, body, play, journey, work, heist, fair]: n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
-	for n in [kerb, holes, stunts, arms_yellow, petrol]: n.main = self; n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
+	for n in [kerb, holes, stunts, crowd, arms_yellow, petrol]: n.main = self; n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
 	own.main = self; own.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(own); garage_page.main = self; add_child(garage_page)
 	arrive.main = self; guide.main = self; warm.main = self; arrive.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(arrive); add_child(guide); add_child(warm)
 	add_child(reply); bag.main = self; typing.main = self; add_child(bag); add_child(typing); Profiles.use()

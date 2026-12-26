@@ -29,7 +29,8 @@ func _ready() -> void:
 	_hum.stream = Sfx.stream("engine_auto"); _hum.unit_size = 4; _hum.max_distance = 45; _hum.volume_db = -14; add_child(_hum); _hum.play()
 func _begin(p: Vector3) -> void:
 	var b := World.P.nearest(p, 7, 4); var a := [p, Vector3.BACK]; if b[0] >= 0: a = World.P.along(b[0], b[1])
-	global_position = a[0]; global_position.y = World.ground(a[0]) + 0.05; _route(); var t: Vector3 = a[1]; if _way.size() > _i and t.dot(_way[_i] - global_position) < 0: t = -t
+	global_position = a[0]; if b[0] < 0 or not World.P.ebridge(b[0]): global_position.y = World.ground(a[0])
+	global_position.y += 0.05; _route(); var t: Vector3 = a[1]; if _way.size() > _i and t.dot(_way[_i] - global_position) < 0: t = -t
 	rotation.y = atan2(t.x, t.z)
 func goal() -> Vector3: return stops[at] if at < stops.size() else global_position
 func _route() -> void: _way = World.P.route(global_position, goal()); _i = 0; while _i < _way.size() - 1 and _way[_i].distance_to(global_position) < 6: _i += 1
@@ -56,7 +57,7 @@ func _physics_process(dt: float) -> void:
 	speed = move_toward(speed, want, (9.0 if want < speed else 2.6) * dt)
 	if speed > 0.15:
 		var q := (aim - f.cross(Vector3.UP) * minf(_lane, near * 0.2) - global_position) * Vector3(1, 0, 1); if q.length() > 0.5: rotation.y = lerp_angle(rotation.y, atan2(q.x, q.z), 1 - exp(-(1.8 + speed * 0.12) * dt))
-		var y := global_position.y; global_position += fwd() * speed * dt; global_position.y = World.ride(y, global_position, speed, dt, true); for w in _wheels: Vehicle.spin(w, speed * dt, 0)
+		Track.go(self, size, _way, _i, speed, dt); for w in _wheels: Vehicle.spin(w, speed * dt, 0)
 	_hum.pitch_scale = 0.75 + speed * 0.05
 	if not leaving and want == 0.0 and speed < 0.2 and not blocked: hold = 5.0; stopped.emit(at)
 	elif not leaving and speed < 0.2 and near < size.z / 2 + 4.0: hold = 5.0; stopped.emit(at)

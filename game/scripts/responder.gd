@@ -18,6 +18,7 @@ var _i := 0
 var _asked := Vector3.INF
 var _re := 0.0
 var _lat := 0.0
+var _pass := false                 # overtaking on the other side
 var _model: Node3D
 var _wheels: Array[Node3D] = []
 var _siren := AudioStreamPlayer3D.new()
@@ -35,7 +36,7 @@ func _ready() -> void:
 		var m := MeshInstance3D.new(); var x := BoxMesh.new(); x.size = Vector3(0.42 if size.x > 1 else 0.10, 0.13, 0.2); m.mesh = x; var s := StandardMaterial3D.new(); s.albedo_color = q[1]; s.emission_enabled = true; s.emission = q[1]; m.material_override = s; m.position = Vector3(q[0] * (1.0 if size.x > 1 else 0.5), y, 0.15 if size.x > 1 else -0.9); add_child(m); _blue.append(s)
 	var l := OmniLight3D.new(); l.omni_range = 11; l.position.y = y + 0.4; l.name = "lamp"; add_child(l)
 func start(at: Vector3) -> void:
-	var P := World.P; var b := P.nearest(at, 7, 4); var a := P.along(b[0], b[1]); global_position = a[0]; global_position.y = World.ground(a[0]) + 0.05; var t: Vector3 = a[1]; if t.dot(goal - global_position) < 0: t = -t
+	var P := World.P; var b := P.nearest(at, 7, 4); var a := P.along(b[0], b[1]); global_position = a[0] + Vector3(0, 0.05, 0) if P.ebridge(b[0]) else Vector3(a[0].x, World.ground(a[0]) + 0.05, a[0].z); var t: Vector3 = a[1]; if t.dot(goal - global_position) < 0: t = -t
 	rotation.y = atan2(t.x, t.z); _route()
 func _route() -> void: _asked = goal; _way = World.P.route(global_position, goal); _i = 0; while _i < _way.size() - 1 and _way[_i].distance_to(global_position) < 7: _i += 1
 func gone_quiet() -> void: leaving = true; there = false; chase = null; _siren.stop(); goal = World.P.roadside(force.main.player.global_position + Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)).normalized() * 260.0, 1.0); _route()
@@ -52,17 +53,18 @@ func _physics_process(dt: float) -> void:
 	if there and near > 30 and chase: there = false
 	var end := _i >= _way.size(); var want := top
 	if near < stop and not fast or end and near < 45 or there: want = 0.0
-	elif end: want = 0.0 if near > 45 else 5.0
+	elif end: want = 0.0      # the road ends here: the crew goes on foot
 	var f := Vector3(sin(rotation.y), 0, cos(rotation.y)); var aim := goal
 	if not end:
 		aim = _way[_i]; var dir := (aim - global_position) * Vector3(1, 0, 1); if dir.length() < 4.0 + speed * 0.25: _i += 1
 		if dir.length() > 0.1: want = minf(want, lerpf(4.5, top, clampf(dir.normalized().dot(f) * 1.3 - 0.3, 0, 1)))
-	if Engine.get_physics_frames() % 12 == 0: var g: float = force.main.traffic.gap_ahead(self, f, 0.0); _lat = 2.3 if g < 12 and want > 0 else (1.2 if not end else 0.0); if g < 2.5 and not chase is Player: want = minf(want, 3.0)
+	if Engine.get_physics_frames() % 12 == 0: var g: float = force.main.traffic.gap_ahead(self, f, 0.0); var rw := World.P.nearest(global_position, 11, 1); var room := maxf(0.0, World.P.ewidth(rw[0]) / 2 - size.x / 2 - 0.2) if rw[0] >= 0 else 0.0; _lat = minf(2.3, room) if g < 12 and want > 0 else (minf(1.2, room) if not end else 0.0); _pass = g < 12; if g < 2.5 and not chase is Player: want = minf(want, 3.0)
 	speed = move_toward(speed, want, (14.0 if want < speed else 6.0) * dt)
 	if speed > 0.2:
-		var side := f.cross(Vector3.UP) * (_lat if _lat > 2 else -_lat); var q := (aim + side * 0.6 - global_position) * Vector3(1, 0, 1); if q.length() > 0.5: rotation.y = lerp_angle(rotation.y, atan2(q.x, q.z), 1 - exp(-(2.2 + speed * 0.12) * dt))
-		f = Vector3(sin(rotation.y), 0, cos(rotation.y)); var old := global_position.y; global_position += f * speed * dt; global_position.y = World.ride(old, global_position, speed, dt, true); for w in _wheels: Vehicle.spin(w, speed * dt, 0)
-	if not there and not leaving and speed < 0.6 and want == 0.0 and (near < 46): there = true; force.arrived(self)
+		var side := f.cross(Vector3.UP) * (_lat if _pass else -_lat); var q := (aim + side * 0.6 - global_position) * Vector3(1, 0, 1); if q.length() > 0.5: rotation.y = lerp_angle(rotation.y, atan2(q.x, q.z), 1 - exp(-(2.2 + speed * 0.12) * dt))
+		f = Vector3(sin(rotation.y), 0, cos(rotation.y)); if not Track.go(self, size, _way, _i, speed, dt): speed = minf(speed, 5.0); _lat = 0.0
+		for w in _wheels: Vehicle.spin(w, speed * dt, 0)
+	if not there and not leaving and speed < 0.6 and want == 0.0 and (near < 46 or end): there = true; force.arrived(self)
 	if leaving and (global_position.distance_to(force.main.player.global_position) > 150 or end and speed < 0.5 and global_position.distance_to(force.main.player.global_position) > 60 or life > 400): force.drop(self)
 	_siren.volume_db = move_toward(_siren.volume_db, -26.0 if there else -9.0, dt * 12)
 func door(side := 1.0) -> Vector3: var p := to_global(Vector3(side * (size.x / 2 + 0.7), 0, 0.3)); p.y = World.ground(p) + 0.1; return p

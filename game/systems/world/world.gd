@@ -28,7 +28,7 @@ static func surface(p: Vector3, up := 1.0, down := 4.0) -> float:
 ## Height for something on wheels at q that was at height y: it follows the built surface and can neither jump nor hang.
 static func ride(y: float, q: Vector3, v: float, dt: float, deck := false) -> float:
 	var g := surface(Vector3(q.x, q.y if absf(q.y - y) > 1.3 else y, q.z)); var t := (g if g != INF and not (deck and g < q.y - 0.8) else q.y - 0.05) + 0.05      # a deck may still be loading
-	return t if absf(t - y) > 2.0 else move_toward(y, t, (1.0 + absf(v) * 0.6) * dt)
+	return t if absf(t - y) > 2.0 else move_toward(y, t, (1.0 + absf(v) * 0.6) * (3.0 if y > t + 0.25 else 1.0) * dt)      # over a crest it comes down quickly instead of sailing on
 ## Depth of sea or river water above the ground at p, 0 when dry.
 static func water_level() -> float: return 0.0 if P and P.sea else -999.0
 
