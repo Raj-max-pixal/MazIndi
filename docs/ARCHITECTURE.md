@@ -16,7 +16,7 @@
 - **Sea** (`systems/world/sea.gd`) works out wave height for swimmers and boats with the same formula as the water shader. **Fleet** places boats and their crews; **Boat** is a Vehicle that floats, planes and surfs. **Weather** runs the rain.
 - **FlyView** is the sky view.
 - **Law** counts a crime only when a person reports it or an officer sees it. Up to three stars, which fade when no officer sees the player.
-- **Missions** are data in `game/data/missions.json` with three step types: talk, goto, drive. A step can name a place.
+- **Missions** are data in `game/data/missions.json` with step types such as talk, goto, drive, fight, follow, choose. A step can name a place. A step of the type `scene` hands over to a file in `game/systems/story` (begin, step, stop), which has rules of its own.
 - **Settings** has LOW, MEDIUM, HIGH and ULTRA presets plus adaptive 3D resolution.
 - **Saves** go to `user://save.json` (version 2, reads version 1), written to a temporary file first. Damaged saves are rejected.
 - **Characters** share one skeleton and are animated in code, so webcam arm poses and street gestures can be blended in.

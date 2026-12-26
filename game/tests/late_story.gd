@@ -149,3 +149,28 @@ func v9_battle() -> void:
 		if B._i < B.notes.size() and B.t > B.notes[B._i][0] - 0.02: GameInput.virtual[DanceBattle.KEYS[B.notes[B._i][1]] + "!"] = 1.0
 	GameInput.virtual = {}; ok(B.stats.won == 1 and GameState.coins > c, "dances in time and wins", [B.score, B.his]); ok(P.riding == null, "free again"); await secs(0.5); B.begin_battle(); for i in 4000: await get_tree().physics_frame; if not B.on: break
 	ok(B.stats.won == 1 and B.score == 0, "who stands still loses", [B.score, B.his])
+# --- the five missions from the first word to the last
+func _play_all(id: String) -> void:
+	var M: Missions = main.missions; await mission_(id, 0); var tries := 0
+	while M.mission().get("id") == id and tries < 40:
+		tries += 1; var s := M.step(); GameState.health = 100; var k: int = GameState.step
+		match s.type:
+			"say": await secs(1.6); for z in s.lines.size(): await tap("interact"); await secs(0.05)
+			"talk": var q: Npc = M.people[s.npc]; await to(q.global_position + Vector3(0.8, 0.0, 0.3)); await tap("interact"); for z in s.lines.size(): await tap("interact"); await secs(0.05)
+			"goto": await to(near(M.marker)); await secs(0.5); if GameState.step == k: await to(M.marker); await secs(0.5)
+			"scene":
+				await secs(1.5)
+				match String(s.scene):
+					"tower_ride": P.enter_vehicle(T.tower.cycle); for i in 3: T.tower.cycle.global_position = near(T.tower.stops[i]); T.tower.cycle.speed = 0.0; T.tower.cycle.tipped = 0.0; await secs(0.7)
+					"river_lamp": GameState.coins += 50; T.river._lamp()
+					"kings_battle": T.kings._hp = 1e6; T.kings.beaten = 14; await secs(9.0)
+					"gate_chase": await to(T.gate.thief.global_position); T.gate._hold()
+					"camel_ride": T.dunes.camel.global_position = T.dunes.area.at(38, -46, 0.1); await secs(0.6)
+					"full_ride": T.full.stats.done += 1
+					"battle_dance": T.battle.stats.won += 1
+				await secs(0.8); if s.scene == "camel_ride": T.dunes.home_(); await secs(1.0)
+		await secs(0.4); if GameState.step == k and M.mission().get("id") == id: print("NOTE again ", id, " ", k, " ", s.type, " marker ", M.marker, " me ", P.global_position)
+	ok(id in GameState.done, "mission " + id + " done", tries)
+func v9_all26() -> void: await town("varanasi"); await _play_all("026")
+func v9_all28() -> void: await town("jaipur"); await _play_all("028")
+func v9_all27() -> void: await town("nagercoil"); await _play_all("027"); await _play_all("029")

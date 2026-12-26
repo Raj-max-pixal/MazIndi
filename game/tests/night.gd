@@ -208,7 +208,7 @@ func v9_scene() -> void:
 	await secs(1.5); ok(F._bar < 0.05 and main.hud._bars.modulate.a > 0.95, "back to play", F._bar)
 ## The data of all missions: every step has what it needs, every person exists, every place is a town of ours.
 func v9_story() -> void:
-	var D: Dictionary = main.missions.data; var bad := []; var need := {"talk": ["npc", "lines"], "say": ["npc", "lines"], "goto": ["to", "radius"], "drive": ["to", "radius", "time", "vehicle"], "fight": ["at", "count"], "chase": ["at"], "follow": ["at", "to"], "collect": ["at", "item", "count", "radius"], "photo": ["at"], "escape": ["stars"], "ride": ["npc", "at", "to", "lines", "drive"], "tail": ["at", "to", "car"], "gate": ["at", "text", "options"], "choose": ["key", "npc", "at", "text", "options"]}
+	var D: Dictionary = main.missions.data; var bad := []; var need := {"talk": ["npc", "lines"], "say": ["npc", "lines"], "goto": ["to", "radius"], "drive": ["to", "radius", "time", "vehicle"], "fight": ["at", "count"], "chase": ["at"], "follow": ["at", "to"], "collect": ["at", "item", "count", "radius"], "photo": ["at"], "escape": ["stars"], "ride": ["npc", "at", "to", "lines", "drive"], "tail": ["at", "to", "car"], "gate": ["at", "text", "options"], "scene": ["scene"], "choose": ["key", "npc", "at", "text", "options"]}
 	for m in D.missions: for s in m.steps:
 		if not need.has(s.type): bad.append([m.id, s.type]); continue
 		for k in need[s.type]: if not s.has(k): bad.append([m.id, s.type, k])
