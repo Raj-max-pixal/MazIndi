@@ -9,10 +9,13 @@ class Spot extends Node3D:
 	func prompt() -> String: return label if is_visible_in_tree() and (hours.is_empty() or not Life.closing() or not DayNight.dark()) else ""
 	func interact(_p: Player) -> void: f.call()
 class Site extends Node3D:
-	var kind := ""; var folk: Array = []; var beasts: Array = []; var r := 10.0; var name_ := ""; var call_ := ""; var _t := randf_range(3, 9); var bub: Bubble; var fair: Fair
+	var kind := ""; var folk: Array = []; var beasts: Array = []; var r := 10.0; var name_ := ""; var call_ := ""; var _t := randf_range(3, 9); var bub: Bubble; var fair: Fair; var _awake := -1
 	func _process(dt: float) -> void:
-		var d: float = fair.main.player.global_position.distance_to(global_position); visible = d < ({"palace": 700, "terminus": 320, "bazaar": 190}.get(kind, 150)) and not fair.main.life.room; if not visible: return
-		var near := d < 62; for q in folk: q.visible = near; q.set_process(near)
+		var d: float = fair.main.player.global_position.distance_to(global_position); visible = d < ({"palace": 700, "terminus": 320, "bazaar": 190}.get(kind, 150)) and not fair.main.life.room
+		if not visible:      # nobody can see them: they rest, and so do those of a place that was built far away
+			if _awake != 0: _awake = 0; for q in folk: q.visible = false; q.set_process(false)
+			return
+		_awake = 1; var near := d < 62; var slow := 1 if d < 16 else (2 if d < 32 else 3); for q in folk: q.visible = near; q.set_process(near); q.slow = slow
 		for b in beasts: b[0].visible = d < 110; if near: fair.roam(self, b, dt)
 		_t -= dt; if _t < 0 and near and call_ != "" and bub: _t = randf_range(7, 14); var l: PackedStringArray = call_.split("|"); var w := l[randi() % l.size()]; bub.put(w, 3.0); if d < 25: Voice.say(w, 40 + kind.length(), false, 1.0, true)
 var main: Node

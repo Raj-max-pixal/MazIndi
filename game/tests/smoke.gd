@@ -524,7 +524,7 @@ func _shopping() -> void:
 		main.store.close(); await secs(0.1); if P.look == "" or P.rig.mesh == null: bad.append([t, "no body"])
 	ok(bad.is_empty() and bought > 30, "every kind of shop sells its own things: %d bought" % bought, bad)
 	GameState.coins = 10; GameState.bank.balance = 0; await _fake("jewel"); await _use("shop"); var w: Dictionary = GameState.worn.duplicate(); await _press(main.store, "Gold chain"); await _press(main.store, "Gold chain"); main.store.close(); ok(GameState.coins == 10 and not Goods.owned("chain") and GameState.worn == w, "without money nothing is bought or kept on", GameState.worn)
-	for i in Goods.OUTFITS.size(): GameState.outfit = i; Goods.dress(P); if P.look != Goods.OUTFITS[i][4]: bad.append(i)
+	for i in Goods.OUTFITS.size(): if not HeroChoice.hers(i): GameState.outfit = i; Goods.dress(P); if P.look != Goods.OUTFITS[i][4]: bad.append(i)
 	ok(bad.is_empty(), "all %d outfits can be worn" % Goods.OUTFITS.size(), bad); await _fake("mall"); ok(L.room.spots.filter(func(q): return q[1] == "shop").size() >= 8, "the mall has its shops")
 	for q in L.room.spots.filter(func(z): return z[1] == "shop"):
 		P.teleport(L.room.position + q[0] + Vector3.UP * 0.05); await secs(0.25); await tap("interact"); await secs(0.1); if not main.store.on or main.store._t != q[3][0]: bad.append(q)

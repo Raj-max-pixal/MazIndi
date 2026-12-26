@@ -106,7 +106,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [ ] Paving stones with a red-yellow star pattern, plants in green pots, hedges, steel railings, sharp shadows
 - [ ] Road behind: red-cream town bus, green-white bus, yellow autos, silver hatchback, dark sedans, scooters, lorry, green direction boards
 - [ ] Row of small shops with coloured boards, palms, electric poles, many wires, pylon
-- [ ] Hero 1: short hair, grey T-shirt with a dark red print on the back, black jeans, black-white shoes, wrist band
+- [~] Hero 1: short hair, grey T-shirt with a dark red print on the back, black jeans, black-white shoes, wrist band **Clothes in the shop under "Heroes"; no print on the back.**
 **Fish stall**
 - [x] Shed of rusty tin sheets, wooden poles, sloping roof, black smoke marks, god calendar on the wall **"Rosammal Fish Fry", our own.**
 - [x] Huge black iron pan on a round mud stove with ash and charcoal **Done.**
@@ -114,28 +114,28 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [~] Woman cook: orange flowered sari, pink blouse, hair tied back, bindi, earrings, bangles; turns fish with a flat spoon; plate of leaves, steel vessels, buckets **Sari and blouse; jewellery simple.**
 - [~] Hand takes a fish from the hot pan; she is shocked, shouts, waves her arm and comes out; one police star; he runs down the road with the fish **Mission "Only One Fish": pay, take or work for it**
 - [ ] Old road: potholes, patches, oil marks, cracks, broken edge, dry leaves, paper; autos and bikes going past
-- [ ] Hero 2: white vest with sweat, strong arms, blue jeans, watch, short beard
+- [~] Hero 2: white vest with sweat, strong arms, blue jeans, watch, short beard **White cotton tee and jeans; no real vest without sleeves yet.**
 **Beach**
 - [ ] Orange-pink sunset, sun path on the water, birds, rocky hill with small houses, palms
-- [ ] Wooden lifeguard tower, red-white umbrella, deck chairs, yellow surfboard, carved wooden name board
+- [x] Wooden lifeguard tower, red-white umbrella, deck chairs, yellow surfboard, carved wooden name board **On the beach, with chairs you can lie in.**
 - [~] Sand with footprints; waves that come in, foam in lace patterns, wet sand, water going back **Footprints in sand are done.**
 - [ ] Fight with body and legs: rush in, push, knee, front kick; first man falls on sand, second falls back into the waves; both stay down holding themselves
-- [ ] Opponents in vests and shorts with slippers; red ice box; red-white water scooter on a trolley
+- [~] Opponents in vests and shorts with slippers; red ice box; red-white water scooter on a trolley **Ice box and water scooter on its trolley stand on the beach; the fight there is not made.**
 - [ ] Run into the water, swing a leg over, stand, sit, then ride off with spray and wake; others riding far out
-- [ ] Hero 3: thick black hair, beard, black shirt with grey palm trees, black cargo trousers, white shoes, watch
+- [~] Hero 3: thick black hair, beard, black shirt with grey palm trees, black cargo trousers, white shoes, watch **Palm tree shirt and cargos in the shop.**
 **Bus**
 - [~] Private bus, green with white, yellow and purple waves; big white Tamil name on the glass (invented name), stickers, red and green route boards, yellow number plate, garland, large mirrors **Waves, name, garland, stickers and boards. Large mirrors still to check.**
 - [ ] Running beside the coming bus, mission line "Reach the bus"
 - [ ] Crowd: men in white shirts and dhotis, yellow shirt, women in saris, students with bags; fruit cart with a red umbrella, blue umbrella, tea stalls
 - [ ] Banner with many invented faces on a stall roof, tall mast light, large tree, metal barriers
-- [ ] Hero 4: grey flowered shirt with rolled sleeves, green backpack that bounces, blue jeans, watch
+- [~] Hero 4: grey flowered shirt with rolled sleeves, green backpack that bounces, blue jeans, watch **Shirt and jeans in the shop; backpack exists, it does not bounce.**
 **Temple**
 - [x] Gate on two carved pillars painted green, pink, blue; statue on each pillar with joined hands **Before some temples, where the road has room.**
 - [~] On top: goddess seated in an arch, many arms, red dress, crown; a golden lion on each side; row of coloured leaf carving **Goddess, lions and arch; the leaf carving is simple.**
 - [ ] Behind: temple hall with a row of small shrines and statues, bell, brass pot, Tamil name board, notice board, collection box
 - [ ] Bend, take off the shoes, leave them beside, walk on barefoot, join the hands at the face and bow
 - [ ] Bare ground with stones and dust, cloudy bright sky, sun from behind the tree, long shadows, wires, people in lungis and saris
-- [ ] Hero 5: dark red dirty T-shirt, sling bag, torn dusty jeans, belt pouches, boots. No weapon drawn at the temple
+- [~] Hero 5: dark red dirty T-shirt, sling bag, torn dusty jeans, belt pouches, boots. No weapon drawn at the temple **Dusty red tee and worn jeans in the shop.**
 **Evening drive**
 - [ ] Black sports car, wide back, thin red lights, four exhaust pipes, Indian number plate, tyre smoke (own design)
 - [ ] Wet road mirroring the yellow sky, white lane lines, white SUV, black sedan, bikes, divider
@@ -145,8 +145,8 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 **Railway station**
 - [ ] Blue-cream coach: open door, hand rails, steps, barred windows, Hindi letters and coach number
 - [ ] Hold the rail, look out, step down to the platform, walk away
-- [ ] Yellow name board in the state language, English and Hindi on yellow posts
-- [ ] Red tiles, worn cement, white edge line, blue roof sheds, footbridge, blue platform number, red benches, tall lights
+- [x] Yellow name board in the state language, English and Hindi on yellow posts **37 real station names in the state's language, Hindi and English.**
+- [~] Red tiles, worn cement, white edge line, blue roof sheds, footbridge, blue platform number, red benches, tall lights **Red tiles, benches, platform numbers, water taps, coach marks, tall lights. No footbridge yet.**
 - [ ] Rocky hill behind; man with an office bag, women in sari and churidar, people walking and waiting
 - [ ] Hero 3 again: sleeves rolled up, full-arm tattoo, watch, cargo pockets, beard seen from the side
 
@@ -158,7 +158,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [ ] Temple tower in blue, red, gold with rows of statues, steps, blue painted side walls
 - [x] Burning fire pot on an orange three-leg stand with flower garlands and yellow cloth **Done.**
 - [~] Women with joined hands: green, cream, red, yellow saris, blue churidar, long hair with flowers **Five women at the fire pot. Flowers in the hair not checked.**
-- [ ] Friend 1: shaved head, beard, blue-white flower shirt, light jeans. Friend 2: beard, white T-shirt, folded green checked lungi, barefoot
+- [~] Friend 1: shaved head, beard, blue-white flower shirt, light jeans. Friend 2: beard, white T-shirt, folded green checked lungi, barefoot **Blue-white flower shirt in the shop.**
 - [ ] Dance in time together: arm swings, knee bends, low steps, arms wide; lungi cloth moves
 - [ ] Film camera: from inside the drain, very low, circling, close on faces, over the fire, through a window, through palm leaves, past a trunk
 **Village and auto**

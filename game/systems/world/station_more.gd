@@ -13,7 +13,7 @@ static func lines(n: String) -> PackedStringArray:
 ## The long board that stands across the platform end, on two yellow posts.
 static func board(H: Hubs, f: Dictionary, p: Vector3, yaw: float) -> void:
 	var b := MeshBuilder.new(); b.box("signpaint", Vector3(0, 1.95, 0), Vector3(3.7, 1.7, 0.10), YELLOW, "fblrtd"); for z in [0.055, -0.055]: for y in [1.14, 2.76]: b.box("flat", Vector3(0, y, z), Vector3(3.6, 0.04, 0.004), Color(0.05, 0.05, 0.05), "fb")
-	for x in [-1.6, 1.6]: b.box("paint", Vector3(x, 1.45, 0), Vector3(0.15, 2.95, 0.15), YELLOW, "fblrt"); for i in 4: b.box("flat", Vector3(x, 0.1 + i * 0.26, 0), Vector3(0.155, 0.13, 0.155), Color(0.05, 0.05, 0.05), "fblr")
+	for x in [-1.92, 1.92]: b.box("paint", Vector3(x, 1.45, 0), Vector3(0.15, 2.95, 0.15), YELLOW, "fblrt"); for i in 4: b.box("flat", Vector3(x, 0.1 + i * 0.26, 0), Vector3(0.155, 0.13, 0.155), Color(0.05, 0.05, 0.05), "fblr")
 	var m := H._mesh(b, 260); m.transform = Transform3D(Basis(Vector3.UP, yaw), p); var L := lines(f.n if f.n != "" else World.P.head.name); var h := 1.5 / L.size()
 	for back in 2: for i in L.size(): var t := H._text(L[i], 3.3, h * 0.86, Color(0.04, 0.04, 0.04), 0.006); t.position = Vector3(0, 1.95 + 0.75 - h * (i + 0.5), 0.056 if back == 0 else -0.056); t.rotation.y = PI * back; m.add_child(t)
 ## One piece of platform, 12 m long: x across, with the track at -on; h the height of its floor.
@@ -24,7 +24,7 @@ static func dress(mb: MeshBuilder, i: int, n: int, on: float, W: float, L2: floa
 	if roof and i % 4 == 0:      # drinking water: a tiled block with taps
 		var c := Vector3(on * (W / 2 - 0.55), h, -3.2); mb.box("tile", c + Vector3(0, 0.45, 0), Vector3(0.7, 0.9, 1.9), Color(0.88, 0.92, 0.95), "fblrt"); mb.box("tile", c + Vector3(on * 0.27, 1.15, 0), Vector3(0.16, 0.6, 1.9), Color(0.55, 0.75, 0.86), "fblrt")
 		for k in 4: mb.box("rail", c + Vector3(on * 0.12, 1.12, -0.66 + k * 0.44), Vector3(0.16, 0.04, 0.04), Color(0.8, 0.8, 0.82), "fblrtd"); mb.box("rail", c + Vector3(on * 0.05, 1.07, -0.66 + k * 0.44), Vector3(0.03, 0.09, 0.03), Color(0.8, 0.8, 0.82), "fblrd")
-	for k in 6: mb.box("tile", Vector3(-on * (W / 2 - 0.85), h + 0.031, -L2 / 2 + (k + 0.5) * L2 / 6), Vector3(0.28, 0.006, L2 / 6 - 0.10), Color(0.60, 0.16, 0.10), "t")      # red tiles beside the yellow line
+	for k in 6: mb.box("tile", Vector3(-on * (W / 2 - 0.85), h + 0.042, -L2 / 2 + (k + 0.5) * L2 / 6), Vector3(0.28, 0.02, L2 / 6 - 0.10), Color(0.60, 0.16, 0.10), "t")      # red tiles beside the yellow line
 ## Hanging signs under the roof: the blue disc with the number, the coach letters, the clock.
 static func signs(H: Hubs, m: Node3D, i: int, n: int, on: float, W: float, h: float, num: int) -> void:
 	var y := h + 2.95; var b := MeshBuilder.new(); var mid := i == n / 2
