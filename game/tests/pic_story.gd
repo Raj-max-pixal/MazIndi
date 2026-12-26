@@ -2,7 +2,7 @@ extends "res://tests/pic_culture.gd"
 ## Pictures of systems/story. --script=pic_story --part=sriver --city=varanasi --out=folder
 var T: Tales:
 	get: return main.tales
-const TOWN := {"srail": "mumbai", "svault": "chennai", "sriver": "varanasi", "stower": "varanasi", "sfish": "nagercoil", "sgate": "jaipur", "scamel": "jaipur", "sher": "nagercoil", "skings": "nagercoil", "sfull": "nagercoil", "sdance": "nagercoil", "nager": "nagercoil", "vara": "varanasi", "jaip": "jaipur"}
+const TOWN := {"srail": "mumbai", "svault": "chennai", "sriver": "varanasi", "stower": "varanasi", "sfish": "nagercoil", "sgate": "jaipur", "scamel": "jaipur", "sher": "chennai", "skings": "nagercoil", "sfull": "nagercoil", "sdance": "nagercoil", "nager": "nagercoil", "vara": "varanasi", "jaip": "jaipur"}
 func town() -> void:
 	print("NOTE town ", main.state, " ", World.P.id if World.P else "")
 	var id: String = TOWN[arg("part", "")]; if World.P.id != id: main.travel(id)
@@ -45,8 +45,9 @@ func scamel() -> void:
 	GameState.hour = 16.8; await town(); var D: Dunes = T.dunes; if D.stand: P_at(D.spot("")); await settle(2.0); await look("c_stand", rel(D.stand, Vector3(3.5, 2.4, 6.5)), rel(D.stand, Vector3(0, 1.3, 0)), 56)
 	D.open(); await w(1.0); GameInput.virtual = {"forward": 1.0}; await w(4.0); var c: Node3D = D.camel; await look("c_side", rel(c, Vector3(5.0, 2.4, 2.4)), rel(c, Vector3(0, 1.6, 0)), 54); await look("c_wide", rel(c, Vector3(-4, 4.5, -12)), rel(c, Vector3(0, 1.8, 6)), 62); GameInput.virtual = {}; main.cam.cam.current = true; main.hud.visible = true; await snap("c_play")
 func sher() -> void:
-	GameState.hour = 10.0; await town(); var P: Player = main.player; HeroChoice.choose(true, P); await w(0.6); for i in HeroChoice.WOMEN.size(): main.life.wear(HeroChoice.first() + i); await w(0.7); if i in [0, 2, 5]: await ring("h_%d" % i, me(), P.heading + 0.5, 2.7, 1.3, 44, 0.9)
-	main.life.wear(HeroChoice.first()); GameState.done = ["001", "002", "003"]; var H: HeroChoice = T.hero; H.come_fan(); H.fan.global_position = me() + Vector3(sin(P.heading), 0, cos(P.heading)) * 1.5; await w(0.6); H.selfie(); await w(1.2); await ring("h_selfie", me(), P.heading, 2.8, 1.5, 48, 1.1); H._fan_off(); await w(3.0)
+	GameState.hour = 10.0; await town(); var P: Player = main.player; HeroChoice.choose(true, P); await w(0.6); for i in HeroChoice.WOMEN.size(): main.life.wear(HeroChoice.first() + i); await w(0.7); if i in [0, 2]: await ring("h_%d" % i, me(), P.heading + 0.5, 2.7, 1.3, 44, 0.9)
+	main.life.wear(HeroChoice.first()); GameState.done = ["001", "002", "003"]; var H: HeroChoice = T.hero; if not H.come_fan(): return
+	H.fan.global_position = me() + Vector3(sin(P.heading), 0, cos(P.heading)) * 1.5; await w(0.6); H.selfie(); await w(1.2); await ring("h_selfie", me(), P.heading, 2.8, 1.5, 48, 1.1); H._fan_off(); await w(3.0)
 	H.come_kids(); for i in 60: await w(0.3); if H._kst == "wait": break
 	if H.kids.size() > 0: await ring("h_kids", me(), P.heading + 1.2, 3.4, 1.5, 52, 0.8)
 	main.hud.visible = true; main.cam.cam.current = true; main.store.open(["salon"], "Mirror"); await w(1.0); await snap("h_salon"); main.store.close(); await w(0.3); main.pause(); await w(0.5); await snap("h_pause"); main.resume()
@@ -55,7 +56,7 @@ func skings() -> void:
 	var e: Node3D = K.elephants[1][0]; await look("k_elephant", rel(e, Vector3(5, 3.0, 7)), rel(e, Vector3(0, 2.4, 0)), 56); await look("k_fort", K.area.at(6, 0, 6.0), K.area.at(0, -100, 8.0), 58); if K.foes.size() > 0: var f: Node3D = K.foes[0]; await ring("k_foe", f.global_position, f.rotation.y + 0.5, 2.9, 1.5, 48, 1.0); f.st = "kneel"; f.t = 0.0; await w(1.2); await ring("k_kneel", f.global_position, f.rotation.y + 0.5, 2.9, 1.5, 48, 0.8)
 	await ring("k_host", K.area.at(0, 74), PI + 0.4, 9.0, 2.5, 56, 1.2); main.hud.visible = true; main.cam.cam.current = true; await snap("k_play")
 func sfull() -> void:
-	GameState.hour = 15.0; await town(); var F: FullBike = T.full; F.begin({"objective": "x"}); P_at(F.stand); await settle(2.0); await ring("m_stand", F.stand, 0.6, 7.0, 2.4, 56, 0.9); F._agree(); for i in 200: await w(0.2); if F.seated() == 5: break
+	GameState.hour = 15.0; await town(); var F: FullBike = T.full; F.begin({"objective": "x"}); P_at(F.stand); await settle(2.0); F._agree(); for i in 200: await w(0.2); if F.seated() == 5: break
 	GameInput.virtual = {"forward": 1.0}; await w(2.0); var v := F.bike; await look("m_side", rel(v, Vector3(3.6, 1.6, 0.6)), rel(v, Vector3(0, 0.9, 0)), 48); await look("m_front", rel(v, Vector3(1.6, 1.7, 3.6)), rel(v, Vector3(0, 0.9, 0)), 48); main.hud.visible = true; main.cam.cam.current = true; await snap("m_play"); GameInput.virtual = {}
 func sdance() -> void:
 	GameState.hour = 19.3; await town(); var B: DanceBattle = T.battle; print("NOTE ring ", B.ring); P_at(B.spot("")); await settle(2.0); B.begin_battle(); await w(5.0); main.hud.visible = true; main.cam.cam.current = true; await snap("d_play"); await look("d_side", rel(B.set_, Vector3(5.0, 2.6, 6.0)), rel(B.set_, Vector3(0, 1.0, 0)), 56)
