@@ -55,7 +55,7 @@ func skip(hours: float, asleep := false) -> void:
 func _new_day() -> void:
 	Watchdog.mark("a new day")
 	main.new_day()
-	GameState.day += 1; GameState.shifts = 0; Tasks.morning(self); Neighbours.morning(main); Wear.morning()
+	GameState.day += 1; GameState.shifts = 0; Tasks.morning(self); Neighbours.morning(main); Wear.morning(); main.credit.morning()
 	if GameState.home.size() > 0 and not GameState.home.owned and GameState.day >= GameState.home.due:
 		if have() >= GameState.home.rent: var c := mini(int(GameState.home.rent), GameState.bank.balance); GameState.bank.balance -= c; GameState.coins -= int(GameState.home.rent) - c; note("House rent", -int(GameState.home.rent)); GameState.home.due = GameState.day + 7; GameState.toast.emit("Rent paid", "₹%d for the week." % GameState.home.rent)
 		else: GameState.home = {}; GameState.toast.emit("You lost the house", "The rent was due and there was no money left.")

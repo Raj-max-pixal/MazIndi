@@ -157,7 +157,13 @@ func driver_out(c: TrafficCar, by: Node3D, jacked: bool) -> Npc:
 ## GTA's favourite button: take the vehicle from traffic.
 func hijack(c: TrafficCar) -> Vehicle:
 	var v := Vehicle.make(c.kind, c.global_transform, c.tint); Garage.state(v).plate = Plates.number(c); driver_out(c, player, true); cars.erase(c); for k in _claims.keys(): if is_instance_valid(_claims[k][0]) and _claims[k][0] == c: _claims.erase(k)
+	var dr := c.get_node_or_null("driver"); if dr and dr.has_meta("lid") and dr.get_meta("lid") != "": _lid(String(dr.get_meta("lid")))
 	c.queue_free(); get_parent().add_child(v); v.process_mode = Node.PROCESS_MODE_PAUSABLE; v.stolen = true; crime("theft", player, v.global_position); event("theft", v.global_position, player); return v
+
+## The helmet of the rider stays on the bike, and you put it on. The next one goes into the bag.
+func _lid(id: String) -> void:
+	var had := Goods.count(id) > 0; if not had: Goods.give(id)
+	if not Wardrobe.helmet(): GameState.worn["cap"] = id; Goods.dress(player); GameState.toast.emit("The helmet hung on the handlebar", "You put it on. It is in your bag: take it off there.")
 
 # --- a pickpocket now and then --------------------------------------------------
 func start_theft() -> bool:
