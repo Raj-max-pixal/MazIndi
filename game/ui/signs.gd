@@ -7,11 +7,13 @@ static var _plates: Texture2D
 static var _cut2 := {}
 ## The same picture on a white round board, for the street.
 static func plate(k: String) -> AtlasTexture:
+	if k == "gurdwara": k = "sight"
 	if _cut2.has(k): return _cut2[k]
 	if not _plates: _plates = load("res://assets/signs_street.png")
 	var i := maxi(KINDS.find(k), 0); var a := AtlasTexture.new(); a.atlas = _plates; a.region = Rect2(i % 10 * 96, i / 10 * 116, 96, 116); _cut2[k] = a; return a
 static func has(k: String) -> bool: return k in KINDS
 static func pic(k: String) -> AtlasTexture:
+	if k == "gurdwara": k = "sight"
 	if _cut.has(k): return _cut[k]
 	if not _sheet: _sheet = load("res://assets/signs.png")
 	var i := maxi(KINDS.find(k), 0); var a := AtlasTexture.new(); a.atlas = _sheet; a.region = Rect2(i % 10 * 64, i / 10 * 64, 64, 64); _cut[k] = a; return a
