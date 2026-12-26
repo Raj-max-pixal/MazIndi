@@ -152,3 +152,22 @@ func v9_storyway() -> void:
 	P.global_position = far[far.size() / 2] + Vector3.UP * 0.4; await secs(1.0); ok(N.story_left < before - 15.0, "it shortens", [before, N.story_left])
 	N.go(far[0], "Pin"); await secs(0.8); ok(main.way.size() > 1 and N.story.size() > 1 and main.way[-1] != N.story[-1], "pin and story side by side"); N.stop(); await secs(0.6); ok(N.story.size() > 1, "the pin goes, the story stays")
 	P.global_position = far[-1] + Vector3.UP * 0.4; await secs(0.8); ok(N.story.size() == 0 and N.story_left == 0.0, "gone when you are there", N.story.size()); M.begin()
+## Every vehicle near you has a number of its own, the one in its papers, and a stolen one keeps it.
+func v9_plates() -> void:
+	var bad := []; for k in ["hatch", "sport", "taxi", "auto", "bus", "bike", "trail", "lorry", "suv", "racer"]:
+		var v := Vehicle.make(k, Transform3D(Basis(), P.global_position + Vector3(0, 60, 0)), Color.WHITE); main.add_child(v); v.set_physics_process(false); Plates.put(v); var L := v._model.find_children("np_*", "", false, false)
+		if L.is_empty() or L.any(func(q): return q.get_child(0).text != Garage.plate(v) or q.mesh.size.x < 0.12 or q.mesh.size.x > 0.8 or q.mesh.size.y > q.mesh.size.x): bad.append([k, L.size()])
+		for q in L: var out: Vector3 = q.transform.basis.z; if absf(out.z) < 0.6 or signf(out.z) != signf(q.transform.origin.z): bad.append([k, "looks inwards", out])
+		v.queue_free()
+	ok(bad.is_empty(), "plates sit on every model and look outwards", bad)
+	var a := Vehicle.make("hatch", Transform3D(Basis(), P.global_position + Vector3(4, 0.5, 0)), Color.WHITE); main.add_child(a); main.vehicles.append(a); await secs(3.0); ok(a.has_meta("np"), "the near one gets it by itself"); var s := Garage.state(a); ok(s.plate == a.get_meta("np"), "same number as in the papers", [s.plate, a.get_meta("np")])
+	s.plate = "TN 74 AB 1234"; await secs(3.0); ok(a.get_meta("np") == "TN 74 AB 1234", "a new number shows"); main.vehicles.erase(a); a.queue_free()
+	Settings.v.traffic = 10; var c: TrafficCar = null; for i in 40: await secs(0.5); if main.traffic.cars.any(func(q): return is_instance_valid(q) and q.kind in ["hatch", "car", "sedan", "suv", "taxi", "auto"]): break
+	for q in main.traffic.cars: if is_instance_valid(q) and q.kind in ["hatch", "car", "sedan", "suv", "taxi", "auto"]: c = q
+	ok(c != null, "a car in the traffic"); if c == null: return
+	var n := Plates.number(c); ok(n.length() > 8 and Plates.number(c) == n, "it keeps its number", n)
+## Riding seen through your own eyes: no own hair in the picture, and the head is back as soon as you look from outside or get off.
+func v9_ownhead() -> void:
+	var v := Vehicle.make("trail", Transform3D(Basis(), P.global_position + Vector3(2, 0.5, 0)), Color.WHITE); main.add_child(v); main.vehicles.append(v); P.enter_vehicle(v); await secs(1.5); var F: FollowCamera = main.cam; var b := P.rig.skel.find_bone("head"); F.look_from(2); await secs(0.6)
+	ok(P.rig.skel.get_bone_pose_scale(b).x < 0.1 and F.pitch < -0.3, "head away, eyes on the bar", [P.rig.skel.get_bone_pose_scale(b), F.pitch]); F.look_from(0); await secs(0.4); ok(P.rig.skel.get_bone_pose_scale(b).x > 0.9, "back from outside")
+	F.look_from(2); await secs(0.4); P.leave_vehicle(); await secs(1.5); ok(P.vehicle == null and P.rig.skel.get_bone_pose_scale(b).x > 0.9, "back on foot"); F.look_from(0); main.vehicles.erase(v); v.queue_free()

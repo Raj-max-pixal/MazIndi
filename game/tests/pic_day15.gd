@@ -113,3 +113,18 @@ func p_street() -> void:
 	for i in 2: var d: Vector3 = a[1] * (1.0 if i == 0 else -1.0); _look(a[0] + Vector3.UP * 3.2 - d * 4.0, a[0] + d * 40.0 + Vector3.UP * 1.0, 60); await shot("street%d" % i)
 func p_storyway() -> void:
 	await _start("chennai", 10.0); var P := World.P; var a: Vector3 = main.player.global_position; var w := P.route(a, World.clamp_pos(a + Vector3(190, 0, 140))); main.missions.marker = w[-1]; await get_tree().create_timer(1.5).timeout; print("NOTE story ", main.nav.story.size(), " left ", main.nav.story_left, " step ", main.missions.step().get("type", "")); await shot("storyway")
+func p_dawnsea() -> void:
+	await _start("chennai", 6.62); var B: Seaside = main.find_children("*", "Seaside", true, false)[0]; B.find_now(); main.player.teleport(B.spot(0, 13.0, 0.3), 0.0); for i in 300: await get_tree().process_frame; if B.built: break
+	for c in main.get_children(): if c is CanvasLayer: c.hide()
+	GameState.hour = 6.62; await get_tree().create_timer(1.0).timeout; var s: Vector3 = main.find_children("*", "DayNight", true, false)[0].sun.global_basis.z; print("NOTE sun ", s)
+	var a := B.spot(0, 8.0, 1.7); GameState.hour = 6.62; _look(a, a + Vector3(s.x, 0.02, s.z).normalized() * 50, 62); await shot("dawnsea")
+func p_seat() -> void:
+	await _start("chennai", 10.0); var P := World.P; var e := P.nearest(main.player.global_position, 6, 3); var a := P.along(e[0], e[1])
+	for k in ["hatch", "sport", "trail"]:
+		var v := Vehicle.make(k, Transform3D(Basis(Vector3.UP, atan2(a[1].x, a[1].z)), a[0] + Vector3.UP * 0.5), Color(0.05, 0.05, 0.06) if k == "sport" else Color(0.7, 0.1, 0.1)); main.add_child(v); main.vehicles.append(v); await get_tree().create_timer(1.0).timeout; main.player.enter_vehicle(v); await get_tree().create_timer(1.6).timeout
+		if k == "sport": _look(v.to_global(Vector3(1.3, 1.1, -4.6)), v.to_global(Vector3(0, 0.6, 0)), 42); C.make_current(); await shot("sportback"); C.clear_current(); main.cam.cam.make_current()
+		main.cam.look_from(2); print("NOTE ", k, " view ", main.cam.view); await get_tree().create_timer(0.8).timeout; await shot("seat_" + k); main.cam.look_from(0); main.player.leave_vehicle(); await get_tree().create_timer(1.0).timeout; v.queue_free(); main.vehicles.erase(v)
+func p_stand() -> void:
+	await _start(OS.get_environment("PLACE") if OS.get_environment("PLACE") != "" else "nagercoil", 9.0); var P := World.P; var F: Array = P.head.facilities.filter(func(f): return f.get("bays", []).size() > 4); print("NOTE stands ", F.size()); if F.is_empty(): return
+	F.sort_custom(func(a, b): return a.bays[0] > b.bays[0]); var q: Array = F[0].bays; var o := Vector3(q[1], q[2], q[3]); var f := Vector3(sin(q[4]), 0, cos(q[4])); var r := f.cross(Vector3.UP); print("NOTE bays ", q); main.player.teleport(o + f * 12.0 + Vector3.UP * 0.4, 0.0); await get_tree().create_timer(5.0).timeout; for c in main.get_children(): if c is CanvasLayer: c.hide()
+	main.player.hide(); _look(o + f * 19.0 + r * 9.0 + Vector3.UP * 3.0, o - f * 2.0 + Vector3.UP * 1.2, 62); await shot("stand"); _look(o - f * 1.0 + r * 11.0 + Vector3.UP * 1.7, o - f * 5.0 - r * 4.0 + Vector3.UP * 1.2, 62); await shot("stand_near")

@@ -95,6 +95,7 @@ var busrun := BusRun.new()              # passengers of the bus you drive
 var feast := Feast.new()                # the wedding meal
 var culture := Culture.new()            # calls, meetings, temples, restaurants (systems/culture)
 var tales := Tales.new()                # trains to jump on, the river steps, the kings: systems/story
+var plates := Plates.new()              # a number of its own on every vehicle
 var nav := Compass.new()                # leads the way, finds places
 var way := PackedVector3Array()          # directions somebody gave you, drawn on the map
 var partner: Npc = null                  # who you are talking with
@@ -132,7 +133,7 @@ func _ready() -> void:
 	add_child(reply); bag.main = self; typing.main = self; add_child(bag); add_child(typing); Profiles.use()
 	var pict := Picture.new(); pict.main = self; add_child(pict); var air_ := Air.new(); air_.main = self; sky_wheel.main = self; add_child(sky_wheel); air_.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(air_); var spr := Spray.new(); spr.main = self; spr.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(spr); spray = spr; add_child(maker); player.sky = sky_dive; var ls := Loose.new(self); ls.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(ls); player.loose = ls; wreck = Wreck.new(self); wreck.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(wreck); weather.sky = sky; add_child(weather)
 	hud.main = self; menu.main = self; add_child(hud); add_child(menu); for n in [rate, petcare, sealife, morning, feast, busrun]: n.main = self; n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
-	culture.main = self; add_child(culture); tales.main = self; tales.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(tales); nav.main = self; nav.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(nav); store.main = self; phone.main = self; add_child(store); add_child(phone); touch.main = self; add_child(touch); helper.main = self; add_child(helper); helper.ui = HelperUi.new(helper); add_child(helper.ui)
+	culture.main = self; add_child(culture); tales.main = self; tales.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(tales); nav.main = self; nav.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(nav); plates.main = self; plates.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(plates); store.main = self; phone.main = self; add_child(store); add_child(phone); touch.main = self; add_child(touch); helper.main = self; add_child(helper); helper.ui = HelperUi.new(helper); add_child(helper.ui)
 	Settings.picked.connect(func(p): hud.toast("Graphics: " + p.capitalize(), "Chosen by itself for this computer. Settings, Graphics can switch that off.")); missions.objective.connect(hud.set_objective); missions.dialogue.connect(hud.set_dialogue); missions.dialogue.connect(_speak); missions.completed.connect(hud.mission_done); GameState.toast.connect(hud.toast)
 	traffic.law.changed.connect(hud.set_stars); if GameState.has_save(): GameState.load_game()
 	maker.finished.connect(menu.built)

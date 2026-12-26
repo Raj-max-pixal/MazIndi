@@ -30,12 +30,19 @@ var _vy := 0.0
 func can_first() -> bool: var p := target as Player; return p != null and p.air == null and p.rig.visible and p.resting.is_empty() and not _veh is Aeroplane and not (_veh and (_veh.spec.has("water") or _veh.spec.seat == null))
 func look_from(v: int) -> void:
 	if v == 2 and get_parent().get("film"): get_parent().film.stop()      # whoever wants to see through the eyes gets it at once
-	view = v; yaw = _veh.rotation.y + PI if v == 2 and _veh else yaw; _vy = _veh.rotation.y if _veh else 0.0; pitch = -0.04 if v == 2 else pitch
+	_fv = null; view = v; yaw = _veh.rotation.y + PI if v == 2 and _veh else yaw; _vy = _veh.rotation.y if _veh else 0.0; pitch = -0.04 if v == 2 else pitch
+## Seen from the seat you look a little down at first, so that wheel or handlebar and your hands are in the picture.
+var _fv: Node3D = null
+var _bare: CharacterRig = null      # on two wheels the eyes sit back behind the bar, so your own head and hair would be in the way
+func _headless(r: CharacterRig, on: bool) -> void:
+	if _bare and is_instance_valid(_bare) and (not on or _bare != r): _bare.skel.set_bone_pose_scale(_bare.skel.find_bone("head"), Vector3.ONE); _bare = null
+	if on: _bare = r; r.skel.set_bone_pose_scale(r.skel.find_bone("head"), Vector3.ONE * 0.01)
 func _first(dt: float) -> void:
+	if _veh != _fv: pitch = -0.04 if _veh == null else (-0.17 if _veh.size.x > 1.0 else -0.42); _fv = _veh
 	var p := target as Player; var s := p.rig.skel; var h: Vector3 = (s.global_transform * s.get_bone_global_pose(s.find_bone("head"))).origin
 	if not _was: _was = true; cam.near = 0.04; _vy = _veh.rotation.y if _veh else 0.0
 	if _veh: yaw += wrapf(_veh.rotation.y - _vy, -PI, PI); _vy = _veh.rotation.y; if _idle > 2.5 and absf(_veh.speed) > 2: yaw = lerp_angle(yaw, _veh.rotation.y + PI, 1 - exp(-3.0 * dt))
-	var b := Basis.from_euler(Vector3(pitch, yaw, 0)); var flat := Vector3(-b.z.x, 0, -b.z.z).normalized(); h += Vector3.UP * 0.085 + flat * 0.17; _pivot = h
+	var b := Basis.from_euler(Vector3(pitch, yaw, 0)); var flat := Vector3(-b.z.x, 0, -b.z.z).normalized(); h += Vector3.UP * 0.085 + flat * (0.17 if _veh == null or _veh.size.x > 1.0 else 0.0); _headless(p.rig, _veh != null and _veh.size.x <= 1.0); _pivot = h
 	if _veh and _veh.has_meta("st"): var q: Dictionary = _veh.get_meta("st"); h += Vector3(sin(_veh.rotation.y), 0, cos(_veh.rotation.y)) * float(q.get("seat_z", 0.0)) + Vector3.UP * float(q.get("seat_y", 0.0))
 	cam.global_transform = Transform3D(b, h); cam.fov = lerpf(cam.fov, scope if scope > 0 else Settings.v.fov + 6.0 + shake_fov() * 0.4, 1 - exp(-10 * dt))
 func fly(dist: float, h: float) -> void: _veh = null; _want = dist; _height = h
@@ -50,7 +57,7 @@ func _process(dt: float) -> void:
 		if view == 2 or not can_first(): yaw = (target as Player).heading + PI
 		look_from((view + 1) % 5); GameState.toast.emit(VIEWS[view], "")
 	if view == 2 and can_first() and _want > 1.6: _first(dt); return
-	if _was: _was = false; cam.near = 0.12; snap()
+	if _was: _was = false; cam.near = 0.12; _headless(null, false); snap()
 	if _veh is Aeroplane and _idle > 0.8: yaw = lerp_angle(yaw, _veh.rotation.y + PI, 1 - exp(-2.2 * dt)); pitch = lerpf(pitch, clampf(_veh.pitch * 0.6 - 0.13, -0.6, 0.3), 1 - exp(-1.6 * dt))
 	if _veh and _idle > 1.2 and absf(_veh.speed) > 1.5: yaw = lerp_angle(yaw, _veh.rotation.y + (PI if _veh.speed > 0 else 0.0), 1 - exp(-2.6 * dt))
 	if (target as Player).air and _idle > 1.5 and (target as Player).air.state != Skydive.PLANE: yaw = lerp_angle(yaw, (target as Player).heading + PI, 1 - exp(-1.8 * dt))

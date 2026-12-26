@@ -19,7 +19,7 @@ static func state(v: Vehicle) -> Dictionary:
 static func _kit() -> bool:
 	if Goods.count("puncture") == 0: return false
 	Goods.take("puncture"); return true
-static func plate(v: Vehicle) -> String:
+static func plate(v: Node3D) -> String:
 	var c: String = {"Tamil Nadu": "TN", "Kerala": "KL", "Karnataka": "KA", "Andhra Pradesh": "AP", "Telangana": "TS", "Puducherry": "PY"}.get(World.P.head.state if World.P else "", "IN"); var h := absi(hash(v.get_instance_id())); return "%s %02d %s%s %04d" % [c, h % 80 + 1, char(65 + h / 80 % 26), char(65 + h / 2080 % 26), h % 9000 + 1000]
 static func part(v: Vehicle, n: String) -> Node3D: return v._model.find_child(n, true, false) as Node3D
 func has_doors(v: Vehicle) -> bool: return part(v, "door_fr") != null

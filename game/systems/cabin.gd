@@ -156,7 +156,7 @@ func _draw_dial() -> void:
 		_dial.draw_string(f, Vector2(bx, y + 46), q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, q[2] if q[1] else Color(Style.CREAM, 0.25)); bx += 45.0
 	var G: Garage = main.garage; var blink: bool = G._blink < 0.5; for q in [[-1, x + 16.0, -1.0], [1, x + w - 16.0, 1.0]]:
 		var lit: bool = blink and (G._sig == 2 or G._sig == q[0]); _dial.draw_colored_polygon(PackedVector2Array([Vector2(q[1] - 5 * q[2], y + 53), Vector2(q[1] - 5 * q[2], y + 65), Vector2(q[1] + 7 * q[2], y + 59)]), Color(0.3, 1.0, 0.4) if lit else Color(Style.CREAM, 0.2))
-	_dial.draw_string(f, Vector2(x + 34, y + 64), "%s   %d km   %s" % [gear(v), int(s.km), s.plate], HORIZONTAL_ALIGNMENT_LEFT, w - 66, 13, Style.CREAM)
+	_dial.draw_string(f, Vector2(x + 34, y + 64), "%s   %d km   %s" % [gear(v), int(s.km), s.plate], HORIZONTAL_ALIGNMENT_LEFT, w - 58, 12, Style.CREAM)
 	if eyes and v.size.x > 1.0:      # two round clocks low in the middle, where the driver looks
 		var c := Vector2(z.x * 0.5, z.y - 64.0); for q in [[-118.0, absf(v.speed) / (v.spec.top * 1.2), "%d" % roundi(absf(v.speed) * 3.6), "km/h"], [118.0, _rpm, gear(v), "x1000"]]:
 			var o := c + Vector2(q[0], 0); _dial.draw_circle(o, 52, Color(0.02, 0.022, 0.028, 0.92)); _dial.draw_arc(o, 50, 0, TAU, 48, Color(0.5, 0.5, 0.52), 1.5, true)

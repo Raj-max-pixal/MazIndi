@@ -155,7 +155,7 @@ func driver_out(c: TrafficCar, by: Node3D, jacked: bool) -> Npc:
 	n.say("angry_driver"); return n
 ## GTA's favourite button: take the vehicle from traffic.
 func hijack(c: TrafficCar) -> Vehicle:
-	var v := Vehicle.make(c.kind, c.global_transform, c.tint); driver_out(c, player, true); cars.erase(c); for k in _claims.keys(): if is_instance_valid(_claims[k][0]) and _claims[k][0] == c: _claims.erase(k)
+	var v := Vehicle.make(c.kind, c.global_transform, c.tint); Garage.state(v).plate = Plates.number(c); driver_out(c, player, true); cars.erase(c); for k in _claims.keys(): if is_instance_valid(_claims[k][0]) and _claims[k][0] == c: _claims.erase(k)
 	c.queue_free(); get_parent().add_child(v); v.process_mode = Node.PROCESS_MODE_PAUSABLE; v.stolen = true; crime("theft", player, v.global_position); event("theft", v.global_position, player); return v
 
 # --- a pickpocket now and then --------------------------------------------------
