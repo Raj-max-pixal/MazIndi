@@ -102,8 +102,8 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 ## Video 3: Krishnagiri (looks AI-made)
 **City sign**
 - [~] Jump: one foot on the low wall, hand on the steel railing, leap over with arms out, land in a crouch, stand up and walk **Vault over low walls and railings with one hand.**
-- [ ] White letters, red I, heart and LOVE on a wooden boat-like base over a plinth
-- [ ] Paving stones with a red-yellow star pattern, plants in green pots, hedges, steel railings, sharp shadows
+- [x] White letters, red I, heart and LOVE on a wooden boat-like base over a plinth **"I ♥" and the name of the town, on the wooden boat base.**
+- [x] Paving stones with a red-yellow star pattern, plants in green pots, hedges, steel railings, sharp shadows **On the letters square, with pots, benches and railings.**
 - [ ] Road behind: red-cream town bus, green-white bus, yellow autos, silver hatchback, dark sedans, scooters, lorry, green direction boards
 - [ ] Row of small shops with coloured boards, palms, electric poles, many wires, pylon
 - [~] Hero 1: short hair, grey T-shirt with a dark red print on the back, black jeans, black-white shoes, wrist band **Clothes in the shop under "Heroes"; no print on the back.**
@@ -132,8 +132,8 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 **Temple**
 - [x] Gate on two carved pillars painted green, pink, blue; statue on each pillar with joined hands **Before some temples, where the road has room.**
 - [~] On top: goddess seated in an arch, many arms, red dress, crown; a golden lion on each side; row of coloured leaf carving **Goddess, lions and arch; the leaf carving is simple.**
-- [ ] Behind: temple hall with a row of small shrines and statues, bell, brass pot, Tamil name board, notice board, collection box
-- [ ] Bend, take off the shoes, leave them beside, walk on barefoot, join the hands at the face and bow
+- [~] Behind: temple hall with a row of small shrines and statues, bell, brass pot, Tamil name board, notice board, collection box **Five small shrines with figures, a lamp to light at each (₹5), brass vessel, bells, name board, notice, money box. Not yet seen in Premium light.**
+- [~] Bend, take off the shoes, leave them beside, walk on barefoot, join the hands at the face and bow **Shoes off at the rack, barefoot, hands joined. No bow yet.**
 - [ ] Bare ground with stones and dust, cloudy bright sky, sun from behind the tree, long shadows, wires, people in lungis and saris
 - [~] Hero 5: dark red dirty T-shirt, sling bag, torn dusty jeans, belt pouches, boots. No weapon drawn at the temple **Dusty red tee and worn jeans in the shop.**
 **Evening drive**
@@ -146,7 +146,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [ ] Blue-cream coach: open door, hand rails, steps, barred windows, Hindi letters and coach number
 - [ ] Hold the rail, look out, step down to the platform, walk away
 - [x] Yellow name board in the state language, English and Hindi on yellow posts **37 real station names in the state's language, Hindi and English.**
-- [~] Red tiles, worn cement, white edge line, blue roof sheds, footbridge, blue platform number, red benches, tall lights **Red tiles, benches, platform numbers, water taps, coach marks, tall lights. No footbridge yet.**
+- [~] Red tiles, worn cement, white edge line, blue roof sheds, footbridge, blue platform number, red benches, tall lights **Red tiles, benches, platform numbers, water taps, coach marks, tall lights, and an iron footbridge over the tracks that can be walked.**
 - [ ] Rocky hill behind; man with an office bag, women in sari and churidar, people walking and waiting
 - [ ] Hero 3 again: sleeves rolled up, full-arm tattoo, watch, cargo pockets, beard seen from the side
 
@@ -367,7 +367,7 @@ Written from the long message and its two documents. Same wishes are joined into
 - [x] Panel: fuel, vehicle, engine and tyre condition, speed, gear, indicators; beside food and water. Red means it will not start **Done.**
 - [x] Petrol bunk: fill up or work there **Done: fuel runs out now, about 60 km a tank.**
 - [~] Side mirrors, opening doors, windows, boot and sunroof **Doors, windows, bonnet, boot and sunroof open; side mirrors do not show a picture yet.**
-- [ ] Trail bikes, off-road buggies; upgrades can be seen on the engine
+- [x] Trail bikes, off-road buggies; upgrades can be seen on the engine **Trail bike Kaadu and sand buggy Manal: in the showrooms, better grip beside the road, for hire in the dunes at Jaipur. The engine is open to see; upgrades do not change its look yet.**
 - [~] Lock the car: asked when getting out
 - [~] Long jams, marked parking, breakdowns, road works that widen a road
 - [x] Police jeeps by state, with the word for police in the local language. To look up: Tamil "Kaval" is on police jeeps, "Kazhagam" is on buses

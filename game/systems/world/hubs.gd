@@ -120,6 +120,8 @@ func _platform(f: Dictionary) -> void:
 		if i in [1, n - 2]: _station_board(f, o + Vector3.UP * h + side * (W / 2 - 0.35), atan2(-side.x, -side.z), metro)
 		if not metro and i in [0, n - 1]: StationMore.board(self, f, o + Vector3.UP * h + bas * Vector3(on * 0.7, 0, (-1.0 if i == 0 else 1.0) * (L2 / 2 - 2.0)), atan2(dir.x, dir.z))
 	if metro: _stairs(f, best, s0 + ln * 0.5, sd, off + W / 2, h)
+	elif n >= 8:      # the iron bridge over the tracks, on the open part before the roof begins
+		for q in [[0.13, -1.0], [0.87, 1.0], [0.13, 1.0], [0.87, -1.0], [0.18, -1.0], [0.82, 1.0], [0.09, 1.0], [0.91, -1.0]]: if FootBridge.make(self, best, f, s0 + ln * q[0], sd, off, h, q[1]): break
 func _stairs(f: Dictionary, L: Dictionary, s: float, sd: float, off: float, h: float) -> void:   # a lift tower from the street to the platform
 	var q := at(L, s); var side := Vector3.UP.cross(q[1]).normalized() * sd; var p: Vector3 = q[0] + side * (off + 1.6); var gy := P.height(p.x, p.z); var top: float = q[0].y + h + 3.4; var mb := MeshBuilder.new(); mb.box("glass", Vector3(0, (top - gy) / 2, 0), Vector3(2.6, top - gy, 2.6), Color(0.35, 0.5, 0.56, 0.3), "fblrt"); for x in [-1.3, 1.3]: for z in [-1.3, 1.3]: mb.box("paint", Vector3(x, (top - gy) / 2, z), Vector3(0.16, top - gy, 0.16), Color(0.8, 0.8, 0.82), "fblr")
 	var mi := _mesh(mb, 600); mi.position = Vector3(p.x, gy, p.z); _solid(Vector3(p.x, (top + gy) / 2, p.z), Vector3(2.6, top - gy, 2.6)); f["lift"] = [Vector3(p.x, gy + 0.2, p.z) + side * 2.2, f.halt]

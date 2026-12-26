@@ -31,13 +31,23 @@ func arrive() -> void:
 	main.fair.taken.append([_at, 4.5]); stand = Node3D.new(); stand.position = _at; stand.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(stand); stand.reset_physics_interpolation(); var e := World.P.nearest(_at, 8, 4); if e[0] >= 0: var m: Vector3 = World.P.along(e[0], e[1])[0]; stand.rotation.y = atan2(m.x - _at.x, m.z - _at.z)
 	var b := MeshBuilder.new(); b.box("cloth", Vector3(0, 0.03, 0), Vector3(3.4, 0.03, 2.2), Color(0.62, 0.12, 0.14), "fblrt"); b.box("cloth", Vector3(0, 0.05, 0), Vector3(3.0, 0.02, 1.8), Color(0.90, 0.62, 0.18), "t"); Tales.mesh(stand, b, 120)
 	for i in 2: var c := Animal.make("camel"); c.position = Vector3(-1.6 + i * 3.0, 0, -1.3); c.rotation.y = 0.5 - i * 0.9; c.act = "sit" if i == 0 else ""; c.add_child(Camel.tack()); stand.add_child(c); _idle.append(c)
-	var w := Tales.who(stand, main.player, Vector3(0.2, 0, 1.0), 0.0, "man_kurta", "wave", {"top": Color(0.95, 0.94, 0.90)}); w.rig.until(70); Tales.use(stand, Vector3(0.2, 0.1, 1.9), "Ride a camel in the dunes · ₹200", ride)
+	var w := Tales.who(stand, main.player, Vector3(0.2, 0, 1.0), 0.0, "man_kurta", "wave", {"top": Color(0.95, 0.94, 0.90)}); w.rig.until(70); Tales.use(stand, Vector3(0.2, 0.1, 1.9), "Ride a camel in the dunes · ₹200", ride); Tales.use(stand, Vector3(2.4, 0.1, 1.9), "Drive a sand buggy in the dunes · ₹350", hire.bind("buggy", 350)); Tales.use(stand, Vector3(-2.2, 0.1, 1.9), "Ride a trail bike in the dunes · ₹250", hire.bind("trail", 250))
 var _idle: Array[Animal] = []
 func spot(k: String) -> Vector3: return Vector3.INF if _at == Vector3.INF else _at + stand.global_basis.z * 2.2
 func ride(free_ := false) -> void:
 	if area or main.missions.talking() or main.race.active(): return
 	if not free_ and not main.life.pay(200, "Camel ride"): return
 	open()
+var motor: Vehicle = null           # a buggy or a trail bike hired for the sand
+## Hired in town or at the camp: it stands on the sand and you sit in it at once.
+func hire(k: String, n: int) -> void:
+	if main.missions.talking() or main.race.active(): return
+	if not main.life.pay(n, "Hire: " + Vehicle.SPECS[k].name): return
+	if area == null: open()
+	if main.player.vehicle: main.player.leave_vehicle()
+	if is_instance_valid(motor): main.vehicles.erase(motor); motor.queue_free()
+	motor = Vehicle.make(k, Transform3D(Basis(Vector3.UP, 2.4), area.at(-52, 61, 0.3)), Color(0.86, 0.36, 0.04)); motor.process_mode = Node.PROCESS_MODE_PAUSABLE; main.add_child(motor); main.vehicles.append(motor); motor.reset_physics_interpolation(); Garage.state(motor).on = true; main.player.enter_vehicle(motor); main.cam.snap()
+	GameState.toast.emit("Full throttle", "The sand slides away under the wheels: brake early, steer softly. The camp with the flags takes you back to town.")
 func open() -> void:
 	stats.rides += 1; GameState.count("camel"); area = Arena.open(main, h, Color(0.60, 0.40, 0.22), Color(0.74, 0.54, 0.33)); area.enter(-60, 66, 2.4); _hour = GameState.hour; if GameState.hour < 6.5 or GameState.hour > 17.0: GameState.hour = 16.8
 	var c := area.at(-57, 62, 0.05); camel = Camel.seat_up(Transform3D(Basis(Vector3.UP, 2.4), c)); camel.process_mode = Node.PROCESS_MODE_PAUSABLE; main.add_child(camel); main.vehicles.append(camel); camel.reset_physics_interpolation(); main.player.enter_vehicle(camel); main.cam.snap()
@@ -56,16 +66,17 @@ func _camp() -> void:
 	for i in 26:      # dry bushes and stones
 		var x := g.randf_range(-115, 115); var z := g.randf_range(-115, 115); var o := area.at(x, z) - area.global_position; if i % 2: for k in 7: var a := k * 0.9; b.quad("grass", o, o + Vector3(0.03, 0, 0.03), o + Vector3(cos(a) * 0.5, 0.45 + 0.1 * (k % 3), sin(a) * 0.5), o + Vector3(cos(a) * 0.48, 0.45, sin(a) * 0.5), Color(0.50, 0.46, 0.24)); b.quad("grass", o + Vector3(0.03, 0, 0.03), o, o + Vector3(cos(a) * 0.48, 0.45, sin(a) * 0.5), o + Vector3(cos(a) * 0.5, 0.45 + 0.1 * (k % 3), sin(a) * 0.5), Color(0.44, 0.40, 0.22))
 		else: b.lathe("sandstone", o - Vector3(0, 0.1, 0), [Vector2(0.32, 0), Vector2(0.36, 0.2), Vector2(0.18, 0.38), Vector2(0, 0.42)], 7, Color(0.62, 0.46, 0.32))
-	Tales.mesh(area, b, 900); var o := area.at(-60, 71) - area.global_position; Tales.who(area, main.player, o, 2.6, "man_kurta", "wave"); Tales.use(area, o + Vector3(0.6, 0.1, -1.0), "Go back to the town", home_); Tales.use(area, area.at(-55, 74, 0.1) - area.global_position, "Sweet tea by the fire · ₹20", func(): if main.life.pay(20, "Tea"): main.life.eat(0.05, 10); main.player.play_act("drink", 3.0))
+	Tales.mesh(area, b, 900); var o := area.at(-60, 71) - area.global_position; Tales.who(area, main.player, o, 2.6, "man_kurta", "wave"); Tales.use(area, o + Vector3(0.6, 0.1, -1.0), "Go back to the town", home_); Tales.use(area, area.at(-50, 70, 0.1) - area.global_position, "Take the buggy · ₹350", hire.bind("buggy", 350)); Tales.use(area, area.at(-48, 67, 0.1) - area.global_position, "Take the trail bike · ₹250", hire.bind("trail", 250)); Tales.use(area, area.at(-55, 74, 0.1) - area.global_position, "Sweet tea by the fire · ₹20", func(): if main.life.pay(20, "Tea"): main.life.eat(0.05, 10); main.player.play_act("drink", 3.0))
 	Tales.smoke(area, area.at(-54.5, 75, 0.3) - area.global_position, Color(0.7, 0.68, 0.65, 0.3), 0.7, 8)
 func home_() -> void: Arena.shut()
 func tick() -> bool: return false
 func _process(dt: float) -> void:
 	if stand and _idle.size() > 0 and main.player.global_position.distance_to(_at) < 70: for a in _idle: if is_instance_valid(a): a.animate(dt)
-	if area == null: return
+	if area == null and not is_instance_valid(camel) and not is_instance_valid(motor): return
 	if not is_instance_valid(area) or Arena.now != area:      # back in town
 		area = null; caravan.clear(); if is_instance_valid(camel): main.vehicles.erase(camel); camel.queue_free()
-		camel = null; return
+		if is_instance_valid(motor): main.vehicles.erase(motor); motor.queue_free()
+		motor = null; camel = null; return
 	_t += dt; if is_instance_valid(camel): stats.metres += absf(camel.speed) * dt
 	for q in caravan: q[1] += 1.35 * dt; var a: Animal = q[0]; var t: float = q[1] / 62.0; var x := 20.0 + cos(t) * 62.0; var z := -10.0 + sin(t) * 62.0; var d := Vector2(-sin(t), cos(t)); a.position = area.at(x, z) - area.global_position; var up := h(x + d.x, z + d.y) - h(x - d.x, z - d.y); a.rotation = Vector3(-atan2(up, 2.0) * 0.8, atan2(d.x, d.y), 0); a.speed = 1.35; a.animate(dt)
 func begin(_s: Dictionary) -> void: stats.metres = 0.0; if area == null: open()

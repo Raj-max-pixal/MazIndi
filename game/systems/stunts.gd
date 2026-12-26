@@ -1,7 +1,7 @@
 class_name Stunts extends Node
 ## Two-wheelers: how the rider holds on, and what a brave one can do. Q lifts the front wheel, R stands the bike on its nose while braking, X stands up on the pegs.
 ## Keep the balance: held too long, it goes over backwards.
-const GRIP := {"bike": Vector3(0.36, 1.12, 0.30), "police_bike": Vector3(0.36, 1.12, 0.30), "scooter": Vector3(0.31, 1.04, 0.39), "moped": Vector3(0.31, 1.04, 0.39), "escooter": Vector3(0.31, 1.04, 0.39), "vandi": Vector3(0.31, 1.07, 0.46), "cruiser": Vector3(0.38, 1.13, 0.25), "streetbike": Vector3(0.35, 1.10, 0.36), "racer": Vector3(0.28, 0.98, 0.42), "cycle": Vector3(0.27, 1.02, 0.42)}
+const GRIP := {"trail": Vector3(0.35, 1.23, 0.35), "bike": Vector3(0.36, 1.12, 0.30), "police_bike": Vector3(0.36, 1.12, 0.30), "scooter": Vector3(0.31, 1.04, 0.39), "moped": Vector3(0.31, 1.04, 0.39), "escooter": Vector3(0.31, 1.04, 0.39), "vandi": Vector3(0.31, 1.07, 0.46), "cruiser": Vector3(0.38, 1.13, 0.25), "streetbike": Vector3(0.35, 1.10, 0.36), "racer": Vector3(0.28, 0.98, 0.42), "cycle": Vector3(0.27, 1.02, 0.42)}
 var main: Node
 var up := 0.0                      # metres on the back wheel
 var nose := 0.0

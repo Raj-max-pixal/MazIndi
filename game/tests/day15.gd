@@ -106,3 +106,41 @@ func v9_station() -> void:
 	ok(bad.is_empty(), "all letters can be written", bad)
 	main.travel("nagercoil"); for i in 3000: await get_tree().process_frame; if main.state == 2 and World.P.id == "nagercoil": break
 	await secs(1.0); print("NOTE halts ", World.P.head.facilities.filter(func(q): return q.t == "rail").map(func(q): return [q.n, q.has("halt")]), " ", main.find_children("*", "Label3D", true, false).size()); var L: Array = main.find_children("*", "Label3D", true, false); ok(L.any(func(l): return l.text == "நாகர்கோவில் சந்திப்பு"), "the board in Tamil"); ok(L.any(func(l): return l.text == "नागरकोइल जंक्शन"), "in Hindi"); ok(L.any(func(l): return l.text == "1"), "platform 1")
+## The bridge at the station: up, over the tracks, down again, only by walking.
+func v9_bridge() -> void:
+	main.travel("nagercoil"); for i in 3000: await get_tree().process_frame; if main.state == 2 and World.P.id == "nagercoil": break
+	Settings.v.npcs = 0; Settings.v.traffic = 0; var L: Array = World.P.head.facilities.filter(func(q): return q.t == "rail" and q.has("halt")); print("NOTE bridges ", L.map(func(q): return [q.n, q.has("bridge")])); var W: Array = L.filter(func(q): return q.has("bridge")); ok(W.size() > 0, "a station has a bridge"); if W.is_empty(): return
+	var b: Dictionary = W[0].bridge; var at := func(x: float, y: float, z: float) -> Vector3: return b.o + b.b * Vector3(x, y, z)
+	main.player.teleport(at.call(b.near, b.h + 0.3, b.zs * (b.run + 0.8)), 0.0); await secs(2.0)
+	var way := [[at.call(b.near, 0, b.z0), 6.7, "up the stairs to the deck"], [at.call(b.far, 0, b.z0), 6.7, "over the tracks"], [at.call(b.far, 0, b.zs * (b.run_far + 0.8)), b.gy, "down on the other side"]]
+	for q in way:
+		var t := 0.0; while t < 16.0 and Vector2(P.global_position.x - q[0].x, P.global_position.z - q[0].z).length() > 0.5: var d: Vector3 = q[0] - P.global_position; main.cam.yaw = atan2(d.x, d.z) + PI; GameInput.virtual = {"forward": 1.0}; await get_tree().physics_frame; t += get_physics_process_delta_time()
+		GameInput.virtual.clear(); await secs(0.3); ok(t < 16.0 and absf(P.global_position.y - b.o.y - q[1]) < 0.5, q[2], [t, P.global_position.y - b.o.y, q[1]])
+func v9_shrines() -> void:
+	main.travel("madurai"); for i in 3000: await get_tree().process_frame; if main.state == 2 and World.P.id == "madurai": break
+	var T: TempleSite = TempleSite.here(main); ok(T != null, "Madurai has a temple"); if T == null: return
+	GameState.coins = 100; TempleSite.book().bare = false; P.teleport(T.at(-7.9, -5.6, 0.1), 0.0); await secs(1.0); T.small_lamp(2); ok(GameState.coins == 100, "not with slippers on"); T.wear(false); var j := Goods.count("jasmine")
+	for i in 5: P.teleport(T.at(-7.9, -11.6 + i * 3.0, 0.1), 0.0); await secs(0.4); ok(main._near is Fair.Spot and main._near.label.contains("small shrine"), "shrine %d can be used" % i); await tap("interact"); await secs(3.6)
+	ok(GameState.coins == 75 and TempleSite.book().lamps.size() == 5 and Goods.count("jasmine") == j + 1, "five lamps for 25 rupees, jasmine from the priest", [GameState.coins, TempleSite.book()]); T.small_lamp(1); ok(GameState.coins == 75, "a lamp is paid once a day")
+	var a := T.at(-7.6, 2.2, 0.1); P.teleport(a, 0.0); await secs(0.3); var goal := T.at(-7.6, -12.4, 0.0); var t := 0.0
+	while t < 9.0 and Vector2(P.global_position.x - goal.x, P.global_position.z - goal.z).length() > 0.6: var d := goal - P.global_position; main.cam.yaw = atan2(d.x, d.z) + PI; GameInput.virtual = {"forward": 1.0}; await get_tree().physics_frame; t += get_physics_process_delta_time()
+	GameInput.virtual.clear(); ok(t < 9.0, "the way round the hall stays free", t)
+## Trail bike and buggy: on the street, on the open ground against other vehicles, and in the dunes.
+func v9_offroad() -> void:
+	Settings.v.npcs = 0; Settings.v.traffic = 0; var s := _long()
+	for k in ["trail", "buggy"]:
+		var v := await _sit(k, s[0], s[1]); ok(P.vehicle == v and P.rig.is_visible_in_tree() == Vehicle.SPECS[k].has("seat"), k + ": the player sits in it"); var a := v.global_position; GameInput.virtual = {"forward": 1.0}; await secs(3.0); ok(v.global_position.distance_to(a) > 14.0 and absf(v.global_position.y - World.ground(v.global_position + Vector3.UP * 2.0)) < 0.6, k + ": drives", v.global_position.distance_to(a)); _off(v); await secs(0.4); main.vehicles.erase(v); v.queue_free()
+		var o := Vehicle.make(k, Transform3D(), Color.WHITE); var c := Vehicle.make("bike" if k == "trail" else "hatch", Transform3D(), Color.WHITE); main.add_child(o); main.add_child(c); var g: Array = Cabin.ground(o, true); var q: Array = Cabin.ground(c, true); ok(g[0] > q[0] and g[1] > q[1], k + ": better beside the road", [g, q]); o.queue_free(); c.queue_free()
+		var id: String = {"trail": "kaadu", "buggy": "manal"}[k]; ok(Motors.CAT[id][2] == k and Motors.price(id) > 0, k + ": in the showroom", Motors.price(id))
+func v9_sand() -> void:
+	main.travel("jaipur"); for i in 3000: await get_tree().process_frame; if main.state == 2 and World.P.id == "jaipur": break
+	await secs(1.0); GameState.coins = 1000; var D: Node = null; for n in main.find_children("*", "Node", true, false): if n.get_script() and n.get_script().resource_path.ends_with("dunes.gd"): D = n; break
+	ok(D != null and D.stand != null, "the camel driver is in town"); if D == null: return
+	for k in ["buggy", "trail"]:
+		D.hire(k, 300); await secs(0.8); var v: Vehicle = P.vehicle; ok(v != null and v.kind == k and D.area != null, k + " hired, on the sand"); if v == null: return
+		var a := v.global_position; var low := INF; GameInput.virtual = {"forward": 1.0}
+		for i in 60:
+			await secs(0.1); var hit := v.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(v.global_position + Vector3.UP * 6.0, v.global_position - Vector3.UP * 20.0, 1)); var df: float = v.global_position.y - (hit.position.y if hit else 1e9); if df < -0.3: print("NOTE low %.2f at " % df, v.global_position, " hit ", hit.collider, " ", hit.collider.get_parent(), " h ", D.area.at(v.global_position.x, v.global_position.z).y, " speed ", v.speed, " t ", i)
+			low = minf(low, df)
+		GameInput.virtual.clear(); ok(v.global_position.distance_to(a) > 25.0 and low > -0.45, k + " drives over the dunes and stays on them", [v.global_position.distance_to(a), low])
+	ok(GameState.coins == 400, "both were paid", GameState.coins); P.leave_vehicle(); await secs(0.3); D.home_(); await secs(1.5); ok(P.global_position.y < 1500 and not is_instance_valid(D.motor), "back in town, nothing left behind", P.global_position.y)

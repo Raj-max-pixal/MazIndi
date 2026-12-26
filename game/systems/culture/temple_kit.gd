@@ -172,6 +172,11 @@ func guardian(p: Vector3, s: float) -> void:
 
 # --- the innermost room --------------------------------------------------------------------------------------
 ## The figure in the shrine, black stone and gold, dressed in silk and flowers. god: "ganesha", "devi" or "shiva". z of the middle, y of the floor.
+## The same figure small, for a side shrine: xf says where and how large.
+func small_deity(god: String, xf: Transform3D) -> void:
+	var keep := h.xf; var n := flowers.size(); h.xf = keep * xf; _side = true; deity(god, 0.0, 0.0); _side = false; h.xf = keep; var z := xf.basis.get_scale().x
+	for i in range(n, flowers.size()): flowers[i][0] = xf * flowers[i][0]; flowers[i][1] *= z
+var _side := false
 func deity(god: String, y: float, z: float) -> void:
 	var K := Color(0.10, 0.095, 0.10); var S := "gloss"; var o := Vector3(0, y, z); h.box("templestone", o + Vector3(0, 0.30, 0), Vector3(1.9, 0.60, 1.3), Color(0.26, 0.25, 0.25), "fblrt"); h.box("gold", o + Vector3(0, 0.62, 0), Vector3(1.7, 0.08, 1.15), GOLD, "fblrt"); h.box("gold", o + Vector3(0, 0.36, 0.66), Vector3(1.6, 0.12, 0.03), GOLD, "ftd")
 	var p := o + Vector3(0, 0.66, 0); var X := h.xf
@@ -203,7 +208,7 @@ func deity(god: String, y: float, z: float) -> void:
 			for i in 3: h.box("cloth", Vector3(0, 1.21 + i * 0.03, 0.262 - i * 0.012), Vector3(0.15, 0.012, 0.012), Color(0.94, 0.93, 0.90), "ftd")
 			_ball(h, Vector3(0, 1.16, 0.285), Vector3(0.02, 0.028, 0.01), Color(0.85, 0.08, 0.05), 6); h.lathe("gold", Vector3(0, 1.26, 0.05), [Vector2(0.20, 0), Vector2(0.225, 0.04), Vector2(0.19, 0.12), Vector2(0.20, 0.15), Vector2(0.13, 0.27), Vector2(0.14, 0.30), Vector2(0.05, 0.42), Vector2(0, 0.50)], 18, GOLD)
 			_ring(p + Vector3(0, 0.55, 0.06), 0.33, 0.42, 32)
-	h.xf = X
+	h.xf = X; if _side: return
 	for s in [-1.0, 1.0]: lamp(h, o + Vector3(s * 1.28, 0, 0.62), 1.0); h.box("rail", o + Vector3(s * 0.62, 2.55, 0.75), Vector3(0.012, 0.9, 0.012), GOLD, "fblr"); h.lathe("gold", o + Vector3(s * 0.62, 1.98, 0.75), [Vector2(0.02, -0.04), Vector2(0.11, 0.0), Vector2(0.12, 0.05), Vector2(0.02, 0.06), Vector2(0, 0.14)], 10, GOLD); flame(h, o + Vector3(s * 0.62 + 0.09, 2.03, 0.75))
 	for i in 5: h.lathe("cloth", o + Vector3(-0.6 + i * 0.3, 0.66, 0.52), [Vector2(0.10, 0), Vector2(0.10, 0.02), Vector2(0.04, 0.05), Vector2(0, 0.055)], 8, [Color(0.96, 0.75, 0.12), Color(0.96, 0.94, 0.88), Color(0.35, 0.55, 0.12), Color(0.80, 0.10, 0.08), Color(0.96, 0.60, 0.08)][i])
 func _head(c: Vector3, K: Color, S: String) -> void:

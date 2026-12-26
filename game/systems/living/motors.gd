@@ -20,6 +20,8 @@ const CAT := {
 	"kutti800": ["Kutti 800", "Kuruvi Motors", "kutti", 2, 22000, 1.0, 1.0, "Everybody's first car. Starts on the third try, always."],
 	"raja": ["Raja Deluxe", "Bharath Heritage", "raja", 2, 44000, 1.0, 1.0, "Round, high and patient. Ministers sat in it."],
 	"rani": ["Maharani Classic", "Bharath Heritage", "rani", 2, 56000, 1.0, 1.0, "Long bonnet, four lamps, best in red."],
+	"kaadu": ["Kaadu 250 Trail", "Kombu", "trail", 1, 36000, 1.0, 1.0, "Long springs, block tyres. Leaves the road and never says sorry."],
+	"manal": ["Manal Buggy", "Yaanai", "buggy", 2, 74000, 1.0, 1.0, "Pipes, springs and an engine. Doors are for other people."],
 	"kaadan": ["Kaadan 4×4", "Yaanai", "jeep", 2, 68000, 1.0, 1.0, "No doors, no worries, any road."],
 	"chittu": ["Chittu", "Kuruvi Motors", "hatch", 2, 36000, 1.0, 1.0, "Small outside, five inside, parks anywhere."],
 	"madhu": ["Madhu", "Kuruvi Motors", "car", 2, 48000, 1.0, 1.0, "The honest family car."],

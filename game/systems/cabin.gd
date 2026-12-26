@@ -2,7 +2,7 @@ class_name Cabin extends CanvasLayer
 ## Sitting in a vehicle: the key and the starter, fuel, battery, seat belt, lamps low and high, wipers, horns, seat, the panel in front of the driver,
 ## help on the road, and what happens when somebody takes your vehicle. The values live in the vehicle's own state (Garage.state).
 const TANK := 60.0                 # kilometres on a full tank
-const LITRES := {"raja": 45.0, "rani": 50.0, "kutti": 28.0, "jeep": 50.0, "vandi": 7.0, "bus": 160.0, "coach": 200.0, "lorry": 160.0, "tipper": 160.0, "fire_engine": 120.0, "suv": 55.0, "luxury": 60.0, "sport": 55.0, "auto": 9.0, "bike": 12.0, "scooter": 5.0, "moped": 6.0}
+const LITRES := {"trail": 9.0, "buggy": 32.0, "raja": 45.0, "rani": 50.0, "kutti": 28.0, "jeep": 50.0, "vandi": 7.0, "bus": 160.0, "coach": 200.0, "lorry": 160.0, "tipper": 160.0, "fire_engine": 120.0, "suv": 55.0, "luxury": 60.0, "sport": 55.0, "auto": 9.0, "bike": 12.0, "scooter": 5.0, "moped": 6.0}
 const HORNS := {"": ["The one it came with", 0], "horn_car": ["Two-tone car horn", 250], "horn_air": ["Air horn", 900], "horn_tune": ["Lorry tune, eight notes", 700], "horn_beep": ["Electric beep", 200], "horn_bell": ["Bell", 80]}
 const NEW := {"fuel": 1.0, "bat": 100.0, "belt": false, "beam": 1, "wipe": 0, "horn": "", "puc": 0, "seat_z": 0.0, "seat_y": 0.0, "hand": false, "inside": false}
 const WIPE := ["off", "now and then", "slow", "fast"]
@@ -116,6 +116,7 @@ func reversing() -> bool: return last != null and is_instance_valid(last) and la
 ## How the ground slows it: soft sand and mud hold the wheels, gravel only lets them slip. Returns [grip, pull].
 static func ground(v: Vehicle, off: bool) -> Array:
 	if not off: return [1.0, 1.0, "road"]
+	if v.kind in ["trail", "buggy"]: var wet: bool = Weather.rain > 0.3; var sea: bool = Sea.kind > 0 and absf(Sea.shore(v.global_position)) < 70.0; return [0.88, 0.86, "sand"] if sea else ([0.82, 0.84, "mud"] if wet else [0.95, 0.98, "earth"])      # block tyres and long springs are made for this
 	var P := World.P; var l := P.land_at(v.global_position.x, v.global_position.z); var big: bool = v.kind in ["suv", "tractor", "digger", "tipper", "police"]
 	if Sea.kind > 0 and absf(Sea.shore(v.global_position)) < 70.0: return [0.72, 0.62 if big else (0.30 if v.size.x < 1.0 else 0.40), "sand"]
 	if Weather.rain > 0.3: return [0.66, 0.68 if big else 0.44, "mud"]

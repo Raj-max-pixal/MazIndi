@@ -35,6 +35,8 @@ const SPECS := {
 	"rani": {"size": Vector3(1.68, 1.33, 4.6), "top": 27.0, "acc": 6.4, "brake": 14.0, "base": 2.74, "steer": 0.54, "seat": Vector3(-0.36, 0.52, -0.18), "recline": 0.28, "fit": 0.90, "cam_dist": 6.5, "cam_height": 1.8, "engine": "engine_car", "horn": "horn_auto", "name": "long saloon Maharani"},
 	"kutti": {"size": Vector3(1.44, 1.3, 3.3), "top": 22.0, "acc": 6.6, "brake": 14.0, "base": 2.07, "steer": 0.62, "seat": Vector3(-0.36, 0.52, -0.14), "recline": 0.24, "fit": 0.88, "cam_dist": 5.5, "cam_height": 1.75, "engine": "engine_auto", "horn": "horn_auto", "name": "small car Kutti 800"},
 	"jeep": {"size": Vector3(1.72, 1.65, 3.9), "top": 24.0, "acc": 6.4, "brake": 13.0, "base": 2.46, "steer": 0.58, "seat": Vector3(-0.36, 0.67, -0.18), "recline": 0.12, "fit": 0.93, "cam_dist": 6.0, "cam_height": 2.0, "engine": "engine_bus", "horn": "horn_auto", "name": "open jeep Kaadan", "open": true},
+	"trail": {"size": Vector3(0.72, 1.25, 2.2), "top": 27.0, "acc": 10.5, "brake": 14.0, "base": 1.50, "steer": 0.62, "seat": Vector3(0, 0.13, -0.30), "cam_dist": 4.6, "cam_height": 1.85, "engine": "engine_auto", "horn": "horn_auto", "name": "trail bike Kaadu"},
+	"buggy": {"size": Vector3(1.72, 1.6, 3.3), "top": 25.0, "acc": 9.0, "brake": 14.0, "base": 2.42, "steer": 0.62, "seat": Vector3(-0.27, 0.53, -0.30), "recline": 0.16, "fit": 0.93, "cam_dist": 5.8, "cam_height": 2.0, "engine": "engine_bus", "horn": "horn_auto", "name": "sand buggy Manal", "open": true},
 	"vandi": {"size": Vector3(0.66, 1.2, 1.85), "top": 18.0, "acc": 5.0, "brake": 10.0, "base": 1.25, "steer": 0.6, "seat": Vector3(0, -0.11, -0.34), "cam_dist": 4.2, "cam_height": 1.7, "engine": "engine_auto", "horn": "horn_auto", "name": "geared scooter Singaram"},
 	"plane": {"fly": true, "size": Vector3(2.4, 2.9, 10.4), "top": 74.0, "acc": 4.0, "brake": 7.0, "base": 4.0, "steer": 0.5, "seat": null, "cam_dist": 15.0, "cam_height": 3.6, "engine": "engine_prop", "horn": "horn_auto", "name": "small plane"},
 	"airliner": {"fly": true, "size": Vector3(4.2, 5.2, 37.0), "top": 190.0, "acc": 3.0, "brake": 7.0, "base": 14.0, "steer": 0.5, "seat": null, "cam_dist": 42.0, "cam_height": 9.0, "engine": "engine_jet", "horn": "horn_bus", "name": "airliner"},
@@ -60,11 +62,11 @@ var sliding := false
 var tune := 0              # 0..3, worked on in the garage
 var bumped_ := false       # hit something since somebody last looked
 ## Kilograms, ready to drive. Every crash is worked out from these.
-const MASS := {"auto": 450.0, "car": 1150.0, "sport": 1400.0, "bike": 250.0, "scooter": 190.0, "moped": 180.0, "bus": 9500.0, "hatch": 980.0, "raja": 1150.0, "rani": 1250.0, "kutti": 660.0, "jeep": 1350.0, "vandi": 200.0, "suv": 1900.0, "taxi": 1150.0, "police": 1800.0, "police_bike": 270.0, "ambulance": 2800.0, "lorry": 9000.0, "fire_engine": 11000.0, "digger": 7500.0, "tractor": 2300.0, "pickup": 1250.0, "cycle": 85.0, "escooter": 190.0, "cruiser": 290.0, "streetbike": 235.0, "racer": 240.0, "sedan": 1350.0, "luxury": 1950.0, "van": 1700.0, "tipper": 9500.0, "coach": 11500.0}
+const MASS := {"auto": 450.0, "car": 1150.0, "sport": 1400.0, "bike": 250.0, "scooter": 190.0, "moped": 180.0, "bus": 9500.0, "hatch": 980.0, "raja": 1150.0, "rani": 1250.0, "kutti": 660.0, "jeep": 1350.0, "trail": 200.0, "buggy": 780.0, "vandi": 200.0, "suv": 1900.0, "taxi": 1150.0, "police": 1800.0, "police_bike": 270.0, "ambulance": 2800.0, "lorry": 9000.0, "fire_engine": 11000.0, "digger": 7500.0, "tractor": 2300.0, "pickup": 1250.0, "cycle": 85.0, "escooter": 190.0, "cruiser": 290.0, "streetbike": 235.0, "racer": 240.0, "sedan": 1350.0, "luxury": 1950.0, "van": 1700.0, "tipper": 9500.0, "coach": 11500.0}
 ## A change of speed in m/s: below SLIP a rider on two wheels only wobbles, below THROW they fall over beside it, above it they fly.
 const SLIP := 9.0
 const THROW := 15.0
-const HOLD := {"raja": 0.85, "rani": 0.92, "kutti": 0.9, "jeep": 0.9, "vandi": 0.82, "sport": 1.15, "bus": 0.72, "lorry": 0.70, "fire_engine": 0.68, "digger": 0.65, "tractor": 0.7, "auto": 0.82, "bike": 0.95, "scooter": 0.85, "moped": 0.85, "cycle": 0.75, "escooter": 0.85, "cruiser": 0.9, "racer": 1.02, "luxury": 1.0, "van": 0.85, "tipper": 0.68, "coach": 0.7}      # tyre grip on dry tar
+const HOLD := {"raja": 0.85, "rani": 0.92, "kutti": 0.9, "jeep": 0.9, "trail": 0.88, "buggy": 0.92, "vandi": 0.82, "sport": 1.15, "bus": 0.72, "lorry": 0.70, "fire_engine": 0.68, "digger": 0.65, "tractor": 0.7, "auto": 0.82, "bike": 0.95, "scooter": 0.85, "moped": 0.85, "cycle": 0.75, "escooter": 0.85, "cruiser": 0.9, "racer": 1.02, "luxury": 1.0, "van": 0.85, "tipper": 0.68, "coach": 0.7}      # tyre grip on dry tar
 const TIP := {"auto": 5.0, "bus": 9.0, "lorry": 9.0, "suv": 8.5, "digger": 8.0, "tractor": 6.5, "ambulance": 8.5, "pickup": 7.5, "van": 8.0, "tipper": 8.5, "coach": 8.8}      # sideways push, in m/s, that puts it on its side
 var push := Vector3.ZERO   # sliding left over from a blow, not along the wheels
 var spin_ := 0.0           # and turning
@@ -150,7 +152,7 @@ func _physics_process(dt: float) -> void:
 	if tipped != 0.0: th = 0.0; st = 0.0; speed = move_toward(speed, 0, 7.0 * dt)
 	var mu: float = HOLD.get(kind, 0.95) * gr; var stop: float = minf(spec.brake, 12.5 * mu) * Tuning.brakes(self) if not water_() else spec.brake      # tyres hold only so much, less in rain
 	var hand := driver != null and (GameInput.held("jump") or driver.want_out)
-	var drift := hand and not driver.want_out and absf(st) > 0.25 and speed > 7 and kind in ["car", "sport", "auto", "hatch", "suv", "taxi", "police", "sedan", "luxury", "raja", "rani", "kutti", "jeep"]
+	var drift := hand and not driver.want_out and absf(st) > 0.25 and speed > 7 and kind in ["car", "sport", "auto", "hatch", "suv", "taxi", "police", "sedan", "luxury", "raja", "rani", "kutti", "jeep", "buggy"]
 	if drift: speed = move_toward(speed, 0, stop * 0.28 * dt)
 	elif hand: speed = move_toward(speed, 0, stop * 1.2 * gr * dt)
 	elif boost > 0 and th > -0.05: speed = move_toward(speed, spec.top * 1.22, spec.acc * 1.5 * dt)
@@ -179,11 +181,11 @@ func _physics_process(dt: float) -> void:
 	if driver: _run_over(f)
 	# ride height and tilt from the ground under each axle and side. A wheel over a bridge edge must not lift the rest.
 	global_position.y = before.y; var y := before.y; var h: Array[float] = []; var hz := size.z * 0.38; var hx := size.x * 0.42; var b := Basis(Vector3.UP, rotation.y); var up := minf(0.8 + hz * 0.3, 1.8); var near := 0.45 + hz * 0.45
-	for o in [Vector3(hx, 0, hz), Vector3(-hx, 0, hz), Vector3(hx, 0, -hz), Vector3(-hx, 0, -hz)]: var p: Vector3 = global_position + b * o; var g := World.surface(p, up, 3.0); h.append(g if g != INF else World.ground(p))
+	for o in [Vector3(hx, 0, hz), Vector3(-hx, 0, hz), Vector3(hx, 0, -hz), Vector3(-hx, 0, -hz)]: var p: Vector3 = global_position + b * o + Vector3.UP * _slope * signf(o.z) * hz; var g := World.surface(p, up, 3.0); h.append(g if g != INF else World.ground(p))
 	if h.max() - h.min() > near:
 		var c := World.surface(global_position, up, 6.0); if c == INF: c = World.ground(global_position)
 		for i in 4: if absf(h[i] - c) > near: h[i] = c
-	var a := 1 - exp(-16 * dt); var want: float = (h[0] + h[1] + h[2] + h[3]) / 4; var nose := clampf((h[0] + h[1] - h[2] - h[3]) / 2, -hz, hz); y += nose / (hz * 2) * (global_position - before).dot(f)      # climbs and dives with the slope instead of trailing behind it
+	var a := 1 - exp(-16 * dt); var want: float = (h[0] + h[1] + h[2] + h[3]) / 4; var nose := clampf((h[0] + h[1] - h[2] - h[3]) / 2, -hz * 1.8, hz * 1.8); _slope = nose / (hz * 2); y += nose / (hz * 2) * (global_position - before).dot(f)      # climbs and dives with the slope instead of trailing behind it
 	if want < y - 0.5 and want > y - 30: _fall += 18.0 * dt; y = maxf(want, y - _fall * dt)      # off an edge: it drops
 	else: _fall = 0.0; y = want if absf(want - y) > 2.0 else lerpf(y, want, a)
 	global_position.y = y
@@ -199,6 +201,7 @@ func _physics_process(dt: float) -> void:
 	for w in _wheels: spin(w, moved, _steer if w.name.begins_with("wheel_f") else 0.0)
 	global_position = World.clamp_pos(global_position)
 
+var _slope := 0.0                  # how steep the ground was a moment ago: the wheels in front look for it higher up on a hill
 static func spin(w: Node3D, moved: float, st: float) -> void:
 	var a: float = w.get_meta("a", 0.0) + moved / maxf(w.position.y, 0.2); w.set_meta("a", a); w.basis = Basis(Vector3.UP, st) * Basis(Vector3.RIGHT, a)
 

@@ -26,6 +26,8 @@ static func common(k: String, r: RandomNumberGenerator, other: Color) -> Color:
 		"kutti": return Color(0.90, 0.90, 0.88) if r.randf() < 0.7 else other
 		"rani": return Color(0.60, 0.03, 0.03) if r.randf() < 0.6 else other
 		"raja": return [Color(0.88, 0.86, 0.78), Color(0.90, 0.90, 0.88), Color(0.05, 0.05, 0.06), Color(0.42, 0.55, 0.60)][r.randi() % 4]
+		"trail": return [Color(0.85, 0.30, 0.03), Color(0.10, 0.45, 0.18), Color(0.88, 0.70, 0.05), Color(0.08, 0.22, 0.62)][r.randi() % 4]
+		"buggy": return [Color(0.86, 0.36, 0.04), Color(0.62, 0.05, 0.05), Color(0.90, 0.72, 0.08)][r.randi() % 3]
 		"jeep": return [Color(0.20, 0.24, 0.12), Color(0.55, 0.06, 0.04), Color(0.88, 0.87, 0.82), Color(0.07, 0.07, 0.08)][r.randi() % 4]
 		"vandi": return [Color(0.35, 0.55, 0.62), Color(0.78, 0.74, 0.60), Color(0.12, 0.25, 0.40), Color(0.45, 0.07, 0.06)][r.randi() % 4]
 	return other

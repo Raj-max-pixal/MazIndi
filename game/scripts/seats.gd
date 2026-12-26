@@ -3,7 +3,7 @@ class_name Seats
 ## A place is taken as long as somebody with that number is a child of the vehicle, so nothing has to be counted.
 const HIDDEN := -1                    # inside a closed body, nobody sees them
 const FRONT := 9
-const BEHIND := {"scooter": Vector3(0, 0.02, -0.80), "moped": Vector3(0, 0.02, -0.80), "vandi": Vector3(0, 0.02, -0.74), "escooter": Vector3(0, 0.01, -0.78), "bike": Vector3(0, 0.12, -0.78), "police_bike": Vector3(0, 0.12, -0.78), "streetbike": Vector3(0, 0.13, -0.76), "racer": Vector3(0, 0.12, -0.76), "cruiser": Vector3(0, 0.08, -0.74), "cycle": Vector3(0, 0.02, -0.68)}
+const BEHIND := {"trail": Vector3(0, 0.15, -0.66), "scooter": Vector3(0, 0.02, -0.80), "moped": Vector3(0, 0.02, -0.80), "vandi": Vector3(0, 0.02, -0.74), "escooter": Vector3(0, 0.01, -0.78), "bike": Vector3(0, 0.12, -0.78), "police_bike": Vector3(0, 0.12, -0.78), "streetbike": Vector3(0, 0.13, -0.76), "racer": Vector3(0, 0.12, -0.76), "cruiser": Vector3(0, 0.08, -0.74), "cycle": Vector3(0, 0.02, -0.68)}
 const BENCH := [Vector3(0.18, -0.12, -0.92), Vector3(-0.34, -0.12, -0.92), Vector3(0.46, -0.12, -0.92)]      # the back of an auto
 static func open(v: Node3D) -> bool: return v is Vehicle and not v is Boat and not v is Aeroplane and not v is Horse and not v.kind in ["digger", "tractor"]
 static func rides(v: Node3D) -> bool: return open(v) and Vehicle.SPECS[v.kind].seat != null

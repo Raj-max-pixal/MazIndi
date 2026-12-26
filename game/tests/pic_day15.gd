@@ -65,3 +65,19 @@ func p_station() -> void:
 	var c: Vector3 = f.halt; main.player.teleport(c + Vector3.UP * 0.3, 0.0); await get_tree().create_timer(4.0).timeout; for q in main.get_children(): if q is CanvasLayer: q.hide()
 	var b: Label3D; for l in main.find_children("*", "Label3D", true, false): if l.text == "நாகர்கோவில் சந்திப்பு": b = l
 	var z := b.global_basis.z; _look(b.global_position + z * 9.0 + b.global_basis.x * 2.0, b.global_position - Vector3.UP * 0.4, 50); await shot("station"); _look(c + Vector3.UP * 1.7 + z * 14.0, c + Vector3.UP * 1.5 - z * 6.0, 65); await shot("platform")
+
+func p_bridge() -> void:
+	await _start("nagercoil", 9.0); var f: Dictionary; for q in World.P.head.facilities: if q.t == "rail" and q.has("bridge"): f = q
+	var b: Dictionary = f.bridge; var at := func(x: float, y: float, z: float) -> Vector3: return b.o + b.b * Vector3(x, y, z)
+	main.player.teleport(at.call(b.near, 7.0, b.z0), 0.0); await get_tree().create_timer(4.0).timeout; for q in main.get_children(): if q is CanvasLayer: q.hide()
+	_look(at.call(-2.0, 4.6, b.zs * 24.0), at.call(1.0, 4.0, 0), 62); await shot("bridge"); main.player.hide(); _look(at.call(b.near + 0.6, 8.4, b.z0), at.call(b.far, 7.6, b.z0), 70); await shot("bridge_on")
+
+func p_shrines() -> void:
+	await _start("madurai", 9.0); var T: TempleSite = TempleSite.here(main); main.player.teleport(T.at(-7.4, 3.6, 0.1), 0.0); await get_tree().create_timer(4.0).timeout; for q in main.get_children(): if q is CanvasLayer: q.hide()
+	_look(T.at(-6.9, 5.4, 1.8), T.at(-8.9, -4.0, 1.4), 62); await shot("shrines"); _look(T.at(-6.7, -2.6, 1.6), T.at(-9.1, -2.6, 1.5), 55); await shot("shrine")
+
+func p_offroad() -> void:
+	await _start("jaipur", 16.0); var D: Node = null; for n in main.find_children("*", "Node", true, false): if n.get_script() and n.get_script().resource_path.ends_with("dunes.gd"): D = n; break
+	GameState.coins = 5000; for k in ["buggy", "trail"]:
+		D.hire(k, 1); await get_tree().create_timer(2.0).timeout; for q in main.get_children(): if q is CanvasLayer: q.hide()
+		var v: Vehicle = main.player.vehicle; var X := v.global_transform; _look(X * Vector3(3.4, 1.5, 3.6), X * Vector3(0, 0.7, 0), 50); await shot("off_" + k); _look(X * Vector3(-2.6, 1.3, -3.0), X * Vector3(0, 0.7, 0), 50); await shot("off_%s_back" % k)

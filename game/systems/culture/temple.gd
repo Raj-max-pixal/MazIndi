@@ -111,7 +111,17 @@ func _geometry() -> void:
 	# small hall with the animal that looks at the shrine
 	for sx in [-1.0, 1.0]: for sz in [-1.0, 1.0]: b.box("templecarve", Vector3(sx * 0.82, 1.15, 5.1 + sz * 0.8), Vector3(0.24, 2.3, 0.24), c.lightened(0.06), "fblr", true)
 	b.box(mat, Vector3(0, 0.18, 5.1), Vector3(1.9, 0.36, 1.9), c.lightened(0.05), "fblrt"); b.box(mat, Vector3(0, 2.42, 5.1), Vector3(2.3, 0.26, 2.3), c.lightened(0.12), "fblrtd"); b.taper("plaster", 2.55, 3.3, 1.5, 1.5, 0.7, 0.7, k.pal[0]) if false else b.box("plaster", Vector3(0, 2.75, 5.1), Vector3(1.6, 0.4, 1.6), k.pal[0], "fblrt"); k._pot(b, Vector3(0, 2.95, 5.1), 1.0); k.mount(god, Vector3(0, 0.36, 5.1)); k.solid(Vector3(0, 1.3, 5.1), Vector3(1.9, 2.6, 1.9))
-	_hall(c, mat)
+	_hall(c, mat); _row(c)
+## A row of small shrines along the left wall, each with its own figure, lamp and garland.
+func _row(c: Color) -> void:
+	var k := kit; var b := k.b; var keep := b.xf
+	for i in 5:
+		var z := -11.6 + i * 3.0; var o := Vector3(-9.05, 0, z); b.xf = Transform3D(Basis(Vector3.UP, PI / 2), o); var col: Color = [k.pal[0], k.pal[1], k.pal[2]][i % 3]
+		b.box("templestone", Vector3(0, 0.30, 0), Vector3(1.6, 0.60, 0.9), c.lightened(0.08), "flrt"); b.box("plaster", Vector3(0, 1.45, -0.38), Vector3(1.4, 1.7, 0.08), Color(0.22, 0.10, 0.08), "f")
+		for x in [-0.62, 0.62]: b.box("templecarve", Vector3(x, 1.42, 0.28), Vector3(0.18, 1.64, 0.18), c.lightened(0.12), "fblr", true); b.box("plaster", Vector3(x * 1.08, 1.42, -0.10), Vector3(0.06, 1.64, 0.62), col.lerp(Color.WHITE, 0.25), "lr")
+		b.box("plaster", Vector3(0, 2.32, 0), Vector3(1.75, 0.16, 1.0), k.pal[1], "flrtd"); b.box("plaster", Vector3(0, 2.62, 0), Vector3(1.25, 0.44, 0.75), col, "flrt"); b.box("plaster", Vector3(0, 2.98, 0), Vector3(0.8, 0.28, 0.5), k.pal[1], "flrt"); k._pot(b, Vector3(0, 3.10, 0), 0.9)
+		TempleKit.lamp(b, Vector3(0.42, 0.60, 0.22), 0.42); TempleKit.flame(b, Vector3(-0.42, 0.62, 0.30), 0.9); b.xf = keep
+		k.small_deity(["ganesha", "devi", "shiva", "devi", "ganesha"][i], Transform3D(Basis(Vector3.UP, PI / 2).scaled(Vector3.ONE * 0.52), o + Vector3(-0.05, 0.60, 0))); k.swag(o + Vector3(0.36, 2.18, -0.58), o + Vector3(0.36, 2.18, 0.58), 0.26, 18); k.solid(o + Vector3(0, 1.3, 0), Vector3(0.95, 2.6, 1.6))
 static func _pair(b: MeshBuilder, p: Vector3, c: Color) -> void:
 	for x in [-0.05, 0.05]: b.box("flat", p + Vector3(x, 0.012, 0), Vector3(0.082, 0.024, 0.25), c, "fblrt"); b.quad("wire", p + Vector3(x - 0.04, 0.02, -0.01), p + Vector3(x, 0.05, 0.03), p + Vector3(x, 0.05, 0.05), p + Vector3(x - 0.04, 0.02, 0.02), c.lightened(0.25)); b.quad("wire", p + Vector3(x + 0.04, 0.02, -0.01), p + Vector3(x, 0.05, 0.03), p + Vector3(x, 0.05, 0.05), p + Vector3(x + 0.04, 0.02, 0.02), c.lightened(0.25))
 func _hall(c: Color, mat: String) -> void:
@@ -233,7 +243,16 @@ func _place() -> void:
 # --- what you can do ---------------------------------------------------------------------------------------------
 func _spot(x: float, z: float, label: String, f: Callable) -> Fair.Spot: var q := Fair.Spot.new(); q.label = label; q.f = f; q.position = Vector3(x, 0, z); add_child(q); return q
 func _spots() -> void:
+	for i in 5: _spot(-7.95, -11.6 + i * 3.0, "Light a lamp at the small shrine, ₹5", small_lamp.bind(i))
 	_shoe = _spot(3.7, 13.4, "", shoes); _spot(0.45, 2.0, "Ring the bell", ring); _join = _spot(0.0, 8.6, "", queue); _spot(0.55, -5.3, "Fold your hands before the shrine", pray); _spot(3.0, 3.9, "Give money to the temple", give); _spot(6.4, 9.3, "Read the notice", notice); _spot(3.4, -4.6, "Sit down in the hall", rest); _spot(-3.4, 14.0, "Buy flowers", flowers); _spot(-4.6, 8.4, "Take water from the brass vessel", water)
+## The small shrines: one lamp for each, a calmer heart once a day.
+func small_lamp(i: int) -> void:
+	if main.life.busy.size() > 0: return
+	if not bare(): GameState.toast.emit("Slippers off first", "The rack is at the gate."); return
+	var B := book(); if int(B.get("lampday", -1)) != GameState.day: B["lampday"] = GameState.day; B["lamps"] = []
+	if B.lamps.has(i): GameState.toast.emit("Your lamp still burns here"); return
+	if not main.life.pay(5, "Oil lamp"): return
+	main.life._do("pray", 3.0, func(): B.lamps.append(i); GameState.energy = minf(1.0, GameState.energy + 0.02); GameState.toast.emit("All five lamps are lit" if B.lamps.size() == 5 else "A small flame", "The priest gives you jasmine." if B.lamps.size() == 5 else "%d of 5 today" % B.lamps.size()); if B.lamps.size() == 5: Goods.give("jasmine"), Vector3.INF, face(-PI / 2))
 var _shoe: Fair.Spot
 var _join: Fair.Spot
 ## Slippers off, or on again.
