@@ -43,6 +43,7 @@ func _find() -> Array:
 		for u in [-14.0, -7.0, 0.0, 7.0, 14.0]:
 			var q: Vector3 = e + a * u; var up := q - o * 4.0; var y := P.height(up.x, up.z); sc -= absf(y - y0) * 1.6; var out := q + o * 26.0; if Sea.depth(out) < 1.2: sc -= 12.0
 			var d := q + o * 6.0; if P.height(d.x, d.z) > f.y - 0.5: sc -= 4.0
+			if absf(u) < 10.0 and Plot.house(P, Vector2(up.x, up.z), 4.5): sc -= 25.0
 			var ch := P.chunk_of(up); if P.has_chunk(ch): sc -= 5.0 * minf(P.corners_near(ch, Vector2(up.x, up.z), 6.0), 4.0)
 		if y0 - f.y < 3.0 or y0 - f.y > 14.0: sc -= 30.0
 		if sc > bs: bs = sc; best = [Vector3(e.x, y0, e.z), o, f.y]

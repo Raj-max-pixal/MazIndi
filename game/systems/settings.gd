@@ -3,6 +3,9 @@ extends Node
 signal changed
 ## Premium is the same game drawn by the big renderer: bounced light, mirror reflections, soft shadows. It needs a real graphics card, so the game starts itself again in that mode.
 const PREMIUM := {"target_height": 1440, "shadows": 4, "view_chunks": 4, "detail_range": 260.0, "npcs": 60, "traffic": 24, "texture": 2, "msaa": 1, "glow": true}
+## Ultra Pro is Premium with everything at its top: for a strong gaming PC with 8 GB of graphics memory or more. It is only ever chosen by hand.
+const PRO := {"target_height": 2160, "shadows": 4, "view_chunks": 6, "detail_range": 460.0, "npcs": 120, "traffic": 40, "texture": 2, "msaa": 1, "glow": true}
+var pro := false
 const PATH := "user://settings.cfg"
 const PRESETS := {
 	"VERY LOW": {"target_height": 600, "shadows": 0, "view_chunks": 1, "detail_range": 45.0, "npcs": 9, "traffic": 5, "texture": 0, "msaa": 0, "glow": false},
@@ -39,7 +42,7 @@ func _ready() -> void:
 		v.fullscreen = false; v.preset = "CUSTOM"; var phone := OS.has_feature("web_android") or OS.has_feature("web_ios")
 		v.merge({"target_height": 540 if phone else 720, "shadows": 0 if phone else 1, "view_chunks": 1, "detail_range": 40.0 if phone else 55.0, "npcs": 7 if phone else 10, "traffic": 4 if phone else 5, "texture": 0 if phone else 1, "msaa": 0, "glow": false}, true)
 	var args := OS.get_cmdline_user_args(); if "--ultra" in args and not v.preset in ["HIGH", "ULTRA", "CUSTOM"]: v.preset = "ULTRA"; v.merge(PRESETS.ULTRA, true)
-	if args.size() > 0 and not args[0] in ["--ultra", "--premium", "--normal"]: persist = false   # tests never touch the player's options
+	if args.size() > 0 and not args[0] in ["--ultra", "--premium", "--normal", "--pro"]: persist = false   # tests never touch the player's options
 	_premium_check(c, args)
 	apply.call_deferred()
 
@@ -56,20 +59,27 @@ static func card(n: String) -> String:
 	return "weak"
 ## The level of the first start: a real graphics card begins high, built-in graphics low, an old processor very low.
 static func first(n: String, cores: int) -> String: var c := card(n); return "HIGH" if c == "good" and cores >= 6 else ("MEDIUM" if c == "good" else ("LOW" if cores >= 6 else "VERY LOW"))
-static func premium_args(yes: bool) -> PackedStringArray: return PackedStringArray(["--rendering-method", "forward_plus", "--", "--premium"]) if yes else PackedStringArray(["--rendering-method", "gl_compatibility", "--", "--normal"])
+static func premium_args(yes: bool, top := false) -> PackedStringArray: return PackedStringArray(["--rendering-method", "forward_plus", "--", "--premium"] + (["--pro"] if top else [])) if yes else PackedStringArray(["--rendering-method", "gl_compatibility", "--", "--normal"])
 ## Starts the game again in the other mode. A mark in a file tells the next start whether Premium ever reached the menu.
-func switch_premium(yes: bool) -> bool:
-	if Web.on() or yes == premium(): return false
-	_mark("trying" if yes else "off"); var a := premium_args(yes); if OS.has_feature("editor"): a = PackedStringArray(["--path", ProjectSettings.globalize_path("res://")]) + a
+func switch_premium(yes: bool, top := false) -> bool:
+	if Web.on() or yes == premium() and (not yes or top == pro): return false
+	if yes and premium(): use_pro(top); return true      # the big renderer runs already: no new start is needed
+	_mark("trying" if yes else "off"); var a := premium_args(yes, top); if OS.has_feature("editor"): a = PackedStringArray(["--path", ProjectSettings.globalize_path("res://")]) + a
 	if OS.create_process(OS.get_executable_path(), a) <= 0: _mark("off"); return false
 	get_tree().quit(); return true
 func _mark(t: String) -> void: if persist: var f := FileAccess.open("user://premium.txt", FileAccess.WRITE); if f: f.store_string(t)
 func _premium_check(c: ConfigFile, args: PackedStringArray) -> void:
 	var was := FileAccess.get_file_as_string("user://premium.txt") if FileAccess.file_exists("user://premium.txt") else ""
 	if "--premium" in args or "--ultra" in args:
-		if premium(): v.preset = "CUSTOM"; v.auto = false; v.merge(PREMIUM, true); if c.has_section("premium"): for k in PREMIUM: v[k] = c.get_value("premium", k, PREMIUM[k])
+		if premium(): v.preset = "CUSTOM"; v.auto = false; pro = "--pro" in args; var own := _own(); v.merge(PRO if pro else PREMIUM, true); if c.has_section(own): for k in PREMIUM: v[k] = c.get_value(own, k, v[k])
 		else: premium_note = "Premium could not start on this graphics chip, so this is Normal."; _mark("off")
 	elif was == "trying" and persist: premium_note = "Premium closed before it was ready. This is Normal."; _mark("off")
+func _own() -> String: return "ultra_pro" if pro else "premium"
+## Between Premium and Ultra Pro, while the big renderer runs. Each keeps its own changes.
+func use_pro(yes: bool) -> void:
+	if not premium(): return
+	pro = yes; v.merge(PRO if yes else PREMIUM, true); var c := ConfigFile.new(); if persist and c.load(PATH) == OK and c.has_section(_own()): for k in PREMIUM: v[k] = c.get_value(_own(), k, v[k])
+	v.preset = "CUSTOM"; v.auto = false; _adapt = 1.0; _drops = 0; apply()
 ## The menu is on the screen: Premium works here.
 func premium_ready() -> void: if premium() and persist: _mark("works")
 
@@ -92,9 +102,9 @@ func apply() -> void:
 	Engine.max_fps = [0, 30, 60][v.steady] if persist else Engine.max_fps
 	_scale()
 	w.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][v.msaa]
-	w.mesh_lod_threshold = [6.0, 3.0, 1.5, 1.0, 0.5][v.shadows]
-	w.texture_mipmap_bias = [0.5, -0.35, -0.6][v.texture]
-	RenderingServer.directional_shadow_atlas_set_size([256, 2048, 2048, 4096, 8192][v.shadows], v.shadows < 4)
+	w.mesh_lod_threshold = [6.0, 3.0, 1.5, 1.0, 0.5][v.shadows] * (0.5 if pro else 1.0)
+	w.texture_mipmap_bias = [0.5, -0.35, -0.6][v.texture] - (0.25 if pro else 0.0); w.anisotropic_filtering_level = Viewport.ANISOTROPY_16X if pro else Viewport.ANISOTROPY_8X
+	RenderingServer.directional_shadow_atlas_set_size(([256, 2048, 2048, 4096, 8192][v.shadows] if not pro else 16384), v.shadows < 4)
 	if DayNight.rich(): _rich(v.shadows)
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(v.volume, 0.0001)))
 	if persist:
@@ -102,7 +112,7 @@ func apply() -> void:
 		for k in v:
 			var own: bool = premium() and (PREMIUM.has(k) or k in ["preset", "auto", "auto_most"])      # Premium keeps its own picture settings
 			if not own: c.set_value("settings", k, v[k])
-			elif PREMIUM.has(k): c.set_value("premium", k, v[k])
+			elif PREMIUM.has(k): c.set_value(_own(), k, v[k])
 		if Web.on(): c.set_value("web", "set", 2)
 		c.save(PATH)
 	changed.emit()
@@ -116,7 +126,9 @@ func _scale() -> void:
 func _rich(q: int) -> void:
 	var R := RenderingServer; var top := q >= 4; R.directional_soft_shadow_filter_set_quality(R.SHADOW_QUALITY_SOFT_ULTRA if top else R.SHADOW_QUALITY_SOFT_HIGH); R.positional_soft_shadow_filter_set_quality(R.SHADOW_QUALITY_SOFT_HIGH if top else R.SHADOW_QUALITY_SOFT_MEDIUM)
 	R.environment_set_ssao_quality(R.ENV_SSAO_QUALITY_ULTRA if top else R.ENV_SSAO_QUALITY_MEDIUM, not top, 0.5, 3, 60, 340); R.environment_set_ssil_quality(R.ENV_SSIL_QUALITY_HIGH if top else R.ENV_SSIL_QUALITY_MEDIUM, not top, 0.5, 4, 50, 300)
-	R.environment_set_sdfgi_ray_count(R.ENV_SDFGI_RAY_COUNT_64 if top else R.ENV_SDFGI_RAY_COUNT_16); R.gi_set_use_half_resolution(not top); R.environment_set_volumetric_fog_volume_size(128 if top else 64, 128 if top else 64); R.camera_attributes_set_dof_blur_quality(R.DOF_BLUR_QUALITY_HIGH if top else R.DOF_BLUR_QUALITY_LOW, true); R.camera_attributes_set_dof_blur_bokeh_shape(R.DOF_BOKEH_CIRCLE)
+	R.environment_set_sdfgi_ray_count(R.ENV_SDFGI_RAY_COUNT_64 if top else R.ENV_SDFGI_RAY_COUNT_16); R.gi_set_use_half_resolution(not top); R.environment_set_volumetric_fog_volume_size(128 if top else 64, 128 if top else 64); 
+	if pro: R.environment_set_sdfgi_ray_count(R.ENV_SDFGI_RAY_COUNT_128); R.environment_set_ssil_quality(R.ENV_SSIL_QUALITY_ULTRA, false, 0.5, 4, 50, 300); R.environment_set_volumetric_fog_volume_size(192, 160); R.environment_set_volumetric_fog_filter_active(true); R.positional_soft_shadow_filter_set_quality(R.SHADOW_QUALITY_SOFT_ULTRA)
+	R.camera_attributes_set_dof_blur_quality(R.DOF_BLUR_QUALITY_HIGH if top else R.DOF_BLUR_QUALITY_LOW, true); R.camera_attributes_set_dof_blur_bokeh_shape(R.DOF_BOKEH_CIRCLE)
 
 ## Finds the best picture this computer can hold: a smooth half minute earns the next preset, a slow one goes back for good.
 const STEPS := ["VERY LOW", "LOW", "MEDIUM", "HIGH"]

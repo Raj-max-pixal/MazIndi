@@ -71,3 +71,32 @@ func let_out(tell: bool) -> void:
 			if not inside(P, q) and room_at(q): best = q; break
 	p.teleport(best, p.heading); main.traffic.fresh = 1.5
 	if tell: GameState.toast.emit("Back on the street", "You were stuck inside a building.")
+
+# --- "Bring me out": the way back to the street, whatever happened ------------------------------------------------------------
+## Why it cannot be used now; "" when it can.
+func no_way_out() -> String:
+	if main.state == main.MENU or not World.P: return "Start the game first."
+	var law: Law = main.traffic.law; var g: Vector3 = main.player.global_position
+	if law.stars() > 0 and (law.blind < 6.0 or main.force.units.any(func(u): return is_instance_valid(u) and Force.is_police(u.kind) and u.global_position.distance_to(g) < 90.0)): return "The police are near. Get away from them first."
+	if main.race.active(): return "Leave the race first."
+	if main.player.air or main.fly.on: return "Land first."
+	if main.missions.talking(): return "Finish the talk first."
+	return ""
+## Sets the player, and the vehicle he sits in, on the nearest free road. Returns why not, or "".
+func bring_out() -> String:
+	var why := no_way_out(); if why != "": return why
+	var p: Player = main.player; if main.life.room: main.life.go_out()
+	var P := World.P; var v: Vehicle = p.vehicle as Vehicle; var g := p.global_position; if g.y > 900.0 or absf(g.x) > P.R or absf(g.z) > P.R: g = main.spawn_point()
+	if v == null: p.teleport(g, p.heading); let_out(false); GameState.toast.emit("Back on the street", World.place_name(p.global_position)); return ""
+	var s := lane(g, v); v.global_transform = Transform3D(Basis(Vector3.UP, s[1]), s[0]); v.velocity = Vector3.ZERO; v.speed = 0.0; v.reset_physics_interpolation(); main.traffic.fresh = 1.5; p.cam.yaw = s[1] + PI; p.cam.snap()
+	GameState.toast.emit("Back on the road", World.place_name(s[0])); return ""
+## A free piece of the nearest road for a vehicle: [position, direction].
+func lane(g: Vector3, v: Vehicle) -> Array:
+	var P := World.P; var b := P.nearest(g, 5, 6); if b[0] < 0: b = P.nearest(g, 8, 12)
+	if b[0] < 0: return [main.spawn_point() + Vector3.UP * 0.4, 0.0]
+	var q := PhysicsShapeQueryParameters3D.new(); var c := BoxShape3D.new(); c.size = v.size * Vector3(1.1, 0.6, 1.1); q.shape = c; q.collision_mask = 2 | 4 | 8 | 16; q.exclude = [v.get_rid(), main.player.get_rid()]; var sp: PhysicsDirectSpaceState3D = main.player.get_world_3d().direct_space_state; var first := []
+	for i in 40:
+		var a := P.along(b[0], clampf(b[1] + (i + 1) / 2 * (1 if i % 2 else -1) * 3.0, 0.5, maxf(0.5, P.elen[b[0]] - 0.5))); var t: Vector3 = a[1]; var at: Vector3 = a[0] + Vector3.UP.cross(t).normalized() * maxf(0.0, P.ewidth(b[0]) / 4 - 0.2); at.y = P.height(at.x, at.z) + 0.35; var yaw := atan2(t.x, t.z)
+		if first.is_empty(): first = [at, yaw]
+		q.transform = Transform3D(Basis(Vector3.UP, yaw), at + Vector3.UP * (v.size.y * 0.5 + 0.25)); if sp.intersect_shape(q, 1).is_empty(): return [at, yaw]
+	return first

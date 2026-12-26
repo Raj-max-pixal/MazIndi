@@ -47,13 +47,14 @@ func _put(n: String, q: Vector3, yaw: float, up := 0.0, box := Vector3.ZERO) -> 
 	if not _in(q) or not _free(q.x, q.z) or P.on_road(O + q, 0.35): return
 	q.y = H(q.x, q.z) + (0.14 if _paved else 0.0) + up; add(n, q, yaw, 1, Color.WHITE, box)
 var _paved := false
+var _lots: Array = [[], []]          # sites and the ways from their gates, see Plot
 var _kept: Array = []                # ground of the town's own things, see Civic
 func solid(c: Vector3, s: Vector3) -> void: solids.append([Transform3D(base.xf.basis, base.xf * c), s])
 func H(x: float, z: float) -> float: return P.height(x + O.x, z + O.z)
 
 func build(p: Place, c: Vector2i) -> ChunkBuilder:
 	P = p; C = c; O = Vector3((c.x + 0.5) * P.CH - P.R, 0, (c.y + 0.5) * P.CH - P.R); r.seed = hash("%s/%d/%d" % [P.id, c.x, c.y])
-	_kept = Civic.near_chunk(P, O); _names = P.names.get(c, []).duplicate(); _ground(); _buildings(true); _streets(); _plants(); return self
+	_kept = Civic.near_chunk(P, O); _lots = Plot.near_chunk(P, O); _names = P.names.get(c, []).duplicate(); _ground(); _buildings(true); _streets(); _plants(); return self
 ## Low-detail version for the skyline: n x n chunks starting at c0.
 func build_far(p: Place, c0: Vector2i, n: int) -> ChunkBuilder:
 	P = p; O = Vector3((c0.x + n * 0.5) * P.CH - P.R, 0, (c0.y + n * 0.5) * P.CH - P.R); var step := 5
@@ -282,7 +283,7 @@ func _shop(W: float, sd: int, col: Color, D: float, f: Dictionary) -> String:
 
 # --- streets ------------------------------------------------------------------
 func _free(x: float, z: float) -> bool:
-	if _kept.size() > 0 and Civic.keep(_kept, x + O.x, z + O.z): return false
+	if _kept.size() > 0 and Civic.keep(_kept, x + O.x, z + O.z) or Plot.keep(_lots, x + O.x, z + O.z): return false
 	var p := Vector2(x, z); for q in _poly: if Geometry2D.is_point_in_polygon(p, q): return false
 	return true
 func _in(p: Vector3) -> bool: return absf(p.x) <= P.CH / 2 and absf(p.z) <= P.CH / 2

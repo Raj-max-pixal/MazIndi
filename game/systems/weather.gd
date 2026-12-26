@@ -6,7 +6,6 @@ var target := 0.0
 var sky: DayNight
 var _next := 150.0
 var _mm := MultiMeshInstance3D.new()
-var _r := RandomNumberGenerator.new()
 const N := 24                # cells of the roof map along one side
 const CELL := 1.25           # metres
 const RAYS := 48             # a frame: the whole map is new after 12 frames
@@ -24,20 +23,35 @@ func _ready() -> void:
 func set_rain(on: bool, now := false) -> void: target = 1.0 if on else 0.0; if now: rain = target; _push()
 var to := -1.0                # the next change, rolled ahead so that the weather office can warn: how much rain it brings
 var turn := 0                 # its number
-func plan(dt: float) -> void:
-	if to < 0: _roll()
-	_next -= dt; if _next <= 0: target = to; _next = _r.randf_range(110, 200) if target > 0 else _r.randf_range(180, 420); _roll()
-func _roll() -> void: turn += 1; to = ([0.55, 0.55, 0.8, 0.8, 1.0][_r.randi() % 5] if target < 0.3 and _r.randf() < Season.WET[Season.now()] else 0.0)
+## The month of the game has 28 days. One storm comes in it, in the afternoon of its sixteenth day. The third day after it brings two quiet showers. All other days are dry.
+const MONTH := 28
+const STORM_DAY := 15
+const PLAN := [[15, 14.5, 17.0, 1.0], [18, 9.0, 10.5, 0.5], [18, 16.5, 18.0, 0.5]]      # day of the month, from, until, how much
+## What falls at this hour: [now, hours until it changes, how much then, number of the change].
+static func calendar(day: int, hour: float) -> Array:
+	var m := posmod(day, MONTH); var t := m * 24.0 + hour; var k := floori(float(day) / MONTH) * PLAN.size() * 2
+	for i in PLAN.size():
+		var a: float = PLAN[i][0] * 24.0 + PLAN[i][1]; var b: float = PLAN[i][0] * 24.0 + PLAN[i][2]
+		if t < a: return [0.0, a - t, PLAN[i][3], k + i * 2 + 1]
+		if t < b: return [PLAN[i][3], b - t, 0.0, k + i * 2 + 2]
+	return [0.0, MONTH * 24.0 - t + PLAN[0][0] * 24.0 + PLAN[0][1], PLAN[0][3], k + PLAN.size() * 2 + 1]
+## Clouds and wind gather in the hour before a storm: 0 to 1.
+static func gathering() -> float:
+	if not Settings.persist or int(Settings.v.weather) > 0: return 0.0
+	var q := calendar(GameState.day, GameState.hour); return clampf(1.2 - q[1], 0.0, 1.0) if q[2] > 0.9 else 0.0
+func plan(_dt: float) -> void: var q := calendar(GameState.day, GameState.hour); target = q[0]; _next = q[1] * 60.0; to = q[2]; turn = q[3]
 ## [minutes until the next change, how much rain then, its number]; -1 minutes when the weather is fixed in the settings.
 func ahead() -> Array:
 	if int(Settings.v.weather) > 0: return [-1.0, 1.0 if int(Settings.v.weather) == 2 else 0.0, 0]
 	return [maxf(0.0, _next), maxf(0.0, to), turn]
+static var wind := 0.3               # 0.3 a light breeze, 1 a storm
 func _process(dt: float) -> void:
 	match int(Settings.v.weather):
 		1: target = 0.0
 		2: target = 1.0
 		_:
 			if Settings.persist: plan(dt)
+	var blow := lerpf(0.3, 1.0, maxf(smoothstep(0.55, 1.0, rain), gathering() * 0.8)); if absf(blow - wind) > 0.001: wind = move_toward(wind, blow, dt / 10.0); RenderingServer.global_shader_parameter_set("wind", wind)
 	if rain != target: rain = move_toward(rain, target, dt / 14.0); _push()
 	var c := get_viewport().get_camera_3d(); if not c: return
 	_mm.visible = rain > 0.02 and not DayNight.under and not DayNight.indoors; if DayNight.indoors != _was_in: _was_in = DayNight.indoors; _push()

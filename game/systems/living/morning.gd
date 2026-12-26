@@ -21,7 +21,7 @@ func open(P: Place) -> void:
 	F._spot(site, 3.0, 2.8, "Morning exercise", menu)
 func _flat(P: Place, c: Vector3) -> bool:
 	var lo := INF; var hi := -INF; for k in 8: var q := c + Vector3(cos(k * TAU / 8), 0, sin(k * TAU / 8)) * 4.5; var y := P.height(q.x, q.z); lo = minf(lo, y); hi = maxf(hi, y); if P.on_road(q, 1.5) or Arrive.inside(P, q) or Sea.height(Vector3(q.x, y, q.z)) > y - 0.3: return false
-	return hi - lo < 0.9 and not P.on_road(c, 2.0) and not Arrive.inside(P, c)
+	return hi - lo < 0.9 and main.fair.open_at(c, 5.5) and not P.on_road(c, 2.0) and not Arrive.inside(P, c)
 static func early() -> bool: return GameState.hour >= 5.0 and GameState.hour < 9.0
 func _process(dt: float) -> void:
 	_t -= dt
