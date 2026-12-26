@@ -243,7 +243,7 @@ func v9_robbed() -> void:
 		ok(called and not n.has_meta("robbed"), "then calls the police"); await secs(0.6); ok(is_instance_valid(n) and n.rig.sit < 0.9, "standing up again", n.rig.sit if is_instance_valid(n) else -1); if is_instance_valid(n): T.people.erase(n); n.queue_free()
 ## The look from the player's own picture: worn from the start, given once to an old game, and the bag swings.
 func v9_herolook() -> void:
-	var i := Goods.OUTFITS.size() - 2; ok(GameState.outfit == i and Goods.OUTFITS[i][0].begins_with("Navy"), "worn at the start", GameState.outfit); ok(GameState.worn.get("back", "") == "messenger" and GameState.worn.get("wrist", "") == "smart" and Goods.owned("messenger"), "with the bag and the watch", GameState.worn)
+	var i := HeroChoice.arjuns() - 1; ok(GameState.outfit == i and Goods.OUTFITS[i][0].begins_with("Navy"), "worn at the start", GameState.outfit); ok(GameState.worn.get("back", "") == "messenger" and GameState.worn.get("wrist", "") == "smart" and Goods.owned("messenger"), "with the bag and the watch", GameState.worn)
 	ok(HeroChoice.hers(HeroChoice.first()) and not HeroChoice.hers(HeroChoice.first() - 1) and HeroChoice.fits(i), "her clothes keep their numbers", HeroChoice.first())
 	var L: Array = P.rig.find_children("*", "SwingBag", true, false); ok(L.size() == 1, "one bag hangs there", L.size()); if L.is_empty(): return
 	var g: SwingBag = L[0]; await secs(2.0); var still := g.a.length(); var most := 0.0; GameInput.virtual = {"forward": 1.0, "sprint": 1.0}; for k in 90: await get_tree().process_frame; most = maxf(most, absf(g.a.x)); ok(is_finite(g.a.x), "a number") if not is_finite(g.a.x) else null

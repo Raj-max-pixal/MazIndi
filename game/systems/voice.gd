@@ -3,9 +3,22 @@ class_name Voice
 static var _all: Array = []
 static var _asked := false
 static var _own := {}              # installed voices for ta, ml, kn, te
+## The speech of Windows runs inside the game's own thread. Where it is slow (some headphones, a missing sound device) the whole game would wait for it:
+## every call is timed, and after two slow ones it is left alone until the next start. Recorded voices are not touched by this.
+static var off := false
+static var _slow := 0
+static func _timed(t0: int) -> void:
+	Watchdog.at = "play"; if Time.get_ticks_msec() - t0 > 350: _slow += 1; if _slow >= 2: off = true
+static func _speak(t: String, id: String, vol: int, pitch: float, pace: float, n: int, cut: bool) -> void:
+	if off: return
+	var t0 := Time.get_ticks_msec(); Watchdog.at = "Windows speech"; DisplayServer.tts_speak(t, id, vol, pitch, pace, n, cut); _timed(t0)
+static func _stop() -> void:
+	if off: return
+	var t0 := Time.get_ticks_msec(); Watchdog.at = "Windows speech"; DisplayServer.tts_stop(); _timed(t0)
+static func _busy() -> bool: return off or DisplayServer.tts_is_speaking()
 static func voices() -> Array:
 	if not _asked:
-		_asked = true; if not DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH): return _all
+		_asked = true; if off or not DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH): return _all
 		var v := DisplayServer.tts_get_voices(); var pick := v.filter(func(q): return str(q.language).replace("-", "_").begins_with("en_IN")); if pick.is_empty(): pick = v.filter(func(q): return str(q.language).begins_with("en"))
 		for q in pick: _all.append([q.id, str(q.name)])
 		for q in v: var g := str(q.language).left(2); if g in ["ta", "ml", "kn", "te"]: _own[g] = q.id
@@ -38,21 +51,21 @@ static func say(t: String, seed_: int, woman: bool, loud := 1.0, first := false)
 		if own: _play(own, seed_, loud, first); if first: hush_other()
 		if own: return
 	if not Settings.v.voices or Settings.v.volume <= 0.01 or loud < 0.06 or voices().is_empty() and _own.is_empty(): return
-	if DisplayServer.tts_is_speaking() and not first: return
+	if not first and _busy(): return
 	if t.contains("|"):             # the real voice of that language if Windows has one, else the sounds read aloud
-		var g := Local.lang(); if _own.has(g): DisplayServer.tts_speak(t.get_slice("|", 0), _own[g], int(100 * loud * Settings.v.volume * Settings.v.vol_talk), 1.15 if woman else 0.85, 1.0, 0, first); return
+		var g := Local.lang(); if _own.has(g): _speak(t.get_slice("|", 0), _own[g], int(100 * loud * Settings.v.volume * Settings.v.vol_talk), 1.15 if woman else 0.85, 1.0, 0, first); return
 		t = t.get_slice("|", 1)
 	if _all.is_empty(): return
 	var o := _all.filter(func(q): return _woman(q[1]) == woman); var hit := not o.is_empty(); if not hit: o = _all
-	var h := absi(hash(seed_)); DisplayServer.tts_speak(t.replace("₹", "rupees "), o[h % o.size()][0], int(100 * loud * Settings.v.volume * Settings.v.vol_talk), (1.0 if hit else (1.35 if woman else 0.72)) * (0.88 + 0.24 * ((h / 7) % 100) / 100.0), 0.95 + 0.25 * ((h / 700) % 100) / 100.0, 0, first)
+	var h := absi(hash(seed_)); _speak(t.replace("₹", "rupees "), o[h % o.size()][0], int(100 * loud * Settings.v.volume * Settings.v.vol_talk), (1.0 if hit else (1.35 if woman else 0.72)) * (0.88 + 0.24 * ((h / 7) % 100) / 100.0), 0.95 + 0.25 * ((h / 700) % 100) / 100.0, 0, first)
 ## Your own voice: [name, pitch, pace]. The first one keeps you silent, the last ones suit an old or a very young grown-up.
 const MINE := [["Silent", 0.0, 1.0], ["Calm", 1.0, 0.92], ["Deep", 0.72, 0.95], ["Bright", 1.22, 1.05], ["Quick", 1.05, 1.25], ["Rough", 0.62, 1.05], ["Old", 0.82, 0.78]]
 static func mine() -> int: return clampi(int(GameState.more.get("voice", 1)), 0, MINE.size() - 1)
 static func me(t: String, woman := false) -> void:
 	var q: Array = MINE[mine()]; if q[1] <= 0.0 or not Settings.v.voices or Settings.v.volume <= 0.01 or voices().is_empty(): return
 	var o := _all.filter(func(v): return _woman(v[1]) == woman); if o.is_empty(): o = _all
-	DisplayServer.tts_speak(t.replace("₹", "rupees "), o[0][0], int(100 * Settings.v.volume * Settings.v.vol_talk), q[1] * (1.0 if _woman(o[0][1]) == woman else (1.3 if woman else 0.75)), q[2], 0, true)
-static func hush_other() -> void: if _asked and not _all.is_empty(): DisplayServer.tts_stop()
+	_speak(t.replace("₹", "rupees "), o[0][0], int(100 * Settings.v.volume * Settings.v.vol_talk), q[1] * (1.0 if _woman(o[0][1]) == woman else (1.3 if woman else 0.75)), q[2], 0, true)
+static func hush_other() -> void: if _asked and not _all.is_empty(): _stop()
 static func hush() -> void:
 	for q in _pl: if is_instance_valid(q): q.stop()
-	if _asked and not _all.is_empty(): DisplayServer.tts_stop()
+	if _asked and not _all.is_empty(): _stop()

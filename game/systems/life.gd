@@ -53,8 +53,9 @@ func skip(hours: float, asleep := false) -> void:
 	GameState.hour += hours; while GameState.hour >= 24.0: GameState.hour -= 24.0; _new_day()
 	main.body.hours(hours); _last_h = GameState.hour; GameState.hunger = minf(1, GameState.hunger + hours * float(main.living.rules.hunger_awake)); main.sky.update()
 func _new_day() -> void:
+	Watchdog.mark("a new day")
 	main.new_day()
-	GameState.day += 1; GameState.shifts = 0; Tasks.morning(self); Neighbours.morning(main); Wear.morning()
+	GameState.day += 1; GameState.shifts = 0; Tasks.morning(self); Neighbours.morning(main); Wear.morning(); main.credit.morning()
 	if GameState.home.size() > 0 and not GameState.home.owned and GameState.day >= GameState.home.due:
 		if have() >= GameState.home.rent: var c := mini(int(GameState.home.rent), GameState.bank.balance); GameState.bank.balance -= c; GameState.coins -= int(GameState.home.rent) - c; note("House rent", -int(GameState.home.rent)); GameState.home.due = GameState.day + 7; GameState.toast.emit("Rent paid", "₹%d for the week." % GameState.home.rent)
 		else: GameState.home = {}; GameState.toast.emit("You lost the house", "The rent was due and there was no money left.")
@@ -125,6 +126,7 @@ func _process(dt: float) -> void:
 
 # --- rooms -----------------------------------------------------------------------
 func go_in(f: Dictionary) -> void:
+	Watchdog.mark("room " + str(f.get("type", f.get("t", ""))))
 	if main.missions.talking() or main.race.active(): return
 	if not Life.open_now(f): GameState.toast.emit("Closed", "%s opens at 6." % title(f) if not Town.shut(f) else "A new owner is painting. Come back in some days."); return
 	_stop_busy(); close(); _blink(); if room: room.queue_free()
@@ -157,6 +159,7 @@ func _inside() -> bool:
 		"platform": go_out(room.f.halt + Vector3.UP * 0.1)
 		"apron": _to_apron()
 		"sleep": _sleep()
+		"delhi_sleep", "delhi_tea": main.tales.days.used(best[1])
 		"wardrobe": _wardrobe()
 		"shop":
 			if room.f.t == "salon": _barber()
@@ -335,7 +338,7 @@ func _hotel(f: Dictionary) -> void: main.dwell.desk(f)
 func _hotel_old(f: Dictionary) -> void: if pay(600, "Hotel room"): close(); _rest(); main.living.after_bath(); GameState.toast.emit(title(f), "A soft bed, hot water, and it is morning.")
 func _rest() -> void: skip(fposmod(6.5 - GameState.hour, 24.0), true); GameState.energy = 1.0; main.living.heal(100); _blink(); player.stamina = 1
 func wear(i: int) -> void: GameState.outfit = i; Goods.dress(player)
-func _wardrobe() -> void: _list("Wardrobe", "What will you wear?", HeroChoice.closet().map(func(i): return [Goods.OUTFITS[int(i)][0], wear.bind(int(i))]) + [["Be the man" if HeroChoice.woman() else "Be the woman", func(): close(); HeroChoice.choose(not HeroChoice.woman(), player)]])
+func _wardrobe() -> void: _list("Wardrobe", "What will you wear?", HeroChoice.closet().map(func(i): return [Goods.OUTFITS[int(i)][0], wear.bind(int(i))]) + HeroChoice.WHO.filter(func(q): return q[0] != HeroChoice.now()).map(func(q): return ["Be " + q[1], func(): close(); HeroChoice.be(q[0], player)]))
 
 # --- hospital --------------------------------------------------------------------------
 func hospital(why: String) -> void:

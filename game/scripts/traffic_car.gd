@@ -42,12 +42,16 @@ static func make(k: String, b: Brain) -> TrafficCar:
 	c.tint = paint[c._rng.randi() % 6] if k in ["car", "scooter", "bike", "hatch", "suv", "moped", "pickup", "cycle", "escooter", "cruiser", "streetbike", "racer", "sedan", "luxury", "tipper"] else Color.WHITE; c.tint = Livery.common(k, c._rng, c.tint); c._model = Vehicle.model(k, c.tint); c.add_child(c._model); for w in c._model.find_children("wheel*", "", true, false): c._wheels.append(w)
 	var r := driver(k, b.id); if r: c.add_child(r)
 	return c
+const TWO := ["scooter", "moped", "bike", "police_bike", "escooter", "cruiser", "streetbike", "racer", "trail"]
 ## Whoever sits at the wheel, dressed from a number so the same driver always looks the same.
 static func driver(k: String, sd: int) -> CharacterRig:
 	var seat = Vehicle.SPECS[k].seat; if seat == null: return null
 	var g := RandomNumberGenerator.new(); g.seed = sd; var r := CharacterRig.make("man_shirt" if k == "auto" or g.randf() < 0.5 else "man_formal", {"skin": Npc.SKINS[g.randi() % 4], "top": Color(0.80, 0.68, 0.42) if k == "auto" else Npc.LOOKS.man_shirt.top[g.randi() % 5], "bottom": Color(0.2, 0.2, 0.24), "plain": k == "auto"}); r.name = "driver"; r.transform = Vehicle.seat_xf(k); r.sit = 1; r.ride = Stunts.pose(k); if r.ride.size() > 0: r.position.z += r.ride.fwd; r.ride.hand = r.transform.affine_inverse() * r.ride.hand
-	r.ready.connect(func(): r.animate(0.25); r.skel.force_update_all_bone_transforms())      # bones only take a pose inside the scene
+	r.ready.connect(func(): _settle(r); if TWO.has(k): Wardrobe.lid(r, Wardrobe.rider_lid(sd, k == "police_bike")))      # bones only take a pose inside the scene
 	r.lite.visibility_range_end = 60; return r
+static func _settle(r: CharacterRig) -> void:
+	for i in (8 if r.ride.size() > 0 else 1): r.animate(0.25 if i == 0 else 0.0)      # a few looks until the hands have found the bars
+	r.skel.force_update_all_bone_transforms()
 func _ready() -> void:
 	sync_to_physics = false; collision_layer = 8; collision_mask = 0; add_to_group("traffic"); physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; var c := CollisionShape3D.new(); var b := BoxShape3D.new(); b.size = size; c.shape = b; c.position.y = size.y / 2 + 0.3; add_child(c)
 static func usable(P: Place, q: int, k: String) -> bool: var x := q / 2; return not P.low.has(x) and P.ecls(x) <= (8 if NEED[k] <= 4.0 else 6) and P.ewidth(x) >= NEED[k] and not (P.eoneway(x) and q % 2 == 1)

@@ -14,10 +14,13 @@ var kings := KingsDream.new()         # sword and shield
 var full := FullBike.new()            # five on one motorbike
 var battle := DanceBattle.new()       # in the ring
 var bus := BusChase.new()             # beside the leaving bus
+var box := BoxRider.new()             # the yellow box: bike, train, sea
+var red := RedChase.new()             # the red car and the jeeps
+var days := DelhiDays.new()           # Delhi: bad food, a white car in the rain, a rented room, the night of lights
 var parts: Array = []
 var _on: Object = null
 func _ready() -> void:
-	parts = [train, local, tower, river, fire, gate, dunes, hero, kings, full, battle, bus]
+	parts = [train, local, tower, river, fire, gate, dunes, hero, kings, full, battle, bus, box, red, days]
 	for q in parts: q.main = main; add_child(q)
 	train.process_priority = 5
 func arrive() -> void: end_scene(); for q in parts: q.arrive()
@@ -27,9 +30,9 @@ func tick() -> bool:
 	return false
 ## Named spots for the missions: "@train", "@river" ...
 func place(n: String) -> Vector3:
-	var o: Object = {"train": local, "tower": tower, "river": river, "fish": fire, "gate": gate, "camel": dunes, "kings": kings, "full": full, "battle": battle, "bus": bus}.get(n.get_slice("#", 0)); var p: Vector3 = o.spot(n.get_slice("#", 1)) if o else Vector3.INF
+	var o: Object = {"train": local, "tower": tower, "river": river, "fish": fire, "gate": gate, "camel": dunes, "kings": kings, "full": full, "battle": battle, "bus": bus, "box": box, "red": red, "delhi": days}.get(n.get_slice("#", 0)); var p: Vector3 = o.spot(n.get_slice("#", 1)) if o else Vector3.INF
 	return p if p != Vector3.INF else World.P.roadside(main.spawn_point() + Vector3(30, 0, 20), 1.0)
-func begin_scene(s: Dictionary) -> void: end_scene(); _on = {"train": local, "tower": tower, "river": river, "gate": gate, "camel": dunes, "kings": kings, "full": full, "battle": battle, "bus": bus}.get(String(s.scene).get_slice("_", 0)); if _on: _on.begin(s)
+func begin_scene(s: Dictionary) -> void: end_scene(); _on = {"train": local, "tower": tower, "river": river, "gate": gate, "camel": dunes, "kings": kings, "full": full, "battle": battle, "bus": bus, "box": box, "red": red, "delhi": days}.get(String(s.scene).get_slice("_", 0)); if _on: _on.begin(s)
 func scene(s: Dictionary, dt: float) -> int: return _on.step(s, dt) if _on else 1
 func end_scene() -> void: if _on: _on.stop(); _on = null
 

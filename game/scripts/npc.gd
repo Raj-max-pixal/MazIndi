@@ -87,6 +87,7 @@ static func lane(p: Place, e_: int, s_: float, d: int, sd: float) -> Vector3:
 	return q
 func place(e_: int, s_: float, d: int) -> void: e = e_; s = s_; dirn = d; side = 1.0 if _rng.randf() < 0.5 else -1.0; global_position = lane(World.P, e, s, dirn, side); var t: Vector3 = World.P.along(e, s, dirn)[1]; _heading = atan2(t.x, t.z); rotation.y = _heading; _ahead(); _think()
 var _away := Vector3.FORWARD
+var _apart := false
 func _ahead() -> void:           # next point to walk to; at a corner, pick another street
 	var P := World.P; s += 5.0
 	if e < 0: goal = global_position + _away * 6; goal.y = P.height(goal.x, goal.z); return
@@ -428,6 +429,7 @@ func _physics_process(dt: float) -> void:
 	_low = move_toward(_low, 1.0 if state == "hurt" and crawl else 0.0, dt * 1.8); if _low > 0: rig.rotation.x = _low * 1.42; rig.position = Vector3(0, 0.17 * _low, -0.75 * _low)
 	if has_meta("sore"): var so := float(get_meta("sore")) - dt; set_meta("sore", so); v *= 0.6; if so <= 0: remove_meta("sore")
 	rig.lame = move_toward(rig.lame, 1.0 if state == "hurt" else (0.6 if has_meta("sore") else 0.0), dt * 2)
+	_apart = d > 1600.0
 	if v != 0 and d < 8100: face = _round(face, signf(v), dt)
 	_heading = lerp_angle(_heading, face, 1 - exp(-7 * dt)); rotation.y = _heading
 	if v != 0: _walk(v, dt)
@@ -441,15 +443,29 @@ var _held := 0.0
 var _wail := 0.0
 ## People go in only where their own way ends at a door, or behind a counter.
 func _may_enter() -> bool: return state == "commute" and legs.is_empty() and goal.distance_squared_to(global_position) < 12.0 or action in ["sell", "serve"] or named != "" or e >= 0 and World.P.ebridge(e)
+## Something built or parked right ahead: a vehicle, a stall, a pole, a cart. Asked with a ray at the height of the knee, a few times a second and only near the player.
+var _thing := 0
+var _seen_t := 0
+func _things(f: Vector3) -> bool:
+	if _apart or state in ["fight", "aside"]: _thing = 0; return false
+	var g := target.global_position if state in ["arrest", "chase", "shout", "greet"] and is_instance_valid(target) else goal; if g.distance_squared_to(global_position) < 4.0: _thing = 0; return false      # that is where they want to be
+	_seen_t -= 1; if _seen_t > 0: return _thing > 0
+	_seen_t = 5; if _free(f, 1.3): _thing = maxi(0, _thing - 1)
+	else: _thing = 2
+	return _thing > 0
+func _free(f: Vector3, reach: float) -> bool:
+	var s := get_world_3d().direct_space_state; var a := global_position + Vector3(0, 0.72, 0); var side := f.cross(Vector3.UP) * 0.24
+	for o in [side, -side]: var h := s.intersect_ray(PhysicsRayQueryParameters3D.create(a + o, a + o + f * reach, 8 | 16)); if h and absf(h.normal.y) < 0.6: return false
+	return true
 ## A wall ahead: turn along it, and keep to that side until the way is open again.
 func _round(face: float, sg: float, dt: float) -> float:
 	_hug = maxf(0.0, _hug - dt); if _hug <= 0: _turn = 0.0
 	if _may_enter(): return face
-	var P := World.P; var f := Vector3(sin(face), 0, cos(face)) * sg; if Nav.clear(P, global_position, f, 0.9): _held = maxf(0.0, _held - dt * 0.5); return face
+	var P := World.P; var f := Vector3(sin(face), 0, cos(face)) * sg; if Nav.clear(P, global_position, f, 0.9) and not _things(f): _held = maxf(0.0, _held - dt * 0.5); return face
 	_held += dt; if _held > 7.0: _held = 0.0; _give_up(); return face + PI
 	for k in range(1, 7):
 		for t in ([_turn] if _turn != 0 else [1.0, -1.0]):
-			var a: float = face + t * k * 0.42; if Nav.clear(P, global_position, Vector3(sin(a), 0, cos(a)) * sg, 0.9): _turn = t; _hug = 1.6; return a
+			var a: float = face + t * k * 0.42; if Nav.clear(P, global_position, Vector3(sin(a), 0, cos(a)) * sg, 0.9) and (_thing == 0 or _free(Vector3(sin(a), 0, cos(a)) * sg, 1.1)): _turn = t; _hug = 1.6; return a
 	_turn = -_turn; return face
 func _walk(v: float, dt: float) -> void:
 	var P := World.P; var to := global_position + Vector3(sin(_heading), 0, cos(_heading)) * v * dt

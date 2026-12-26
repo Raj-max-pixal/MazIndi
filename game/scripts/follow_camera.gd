@@ -45,6 +45,26 @@ func _first(dt: float) -> void:
 	var b := Basis.from_euler(Vector3(pitch, yaw, 0)); var flat := Vector3(-b.z.x, 0, -b.z.z).normalized(); h += Vector3.UP * 0.085 + flat * (0.17 if _veh == null or _veh.size.x > 1.0 else 0.0); _headless(p.rig, _veh != null and _veh.size.x <= 1.0); _pivot = h
 	if _veh and _veh.has_meta("st"): var q: Dictionary = _veh.get_meta("st"); h += Vector3(sin(_veh.rotation.y), 0, cos(_veh.rotation.y)) * float(q.get("seat_z", 0.0)) + Vector3.UP * float(q.get("seat_y", 0.0))
 	cam.global_transform = Transform3D(b, h); cam.fov = lerpf(cam.fov, scope if scope > 0 else Settings.v.fov + 6.0 + shake_fov() * 0.4, 1 - exp(-10 * dt))
+## Standing for the mirror: the figure is shown from the front, in the free part of the picture beside a list that is `list` wide (of the drawn width).
+## h: how high the camera looks, d: how far it stands, fov: how narrow it looks. The camera turns aside instead of moving aside, so no wall comes between.
+var frame := {}
+var _fr := {}
+func pose_for(h: float, d: float, fov: float, list := 560.0) -> void:
+	frame = {"h": h, "d": d, "fov": fov, "list": list}; if _fr.is_empty(): _fr = frame.duplicate()
+func pose_off() -> void: frame = {}; _fr = {}
+func _framed(dt: float) -> void:
+	var k := 1.0 - exp(-7.0 * dt); for q in ["h", "d", "fov"]: _fr[q] = lerpf(_fr[q], frame[q], k)
+	if _was: _was = false; cam.near = 0.12; _headless(null, false)
+	var dir := Vector3(sin(yaw), 0, cos(yaw)); var sz := get_viewport().get_visible_rect().size; var turn := atan(float(frame.list) / sz.x * (sz.x / sz.y) * tan(deg_to_rad(_fr.fov) * 0.5))
+	_pivot = target.global_position + Vector3.UP * _fr.h; _dist = _fr.d; if target is Player: (target as Player).rig.visible = true
+	cam.fov = _fr.fov; cam.global_transform = Transform3D(Basis(Vector3.UP, yaw + turn), _pivot + dir * _fr.d)
+## The direction with the most room before the figure: the camera has to stand there. Starts with the one you look into already.
+func free_side(from: float, d: float) -> float:
+	var best := from; var most := -1.0; var q := PhysicsShapeQueryParameters3D.new(); q.shape = _probe; q.collision_mask = 1 | 4 | 8 | 16; if target is CollisionObject3D: q.exclude = [(target as CollisionObject3D).get_rid()]
+	for i in 16:
+		var a := from + (i + 1) / 2 * (TAU / 16.0) * (1 if i % 2 else -1); q.transform.origin = target.global_position + Vector3.UP * 1.3; q.motion = Vector3(sin(a), 0, cos(a)) * (d + 0.15); var f: float = get_world_3d().direct_space_state.cast_motion(q)[0]; if f > most + 0.02: most = f; best = a
+		if most > 0.99: break
+	return best
 func fly(dist: float, h: float) -> void: _veh = null; _want = dist; _height = h
 var _bs := 0.0
 var _n := 0.0
@@ -52,6 +72,7 @@ var scope := 0.0                 # looking through a rifle scope
 func shake_fov() -> float: return 0.0 if Settings.v.calm else _bs * 9.0 + clampf(((_veh.speed if _veh else (target as Player).velocity.length()) - 5) * 0.55, 0, 12)
 func _process(dt: float) -> void:
 	if not active or not target: return
+	if not frame.is_empty(): _framed(dt); return
 	var l := GameInput.look_delta(dt); yaw -= l.x; pitch = clampf(pitch - l.y, -1.15, 0.55); _idle = 0.0 if l.length() > 0.0005 else _idle + dt
 	if GameInput.just("recenter"):
 		if view == 2 or not can_first(): yaw = (target as Player).heading + PI

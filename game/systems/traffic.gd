@@ -145,6 +145,7 @@ func gap_ahead(c: Node3D, f: Vector3, shift := 0.0) -> float:
 	for o in get_tree().get_nodes_in_group("drivable"): if o.global_position.distance_squared_to(p) < 1200: best = minf(best, chk.call(o.global_position, o.size.z / 2, o.size.x / 2))
 	for o in get_tree().get_nodes_in_group("animals"): if o.global_position.distance_squared_to(p) < 900: best = minf(best, chk.call(o.global_position, o.half, 0.35))
 	var wk: Node3D = get_parent().fair.works if get_parent().get("fair") else null; if wk and is_instance_valid(wk): best = minf(best, chk.call(wk.global_position, 5.0, 1.1))
+	for o in Crowd.near_: if o.distance_squared_to(p) < 400: best = minf(best, chk.call(o, 0.8, 0.10))
 	for o in people: if o.global_position.distance_squared_to(p) < 400: best = minf(best, chk.call(o.global_position, 0.8, 0.24))
 	return best
 ## The driver gets out: thrown out by a carjacker, or angry about a crash.
@@ -157,7 +158,13 @@ func driver_out(c: TrafficCar, by: Node3D, jacked: bool) -> Npc:
 ## GTA's favourite button: take the vehicle from traffic.
 func hijack(c: TrafficCar) -> Vehicle:
 	var v := Vehicle.make(c.kind, c.global_transform, c.tint); Garage.state(v).plate = Plates.number(c); driver_out(c, player, true); cars.erase(c); for k in _claims.keys(): if is_instance_valid(_claims[k][0]) and _claims[k][0] == c: _claims.erase(k)
+	var dr := c.get_node_or_null("driver"); if dr and dr.has_meta("lid") and dr.get_meta("lid") != "": _lid(String(dr.get_meta("lid")))
 	c.queue_free(); get_parent().add_child(v); v.process_mode = Node.PROCESS_MODE_PAUSABLE; v.stolen = true; crime("theft", player, v.global_position); event("theft", v.global_position, player); return v
+
+## The helmet of the rider stays on the bike, and you put it on. The next one goes into the bag.
+func _lid(id: String) -> void:
+	var had := Goods.count(id) > 0; if not had: Goods.give(id)
+	if not Wardrobe.helmet(): GameState.worn["cap"] = id; Goods.dress(player); GameState.toast.emit("The helmet hung on the handlebar", "You put it on. It is in your bag: take it off there.")
 
 # --- a pickpocket now and then --------------------------------------------------
 func start_theft() -> bool:
@@ -240,6 +247,7 @@ func _along(p: Vector3) -> int:
 		e = best / 2; d = 1 if best % 2 == 0 else -1; s = 0.0 if d > 0 else P.elen[e]
 	return -1
 func _add_car(p: Vector3) -> void:
+	Watchdog.mark("a vehicle")
 	var P := World.P; var k: String = MIX[_rng.randi() % MIX.size()]; var e := _edge(p, 170); if e < 0 or P.elen[e] < 12: return
 	if _signals.hand.size() > 0: var near := P.nearest(P.npos[_signals.hand.k] + Vector3(_rng.randf_range(-1, 1), 0, _rng.randf_range(-1, 1)) * 110.0, 6, 3); if near[0] >= 0 and P.elen[near[0]] > 12: e = near[0]      # whoever comes near a crossing that is directed by hand wants to cross it
 	var d := 0 if P.eoneway(e) or _rng.randf() < 0.5 else 1; if not TrafficCar.usable(P, e * 2 + d, k): return

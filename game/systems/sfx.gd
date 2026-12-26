@@ -21,8 +21,11 @@ func play(n: String, db := 0.0, pitch := 1.0) -> void:
 var _at: Array[AudioStreamPlayer3D] = []
 func at(n: String, p: Vector3, db := 0.0, pitch := 1.0) -> void:     # a sound somewhere in the street
 	if _at.is_empty(): for i in 8: var q := AudioStreamPlayer3D.new(); q.unit_size = 5; q.max_distance = 45; add_child(q); _at.append(q)
-	for q in _at: if not q.playing: q.global_position = p; q.stream = stream(n); q.volume_db = db; q.pitch_scale = pitch; q.play(); return
+	for q in _at: if not q.playing: q.global_position = p; q.stream = stream(n); q.volume_db = db + linear_to_db(hush); q.pitch_scale = pitch; q.play(); return
+## Something in the ears: the street goes far away.
+var hush := 1.0
 func bed(n: String, level: float) -> void:
-	var p: AudioStreamPlayer = _beds[n]; p.volume_db = lerpf(p.volume_db, linear_to_db(maxf(level, 0.0002)), 0.08)
+	var p: AudioStreamPlayer = _beds[n]; if n != "theme": level *= hush
+	p.volume_db = lerpf(p.volume_db, linear_to_db(maxf(level, 0.0002)), 0.08)
 	if level > 0.001 and not p.playing: p.play()
 	elif level <= 0.001 and p.playing and p.volume_db < -60: p.stop()

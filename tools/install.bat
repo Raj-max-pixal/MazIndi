@@ -73,6 +73,9 @@ set "LINK=%DESK%\Play MAZINDI %VER%.bat"
 rem MAZINDI was called INDIAVERSE up to 0.11.0. The old folder is only removed after a Y.
 echo @start "" /D "%GAME%" "%GAME%\MAZINDI.exe"> "%LINK%"
 echo Start it with: %LINK%>> "%REP%"
+rem The same start with the picture of the game. When Windows does not allow it, the file above is enough.
+set "PICT=%DESK%\MAZINDI.lnk"
+powershell -NoProfile -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:PICT); $s.TargetPath=$env:GAME+'\MAZINDI.exe'; $s.WorkingDirectory=$env:GAME; $s.IconLocation=$env:GAME+'\MAZINDI.exe,0'; $s.Save()" >nul 2>nul
 
 echo  4 of 4  Looking for old copies on drive D and in your folders. This can take a few minutes...
 call :copies
@@ -80,7 +83,7 @@ echo.
 echo  ==========================================================
 echo   DONE. %RESULT%
 echo   From now on start it with  "Play MAZINDI %VER%"  on your desktop.
-echo   The menu must say  v%VER%  at the bottom left.
+echo   The menu must say  v%VER%  at the bottom right.
 echo  ==========================================================
 if defined OLD call :askold
 call :finish

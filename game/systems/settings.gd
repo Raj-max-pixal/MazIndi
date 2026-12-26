@@ -46,6 +46,11 @@ func _ready() -> void:
 	_premium_check(c, args)
 	apply.call_deferred()
 
+## Graphics inside the processor (Vega, Iris, UHD): the same levels, drawn with less work where it is hardly seen.
+var _shared := -1
+func shared() -> bool:
+	if _shared < 0: _shared = int(card(RenderingServer.get_video_adapter_name()) == "weak" and not DayNight.rich() or "--shared" in OS.get_cmdline_user_args())
+	return _shared == 1
 func premium() -> bool: return DayNight.rich()
 ## Words for the menu about the card this computer draws with. Built-in graphics can run Premium, but slowly.
 static func card(n: String) -> String:
@@ -114,7 +119,7 @@ func apply() -> void:
 
 func _scale() -> void:
 	var h := float(get_window().size.y)
-	var w := get_window(); var k := clampf(float(v.target_height) / maxf(h, 1.0), 0.25, 2.0 if v.target_height >= 2160 else 1.0) * _adapt      # 4K is drawn in full and scaled down on a smaller screen
+	var w := get_window(); var k := clampf(float(mini(v.target_height, 900) if shared() and v.preset != "CUSTOM" else v.target_height) / maxf(h, 1.0), 0.25, 2.0 if v.target_height >= 2160 else 1.0) * _adapt      # 4K is drawn in full and scaled down on a smaller screen
 	w.scaling_3d_scale = k; if not DayNight.rich(): return
 	w.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if k < 0.99 else Viewport.SCALING_3D_MODE_BILINEAR; w.use_taa = k >= 0.99 and k < 1.3; w.use_debanding = true
 ## Gaming PCs: how finely light, contact shadows and reflections are computed.
@@ -130,11 +135,13 @@ const STEPS := ["VERY LOW", "LOW", "MEDIUM", "HIGH"]
 var _good := 0.0
 var _bad := 0.0
 signal picked(preset: String)
+var most := -1             # built-in graphics share the memory of the computer: above Medium they run out of it
 func _auto(dt: float, fps: float) -> void:
+	if most < 0: most = 3 if card(RenderingServer.get_video_adapter_name()) == "good" else 2
 	var at := STEPS.find(v.preset); if at < 0: return
 	_good = _good + dt if fps > 54 and _adapt >= 1.0 else maxf(0.0, _good - dt * 2.0); _bad = _bad + dt if fps < 31 and fps > 1 else maxf(0.0, _bad - dt)
 	var to := at
-	if _good > 30.0 and at < mini(v.auto_most, 3): to = at + 1
+	if _good > 30.0 and at < mini(v.auto_most, most): to = at + 1
 	elif _bad > 8.0 and at > 0: to = at - 1; v.auto_most = to
 	if to == at: return
 	_good = 0.0; _bad = 0.0; use_preset(STEPS[to]); v.auto = true; apply(); picked.emit(STEPS[to])

@@ -22,6 +22,7 @@ var _slide := 0.0
 var _player := AudioStreamPlayer.new()
 var _find := Control.new()
 var _flash := ColorRect.new()
+var _hello := ColorRect.new()          # the start picture, once in every game
 var _busy := false
 
 static func msg(from: String, text: String) -> void: GameState.mail.push_front([from, text, GameState.day, GameState.hour]); while GameState.mail.size() > 30: GameState.mail.pop_back()
@@ -32,6 +33,7 @@ func _ready() -> void:
 	_bar.position = Vector2(26, 12); _body.add_child(_bar); _page.position = Vector2(20, 48); _page.size = Vector2(W - 40, H - 100); _page.add_theme_constant_override("separation", 6); _body.add_child(_page)
 	var h := HBoxContainer.new(); h.alignment = BoxContainer.ALIGNMENT_CENTER; h.position = Vector2(20, H - 42); h.size = Vector2(W - 40, 34); _body.add_child(h); for q in [["Back", _back], ["Home", func(): show_app("")], ["Close", close]]: var b := Style.button(q[0], 15, q[1]); h.add_child(b)
 	_root.add_child(_find); _find.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); _find.mouse_filter = Control.MOUSE_FILTER_IGNORE; _find.hide(); _find.draw.connect(_draw_finder); _root.add_child(_flash); _flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); _flash.color = Color(1, 1, 1, 0); _flash.mouse_filter = Control.MOUSE_FILTER_IGNORE; _root.hide()
+	_hello.color = Color("0f0a12"); _hello.position = Vector2(11, 40); _hello.size = Vector2(W - 22, H - 84); _hello.mouse_filter = Control.MOUSE_FILTER_IGNORE; _body.add_child(_hello); var lg := Menu._logo(250); _hello.add_child(lg); lg.position = Vector2(29, 130)
 	GameState.toast.connect(func(a, b): if a in ["Salary account opened", "Rent paid", "You lost the house", "Promoted!"]: msg("Bank" if a.begins_with("Sal") else "Notice", "%s. %s" % [a, b]))
 ## Friends whose number you have write and call by themselves, about once in half a day.
 var _hr := -1
@@ -64,7 +66,9 @@ func _hand(up: bool) -> void: var P: Player = main.player; if P.vehicle == null 
 func _back() -> void: show_app("") if app != "" else close()
 func _process(dt: float) -> void:
 	_slide = move_toward(_slide, 1.0 if on and not shooting else 0.0, dt * 5.0); var k := 1 - pow(1 - _slide, 3); _body.offset_top = -(H + 18) * k; _body.offset_bottom = _body.offset_top + H; _body.visible = _slide > 0; if not on and _slide <= 0 and _flash.color.a <= 0: _root.hide()
-	_flash.color.a = move_toward(_flash.color.a, 0, dt * 3); if not on: _friends(dt); return
+	_ear -= dt; if _ear <= 0: _ear = 0.4; ears()
+	_flash.color.a = move_toward(_flash.color.a, 0, dt * 3); if on and _slide >= 1.0 and _hello.visible: _hello.modulate.a -= minf(dt, 0.05) * (0.25 if _hello.modulate.a > 0.8 else 3.0); _hello.visible = _hello.modulate.a > 0.01
+	if not on: _friends(dt); return
 	_bar.text = "%02d:%02d          %s          5G   %d%%" % [int(GameState.hour), int(fmod(GameState.hour, 1) * 60), World.P.head.name.left(12), 100]
 	if shooting: _shoot_keys(); return
 	if Engine.get_process_frames() - _since < 2: return      # the key that took it out must not put it away again
@@ -151,11 +155,12 @@ func _app_shop() -> void:
 		for t in ["mobile", "clothes", "shoes", "access", "electric", "jewel", "flower", "gift", "books", "sports", "grocery", "pharmacy"]: _btn(v, Goods.LABEL[t], func(): _shop = t; show_app("shop"))
 		return
 	var v := _title(Goods.LABEL[_shop], "₹%s to spend" % Store.money(main.life.have())); _btn(v, "All departments", func(): _shop = ""; show_app("shop")); Store.rows(v, Goods.ids(_shop), _order, true)
-func _order(id: String) -> void:
+func _order(id: String, cash := false) -> void:
 	var q := Goods.info(id)
 	if Goods.owned(id) and Goods.one_time(id):
 		if q.slot != "home": GameState.toast.emit(q.n, Goods.use(id, main.player)); _hand(true)
 	elif GameState.orders.any(func(o): return o[0] == id) and Goods.one_time(id): GameState.toast.emit("On the way", "%s is already coming." % q.n)
+	elif Credit.can(id) and not cash: close(); main.credit.offer(id, func(): open("shop"); _order(id, true), func(): open("shop"), func(): GameState.toast.emit("Bought: " + q.n, "It is in My things."))
 	elif _to_home and main.herald.can_home():
 		if main.life.pay(q.p, q.n): main.herald.to_home(id)
 	elif main.life.pay(q.p, q.n): GameState.orders.append([id, GameState.playtime + randf_range(22, 40)]); msg("Shop", "Order received: %s, ₹%s. The rider has left the shop." % [q.n, Store.money(q.p)]); GameState.toast.emit("Ordered: " + q.n, "It reaches you in half a minute.")
@@ -178,7 +183,7 @@ func _app_cab() -> void:
 func _app_bank() -> void:
 	var b: Dictionary = GameState.bank; var v := _title("Bank", "Savings account" if b.open else "No account yet"); if not b.open: _btn(v, "Open a free account", func(): GameState.bank.open = true; msg("Bank", "Welcome! Your savings account is open."); show_app("bank")); return
 	v.add_child(Style.label("₹" + Store.money(b.balance), 40, Color.WHITE, true, 800)); _text(v, "Cash in hand ₹%s" % Store.money(GameState.coins), 15); if GameState.home.size() > 0 and not GameState.home.owned: _text(v, "Rent ₹%d is due on day %d" % [GameState.home.rent, GameState.home.due + 1], 15)
-	_text(v, "To take out cash, go to an ATM or a bank.", 14, Style.DIM); for l in b.log: _text(v, "Day %d    %s    %s₹%s" % [l[0] + 1, l[1], "+" if l[2] > 0 else "-", Store.money(l[2])], 14)
+	main.credit.app(self, v); _text(v, "To take out cash, go to an ATM or a bank.", 14, Style.DIM); for l in b.log: _text(v, "Day %d    %s    %s₹%s" % [l[0] + 1, l[1], "+" if l[2] > 0 else "-", Store.money(l[2])], 14)
 func _app_mail() -> void:
 	var v := _title("Messages"); if GameState.mail.is_empty(): _text(v, "Nothing yet."); return
 	for q in GameState.mail: var p := PanelContainer.new(); p.add_theme_stylebox_override("panel", Style.box(Color(0, 0, 0, 0.42), 10, 12)); v.add_child(p); var w := VBoxContainer.new(); p.add_child(w); w.add_child(Style.label("%s    day %d, %02d:%02d" % [q[0], int(q[2]) + 1, int(q[3]), int(fmod(q[3], 1) * 60)], 13, Style.MARI, false, 700)); _text(w, str(q[1]), 15)
@@ -293,7 +298,7 @@ func _app_garage() -> void:
 	var K: Tasks = main.tasks; var v := _title("Garage", "Your own vehicles come free of charge, wherever you are.")
 	for i in GameState.garage.size():
 		var g: Dictionary = GameState.garage[i]; _btn(v, "%s, %s" % [Motors.name_of(g), Tasks.PAINT[int(g.c)][0].to_lower()], func(): _fetch(i), "Bring it here.   Engine stage %d" % int(g.tune))
-		_btn(v, "Paint: next colour", func(): if main.life.pay(300, "Paint"): g.c = (int(g.c) + 1) % Tasks.PAINT.size(); _own(i); show_app("garage"), "₹300"); if int(g.tune) < 3: _btn(v, "Tune the engine", func(): if main.life.pay(K.tune_price(g), "Engine tuning"): g.tune = int(g.tune) + 1; _own(i); show_app("garage"), "Stage %d for ₹%s: quicker and faster" % [int(g.tune) + 1, Store.money(K.tune_price(g))])
+		_btn(v, "Paint: next colour", func(): g.c = (int(g.c) + 1) % Tasks.PAINT.size(); _own(i); show_app("garage"), "free"); if int(g.tune) < 3: _btn(v, "Tune the engine", func(): if main.life.pay(K.tune_price(g), "Engine tuning"): g.tune = int(g.tune) + 1; _own(i); show_app("garage"), "Stage %d for ₹%s: quicker and faster" % [int(g.tune) + 1, Store.money(K.tune_price(g))])
 	_btn(v, "Showroom catalogue", func(): close(); main.motors.page(1), "%d models, papers, exchange" % Motors.CAT.size()); _btn(v, "Sell or see the papers", func(): close(); main.motors.yours(), "What yours are worth"); _text(v, "Buy", 20, Style.MARI); for k in Tasks.PRICE: _btn(v, Vehicle.SPECS[k].name.capitalize(), func(): K.buy_vehicle(k); show_app("garage"), "₹" + Store.money(Tasks.PRICE[k]))
 func _own(i: int) -> void: for w in main.vehicles: if is_instance_valid(w) and w.get_meta("own", -1) == i: Tasks.dress(w, GameState.garage[i])
 func _fetch(i: int) -> void:
@@ -324,12 +329,17 @@ func _app_folk() -> void:
 func _app_sky() -> void:
 	var v := _title(World.P.head.name, World.P.head.state); var h := GameState.hour; var hill: bool = World.P.head.kind == "hill"; var t := (17.0 if hill else 26.0) + 6.5 * sin((h - 8.5) / 24.0 * TAU) - 3 * Weather.rain; v.add_child(Style.label("%d°" % roundi(t), 84, Color.WHITE, true, 700)); _text(v, Herald.word(Weather.rain) if Weather.rain > 0.3 else ("Clear night" if World.night > 0.6 else "Sunny, some clouds"), 20); _text(v, "Sunrise 06:10     Sunset 18:20\nWeather here is made by the game.", 14, Style.DIM); main.herald.sky_page(self, v)
 func _app_music() -> void:
-	var v := _title("Music", "Playing: " + Tunes.title(tune) if song >= 0 else "Original music, made for this game"); if song >= 0: _btn(v, "Stop", func(): put_on(""); show_app("music"))
+	var v := _title("Music", ("Playing in your ears: " if on_ears() else "Playing: ") + Tunes.title(tune) if song >= 0 else "Original music, made for this game"); if song >= 0: _btn(v, "Stop", func(): put_on(""); show_app("music"))
 	_btn(v, "My music", show_app.bind("mymusic"), "Your own songs from your computer"); _text(v, "Radio", 20, Style.MARI); for id in Tunes.every(): _btn(v, Tunes.title(id), _choose.bind(id, Tunes.every()), Tunes.RADIO[id][1] if Tunes.RADIO.has(id) else "")
 func _app_mymusic() -> void:
 	var L := Tunes.find(true); var v := _title("My music", "%d songs" % L.size()); _text(v, "Put mp3, ogg or wav files into this folder. They stay on your computer; the game only plays them.", 15); _text(v, Tunes.folder(), 14, Style.MARI)
 	_btn(v, "Open the folder", func(): OS.shell_open(Tunes.folder())); _btn(v, "Look again", show_app.bind("mymusic")); for id in L: _btn(v, Tunes.title(id), _choose.bind(id, L))
 func _choose(id: String, L: Array) -> void: _next = L; put_on(id); show_app("music")
+## Music out of the small speaker of the phone, or with something on the ears: closer and clearer, and the street goes quiet.
+var _ear := 0.0
+static func on_ears() -> bool: return String(Goods.info(String(GameState.worn.get("ears", ""))).get("m", "")) in ["buds", "headset"] or String(GameState.worn.get("neck", "")) == "tie_b"
+func ears() -> void:
+	var on := on_ears(); _player.volume_db = -3.0 if on else (-8.0 if main.player.vehicle else -11.0); Sfx.hush = 0.30 if on and song >= 0 and _player.playing else 1.0
 ## The radio of any vehicle: the next station, then silence. The stations are those of the state you are in, and your own songs.
 func radio() -> void:
 	if Tunes.mine.is_empty(): Tunes.find()

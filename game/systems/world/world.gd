@@ -28,7 +28,7 @@ static func surface(p: Vector3, up := 1.0, down := 4.0) -> float:
 ## Height for something on wheels at q that was at height y: it follows the built surface and can neither jump nor hang.
 static func ride(y: float, q: Vector3, v: float, dt: float, deck := false) -> float:
 	var g := surface(Vector3(q.x, q.y if absf(q.y - y) > 1.3 else y, q.z)); var t := (g if g != INF and not (deck and g < q.y - 0.8) else q.y - 0.05) + 0.05      # a deck may still be loading
-	return t if absf(t - y) > 2.0 else move_toward(y, t, (1.0 + absf(v) * 0.6) * dt)
+	return t if absf(t - y) > 2.0 else move_toward(y, t, (1.0 + absf(v) * 0.6) * (3.0 if y > t + 0.25 else 1.0) * dt)      # over a crest it comes down quickly instead of sailing on
 ## Depth of sea or river water above the ground at p, 0 when dry.
 static func water_level() -> float: return 0.0 if P and P.sea else -999.0
 
@@ -74,7 +74,7 @@ static func _surf(m: ArrayMesh, w: ChunkBuilder.Walls, mat: String, far: bool) -
 
 func chunk_of(p: Vector3) -> Vector2i: return P.chunk_of(p)
 func ready_at(p: Vector3) -> bool: return chunks.has(chunk_of(p))
-func pending() -> int: return _jobs.size() + _ready_q.size()
+func pending() -> int: return _jobs.size() + _ready_q.size() + _half.size()
 func loading() -> float:             # 0..1 while entering a place
 	if not P or not focus: return 0.0
 	var c := chunk_of(focus.global_position); var need := 0; var have := 0
@@ -88,13 +88,14 @@ func _process(dt: float) -> void:
 	cover.update(f)
 	if _tick <= 0:
 		_tick = 0.25; var R: int = Settings.v.view_chunks; var want: Array[Vector2i] = []; var near := 0
-		for x in range(-R, R + 1): for z in range(-R, R + 1): var k := c + Vector2i(x, z); if P.has_chunk(k) and not chunks.has(k) and not _jobs.has(k): want.append(k)
+		for x in range(-R, R + 1): for z in range(-R, R + 1): var k := c + Vector2i(x, z); if P.has_chunk(k) and not chunks.has(k) and not _jobs.has(k) and not _half.has(k): want.append(k)
 		var at := Vector2(f.x + P.R, f.z + P.R) / P.CH - Vector2(0.5, 0.5); want.sort_custom(func(a, b): return (Vector2(a) - at).length_squared() < (Vector2(b) - at).length_squared())
 		for k in _jobs: if k is Vector2i: near += 1
 		for k in want: if near < 4: near += 1; _jobs[k] = WorkerThreadPool.add_task(_build.bind(k, P), true)
 		for k in chunks.keys(): if absi(k.x - c.x) > R + 1 or absi(k.y - c.y) > R + 1: _drop(k)
 		_place_lamps(f)
-	_mx.lock(); var job = _ready_q.pop_front() if _ready_q.size() > 0 else null; _mx.unlock()
+	if _half.size() > 0: _steps()
+	_mx.lock(); var job = _ready_q.pop_front() if _ready_q.size() > 0 and (_half.is_empty() or _half.has(chunk_of(f))) else null; _mx.unlock()
 	if job:
 		WorkerThreadPool.wait_for_task_completion(_jobs[job[0]]); _jobs.erase(job[0])
 		if job[0] is Vector2i: _commit(job[0], job[1])
@@ -104,24 +105,44 @@ func _build_far(k: Vector2i, c: Vector2i) -> void: var b := ChunkBuilder.new().b
 func _drop(k: Vector2i) -> void: Mats.set_loaded(k, false); chunks[k].queue_free(); chunks.erase(k); _spots()
 func _spots() -> void: spots.clear(); for k in chunks: spots.append_array(chunks[k].get_meta("spots"))
 
+## A finished block goes into the world in pieces, a few milliseconds per picture: all at once it was felt as a jerk while driving.
+var _half := {}                      # block -> [steps still to do, node]
 func _commit(k: Vector2i, b: ChunkBuilder) -> void:
-	var n := Node3D.new(); n.position = b.O; n.set_meta("lights", b.lights); n.set_meta("spots", b.spots)
+	Watchdog.mark("streets %s" % k)
+	var n := Node3D.new(); var body := StaticBody3D.new(); n.set_meta("body", body); n.add_child(body)
+	var steps: Array[Callable] = [_put_ground.bind(n, b), _put_houses.bind(n, b), _put_goods.bind(n, b), _props.bind(n, b), _put_floor.bind(n, b), _put_solids.bind(n, b, body), _put_in.bind(k, n, b)]
+	if not Lite.later or focus and k == chunk_of(focus.global_position): for s in steps: s.call()
+	else: _half[k] = [steps, n]
+func _steps() -> void:
+	var t := Time.get_ticks_usec()
+	for k in _half.keys():
+		var S: Array = _half[k][0]; if focus and k == chunk_of(focus.global_position): while S.size() > 0: S.pop_front().call()
+		while S.size() > 0:
+			S.pop_front().call(); if Time.get_ticks_usec() - t > 3500: break
+		if S.is_empty(): _half.erase(k)
+		if Time.get_ticks_usec() - t > 3500: return
+func _put_ground(n: Node3D, b: ChunkBuilder) -> void:
+	n.position = b.O; n.set_meta("lights", b.lights); n.set_meta("spots", b.spots)
 	var g := _mesh([[b.ter[0], b.ter[1], b.ter[2], "terrain"]]); n.add_child(g); var lay := ArrayMesh.new()
 	for q in b.ground: var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = b.ground[q]; a[Mesh.ARRAY_NORMAL] = _ups(b.ground[q].size()); lay.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); lay.surface_set_material(lay.get_surface_count() - 1, Mats.get_mat(q))
 	if lay.get_surface_count() > 0: var l := MeshInstance3D.new(); l.mesh = lay; l.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.add_child(l)
+func _put_houses(n: Node3D, b: ChunkBuilder) -> void:
 	var wm := ArrayMesh.new(); _surf(wm, b.walls, "wall", false); _surf(wm, b.roofs, "roof", false)
 	if wm.get_surface_count() > 0: var w := MeshInstance3D.new(); w.mesh = wm; n.add_child(w)
+func _put_goods(n: Node3D, b: ChunkBuilder) -> void:
 	for q in [["base", b.base], ["detail", b.detail]]:
 		if q[1].surfs.is_empty(): continue
 		var m := MeshInstance3D.new(); m.name = q[0]; m.mesh = q[1].commit(); m.set_meta("k", 1.0 if q[0] == "detail" else 3.2); n.add_child(m); if q[0] == "detail": m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	n.set_meta("shops", b._trades.map(func(q): return [q[0] + b.O, q[1]]))      # where which trade stands
 	for c in b.near: var g2 := MeshInstance3D.new(); g2.name = "goods"; g2.mesh = b.near[c].commit(); g2.set_meta("k", 0.3); g2.set_meta("close", true); g2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.add_child(g2)
-	_props(n, b)
+func _put_floor(n: Node3D, b: ChunkBuilder) -> void:
 	var ground_ := StaticBody3D.new(); var c := CollisionShape3D.new(); var cs := ConcavePolygonShape3D.new(); cs.set_faces(b.floor_); c.shape = cs; ground_.add_child(c); n.add_child(ground_)
-	var body := StaticBody3D.new(); body.collision_layer = 16; body.collision_mask = 0
+func _put_solids(_n: Node3D, b: ChunkBuilder, body: StaticBody3D) -> void:
+	body.collision_layer = 16; body.collision_mask = 0
 	if b.hull.size() > 0: var hc := CollisionShape3D.new(); var hs := ConcavePolygonShape3D.new(); hs.backface_collision = true; hs.set_faces(b.hull); hc.shape = hs; body.add_child(hc)
 	for s in b.solids: var sc := CollisionShape3D.new(); var x := BoxShape3D.new(); x.size = s[1]; sc.shape = x; sc.transform = s[0]; body.add_child(sc)
-	n.set_meta("body", body); n.add_child(body); _root.add_child(n); chunks[k] = n; Mats.set_loaded(k, true); _range(n); _shore_spots(k, b.spots); b.spots = b.spots.filter(func(q): return q[0] in ["shop", "trade", "tea", "stall", "vendor", "temple"] or Nav.at(P, q[1]) < 0); n.set_meta("spots", b.spots); spots.append_array(b.spots)
+func _put_in(k: Vector2i, n: Node3D, b: ChunkBuilder) -> void:
+	_root.add_child(n); chunks[k] = n; Mats.set_loaded(k, true); _range(n); _shore_spots(k, b.spots); b.spots = b.spots.filter(func(q): return q[0] in ["shop", "trade", "tea", "stall", "vendor", "temple"] or Nav.at(P, q[1]) < 0); n.set_meta("spots", b.spots); spots.append_array(b.spots)
 	if Wreck.current: Wreck.current.apply(n)
 ## Places at the water's edge where people paddle and splash.
 func _shore_spots(k: Vector2i, out: Array) -> void:
@@ -209,6 +230,8 @@ func _place_lamps(f: Vector3) -> void:
 	all = kept; var cnt: int = [4, 6, 8, 10, 10][Settings.v.shadows]
 	for i in _lamps.size(): _lamps[i].visible = i < all.size() and i < cnt; _lamps[i].light_energy = 2.4 * night; if i < all.size(): _lamps[i].position = all[i]
 func _finish_jobs() -> void:
+	Watchdog.mark("leaving the place")
 	for k in _jobs: WorkerThreadPool.wait_for_task_completion(_jobs[k])
-	_jobs.clear(); _ready_q.clear(); cover.stop()
+	for k in _half: _half[k][1].free()
+	_half.clear(); _jobs.clear(); _ready_q.clear(); cover.stop()
 func _exit_tree() -> void: _finish_jobs()

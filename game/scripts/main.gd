@@ -27,6 +27,7 @@ var garage := Garage.new()
 var kerb := Kerb.new()                  # vehicles that stand along every street
 var holes := Potholes.new()
 var stunts := Stunts.new()
+var crowd := Crowd.new()                # the people of scenes and the vehicles
 var petrol := Petrol.new()
 var arms_yellow := DiggerArms.new()   # shovel and arm of the yellow digger
 var own := OwnPlaces.new()              # mall, park, garage hall and what else the game adds to a town
@@ -102,6 +103,7 @@ var way := PackedVector3Array()          # directions somebody gave you, drawn o
 var partner: Npc = null                  # who you are talking with
 var _ask: Array = []                     # the places on offer after "Which way to..."
 var menu := Menu.new()
+var watch := Watchdog.new()             # notices hanging, frees stuck keys
 var menu_cam := Camera3D.new()
 var focus := Node3D.new()
 var vehicles: Array[Vehicle] = []
@@ -115,7 +117,7 @@ var _look := 0.0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS; DisplayServer.window_set_min_size(Vector2i(960, 540)) if DisplayServer.get_name() != "headless" else null
 	for n in [sky, world, player, cam, traffic, missions, focus]: n.process_mode = Node.PROCESS_MODE_PAUSABLE
-	add_child(sky); add_child(world); add_child(focus); add_child(menu_cam); menu_cam.far = 5000; menu_cam.fov = 55; menu_cam.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	watch.main = self; add_child(watch); add_child(sky); add_child(world); add_child(focus); add_child(menu_cam); menu_cam.far = 5000; menu_cam.fov = 55; menu_cam.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	player.add_to_group("player"); add_child(player); cam.target = player; player.cam = cam; add_child(cam)
 	missions.player = player; add_child(missions); tasks.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(tasks); tasks.setup(self); traffic.player = player; add_child(traffic); for n in [race, sky_dive, fly]: n.player = player; n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
 	life.main = self; life.player = player; stands.main = self; carts.main = self; for n in [life, hubs, stands, carts]: n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
@@ -124,11 +126,11 @@ func _ready() -> void:
 	for n in [play, journey, work, heist, fair, civic, dwell, shows, trade, motors, mirror, learn, kin, kids, vault, town, identity, season, street, broker, flagday, chatter, signposts, myplace, recorder, board]: n.main = self
 	for n in [civic, dwell, shows, trade, motors, mirror, learn, kin, kids, vault, town, identity, season, street, broker, flagday, chatter, signposts, myplace]: n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
 	add_child(board); add_child(photo); add_child(recorder); dive.main = self; dive.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(dive)
-	for n in [feed, times, herald, seen, shade, pairs, buddy, rounds, politics, whispers, customs, around, fight, aid, scenes, ventures, wild, monsoon, storm, shoot, forest, haul]: n.main = self; n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
+	for n in [feed, times, herald, seen, shade, pairs, buddy, rounds, politics, whispers, customs, credit, around, fight, aid, scenes, ventures, wild, monsoon, storm, shoot, forest, haul]: n.main = self; n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
 	outdoors.main = self; outdoors.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(outdoors); sport.main = self; add_child(sport); contest.main = self; add_child(contest); social.main = self; add_child(social); firms.main = self; add_child(firms); tutor.main = self; add_child(tutor); film.main = self; add_child(film); growth.main = self; add_child(growth)
 	living.main = self; living.process_mode = Node.PROCESS_MODE_PAUSABLE; player.living = living; add_child(living); house.main = self; house.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(house)
 	for n in [arms, force, garage, cabin, body, play, journey, work, heist, fair]: n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
-	for n in [kerb, holes, stunts, arms_yellow, petrol]: n.main = self; n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
+	for n in [kerb, holes, stunts, crowd, arms_yellow, petrol]: n.main = self; n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
 	own.main = self; own.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(own); garage_page.main = self; add_child(garage_page)
 	arrive.main = self; guide.main = self; warm.main = self; arrive.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(arrive); add_child(guide); add_child(warm)
 	add_child(reply); bag.main = self; typing.main = self; add_child(bag); add_child(typing); Profiles.use()
@@ -195,6 +197,10 @@ func show_film() -> void:
 	if not World.P: return
 	menu.close(); var o := Opening.new(); add_child(o); o.finished.connect(func(): menu.open("main")); o.play(World.P); opening = o
 var opening: Opening
+var trailer: Trailer
+## The trailer: before a new game, and from the credits. then: what follows when it ends or is skipped.
+func show_trailer(then := Callable()) -> void:
+	menu.close(); menu.show_loading(false); var o := Trailer.new(); add_child(o); o.finished.connect(func(): if then.is_valid(): then.call() else: menu.open("credits")); trailer = o; o.play(self)
 var photo := PhotoMode.new()
 var dive := Dive.new()
 var tutor := Tutor.new()
@@ -203,6 +209,7 @@ var social := Social.new()
 var outdoors := Outdoors.new()
 var pairs := Pairs.new()                # couples in the street
 var buddy := Buddy.new()                # the one you love, walking with you
+var credit := Credit.new()              # costly things on monthly instalments
 var shade := Shade.new()                # hideouts, the dealer in old things, lost gold
 var sport := Sport.new()
 var contest := Contest.new()
@@ -215,7 +222,7 @@ func to_menu() -> void: save(); _load_then(open_menu)
 func new_game(at := "chennai") -> void:
 	if Saves.ok(GameState.PATH): DirAccess.copy_absolute(GameState.PATH, GameState.PATH + ".bak2")
 	if not Settings.v.taught and Settings.persist: teach = true
-	GameState.reset(); GameState.place = at; _enter()
+	GameState.reset(); GameState.place = at; _load_then(func(): show_trailer(_play) if Settings.v.opening and Settings.persist and not Web.on() else _play())
 func continue_game() -> void:
 	if Saves.rescue(): hud.toast("Your saved game was broken", "The game went back to its own copy from a little earlier.")
 	if GameState.load_game(): _enter()
@@ -234,6 +241,7 @@ func _play() -> void:
 	if fly_in.size() > 0: _arrive_flying()
 	hud.arrive(h.name, "%s, %s" % [h.area, h.state])
 	if teach: teach = false; tutor.start()
+	if watch.said != "": hud.toast("The game had stood still", watch.said); watch.said = ""
 	if gift and old: hud.toast("New clothes for you", "Two hoodies, a shoulder bag and a watch. They are in your wardrobe and in My things.")
 	living.back_in(); pets.arrive(); if Settings.v.dive and Settings.persist and not Web.on() and life.room == null and player.vehicle == null: dive.begin()
 	if GameInput.mode() != GameInput.Mode.KEYBOARD: BodySync.start()
@@ -268,7 +276,7 @@ func pause() -> void: state = PAUSED; get_tree().paused = true; GameInput.enable
 ## A shop or the phone takes the keys and shows the mouse; the street goes on.
 func busy(yes: bool) -> void: _handed = Engine.get_process_frames(); GameInput.enabled = not yes; if not Touch.on: Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if yes else Input.MOUSE_MODE_CAPTURED
 func resume() -> void: _handed = Engine.get_process_frames(); menu.close(); _resume_input()
-func save() -> bool: _kept = 0.0; return missions.save()
+func save() -> bool: _kept = 0.0; Watchdog.mark("saving"); return missions.save()
 var _kept := 0.0
 ## Every five minutes, when nothing is going on.
 func _keep(dt: float) -> void:

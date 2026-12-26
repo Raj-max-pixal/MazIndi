@@ -58,7 +58,10 @@ func tell(v: Vehicle, k: String, a: String, b: String) -> void:
 	_say[id] = Time.get_ticks_msec(); GameState.toast.emit(a, b)
 static func lit(v: Vehicle) -> bool: return bool(v.get_meta("lamps_on", World.night > 0.35)) and (not v.has_meta("st") or bool(v.get_meta("st").get("lamps", true)))
 ## How much a seat belt takes off a crash.
-static func soft(v: Vehicle) -> float: return 0.40 if v.size.x > 1.0 and v.has_meta("st") and v.get_meta("st").get("belt", false) else 1.0
+## Belt or helmet: half the harm.
+static func soft(v: Vehicle) -> float:
+	if v.size.x < 1.0: return 0.5 if Wardrobe.helmet() else 1.0
+	return 0.40 if v.size.x > 1.0 and v.has_meta("st") and v.get_meta("st").get("belt", false) else 1.0
 static func horn(v: Vehicle) -> String:
 	var h: String = v.get_meta("st").get("horn", "") if v.has_meta("st") else ""; if h != "": return h
 	if v.kind == "cycle": return "horn_bell"
@@ -113,12 +116,12 @@ static func gear(v: Vehicle) -> String:
 	if absf(v.speed) < 0.4: return "N"
 	return str(clampi(int(absf(v.speed) / v.spec.top * _gears(v)) + 1, 1, int(_gears(v))))
 func reversing() -> bool: return last != null and is_instance_valid(last) and last.speed < -0.3 and last.kind in ["suv", "sedan", "luxury", "sport", "car", "hatch", "police"]
-## How the ground slows it: soft sand and mud hold the wheels, gravel only lets them slip. Returns [grip, pull].
+## How the ground slows it: mud and long grass hold the wheels, gravel only lets them slip. The beach is firm sand: it drives like a road. Returns [grip, pull].
 static func ground(v: Vehicle, off: bool) -> Array:
 	if not off: return [1.0, 1.0, "road"]
-	if v.kind in ["trail", "buggy"]: var wet: bool = Weather.rain > 0.3; var sea: bool = Sea.kind > 0 and absf(Sea.shore(v.global_position)) < 70.0; return [0.88, 0.86, "sand"] if sea else ([0.82, 0.84, "mud"] if wet else [0.95, 0.98, "earth"])      # block tyres and long springs are made for this
+	if Sea.kind > 0 and absf(Sea.shore(v.global_position)) < 70.0: return [1.0, 1.0, "sand"]
+	if v.kind in ["trail", "buggy"]: var wet: bool = Weather.rain > 0.3; return ([0.82, 0.84, "mud"] if wet else [0.95, 0.98, "earth"])      # block tyres and long springs are made for this
 	var P := World.P; var l := P.land_at(v.global_position.x, v.global_position.z); var big: bool = v.kind in ["suv", "tractor", "digger", "tipper", "police"]
-	if Sea.kind > 0 and absf(Sea.shore(v.global_position)) < 70.0: return [0.72, 0.62 if big else (0.30 if v.size.x < 1.0 else 0.40), "sand"]
 	if Weather.rain > 0.3: return [0.66, 0.68 if big else 0.44, "mud"]
 	return [0.80, 0.82 if big else 0.60, "grass"] if l in [1, 2, 4, 9] else [0.84, 0.88 if big else 0.70, "earth"]
 # --- rain on the glass -----------------------------------------------------------------
