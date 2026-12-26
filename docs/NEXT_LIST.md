@@ -974,3 +974,27 @@ The video shows the trailer of another Indian game, Mumbai Gullies. It is an exa
 - [ ] Menu of wooden boards that hang on ropes, with leaves on top, drawn by ourselves (the picture belongs to somebody else and is not used)
 - [ ] The chosen board gets another colour, and its letters too; Exit turns red
 - [ ] The words of our menu stay as they are: play, resume, settings, controls
+
+### Story mode "The Lost File" and the menu, 27 December 2026
+
+The whole story stands in [STORY.md](STORY.md). The author's questions are answered first; the work starts when the player says so.
+
+**Menu**
+- [ ] The logo and the words of the menu stay exactly as they are. Only the look of boards joined by ropes is added
+- [ ] Bug: "Player: guest" lies half under the red Exit button. All lines must be seen or scroll cleanly
+- [ ] A menu entry "Story mode". Without it the free world is played as before, with its own saved game
+
+**Building the story**
+- [ ] The feeling of a big Indian film: title, chapters, music, slow camera, intermission card "The story continues after the break"
+- [ ] Rushan and Arjun as people of their own: faces, clothes, voices; Rushan also at 35
+- [ ] The girl, the four friends, the doctor and the children, each with a face, a voice and a way of talking
+- [ ] Chapter 1: Bengaluru, journey, the girl's house, small jobs (auto, bike taxi, fishing), Arjun as a passenger, the apartment for ₹7,000, evenings with the friends
+- [ ] Chapter 2, first half: calls without an answer, police station, race to Besant Nagar, the people who film, hospital, doctor
+- [ ] Chapter 2, second half: temple with Anga Pradakshinam and hair offering, earning ₹50,000 and ₹30,000, robbery, Marina beach, starting again, the thief is known, sent out of the hospital
+- [ ] Places: Besant Nagar beach, hospital with ward and front yard, apartment building with rooms for all six, large apartment 13 years later
+- [ ] 13 years later: the children, the question about Arjun, intermission
+- [ ] Tamil talk with subtitles in all scenes
+- [ ] After the break: Tirunelveli, Nagercoil and Kanyakumari, when the story for it is told
+
+**Hanging on the player's computer**
+- [ ] The computer has AMD Radeon RX Vega 11 graphics inside the processor. Tune "Normal" and medium quality for exactly this kind: it shares the memory of the computer
