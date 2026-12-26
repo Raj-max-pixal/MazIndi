@@ -8,13 +8,14 @@ class Group extends Node3D:
 var main: Node
 var groups: Array = []
 var _t := 2.0
-var stats := {"school": 0, "home": 0, "play": 0, "hid": 0}
+var stats := {"school": 0, "home": 0, "play": 0, "hid": 0, "wait": 0}
 const SHIRT := Color(0.90, 0.92, 0.95)
 const SKIRT := [Color(0.09, 0.12, 0.24), Color(0.30, 0.06, 0.08), Color(0.06, 0.24, 0.16)]
 static func when(h: float, day: int) -> String:
 	if day % 7 == 6: return "play" if h > 9 and h < 18.5 else ""
 	if h > 7.4 and h < 8.8: return "school"
-	if h > 15.4 and h < 16.8: return "home"
+	if h > 14.7 and h <= 15.0: return "wait"
+	if h > 15.0 and h < 16.8: return "home"
 	return "play" if h > 16.8 and h < 18.8 else ""
 func clear() -> void:
 	for g in groups: g.queue_free()
@@ -30,7 +31,15 @@ func _walker(look: String, kid: bool, col: Color, uniform: bool) -> Walker:
 	w.rig = CharacterRig.make(look, t); w.add_child(w.rig); if kid: Kin.small(w.rig, randf_range(0.62, 0.78))
 	if kid and uniform: w.rig.hold.call_deferred("bags")
 	return w
+## A little before three the mothers stand at the school gate.
+func _gate() -> bool:
+	var p: Vector3 = main.player.global_position; var S: Dictionary = main.life.nearest("school", p); if S.is_empty() or groups.any(func(g): return g.game == "wait"): return false
+	var at: Vector3 = Life.front(S, 3.0); if at.distance_to(p) > 80 or danger(at): return false
+	var g := Group.new(); g.game = "wait"; g.life = 200.0; g.position = at; g.rotation.y = float(S.yaw); for i in 4: var w := _walker(["woman_sari", "woman_kurta", "woman_salwar", "man_shirt"][i], false, SHIRT, false); w.off = Vector3(-1.5 + i, 0, 0.35 * (i % 2)); g.folk.append(w); g.add_child(w)
+	g.top_level = true; add_child(g); groups.append(g); stats.wait += 1; _place(g, 0.0, 0.02); return true
+const SAYS := ["Hold my hand, we cross together.", "Did you eat your lunch? All of it?", "Where is your water bottle? Again?", "Give me the bag, it is heavier than you.", "Look right, look left, then we go.", "Teacher said I am good at running, Amma!"]
 func add(what: String) -> bool:
+	if what == "wait": return _gate()
 	var P := World.P; var p: Vector3 = main.player.global_position; var a := randf() * TAU; var from := P.roadside(p + Vector3(cos(a), 0, sin(a)) * randf_range(38, 70), 1.0 if randf() < 0.5 else -1.0, 1.2); if from.distance_to(p) < 24 or main.traffic._in_view(from) or absf(from.y - p.y) > 25 or danger(from): return false
 	var g := Group.new(); var pal: Color = SKIRT[absi(hash(P.id)) % 3]
 	if what == "play": g.game = ["tag", "cricket", "ring"][randi() % 3]; g.position = from
@@ -41,10 +50,11 @@ func add(what: String) -> bool:
 			var n := maxi(1, int(r[i].distance_to(r[i + 1]) / 5.0)); for k in n: var q := r[i].lerp(r[i + 1], float(k) / n); d += r[i].distance_to(r[i + 1]) / n; if d < 150: var side := (r[i + 1] - r[i]).cross(Vector3.UP).normalized(); var w := P.nearest(q, 8, 3); q += side * ((P.ewidth(w[0]) / 2 if w[0] >= 0 else 3.0) + 1.1); q.y = World.ground(q + Vector3.UP * 0.6); if q.distance_to(pts[-1]) > 1.5: pts.append(q)
 		if pts.size() < 5: g.free(); return false
 		g.way = pts
-	var n := 2 + randi() % 3; if g.game == "": var ad := _walker(["woman_sari", "man_shirt", "woman_kurta"][randi() % 3], false, pal, false); ad.off = Vector3(0.45, 0, 0); g.folk.append(ad)
+	var n := 2 + randi() % 3; if g.game == "": var ad := _walker(["woman_sari", "woman_kurta", "woman_salwar", "woman_sari", "man_shirt"][randi() % 5], false, pal, false); ad.off = Vector3(0.45, 0, 0); g.folk.append(ad)
 	for i in n: var w := _walker(["man_tee", "woman_tee", "man_shirt"][randi() % 3], true, pal, what != "play"); w.off = Vector3(-0.35 + 0.35 * (i % 2), 0, -0.75 * int((i + 1) / 2.0)) if g.game == "" else Vector3(cos(TAU * i / n), 0, sin(TAU * i / n)) * 1.6; g.folk.append(w)
 	for w in g.folk: g.add_child(w)
-	g.top_level = true; add_child(g); groups.append(g); stats[what] += 1; _place(g, 0.0, 0.02); return true
+	g.top_level = true; add_child(g); groups.append(g); stats[what] += 1; _place(g, 0.0, 0.02); if what != "play": Bubble.on(g.folk[0], 2.0).put(SAYS[randi() % SAYS.size()], 4.0)
+	return true
 func _place(g: Group, _s: float, dt: float) -> void:
 	if g.game != "":
 		g.s += dt; for i in g.folk.size():
@@ -52,10 +62,12 @@ func _place(g: Group, _s: float, dt: float) -> void:
 			match g.game:
 				"tag": a += g.s * 0.9 + sin(g.s * 1.7 + i) * 0.5; q = Vector3(cos(a), 0, sin(a)) * (1.7 + 0.5 * sin(g.s * 1.3 + i * 2)); act = ""
 				"ring": a += g.s * 0.45; q = Vector3(cos(a), 0, sin(a)) * 1.3; act = "clap"
+				"wait": act = ["look", "talk", "watch", "scroll"][i]
 				"cricket": act = ["bat", "clap", "look", "cheer"][i % 4]
-			var d := q - w.position; d.y = 0; if d.length() > 0.004 and g.game != "cricket": w.rotation.y = atan2(d.x, d.z)
+			var d := q - w.position; d.y = 0; if d.length() > 0.004 and not g.game in ["cricket", "wait"]: w.rotation.y = atan2(d.x, d.z)
+			elif g.game == "wait": w.rotation.y = PI + 0.5 * sin(i * 2.0)
 			else: w.rotation.y = atan2(-q.x, -q.z)
-			w.rig.speed = clampf(d.length() / maxf(dt, 0.001), 0, 3.0) if g.game != "cricket" else 0.0; w.rig.act = act; q.y = World.ground(g.position + q + Vector3.UP * 0.6) - g.position.y; w.position = q; w.rig.animate(dt)
+			w.rig.speed = clampf(d.length() / maxf(dt, 0.001), 0, 3.0) if not g.game in ["cricket", "wait"] else 0.0; w.rig.act = act; q.y = World.ground(g.position + q + Vector3.UP * 0.6) - g.position.y; w.position = q; w.rig.animate(dt)
 		return
 	g.s += g.pace * dt; var L := 0.0; var n := g.way.size(); for i in n - 1:
 		var l := g.way[i].distance_to(g.way[i + 1]); if g.s < L + l or i == n - 2:

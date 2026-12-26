@@ -4,7 +4,6 @@ class_name FlagDay extends Node3D
 const DAYS := ["Independence Day", "Republic Day"]
 const TRI := [Color(0.95, 0.46, 0.08), Color(0.96, 0.96, 0.94), Color(0.05, 0.42, 0.14)]
 const HALF := 21.0
-const KHAKI := {"top": Color(0.62, 0.50, 0.30), "bottom": Color(0.58, 0.46, 0.28), "plain": true}
 var main: Node
 var at := Vector3.INF
 var way := Vector3.BACK
@@ -82,7 +81,7 @@ func _build(r: RandomNumberGenerator) -> void:
 		var sd := -1 if i % 2 else 1; var s := -HALF + 2.0 + (i / 2) * (HALF * 2 - 4) / 15.0 + r.randf_range(-0.5, 0.5); if absf(s) < 2.4 or sd < 0 and s > -6.5 and s < 7.5: continue
 		var g := _person(["man_shirt", "woman_sari", "man_tee", "woman_kurta", "man_veshti", "woman_elder"][r.randi() % 6], r); g.global_position = _on(s, sd * (X + 0.75 + r.randf() * 0.7)); g.rotation.y = yaw - sd * PI / 2 + r.randf_range(-0.3, 0.3); if i % 3 != 2: g.hold("flag")
 		g.act = "wave" if i % 3 != 2 else ("clap" if i % 2 else "film"); _crowd.append([g, r.randf() * 9.0])
-	for i in 4: var g := _person("man_formal", r, KHAKI); g.wear_cap(); var sg := -1 if i < 2 else 1; g.global_position = _on(sg * (HALF + 1.2), (wide * 0.22) * (1 if i % 2 else -1)); g.rotation.y = yaw + (0.0 if sg > 0 else PI); _cops.append(g)
+	for i in 4: var g := _person("man_formal", r, Uniform.tint()); Uniform.cap(g); var sg := -1 if i < 2 else 1; g.global_position = _on(sg * (HALF + 1.2), (wide * 0.22) * (1 if i % 2 else -1)); g.rotation.y = yaw + (0.0 if sg > 0 else PI); _cops.append(g)
 	for i in 12: var g := _person("man_shirt", r, {"top": Color(0.95, 0.95, 0.93), "bottom": Color(0.94, 0.94, 0.92), "plain": true}); g.act = "drum" if i in [2, 3] else ""; _march.append(g); if i < 2: g.hold("flag")
 	var tm := _person("woman_sari", r); tm.global_position = _on(3.2, -X - 2.4); tm.rotation.y = yaw + PI / 2; tm.act = "wave"; _crowd.append([tm, 0.0]); _bub = Bubble.on(tm, 2.0)
 	_spot(tb + Vector3.UP * 0.2, "Take a flag and a cap", _take); _spot(po + Vector3.UP * 0.3, "Raise the flag", _hoist); _s = -HALF; _phase = 0.0; _place_march()

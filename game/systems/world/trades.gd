@@ -57,7 +57,7 @@ func _k_cobbler(t: Dictionary) -> void:
 	_b.lathe("metal", Vector3(0.12, 0.03, 0.28), [Vector2(0.10, 0), Vector2(0.03, 0.04), Vector2(0.025, 0.24), Vector2(0.05, 0.27), Vector2(0, 0.29)], 9, DARK); _b.box("metal", Vector3(0.12, 0.33, 0.32), Vector3(0.08, 0.035, 0.24), DARK, "fblrtd")
 	for i in 5: for k in 2: _b.box("hide", Vector3(-0.72 + i * 0.30 + k * 0.11, 0.07, 0.46), Vector3(0.085, 0.07, 0.25), [Color(0.12, 0.09, 0.07), Color(0.42, 0.22, 0.10), Color(0.55, 0.10, 0.10), Color(0.75, 0.62, 0.40), Color(0.10, 0.10, 0.12)][i], "fblrt"); _b.box("hide", Vector3(-0.72 + i * 0.30 + k * 0.11, 0.12, 0.39), Vector3(0.085, 0.07, 0.10), [Color(0.12, 0.09, 0.07), Color(0.42, 0.22, 0.10), Color(0.55, 0.10, 0.10), Color(0.75, 0.62, 0.40), Color(0.10, 0.10, 0.12)][i], "fblrt")
 	for i in 3: _b.lathe("gloss", Vector3(0.52 + i * 0.09, 0.35, -0.3 + i * 0.09), [Vector2(0.035, 0), Vector2(0.035, 0.05), Vector2(0, 0.05)], 8, [Color(0.05, 0.05, 0.05), Color(0.45, 0.2, 0.08), Color(0.6, 0.1, 0.1)][i])
-	_seller(t, Vector3(0.05, 0, -0.18), "man_veshti", "kneel"); _use(Vector3(0, 0.3, 1.1), "Have your shoes stitched · ₹30", func(): if _pay(30, "Cobbler"): main.life._do("look", 3.5, func(): main.player.stamina = 1.0; GameState.energy = minf(1.0, GameState.energy + 0.06); _served("shoes"); _toast("Good for another year", "The heel no longer eats your sock. You walk lighter.")))
+	_seller(t, Vector3(0.05, 0, -0.18), "man_veshti", "kneel"); _use(Vector3(0, 0.3, 1.1), "Show the cobbler your shoes", func(): _ask("Cobbler", Wear.shoes(), [["Stitch and glue the sole · ₹30", _sole.bind(30)], ["A new sole and polish · ₹120", _sole.bind(120)], ["What do you mend most?", func(): main.life.close(); _toast("Cobbler", "\"The left shoe. Everybody kicks things with the left one.\"")], ["Not today", main.life.close]]))
 func _k_tailoring(t: Dictionary) -> void:
 	_table(Vector3(0, 0, 0.1), 1.15, 0.52, 0.74); var gm := Color(0.05, 0.05, 0.06); _b.box("gloss", Vector3(0.05, 0.81, 0.1), Vector3(0.42, 0.07, 0.17), gm, "fblrt"); _b.box("gloss", Vector3(0.22, 0.95, 0.1), Vector3(0.09, 0.24, 0.10), gm, "fblrt"); _b.box("gloss", Vector3(0.04, 1.04, 0.1), Vector3(0.40, 0.08, 0.09), gm, "fblrtd"); _b.box("gloss", Vector3(-0.13, 0.94, 0.1), Vector3(0.06, 0.18, 0.07), gm, "fblr"); _b.box("gold", Vector3(0.04, 1.04, 0.147), Vector3(0.26, 0.025, 0.002), Color(0.9, 0.7, 0.3), "f")
 	for x in [-0.45, 0.45]: _x("metal", Vector3(x, 0.38, 0.1), Vector3(0.05, 0.7, 0.42), gm); 
@@ -66,7 +66,19 @@ func _k_tailoring(t: Dictionary) -> void:
 	for x in [-1.0, 1.0]: _x("wood", Vector3(x, 1.05, -0.55), Vector3(0.05, 2.1, 0.05), WOOD); _x("wood", Vector3(0, 2.05, -0.55), Vector3(2.0, 0.04, 0.04), WOOD, false, "fblrtd"); 
 	for i in 5: var x := -0.8 + i * 0.4; var c := _hue(i * 0.23 + t.seed * 0.07, 0.55, 0.75); _b.box("cloth", Vector3(x, 1.62, -0.55), Vector3(0.36, 0.66, 0.05), c, "fblrtd"); _b.box("cloth", Vector3(x, 1.86, -0.55), Vector3(0.52, 0.16, 0.045), c, "fblrtd")
 	_x("cloth", Vector3(0, 2.25, 0.05), Vector3(2.2, 0.04, 1.6), Color(0.20, 0.34, 0.50), false, "fblrtd"); for x in [-1.02, 1.02]: _x("wood", Vector3(x, 1.1, 0.75), Vector3(0.05, 2.25, 0.05), WOOD)
-	_stool(Vector3(0, 0, -0.42)); var m := _seller(t, Vector3(0, 0, -0.42), "man_shirt", "type"); m.sit = 1.0; _use(Vector3(0, 0.3, 1.05), "Street tailor", func(): _ask("Tailor", "Loose, tight, torn, too long? Give it here.", [["Repair what I wear · ₹40", func(): if _pay(40, "Tailor"): main.life._do("look", 4.0, func(): _served("stitch"); GameState.more["neat"] = GameState.day; _toast("Like new", "You cannot see the stitch. He can."))], ["Have something new made", func(): main.life.close(); main.trade.tailor()]]))
+	_stool(Vector3(0, 0, -0.42)); var m := _seller(t, Vector3(0, 0, -0.42), "man_shirt", "type"); m.sit = 1.0; _use(Vector3(0, 0.3, 1.05), "Street tailor", func(): _ask("Tailor", Wear.shirt(), [["Repair what I wear · ₹40", _seam], ["Have something new made", func(): main.life.close(); main.trade.tailor()]]))
+## The shoe stands on the iron foot, the hammer goes, and the sole holds again.
+func _sole(n: int) -> void:
+	if not _pay(n, "Cobbler"): return
+	for i in 3: main.get_tree().create_timer(0.9 + i * 0.7, false).timeout.connect(func(): Sfx.play("hit", -18, 2.2))
+	main.life._do("look", 3.8, _soled.bind(n))
+func _soled(n: int) -> void:
+	var bad := Wear.mend("sole"); main.player.stamina = 1.0; GameState.more["neat"] = GameState.day; _served("shoes")
+	if n > 100: Wear.book().sole = -0.6      # a new sole lasts longer than the first one
+	_toast("Good for another year" if bad else "Clean and good", "The heel no longer eats your sock. You walk lighter." if bad else "There was nothing to stitch, so he polished them twice.")
+func _seam() -> void:
+	if not _pay(40, "Tailor"): return
+	main.life._do("look", 4.0, func(): var bad := Wear.mend("cloth"); _served("stitch"); GameState.more["neat"] = GameState.day; _toast("Like new" if bad else "Pressed and brushed", "You cannot see the stitch. He can." if bad else "Nothing was torn. He sewed one button on more firmly."))
 func _k_iron(t: Dictionary) -> void:
 	_x("wood", Vector3(0, 0.80, 0), Vector3(2.0, 0.08, 0.95), WOOD, false, "fblrtd"); _stop_box(Vector3(0, 0.45, 0), Vector3(2.0, 0.9, 0.95)); _x("cloth", Vector3(-0.2, 0.86, 0), Vector3(1.5, 0.05, 0.9), Color(0.90, 0.88, 0.80), false, "fblrt"); _x("wood", Vector3(0, 0.36, 0), Vector3(1.9, 0.04, 0.85), WOOD.darkened(0.2), false, "fblrtd")
 	for x in [-0.95, 0.95]: for z in [-0.42, 0.42]: _x("wood", Vector3(x, 1.12, z), Vector3(0.06, 2.24, 0.06), WOOD.darkened(0.2))
@@ -86,7 +98,17 @@ func _k_barber(t: Dictionary) -> void:
 	_x("wood", Vector3(0, 1.35, -0.88), Vector3(1.0, 1.0, 0.05), WOOD); _x("mirror", Vector3(0, 1.38, -0.85), Vector3(0.84, 0.84, 0.01), Color(0.80, 0.86, 0.90), false, "f"); _x("wood", Vector3(0, 0.82, -0.72), Vector3(1.3, 0.04, 0.32), WOOD, false, "fblrtd"); for i in 5: _b.lathe("gloss", Vector3(-0.5 + i * 0.22, 0.84, -0.74), [Vector2(0.035, 0), Vector2(0.035, 0.11), Vector2(0.012, 0.15), Vector2(0, 0.16)], 8, _hue(i * 0.22, 0.6, 0.75))
 	_x("hide", Vector3(0, 0.46, 0.1), Vector3(0.52, 0.10, 0.50), Color(0.45, 0.08, 0.08), true, "fblrtd"); _x("hide", Vector3(0, 0.86, 0.38), Vector3(0.50, 0.55, 0.07), Color(0.45, 0.08, 0.08), false, "fblrtd"); for s in [-0.3, 0.3]: _x("wood", Vector3(s, 0.68, 0.12), Vector3(0.06, 0.05, 0.46), WOOD, false, "fblrtd"); _x("wood", Vector3(s, 0.34, 0.1), Vector3(0.05, 0.68, 0.05), WOOD)
 	var g := _who(Vector3(0, 0.04, 0.10), PI, "man_shirt", "", {"top": Color(0.93, 0.93, 0.92)}); g.sit = 1.0; g.name = "guest"; _seller(t, Vector3(0.10, 0, 0.78), "man_formal", "wipe", PI); _sign(["Raja Hair Dresser", "Style King", "New Look Saloon"][t.seed % 3], "Cutting 60   Shaving 30", Vector3(0, 2.44, 0.72), 1.9, 0.36, _hue(t.seed * 0.23, 0.7, 0.45))
-	_use(Vector3(-0.95, 0.3, 0.4), "Roadside barber", func(): _ask("Barber", "Sit, sit. He is finished anyway.", [["Shave · ₹30", _trim.bind(30, "Shave", main.body.shave)], ["Haircut · ₹60", _trim.bind(60, "Haircut", main.body.trim)], ["Head massage · ₹40", _trim.bind(40, "Head massage", func(): GameState.energy = minf(1.0, GameState.energy + 0.1); main.player.stamina = 1.0)]]))
+	_use(Vector3(-0.95, 0.3, 0.4), "Roadside barber", func(): _ask("Barber", "Sit, sit. He is finished anyway.", [["Shave · ₹30", _trim.bind(30, "Shave", main.body.shave)], ["Haircut · ₹60", _trim.bind(60, "Haircut", main.body.trim)], ["Head massage · ₹40", _trim.bind(40, "Head massage", func(): GameState.energy = minf(1.0, GameState.energy + 0.1); main.player.stamina = 1.0)], ["Surprise me · ₹150", _crazy], ["Not today", main.life.close]]))
+## Haircuts that nobody asked for. You look into the second mirror and decide.
+const CRAZY := [["The Rooster", "afro01", "hair_red", "handlebar"], ["Parrot in the rain", "short03", "hair_green", "goatee"], ["Rose milk", "long01", "hair_pink", ""], ["Peacock", "short02", "hair_blue", "pencil"], ["Mango season", "afro01", "hair_orange", "strap"], ["Film villain", "short03", "hair_grey", "handlebar"]]
+func _crazy() -> void:
+	if not _pay(150, "Barber"): return
+	var was := [String(GameState.more.get("cut", "")), String(GameState.worn.get("hair", "")), String(GameState.more.get("beard", ""))]; var q: Array = CRAZY[randi() % CRAZY.size()]
+	main.life._do("", 4.5, func(): _style(q.slice(1)); _served("cut"); _ask("Barber", "Done! I call it: %s. Three people in this street already want it." % q[0], [["I love it", func(): main.life.close(); GameState.count("crazy_hair"); _toast(q[0], "A dog barks. A child claps. It is a success.")], ["Please make it as it was", func(): main.life.close(); _style(was); _toast("As it was", "\"Fashion comes too early to this street,\" he says.")]]), Vector3.INF, INF, "Snip, snip, hmm, snip")
+func _style(q: Array) -> void:
+	GameState.more["cut"] = q[0]; GameState.more["beard"] = q[2]; if q[1] == "": GameState.worn.erase("hair")
+	else: GameState.worn["hair"] = q[1]
+	Body.book().beard = 0.0; Goods.dress(main.player)
 func _trim(n: int, what: String, f: Callable) -> void:
 	if not _pay(n, what): return
 	main.life._do("", 4.5, func(): f.call(); _served("cut"); _toast(what, "He holds up a second mirror so you can see the back. Very serious work.")); Sfx.play("click", -16, 1.9)

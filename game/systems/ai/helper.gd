@@ -170,6 +170,7 @@ func nearest(k: String, from: Vector3) -> Dictionary:
 		"stop": for s in P.head.get("stops", []): L.append({"n": s[4], "p": Vector3(s[0], 0, s[2])})
 		"tea": for s in World.spots: if s[0] == "tea": L.append({"n": "", "p": s[1]})
 		"farm", "fishmarket", "cricket", "zoo": for s in main.fair.sites: if is_instance_valid(s) and s.kind == k: L.append({"n": "", "p": s.global_position})
+	if k in ["temple", "church", "mosque"]: var own: Fair.Site = main.fair.site(k); if is_instance_valid(own): L.append({"n": own.name_, "p": own.global_position})
 	for f in main.life.facilities(k): if not Town.shut(f): L.append({"n": Life.title(f), "p": Life.front(f), "f": f})
 	if L.is_empty() and k == "cinema": for q in P.head.get("pois", []): if q[3] == "cinema": L.append({"n": q[2], "p": Vector3(q[0], 0, q[1])})
 	for q in L: var d := Vector2(q.p.x - from.x, q.p.z - from.z).length(); if d < bd: bd = d; best = q

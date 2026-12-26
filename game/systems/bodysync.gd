@@ -55,12 +55,15 @@ static func places(base: String) -> Array[String]:
 	var r: Array[String] = [base.path_join("vision-ai"), base.path_join("MAZINDI/vision-ai")]
 	for up in [base, base.get_base_dir(), base.get_base_dir().get_base_dir()]: for n in ["MAZINDI-Webcam-Addon", "MAZINDI-Webcam", "INDIAVERSE-Webcam-Addon", "INDIAVERSE-Webcam"]: r.append(up.path_join(n + "/" + n.get_slice("-", 0) + "/vision-ai")); r.append(up.path_join(n + "/vision-ai"))
 	return r
-func _launch() -> void:
+## [python, folder] of the add-on, or [] when it is not there.
+static func tool() -> Array:
 	var base := OS.get_executable_path().get_base_dir() if OS.has_feature("template") else ProjectSettings.globalize_path("res://").path_join("..").simplify_path()
-	var dir := ""; var win := OS.get_name() == "Windows"; var py := ""
 	for d in places(base):
-		for c in (["runtime/python.exe", ".venv/Scripts/python.exe"] if win else [".venv/bin/python"]):
-			if py == "" and FileAccess.file_exists(d.path_join(c)) and FileAccess.file_exists(d.path_join("main.py")): py = d.path_join(c); dir = d
+		for c in (["runtime/python.exe", ".venv/Scripts/python.exe"] if OS.get_name() == "Windows" else [".venv/bin/python"]):
+			if FileAccess.file_exists(d.path_join(c)) and FileAccess.file_exists(d.path_join("main.py")): return [d.path_join(c), d]
+	return []
+func _launch() -> void:
+	var t := tool(); var py: String = t[0] if t else ""; var dir: String = t[1] if t else ""
 	if py == "": _status("The webcam folder \"vision-ai\" is missing beside MAZINDI.exe. Keyboard controls still work."); return
 	_pid = OS.create_process(py, ["-I", dir.path_join("main.py"), "--camera", str(Settings.v.cam_index), "--supervised"])
 	_status("Starting camera…" if _pid > 0 else "Could not start the webcam add-on.")

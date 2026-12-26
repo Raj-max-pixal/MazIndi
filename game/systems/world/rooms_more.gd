@@ -9,7 +9,7 @@ func _bars(a: Vector3, b: Vector3, H: float) -> void:
 	for y in [0.08, H * 0.5, H - 0.05]: _b.box("rail", (a + b) / 2 + Vector3.UP * y, Vector3(absf(a.x - b.x) + 0.05, 0.05, absf(a.z - b.z) + 0.05), Color(0.30, 0.31, 0.33), "fblrtd")
 	_solid((a + b) / 2 + Vector3.UP * H / 2, Vector3(absf(a.x - b.x) + 0.06, H, absf(a.z - b.z) + 0.06))
 func _station(S: Vector3) -> void:
-	var x := S.x / 2; var z := S.z / 2; var khaki := {"top": Color(0.62, 0.50, 0.30), "bottom": Color(0.58, 0.46, 0.28)}
+	var x := S.x / 2; var z := S.z / 2; var khaki := Uniform.tint()
 	_counter(Vector3(-0.6, 0, -0.6), 3.4, Color(0.42, 0.26, 0.16), "Speak to the officer"); _desk_pc(Vector3(-1.4, 1.05, -0.65), PI); _who(Vector3(-0.6, 0, -1.5), 0, "man_shirt", "", 0, khaki).rig.ready.connect(func(): pass)
 	_b.box("signpaint", Vector3(-0.6, 2.62, -z + 0.03), Vector3(5.2, 0.55, 0.04), Color(0.62, 0.06, 0.06), "f"); _text(Life.title(f).to_upper(), Vector3(-0.6, 2.62, -z + 0.06), 0, 4.8, 0.34, Color.WHITE)
 	for q in [Vector3(-3.6, 0, -z + 1.5), Vector3(1.6, 0, -z + 1.5)]: _table(q, Vector3(1.6, 0.76, 0.75), Color(0.46, 0.30, 0.18), "wood"); _desk_pc(q + Vector3(0.3, 0.77, 0.05), PI); _b.box("cloth", q + Vector3(-0.45, 0.83, 0), Vector3(0.26, 0.14, 0.34), Color(0.86, 0.80, 0.62), "fblrt"); _chair(q + Vector3(0, 0, -0.65), 0, Color(0.14, 0.14, 0.16)); _who(q + Vector3(0, 0, -0.60), 0, "man_shirt", "read" if q.x < 0 else "type", 1.0, khaki)

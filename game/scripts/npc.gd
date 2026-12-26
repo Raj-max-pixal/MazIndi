@@ -67,12 +67,15 @@ static func make(b: Brain, name_ := "") -> Npc:
 	if b.job in ["doctor", "nurse"]: t.top = Color(0.95, 0.96, 0.97) if b.job == "doctor" else Color(0.62, 0.80, 0.88)
 	if Work.LOOK.has(b.job): t.top = Work.LOOK[b.job]
 	if b.job == "student" and absi(b.id) % 3 > 0 and GameState.hour > 7 and GameState.hour < 17 and b.look in ["man_shirt", "woman_tee", "man_formal"]: t.top = Color(0.90, 0.92, 0.95); t.bottom = Color(0.09, 0.12, 0.24)      # uniform on class days
-	if b.job == "police": t.top = Color(0.62, 0.50, 0.30); t.bottom = Color(0.58, 0.46, 0.28)
+	if b.job == "police": var u := Uniform.cloth(); t.top = u[0]; t.bottom = u[1]
 	n.rig = CharacterRig.make(b.look, t); n.add_child(n.rig); n.rig.scale = Vector3.ONE * n._rng.randf_range(0.95, 1.05); n.rig.stride("elder" in b.look or b.job == "retired", b.brave, 1.0 - b.kind if b.job != "retired" else 0.3, float(n.rig.tints.get("who", {}).get("w", [1, 1, 0])[2]), b.id); n.speed = n._rng.randf_range(1.0, 1.55) * (0.8 if b.look in CharacterRig.SKIRTS else 1.0); if name_ == "" and GameState.hour > 6.0 and GameState.hour < 21.0: Folk.give(n.rig, Folk.load_for(b))
 	return n
+func _cap() -> void:
+	if brain.job == "police": Uniform.cap(rig)
+	else: rig.wear_cap()
 func haul_() -> String: return rig.haul if rig else ""
 func _ready() -> void:
-	sync_to_physics = false; collision_layer = 4; collision_mask = 0; add_to_group("npc"); add_to_group("interactable"); physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; if brain.job in ["police", "traffic police", "postman", "security guard"]: rig.wear_cap()
+	sync_to_physics = false; collision_layer = 4; collision_mask = 0; add_to_group("npc"); add_to_group("interactable"); physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; if brain.job in ["police", "traffic police", "postman", "security guard"]: _cap()
 	var c := CollisionShape3D.new(); var q := CapsuleShape3D.new(); q.radius = 0.26; q.height = 1.65; c.shape = q; c.position.y = 0.83; add_child(c)
 
 # --- streets ------------------------------------------------------------------

@@ -50,7 +50,7 @@ func offers() -> void:
 	main.board.open("Homes in " + str(World.P.head.name), "Touch one and the map shows the way. At the door you can rent or buy.", rows)
 func offer(f: Dictionary) -> void:
 	var L: Life = main.life; var K := kind(f); var c := price(f)
-	L.ask("House owner", "%s. %s. %s. ₹%s a week, first week in advance, or ₹%s to buy." % [K[0], K[2], K[3], Store.money(f.rent), Store.money(c)], [["Rent it · ₹%s" % Store.money(f.rent), L._take_home.bind(f, false, int(f.rent))], ["Buy it · ₹%s" % Store.money(c), L._take_home.bind(f, true, c)], ["Look inside first", func(): L.close(); L.go_in(f); GameState.toast.emit("Look around", "The owner waits outside.")], ["Not today", L.close]])
+	L.ask("House owner", "%s. %s. %s. ₹%s a week, first week in advance, or ₹%s to buy." % [K[0], K[2], K[3], Store.money(f.rent), Store.money(c)], [["Rent it · ₹%s" % Store.money(f.rent), L._take_home.bind(f, false, int(f.rent))], ["Buy it · ₹%s" % Store.money(c), L._take_home.bind(f, true, c)], ["Look inside first", func(): L.close(); L.go_in(f); GameState.toast.emit("Look around", "The owner waits outside.")], ["Ring next door, at %s's" % Neighbours.FAM[Neighbours.of(f)].n, func(): L.close(); Neighbours.next_door(main, f)], ["Not today", L.close]])
 func owns(f: Dictionary) -> bool: return book().props.any(func(h): return h.place == World.P.id and Vector2(h.x - f.p[0], h.z - f.p[2]).length() < 3 and not h.get("let", false))
 ## Moving on from a bought house: it stays yours.
 func keep_old() -> void:
