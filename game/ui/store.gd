@@ -35,8 +35,8 @@ func _look() -> void:
 	else: k = {"cap": "head", "eyes": "head", "ears": "head", "neck": "breast", "wrist": "arm", "shoes": "feet", "hair": "head"}.get(Goods.info(_try).get("slot", "") if _try != "" else ("shoes" if _t == "shoes" else ""), "all")
 	var q: Array = SIGHT[k]; P.cam.pose_for(q[0], q[1] * _near, q[2])
 func close() -> void:
-	if not on: return
-	if _bought > 0: main.rate.after("food" if _t in ["tea", "drink", "tiffin", "rice", "curry", "sweet", "bakery"] else "shop", _head.text.get_slice(":", 0), "At the counter")
+	if not on and not _lent: return
+	_lent = false; if _bought > 0: main.rate.after("food" if _t in ["tea", "drink", "tiffin", "rice", "curry", "sweet", "bakery"] else "shop", _head.text.get_slice(":", 0), "At the counter")
 	if _t == "salon": Salon.back(main.player)
 	_untry(); on = false; _soon.clear(); _root.hide(); if main.player.posing: main.player.heading = _back
 	main.player.posing = false; main.player.cam.pose_off(); main.player.rig.rotation.y = main.player.heading; main.player.cam.view = _view; main.player.cam.yaw = main.player.heading + PI; main.player.cam.pitch = -0.1; main.player.cam.side = 0.42; main.player.cam._want = main.life._reach() if main.life.room else 3.4; main.busy(false)
@@ -44,6 +44,7 @@ func _untry() -> void:
 	if _try == "": return
 	GameState.outfit = _was.outfit; GameState.worn = _was.worn.duplicate(); _try = ""; Goods.dress(main.player)
 func _process(dt: float) -> void:
+	if _lent and not on and not main.board.on: _again()
 	if not on or Salon.choosing(): return
 	if Input.is_action_just_pressed("pause"): close(); return
 	if _soon.size() > 0: _wait -= dt; if _wait <= 0: _wait = 0.12; var L := _soon.duplicate(); _soon.clear(); for f in L: f.call()      # a slider moves faster than a body can be sewn
@@ -113,7 +114,15 @@ func _touch(id: String) -> void:
 	_sub.text = "Eat here or parcel?"; _list.add_child(Style.label(Goods.info(id).n, 26, Style.MARI, true, 800)); var p := money(Trade.price(id))
 	for q in [["Eat here · ₹" + p, func(): _pick(id)], ["Parcel, into my bag · ₹" + p, func(): _pick(id, true)], ["Something else", fill]]: _list.add_child(Style.button(q[0], 20, q[1]))
 	(_list.get_child(1) as Button).grab_focus()
-func _pick(id: String, parcel := false) -> void:
+## Costly things: all at once, or a part every month.
+func _credit(id: String) -> void: _root.hide(); on = false; _lent = true; main.credit.offer(id, _cash_for.bind(id), _again, _signed.bind(id))
+func _cash_for(id: String) -> void: _again(); _pick(id, false, true)
+func _signed(id: String) -> void:
+	_again(); _untry(); if Goods.info(id).slot != "home": Goods.use(id, main.player)
+	_was = {"outfit": GameState.outfit, "worn": GameState.worn.duplicate()}; _bought += 1; fill()
+var _lent := false                    # the counter waits while you read the papers of the bank
+func _again() -> void: _lent = false; on = true; _root.show(); main.busy(true); fill()
+func _pick(id: String, parcel := false, cash := false) -> void:
 	var q := Goods.info(id); var own := Goods.owned(id) and Goods.one_time(id); var L: Life = main.life
 	if own:
 		_untry()
@@ -126,6 +135,7 @@ func _pick(id: String, parcel := false) -> void:
 			Goods.dress(main.player); fill(); _sub.text = "This is how it looks. Press it again to buy for ₹%s. A and D turn you round." % money(Trade.price(id)); for b in _list.find_children("*", "Button", true, false): if b.get_meta("id", "") == id: b.add_theme_stylebox_override("normal", Style.box(Style.VERM, 6, 12)); b.grab_focus()
 			return
 	if main.trade.on: main.trade.add(id); fill(); return
+	if not cash and Credit.can(id): _credit(id); return
 	var trying := _try == id; _untry(); if not L.pay(Trade.price(id), q.n): fill(); return
 	Goods.give(id); GameState.count("buy"); _bought += 1; main.trade.sold(id)
 	if parcel: main.hud.toast("Parcel: " + q.n, "Packed. It is in your bag.")

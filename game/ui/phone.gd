@@ -149,11 +149,12 @@ func _app_shop() -> void:
 		for t in ["mobile", "clothes", "shoes", "access", "electric", "jewel", "flower", "gift", "books", "sports", "grocery", "pharmacy"]: _btn(v, Goods.LABEL[t], func(): _shop = t; show_app("shop"))
 		return
 	var v := _title(Goods.LABEL[_shop], "₹%s to spend" % Store.money(main.life.have())); _btn(v, "All departments", func(): _shop = ""; show_app("shop")); Store.rows(v, Goods.ids(_shop), _order, true)
-func _order(id: String) -> void:
+func _order(id: String, cash := false) -> void:
 	var q := Goods.info(id)
 	if Goods.owned(id) and Goods.one_time(id):
 		if q.slot != "home": GameState.toast.emit(q.n, Goods.use(id, main.player)); _hand(true)
 	elif GameState.orders.any(func(o): return o[0] == id) and Goods.one_time(id): GameState.toast.emit("On the way", "%s is already coming." % q.n)
+	elif Credit.can(id) and not cash: close(); main.credit.offer(id, func(): open("shop"); _order(id, true), func(): open("shop"), func(): GameState.toast.emit("Bought: " + q.n, "It is in My things."))
 	elif _to_home and main.herald.can_home():
 		if main.life.pay(q.p, q.n): main.herald.to_home(id)
 	elif main.life.pay(q.p, q.n): GameState.orders.append([id, GameState.playtime + randf_range(22, 40)]); msg("Shop", "Order received: %s, ₹%s. The rider has left the shop." % [q.n, Store.money(q.p)]); GameState.toast.emit("Ordered: " + q.n, "It reaches you in half a minute.")
@@ -176,7 +177,7 @@ func _app_cab() -> void:
 func _app_bank() -> void:
 	var b: Dictionary = GameState.bank; var v := _title("Bank", "Savings account" if b.open else "No account yet"); if not b.open: _btn(v, "Open a free account", func(): GameState.bank.open = true; msg("Bank", "Welcome! Your savings account is open."); show_app("bank")); return
 	v.add_child(Style.label("₹" + Store.money(b.balance), 40, Color.WHITE, true, 800)); _text(v, "Cash in hand ₹%s" % Store.money(GameState.coins), 15); if GameState.home.size() > 0 and not GameState.home.owned: _text(v, "Rent ₹%d is due on day %d" % [GameState.home.rent, GameState.home.due + 1], 15)
-	_text(v, "To take out cash, go to an ATM or a bank.", 14, Style.DIM); for l in b.log: _text(v, "Day %d    %s    %s₹%s" % [l[0] + 1, l[1], "+" if l[2] > 0 else "-", Store.money(l[2])], 14)
+	main.credit.app(self, v); _text(v, "To take out cash, go to an ATM or a bank.", 14, Style.DIM); for l in b.log: _text(v, "Day %d    %s    %s₹%s" % [l[0] + 1, l[1], "+" if l[2] > 0 else "-", Store.money(l[2])], 14)
 func _app_mail() -> void:
 	var v := _title("Messages"); if GameState.mail.is_empty(): _text(v, "Nothing yet."); return
 	for q in GameState.mail: var p := PanelContainer.new(); p.add_theme_stylebox_override("panel", Style.box(Color(0, 0, 0, 0.42), 10, 12)); v.add_child(p); var w := VBoxContainer.new(); p.add_child(w); w.add_child(Style.label("%s    day %d, %02d:%02d" % [q[0], int(q[2]) + 1, int(q[3]), int(fmod(q[3], 1) * 60)], 13, Style.MARI, false, 700)); _text(w, str(q[1]), 15)
@@ -291,7 +292,7 @@ func _app_garage() -> void:
 	var K: Tasks = main.tasks; var v := _title("Garage", "Your own vehicles come free of charge, wherever you are.")
 	for i in GameState.garage.size():
 		var g: Dictionary = GameState.garage[i]; _btn(v, "%s, %s" % [Motors.name_of(g), Tasks.PAINT[int(g.c)][0].to_lower()], func(): _fetch(i), "Bring it here.   Engine stage %d" % int(g.tune))
-		_btn(v, "Paint: next colour", func(): if main.life.pay(300, "Paint"): g.c = (int(g.c) + 1) % Tasks.PAINT.size(); _own(i); show_app("garage"), "₹300"); if int(g.tune) < 3: _btn(v, "Tune the engine", func(): if main.life.pay(K.tune_price(g), "Engine tuning"): g.tune = int(g.tune) + 1; _own(i); show_app("garage"), "Stage %d for ₹%s: quicker and faster" % [int(g.tune) + 1, Store.money(K.tune_price(g))])
+		_btn(v, "Paint: next colour", func(): g.c = (int(g.c) + 1) % Tasks.PAINT.size(); _own(i); show_app("garage"), "free"); if int(g.tune) < 3: _btn(v, "Tune the engine", func(): if main.life.pay(K.tune_price(g), "Engine tuning"): g.tune = int(g.tune) + 1; _own(i); show_app("garage"), "Stage %d for ₹%s: quicker and faster" % [int(g.tune) + 1, Store.money(K.tune_price(g))])
 	_btn(v, "Showroom catalogue", func(): close(); main.motors.page(1), "%d models, papers, exchange" % Motors.CAT.size()); _btn(v, "Sell or see the papers", func(): close(); main.motors.yours(), "What yours are worth"); _text(v, "Buy", 20, Style.MARI); for k in Tasks.PRICE: _btn(v, Vehicle.SPECS[k].name.capitalize(), func(): K.buy_vehicle(k); show_app("garage"), "₹" + Store.money(Tasks.PRICE[k]))
 func _own(i: int) -> void: for w in main.vehicles: if is_instance_valid(w) and w.get_meta("own", -1) == i: Tasks.dress(w, GameState.garage[i])
 func _fetch(i: int) -> void:

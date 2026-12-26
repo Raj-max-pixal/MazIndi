@@ -65,10 +65,11 @@ func _fill() -> void:
 		if v: for q in FIX: var x := cost(q[0]); tiles.append({"n": q[1], "p": x, "fix": q[0], "pic": ["fix", q[0], _state_of(q[0])], "d": _tell(q[0])})
 	elif cat == "car":
 		for i in GameState.garage.size(): var g: Dictionary = GameState.garage[i]; tiles.append({"n": Motors.name_of(g), "p": 0, "own": i, "pic": ["car", g.kind, int(g.c)], "d": "Engine %d%%.  Body %d%%." % [int(g.get("st", {}).get("engine", 100)), int(g.get("st", {}).get("body", 100))]})
-	elif cat == "paint": for i in Tasks.PAINT.size(): tiles.append({"n": Tasks.PAINT[i][0], "p": 900 if v.size.x > 1.0 else 300, "paint": i, "pic": ["paint", Tasks.PAINT[i][1]], "d": "Two coats and a polish."})
+	elif cat == "paint": for i in Tasks.PAINT.size(): tiles.append({"n": Tasks.PAINT[i][0], "p": 0, "paint": i, "pic": ["paint", Tasks.PAINT[i][1]], "d": "Two coats and a polish, on the house. Nobody who is looking for this vehicle will know it again."})
 	elif cat == "horn": for k in Cabin.HORNS: tiles.append({"n": Cabin.HORNS[k][0], "p": Cabin.HORNS[k][1], "horn": k, "pic": ["horn", k], "d": "Touch the picture to hear it."})
 	elif cat == "engine": for i in 4: tiles.append({"n": ["As it came", "Stage 1", "Stage 2", "Stage 3"][i], "p": main.tasks.tune_price(_paper()) if i > 0 else 0, "tune": i, "pic": ["engine", i], "d": "%d%% faster, %d%% quicker." % [i * 7, i * 16]})
 	elif Tuning.KIT.has(cat): for i in Tuning.KIT[cat][1].size(): tiles.append({"n": Tuning.KIT[cat][1][i][0], "p": Tuning.price(v, cat, i), "kit": cat, "i": i, "pic": ["kit", cat, i], "d": ["Stops %d%% shorter." % (i * 11) if cat == "brake" else "", ""][0 if cat == "brake" else 1]})
+	if cat == "plate" and tab == 0 and v: tiles.append({"n": "New number", "p": 0, "number": true, "pic": ["kit", "plate", Tuning.has(v, "plate")], "d": "Another number from the transport office, free. Whoever has written down the old one looks for nobody."})
 	sel = maxi(0, _now()); _draw_strip(); pick(sel, true)
 func _paper() -> Dictionary: var g := own(); return g if not g.is_empty() else {"kind": car().kind, "tune": car().tune, "c": 0}
 ## Which one is on the vehicle now.
@@ -124,6 +125,7 @@ func _fill_side() -> void:
 		var have := sel == _now() and tab == 0; var free := q.has("fix") and price == 0
 		if have or free or word == "": _side.add_child(Style.label("On your vehicle now" if have and not q.has("own") else ("Nothing to do here" if free else "It stands on the plate"), 16, Color(0.6, 0.9, 0.6)))
 		else:
+			if q.has("id") and price >= Credit.FROM: var ln := Style.button("On loan: ₹%s now, 12 × ₹%s" % [Store.money(Credit.down(price)), Store.money(Credit.each(price, 2))], 15, buy.bind(2)); ln.alignment = HORIZONTAL_ALIGNMENT_CENTER; ln.add_theme_stylebox_override("normal", Style.box(Color("0a6b8a"), 8, 10)); _side.add_child(ln)
 			_side.add_child(Style.label("₹" + Store.money(price) if price > 0 else "free", 30, Color("ffe27a"), false, 800)); _go = Style.button(word, 26, buy); _go.add_theme_stylebox_override("normal", Style.box(Style.VERM, 8, 14)); _go.add_theme_stylebox_override("hover", Style.box(Style.VERM.lightened(0.15), 8, 14)); _go.alignment = HORIZONTAL_ALIGNMENT_CENTER; _side.add_child(_go)
 	if tab != 1 and Inside.can(v): var see := Style.button("Lower the body" if is_instance_valid(_in) and _in.want > 0 else "Lift the body, see inside", 16, look_in); see.alignment = HORIZONTAL_ALIGNMENT_CENTER; _side.add_child(see)
 	var out := Style.button("Drive out" if v and _came else "Leave", 20, close); out.alignment = HORIZONTAL_ALIGNMENT_CENTER; out.add_theme_stylebox_override("normal", Style.box(Style.TEAL, 8, 10)); _side.add_child(out)
@@ -175,11 +177,11 @@ func mend(k: String) -> void:
 	if k in ["engine", "all"]: s["boil"] = false; s["heat"] = 0.3; if v.has_meta("burning"): v.remove_meta("burning"); for c in v.get_children(): if c is Garage.Fire_: c.queue_free()
 	main.garage.look(v)
 ## The large button.
-func buy() -> void:
+func buy(plan := -1) -> void:
 	if doing > 0 or tiles.is_empty(): return
 	var q: Dictionary = tiles[sel]; var v := car(); var g := own()
 	if q.has("id"):
-		if not main.motors.buy(q.id, trim, tone, false, -1): _fill_side(); return
+		if not main.motors.buy(q.id, trim, tone, false, -1, plan): _fill_side(); return
 		main.motors._due = -1; main.board.close(); main.busy(true); var i := GameState.garage.size() - 1; _model(null); hall.put_on(_make(i)); _came = true; Sfx.play("complete", -4); _hello.text = "It is yours!"; spin = 3.0; go(0, "paint"); _bye(); return
 	if q.p > 0 and not main.life.pay(q.p, q.n): Sfx.play("fail", -10); return
 	_todo = _apply.bind(q, v, g)
@@ -189,7 +191,8 @@ func _apply(q: Dictionary, v: Vehicle, g: Dictionary) -> void:
 	if q.has("horn"): Cabin.st(v).horn = q.horn; return
 	if q.has("kit"): Tuning.of(v)[q.kit] = q.i; return
 	if q.has("tune"): v.tune = q.tune; g["tune"] = q.tune; return
-	v.set_meta("true_tint", Tasks.PAINT[q.paint][1]); g["c"] = q.paint
+	if q.has("number"): Garage.renumber(v, g); main.garage.fresh(v, "Another number"); return
+	v.set_meta("true_tint", Tasks.PAINT[q.paint][1]); g["c"] = q.paint; main.garage.fresh(v, "Another colour")
 func _finish() -> void:
 	if _todo.is_valid(): _todo.call(); _todo = Callable()
 	var q: Dictionary = tiles[sel]; _hello.text = "Like new!" if q.has("fix") else "It is yours!"; Sfx.play("complete", -6); GameState.count("tuned"); spin = 2.6; var i := sel; _undo(); _fill(); pick(i, true); if tab == 0: main.save()

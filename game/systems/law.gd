@@ -35,6 +35,7 @@ static func known() -> float: return 1.0 + 0.06 * mini(int(GameState.more.get("r
 ## True when officers may shoot: somebody died, or a gun was used.
 func lethal() -> bool: return stars() > 0 and (kills > 0 or stars() >= 4 or last in ["shots", "robbery", "kill", "kill_police"])
 func add(kind: String, watched: bool) -> void:
+	losing = false
 	last = kind; if kind != "theft" and kind != "cyber": trouble = 45.0
 	if kills > 0 and stars() == 0 and GameState.day != _day: kills = 0
 	_day = GameState.day; if kind in ["kill", "kill_police"]: kills += 1
@@ -52,6 +53,9 @@ func sees(on: bool) -> void: if on: _seen = maxf(_seen, 12); _spot()
 func _spot() -> void:
 	blind = 0.0; var p := get_tree().get_first_node_in_group("player") as Node3D if is_inside_tree() else null; if p: last_at = p.global_position
 func clear() -> void: trouble = 0; heat = 0; pending = 0; kills = 0; cops_hurt = false; wears = -1; drives = ""; last = ""; _note()
+## They look for something that does not exist any more: star by star they give up, as when you wait in a hideout.
+var losing := false
+func lose() -> void: losing = true; blind = 12.0; _seen = 0.0; pending = 0.0
 func _describe() -> void:
 	wears = GameState.outfit; var p := get_tree().get_first_node_in_group("player") as Player; if p and p.vehicle: drives = p.vehicle.kind
 ## Other clothes, another vehicle, and nobody saw the change: the description they have is worth little.
@@ -61,6 +65,7 @@ func bust(p: Player) -> void:
 	if Life.current and Life.current.main: Life.current.custody(n, dead, why)
 func _note() -> void: var s := stars(); if s != _was: _was = s; changed.emit(s)
 func _physics_process(dt: float) -> void:
+	if losing: heat = maxf(0.0, heat - dt * 1.8); _seen = -1.0; blind = maxf(blind, 12.0); if heat <= 0.4: losing = false; clear()
 	_seen -= dt; blind += dt; trouble = maxf(0, trouble - dt); pending = maxf(0, pending - dt * 0.03)
 	if _seen < 0 and heat > 0: heat = maxf(0, heat - dt * 0.18); if heat < 0.5: heat = 0; kills = 0; cops_hurt = false; wears = -1
 	_note()
