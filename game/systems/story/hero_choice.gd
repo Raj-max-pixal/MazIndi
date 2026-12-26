@@ -1,5 +1,5 @@
 class_name HeroChoice extends Node3D
-## Who you are: the man or the woman. Everything else stays - money, missions, friends, licence. Each of them has clothes of their own.
+## Who you are: Rayan, his friend Arjun, or Yazhini. Everything else stays - money, missions, friends, licence. Each of them has a face, hair and clothes of their own.
 ## And how the street looks at somebody known: strangers want a picture together, children ask for a coin.
 const WOMEN := [
 	["Coral T-shirt, blue jeans", Color(0.88, 0.36, 0.30), Color(0.32, 0.40, 0.56), 0, "woman_tee", {"k": "Everyday", "w": 1, "d": "denim"}],
@@ -13,31 +13,56 @@ const WOMEN := [
 	["Green silk sari, red border", Color(0.70, 0.12, 0.16), Color(0.06, 0.40, 0.28), 6500, "woman_sari", {"k": "Traditional", "w": 1, "ac": Color(0.90, 0.68, 0.20), "a": "buti", "ai": 1}],
 	["Blue cotton sari", Color(0.92, 0.70, 0.24), Color(0.12, 0.26, 0.56), 1400, "woman_sari", {"k": "Traditional", "w": 1, "ac": Color(0.86, 0.84, 0.76), "a": "check", "ai": 0}],
 	["Magenta wedding sari", Color(0.93, 0.70, 0.22), Color(0.66, 0.06, 0.34), 9800, "woman_sari", {"k": "Traditional", "w": 1, "ac": Color(0.95, 0.74, 0.22), "a": "temple", "ai": 1}]]
-const HAIR := {"ponytail01": "Ponytail", "long01": "Long and open", "braid01": "Braid", "plait": "Long plait", "bun": "Bun", "bob01": "Short bob", "bob02": "Soft bob"}
+## Added later: always at the very end of the list of clothes, so the numbers in old saves stay right.
+const LATE := [
+	["Black jacket with a peacock", Color(0.90, 0.88, 0.82), Color(0.13, 0.13, 0.16), 7200, "woman_tee", {"k": "Heroes", "w": 1, "d": "denim", "jacket": "peacock", "with": [["bangles", Color(0.93, 0.70, 0.22)], ["jhumka", Color(0.93, 0.70, 0.22)]]}]]
+## [saved as, name on the board, who that is]
+const WHO := [["", "Rayan", "Quick, stubborn, loyal"], ["arjun", "Arjun", "Rayan's friend since the first day of school"], ["woman", "Yazhini", "The black jacket with the peacock is hers"]]
+const ARJUN := {"face": {"tone": 7, "wide": 0.35, "long": -0.25, "jaw": 0.45, "cheek": 0.25, "eye": -0.15}, "cut": "short03", "beard": "stubble", "hair": ""}
+const HAIR := {"high": "High ponytail, gold band", "ponytail01": "Ponytail", "long01": "Long and open", "braid01": "Braid", "plait": "Long plait", "bun": "Bun", "bob01": "Short bob", "bob02": "Soft bob"}
 const MARK := {"": "No bindi", "small": "Small bindi", "dot": "Round bindi", "big": "Big bindi", "kajal": "Kajal", "lips": "Lipstick"}
 var main: Node
 static func woman() -> bool: return String(GameState.more.get("hero", "")) == "woman"
 static func hers(i: int) -> bool: return i >= 0 and i < Goods.OUTFITS.size() and (Goods.OUTFITS[i] as Array).size() > 5 and Goods.OUTFITS[i][5].has("w")
 static func fits(i: int) -> bool: return hers(i) == woman()
-static func first() -> int: return Goods.OUTFITS.size() - WOMEN.size() - Wardrobe.heroes().size()
+static func first() -> int: return Goods.OUTFITS.size() - WOMEN.size() - Wardrobe.heroes().size() - Wardrobe.latest().size() - LATE.size()
+static func jacket() -> int: return Goods.OUTFITS.size() - LATE.size()
+static func now() -> String: return String(GameState.more.get("hero", ""))
+static func title() -> String:
+	for q in WHO: if q[0] == now(): return q[1]
+	return "Rayan"
 ## What is in the wardrobe for the one you are now.
 static func closet() -> Array: return GameState.wardrobe.filter(func(i): return fits(int(i)))
 static func her() -> Dictionary:
-	var H: Dictionary = GameState.more.get_or_add("her", {}); for q in [["f", 2], ["p", "f0"], ["t", 5], ["h", "ponytail01"], ["m", "small"]]: if not H.has(q[0]): H[q[0]] = q[1]
+	var H: Dictionary = GameState.more.get_or_add("her", {}); for q in [["f", 2], ["p", "f0"], ["t", 5], ["h", "high"], ["m", "small"]]: if not H.has(q[0]): H[q[0]] = q[1]
 	return H
-static func choose(w: bool, P: Player) -> void:
-	if w == woman(): return
-	var K: Dictionary = GameState.more.get_or_add("outfits", {}); K["w" if woman() else "m"] = GameState.outfit; GameState.more["hero"] = "woman" if w else ""; var i := int(K.get("w" if w else "m", first() if w else 0)); if not fits(i): i = first() if w else 0
+static func choose(w: bool, P: Player) -> void: be("woman" if w else "", P)
+## Changes who you are. What each of them wears, and the face, hair and beard of the men, are kept for the next time.
+static func be(id: String, P: Player) -> void:
+	var old := now(); if id == old: return
+	var K: Dictionary = GameState.more.get_or_add("outfits", {}); var L: Dictionary = GameState.more.get_or_add("looks", {}); var key := func(k: String) -> String: return {"": "m", "woman": "w"}.get(k, k)
+	K[key.call(old)] = GameState.outfit; if old != "woman": L[key.call(old)] = {"face": (GameState.more.get("face", {}) as Dictionary).duplicate(), "cut": String(GameState.more.get("cut", "")), "beard": String(GameState.more.get("beard", "")), "hair": String(GameState.worn.get("hair", ""))}
+	GameState.more["hero"] = id; var w := id == "woman"
+	if not w:
+		var q: Dictionary = L.get(key.call(id), ARJUN if id == "arjun" else {}); GameState.more["face"] = (q.get("face", {}) as Dictionary).duplicate(); GameState.more["cut"] = q.get("cut", ""); GameState.more["beard"] = q.get("beard", "")
+		if q.get("hair", "") != "": GameState.worn["hair"] = q.hair
+		else: GameState.worn.erase("hair")
+	var i := int(K.get(key.call(id), jacket() if w else (arjuns() if id == "arjun" else 0))); if not fits(i): i = jacket() if w else 0
 	if not i in GameState.wardrobe: GameState.wardrobe.append(i)
 	if w: for g in 3: if not first() + g in GameState.wardrobe: GameState.wardrobe.append(first() + g)
-	GameState.outfit = i; if P: Goods.dress(P); GameState.toast.emit("You are her now" if w else "You are him now", "Your clothes hang in the wardrobe. Everything else stays as it was."); GameState.count("hero")
+	if w and not jacket() in GameState.wardrobe: GameState.wardrobe.append(jacket())
+	GameState.outfit = i; if P: Goods.dress(P); GameState.toast.emit("You are %s now" % title(), "Your clothes hang in the wardrobe. Everything else stays as it was."); GameState.count("hero")
+## What Arjun wears at first: the rust hoodie of the two hero sets.
+static func arjuns() -> int: return Goods.OUTFITS.size() - LATE.size() - Wardrobe.latest().size() - 1
 ## Called by Goods.dress for the woman: the townspeople's bodies, but with a face, hair and clothes that are hers alone.
 static func dress(P: Player) -> void:
 	if not hers(GameState.outfit): GameState.outfit = first()
 	if not GameState.outfit in GameState.wardrobe: GameState.wardrobe.append(GameState.outfit)
 	var o: Array = Goods.OUTFITS[GameState.outfit]; var R: Dictionary = o[5]; var H := her(); var skin: Color = People.TONES[clampi(int(H.t), 0, People.TONES.size() - 1)]; var hc: Color = Goods.ITEMS.get(GameState.worn.get("hair", "hair_black"), Goods.ITEMS.hair_black).c; var hair := People.BLACK if hc.r >= 1.0 and hc.r < 5 or hc == Color.WHITE else People.BLACK * hc
 	var cap: bool = GameState.worn.get("cap", "") != ""; var h: String = H.h; if cap and not h in ["bob01", "bob02"]: h = "ponytail01"
+	var high := h == "high"; if high: h = "ponytail01"
 	var t := {"skin": skin, "feet": skin, "top": o[1], "bottom": o[2], "accent": R.get("ac", Color(0.80, 0.62, 0.25)), "hair": hair, "who": {"k": o[4], "f": clampi(int(H.f), 0, People.FACES - 1), "p": H.p, "t": int(H.t), "c": hair, "h": h, "m": H.m, "fl": false, "hc": Color.TRANSPARENT, "g": 0, "w": [1.0, 1.0, 0.0, 1.0, 1.0], "a": R.get("a", ""), "ai": int(R.get("ai", 0)), "d": R.get("d", ""), "n": 7}}
+	if R.has("o"): t.who["o"] = R.o; t.who["oc"] = R.get("oc", t.accent); t.who["x"] = R.get("x", []); t.who.fl = h in ["bun", "plait", "ponytail01"] and R.o in ["half", "lehenga", "mekhela"]
 	var sig := str(t); var rig := P.rig
 	if P.look != o[4] or not rig.has_meta("her") or rig.get_meta("her") != sig:
 		var held := rig._held_n; P.set_look(o[4], t); rig = P.rig; rig.set_meta("her", sig); if held != "": rig.hold(held)
@@ -48,7 +73,10 @@ static func dress(P: Player) -> void:
 		if n == "shoes": m.albedo_color = sh.c
 	if rig.lite: rig.lite.queue_free(); rig.lite = null; rig.until(0.0)
 	for c in rig.skel.get_children(): if c.has_meta("worn"): rig.skel.remove_child(c); c.queue_free()
-	for s in ["cap", "eyes", "wrist", "back", "neck", "ears"]: var id: String = GameState.worn.get(s, ""); if Goods.ITEMS.has(id): Goods._attach(rig, Goods.ITEMS[id].m, Goods.ITEMS[id].c)
+	for s in ["cap", "eyes", "wrist", "back", "neck", "ears"]: var id: String = GameState.worn.get(s, ""); if Goods.ITEMS.has(id) and not (R.has("jacket") and s in ["back", "neck"]): Goods._attach(rig, Goods.ITEMS[id].m, Goods.ITEMS[id].c)
+	if high: HerLook.ponytail(rig, hair)
+	if R.has("jacket"): HerLook.jacket(rig)
+	for q in R.get("with", []): HerLook.gold(rig, q[0], q[1])
 	rig.phone_col = Goods.ITEMS.get(GameState.worn.get("phone", "phone_a"), Goods.ITEMS.phone_a).c; if P.body: P.body._seen = ""; P.body._show()
 # --- her page at the mirror, drawn by Salon.fill --------------------------------------------------------------------
 static func page(S: Store, v: VBoxContainer) -> void:
@@ -58,7 +86,7 @@ static func page(S: Store, v: VBoxContainer) -> void:
 		for q in L: var b := Style.button(q[1], 16, func(): H[key] = q[0]; Goods.dress(P); S.fill()); f.add_child(b); if str(q[0]) == str(now): b.add_theme_stylebox_override("normal", Style.box(Style.VERM, 5, 10))
 	pick.call("Face", range(People.FACES).map(func(i): return [i, str(i + 1)]), int(H.f), "f"); pick.call("Skin", [["f0", "Even"], ["f1", "Soft"], ["f2", "Freckles"], ["f3", "Strong"], ["f4", "Warm"]], H.p, "p"); pick.call("Tone", range(People.TONES.size()).map(func(i): return [i, str(i + 1)]), int(H.t), "t")
 	pick.call("Hair", HAIR.keys().map(func(k): return [k, HAIR[k]]), H.h, "h"); pick.call("Make-up", MARK.keys().map(func(k): return [k, MARK[k]]), H.m, "m")
-	v.add_child(Style.button("Play as the man", 18, func(): choose(false, P); S.fill()))
+	for q in WHO: if q[0] != "woman": v.add_child(Style.button("Play as " + q[1], 18, func(): be(q[0], P); S.fill()))
 # --- the street ---------------------------------------------------------------------------------------------------
 var fan: Interior.Person = null
 var kids: Array = []                 # [walker, place beside you]

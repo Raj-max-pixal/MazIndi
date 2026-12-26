@@ -103,6 +103,7 @@ func _process(dt: float) -> void:
 	_wait = 0.35; var p: Vector3 = main.player.global_position if not main.fly.on else main.fly.spot; if main.life.room: return
 	for q in _todo: if Vector2(q[0].x - p.x, q[0].z - p.z).length() < (650.0 if q[1] == "mall" else 260.0): _todo.erase(q); _build(q); return
 func _build(q: Array) -> void:
+	Watchdog.mark("own place " + str(q[0]))
 	var k: String = q[1]; if k in ["mall", "cinema", "dealer"]: _front(k, q[2]); return
 	var b: Array = q[2]; var s := Fair.Site.new(); s.kind = "own_" + k; s.r = Vector2(b[5], b[6]).length(); s.fair = main.fair; s.position = q[0]; s.rotation.y = b[3]; s.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(s); at[k] = s
 	match k:

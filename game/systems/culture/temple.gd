@@ -183,6 +183,7 @@ func _flag(b: MeshBuilder, p: Vector3) -> void:
 
 # --- it stands -------------------------------------------------------------------------------------------------
 func _raise() -> void:
+	Watchdog.mark("temple")
 	var o := kit.b.commit(); _show(o, 1); await get_tree().process_frame; if not is_inside_tree(): return
 	_show(kit.h.commit(), LAYER); await get_tree().process_frame; if not is_inside_tree(): return
 	var F_ := TempleKit.figures(); for v in 6: var L := kit.figs.filter(func(q): return q[0] == v).map(func(q): return [q[1], q[2]]); if L.size() > 0: _multi(kit.many(L, F_[v], true), 1, 120.0)

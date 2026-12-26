@@ -2,7 +2,8 @@ class_name Identity extends Node3D
 ## What makes one city different from the next: a tech park, towers by the sea, a cotton mill, a night bazaar, net houses and boat yards, fish drying in the sun, and a gated estate.
 ## All of them are invented buildings on free land, not copies of real ones.
 const OF := {"chennai": ["techpark", "estate"], "bengaluru": ["techpark", "estate"], "hyderabad": ["techpark", "estate"], "mumbai": ["towers", "estate"], "delhi": ["towers", "bazaar"], "coimbatore": ["mill", "estate"], "madurai": ["bazaar", "mill"], "kochi": ["boatyard", "bazaar"], "alappuzha": ["boatyard"], "kanyakumari": ["drying", "bazaar"], "colachel": ["drying"], "muttom": ["drying"], "rameswaram": ["drying"], "nagercoil": ["estate", "bazaar"], "visakhapatnam": ["towers", "drying"], "mysuru": ["bazaar", "estate"], "kozhikode": ["bazaar", "boatyard"], "mangaluru": ["drying", "estate"]}
-const R := {"techpark": 17.0, "estate": 19.0, "towers": 15.0, "mill": 15.0, "bazaar": 11.0, "boatyard": 12.0, "drying": 10.0}
+const HALF := {"techpark": [15.2, 13.2], "estate": [17.3, 17.3], "towers": [13.2, 12.2], "mill": [15.0, 10.4]}      # the built ground of the large ones
+const R := {"techpark": 20.2, "estate": 24.5, "towers": 18.0, "mill": 18.3, "bazaar": 11.0, "boatyard": 12.0, "drying": 10.0}
 const NAME := {"techpark": ["Ezhil Tech Park", "Pudhu Byte Campus", "Orbit One"], "estate": ["Marutham Gardens", "Silver Palm Villas", "Lake Breeze Homes"], "towers": ["Neelam Heights", "Tidewater Towers", "Marine One"], "mill": ["Kongu Cotton Mills", "Sakthi Spinners", "Old Loom Works"], "bazaar": ["Night Bazaar", "Lamp Street Market", "Town Bazaar"], "boatyard": ["Backwater Boat Yard", "Vallam Builders", "Net House"], "drying": ["Fish Drying Yard", "Salt and Sun", "Catch of the Coast"]}
 var main: Node
 var made: Array = []                  # [kind, node, name]
@@ -16,19 +17,43 @@ func clear() -> void:
 func open(P: Place) -> void:
 	clear(); if P.head.kind in ["ruins", "island"]: return
 	for k in OF.get(P.id, ["estate"] if P.head.kind == "city" else ["bazaar"]):
-		var at: Vector3 = main.fair.free_land(R[k], 80, 1100); var sc := 1.0
-		if at == Vector3.INF: at = main.fair.free_land(R[k] * 0.72, 80, 1400); sc = 0.72
-		if at == Vector3.INF: continue
+		var at: Vector3 = main.fair.free_land(R[k], 80, 1100); var sc := 1.0; var big := HALF.has(k)
+		if at == Vector3.INF and big: at = main.fair.free_land(R[k], 80, 2400, 0.16); if at == Vector3.INF: at = main.fair.free_land(R[k], 60, 2400, 0.20, true)
+		if at == Vector3.INF and not big: at = main.fair.free_land(R[k] * 0.72, 80, 1400); sc = 0.72
+		if at == Vector3.INF: print("no land for a ", k, " in ", P.id); continue
 		main.fair.taken.append([at, R[k] * sc]); _n = Node3D.new(); _n.position = at; _n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(_n); var e := P.nearest(at, 8, 2); if e[0] >= 0: var to: Vector3 = P.along(e[0], e[1])[0] - at; _n.rotation.y = atan2(to.x, to.z)
+		if big: _stand(P, k)
+		else: Plot.level(P, at, R[k] * sc); _n.position.y = Plot.highest(P, at, 0.0, R[k] * sc * 0.5, R[k] * sc * 0.5)
 		_n.scale = Vector3.ONE * sc if sc < 1.0 and k in ["bazaar", "drying", "boatyard"] else Vector3.ONE; if sc < 1.0 and _n.scale.x == 1.0: main.fair.taken.pop_back(); _n.queue_free(); continue
-		_body = StaticBody3D.new(); _body.collision_layer = 16; _body.collision_mask = 0; _n.add_child(_body); _b = MeshBuilder.new(); var nm: String = NAME[k][absi(hash(P.id)) % 3]; call("_" + k, nm)
+		_body = StaticBody3D.new(); _body.collision_layer = 17 if big else 16; _body.collision_mask = 0; _n.add_child(_body); _b = MeshBuilder.new(); if big: _footing(k)
+		var nm: String = NAME[k][absi(hash(P.id)) % 3]; call("_" + k, nm)
 		var m := MeshInstance3D.new(); m.mesh = _b.commit(); m.visibility_range_end = 520; _n.add_child(m); made.append([k, _n, nm])
+var _sunk := 0.0                      # how far the ground lies under the floor at its lowest edge
+var _front_ := 0.0                    # and where the way comes in
+## A large site never hangs in the air: the ground is made level, its floor lies on the highest point, and a wall goes down to the lowest.
+func _stand(P: Place, k: String) -> void:
+	var h: Array = HALF[k]; var o := _n.position; var yaw := _n.rotation.y
+	for i in range(0, P.trees.size(), 5): var q := Vector3(P.trees[i] - o.x, 0, P.trees[i + 2] - o.z).rotated(Vector3.UP, -yaw); if absf(q.x) < h[0] + 0.8 and absf(q.z) < h[1] + 2.5: P.trees[i + 4] = 0.0      # no tree grows through the floor
+	Plot.level(P, o, R[k]); _n.position.y = Plot.highest(P, o, yaw, h[0], h[1]) + 0.05; _sunk = _n.position.y - Plot.lowest(P, o, yaw, h[0] + 0.3, h[1] + 0.3)
+	var f := _n.basis * Vector3(0, 0, h[1] + 1.6); _front_ = clampf(_n.position.y - P.height(o.x + f.x, o.z + f.z), 0.05, 3.0)
+	for x in range(-int(h[0] / 2), int(h[0] / 2) + 1): for z in range(-int(h[1] / 2), int(h[1] / 2) + 1): var v := o + _n.basis * Vector3(x * 2.0, 0, z * 2.0); P.hard[clampi(roundi((v.z + P.R) / P.G), 0, P.N - 1) * P.N + clampi(roundi((v.x + P.R) / P.G), 0, P.N - 1)] = 16
+func _footing(k: String) -> void:
+	var h: Array = HALF[k]; var d := _sunk + 0.6; _x("concrete", Vector3(0, -d / 2 + 0.02, 0), Vector3(h[0] * 2, d, h[1] * 2), Color(0.50, 0.48, 0.45), true, "fblrt"); _x("flat", Vector3(0, 0.04, h[1] - 0.12), Vector3(h[0] * 2, 0.10, 0.24), Color(0.66, 0.64, 0.60), false, "fblrt")
+	var n := maxi(1, ceili(_front_ / 0.17)); var gone := _front_ / n; var w := 6.0 if k != "estate" else 4.6
+	if k == "estate" or _front_ < 0.35:      # a ramp for vehicles
+		var L := maxf(1.6, _front_ * 6.0); var z: float = h[1]; _b.quad("concrete", Vector3(-w / 2, -_front_ - 0.02, z + L), Vector3(w / 2, -_front_ - 0.02, z + L), Vector3(w / 2, 0.03, z), Vector3(-w / 2, 0.03, z), Color(0.56, 0.54, 0.50)); for s in [-1.0, 1.0]: var a := Vector3(s * w / 2, -_front_ - 0.4, z + L); var c := Vector3(s * w / 2, -_front_ - 0.4, z); _b.quad("concrete", a if s > 0 else c, c if s > 0 else a, Vector3(s * w / 2, 0.03 if s > 0 else -_front_, z if s > 0 else z + L), Vector3(s * w / 2, -_front_ if s > 0 else 0.03, z + L if s > 0 else z), Color(0.48, 0.46, 0.43))
+		var q := CollisionShape3D.new(); var y := BoxShape3D.new(); y.size = Vector3(w, 0.2, Vector2(L, _front_).length()); q.shape = y; q.transform = Transform3D(Basis(Vector3.RIGHT, atan2(_front_, L)), Vector3(0, -_front_ / 2 - 0.09, z + L / 2)); _body.add_child(q); return
+	for i in n: _x("concrete", Vector3(0, -gone * (i + 1) - 0.4, h[1] + 0.32 * (i + 0.5)), Vector3(w, 0.8, 0.32), Color(0.62, 0.60, 0.56).darkened(0.08 * (i % 2)), true, "flrt")
 func _x(m: String, c: Vector3, s: Vector3, col: Color, solid := false, f := "fblrt") -> void:
 	_b.box(m, c, s, col, f); if not solid: return
 	var q := CollisionShape3D.new(); var x := BoxShape3D.new(); x.size = s; q.shape = x; q.position = c; _body.add_child(q)
 ## A basin with moving water: q = [middle, width, depth], f draws the jets into the mesh, m is where the mist hangs.
 func _water(q: Array, f: Callable, m: Vector3) -> void:
-	var b := MeshBuilder.new(); var h := Vector3(q[1] / 2, 0, q[2] / 2); b.quad("pool", q[0] + Vector3(-h.x, 0, h.z), q[0] + h, q[0] + Vector3(h.x, 0, -h.z), q[0] - h, Color(0.10, 1, 0)); f.call(b); var n := WaterFx.node(b, 170); _n.add_child(n); var p := WaterFx.mist(0.7); p.position = m; _n.add_child(p)
+	var b := MeshBuilder.new(); var h := Vector3(q[1] / 2, 0, q[2] / 2)
+	if q[2] > 0: b.quad("pool", q[0] + Vector3(-h.x, 0, h.z), q[0] + h, q[0] + Vector3(h.x, 0, -h.z), q[0] - h, Color(0.10, 1, 0))
+	else:      # a round basin: a fan
+		var s2 := b.surf("pool"); for i in 21: var a := i * TAU / 20; var e := Vector3(cos(a), 0, sin(a)) * (1.0 if i < 20 else 0.0); s2.v.append(q[0] + e * h.x); s2.n.append(Vector3.UP); s2.t.append_array([1.0, 0.0, 0.0, 1.0]); s2.u.append(Vector2(0.5 + e.x * 0.5, 0.5 + e.z * 0.5)); s2.c.append(Color(0.10, 1, 0)); if i < 20: s2.i.append_array([20, i, (i + 1) % 20])
+	f.call(b); var n := WaterFx.node(b, 170); _n.add_child(n); var p := WaterFx.mist(0.7); p.position = m; _n.add_child(p)
 	var s := AudioStreamPlayer3D.new(); s.stream = Sfx.stream("rain"); s.unit_size = 2.5; s.max_distance = 28; s.volume_db = -14; s.autoplay = true; s.position = m; _n.add_child(s)
 func _word(t: String, p: Vector3, yaw: float, size := 0.01, c := Color(0.95, 0.95, 0.92)) -> void: var l := Label3D.new(); l.text = t; l.font = Style.font(false, 700); l.font_size = 72; l.pixel_size = size; l.outline_size = 0; l.modulate = c; l.double_sided = false; l.position = p; l.rotation.y = yaw; l.visibility_range_end = 220; _n.add_child(l)
 func _use(p: Vector3, t: String, f: Callable, h := []) -> void: var s := Fair.Spot.new(); s.label = t; s.f = f; s.hours = h; s.position = p; _n.add_child(s)
@@ -43,10 +68,12 @@ func _floors(c: Vector3, s: Vector3, n: int, glass: Color, slab: Color) -> void:
 func _techpark(nm: String) -> void:
 	_x("flat", Vector3(0, 0.03, 0), Vector3(30, 0.12, 26), Color(0.52, 0.52, 0.50), false, "t"); _floors(Vector3(-6.5, 0, -5), Vector3(13, 24, 10), 6, Color(0.16, 0.34, 0.42), Color(0.86, 0.87, 0.88)); _floors(Vector3(7.5, 0, -5), Vector3(11, 16, 10), 4, Color(0.18, 0.30, 0.44), Color(0.80, 0.82, 0.84))
 	_x("glass", Vector3(1.0, 9.0, -5), Vector3(3.0, 2.6, 4), Color(0.2, 0.4, 0.5), false, "fbtd"); _x("flat", Vector3(-6.5, 3.3, 1.8), Vector3(7, 0.25, 4), Color(0.85, 0.35, 0.10), false, "fblrtd"); for sx in [-9.6, -3.4]: _x("rail", Vector3(sx, 1.6, 3.4), Vector3(0.16, 3.2, 0.16), Color(0.7, 0.7, 0.72))
-	_x("sandstone", Vector3(3.2, 1.5, 9), Vector3(4.6, 3.0, 0.5), Color(0.46, 0.44, 0.42), true, "fblrt"); _water([Vector3(3.2, 0.12, 10.2), 4.6, 1.9], func(b): WaterFx.cascade(b, Vector3(3.2, 0.16, 9.27), 4.2, 2.86), Vector3(3.2, 0.4, 9.9)); for s in [-1, 1]: _x("flat", Vector3(3.2 + s * 2.4, 0.2, 10.2), Vector3(0.3, 0.32, 2.2), Color(0.60, 0.58, 0.54), true)
-	_x("flat", Vector3(3.2, 0.2, 11.2), Vector3(5.1, 0.32, 0.3), Color(0.60, 0.58, 0.54), true)
+	# a round basin with a jet stands on the paving in front of the glass
+	_b.lathe("sandstone", Vector3(3.2, 0.08, 8.4), [Vector2(2.55, 0.0), Vector2(2.55, 0.42), Vector2(2.45, 0.48), Vector2(2.25, 0.48), Vector2(2.18, 0.40), Vector2(2.18, 0.05)], 20, Color(0.66, 0.62, 0.56)); _b.lathe("sandstone", Vector3(3.2, 0.08, 8.4), [Vector2(0.42, 0.0), Vector2(0.20, 0.35), Vector2(0.18, 0.62), Vector2(0.75, 0.80), Vector2(0.80, 0.88), Vector2(0.0, 0.84)], 14, Color(0.72, 0.68, 0.62))
+	for i in 8: var q := Vector3(3.2 + cos(i * PI / 4) * 2.3, 0.3, 8.4 + sin(i * PI / 4) * 2.3); var c := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = Vector3(0.35, 0.6, 1.95); c.shape = bx; c.position = q; c.rotation.y = -i * PI / 4; _body.add_child(c)
+	_water([Vector3(3.2, 0.40, 8.4), 4.4, 0.0], func(b): WaterFx.fountain(b, Vector3(3.2, 0.94, 8.4), 0.9, 1.5), Vector3(3.2, 0.9, 8.4)); var cr := WaterFx.crown(0.10); cr.position = Vector3(3.2, 2.35, 8.4); _n.add_child(cr)
 	_word(nm, Vector3(-6.5, 23.2, 0.35), 0, 0.022); _word("Block A", Vector3(-6.5, 3.35, 3.85), 0, 0.006); _word("Block B", Vector3(7.5, 3.1, 0.35), 0, 0.008)
-	for i in 4: _x("flat", Vector3(-9 + i * 6, 0.25, 9), Vector3(3.6, 0.5, 1.2), Color(0.42, 0.42, 0.40), true); _x("leaf_solid", Vector3(-9 + i * 6, 0.7, 9), Vector3(3.3, 0.6, 0.9), Color(0.30, 0.46, 0.18))
+	for i in [0, 1, 3]: _x("flat", Vector3(-9 + i * 6, 0.25, 9), Vector3(3.6, 0.5, 1.2), Color(0.42, 0.42, 0.40), true); _x("leaf_solid", Vector3(-9 + i * 6, 0.7, 9), Vector3(3.3, 0.6, 0.9), Color(0.30, 0.46, 0.18))
 	_who(Vector3(-3, 0.1, 5.5), 0.4, "man_formal", "phone"); _who(Vector3(-1.9, 0.1, 5.9), -1.2, "woman_kurta", "talk"); _who(Vector3(3, 0.1, 6), 2.0, "woman_tee", "drink"); _who(Vector3(-6.5, 0.1, 2.6), 0, "man_shirt", "akimbo", {"top": Color(0.20, 0.26, 0.40)})
 	_use(Vector3(-6.5, 0.3, 3.6), "Reception: jobs in this tech park", func(): main.learn.desktop(4), [8, 21])
 func _towers(nm: String) -> void:

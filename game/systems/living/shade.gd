@@ -38,7 +38,8 @@ func arrive() -> void:
 		for i in kept.size(): var k: Array = kept[i]; var p := Vector3(k[0], World.P.height(k[0], k[1]), k[1]); F.taken.append([p, 6.0]); holes.append({"p": p, "name": NAMES[i], "node": _hut(p, float(k[2]), i)})
 		F._r.state = keep; return
 	for i in 3:
-		var p := F.free_land(5.0, 120.0 + i * 90.0, 520.0 + i * 160.0, 0.16); var yaw := 0.0
+		var p := F.free_land(5.0, 120.0 + i * 90.0, 520.0 + i * 160.0, 0.16); if p == Vector3.INF: p = F.free_land(4.0, 100.0, 1200.0, 0.24, true)
+		var yaw := 0.0
 		if p == Vector3.INF:      # a crowded town: the yard beside a door nobody uses
 			var d: Array = main.life.doors(3, 150.0, 900.0, 910 + i); if d.is_empty(): continue
 			p = d[i % d.size()].p if d[i % d.size()].p is Vector3 else Vector3(d[i % d.size()].p[0], 0, d[i % d.size()].p[2]); yaw = float(d[i % d.size()].yaw); p += Vector3(sin(yaw), 0, cos(yaw)) * 1.6; p.y = World.P.height(p.x, p.z)

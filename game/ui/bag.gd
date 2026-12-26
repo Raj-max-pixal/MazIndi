@@ -1,5 +1,5 @@
 class_name BagUi extends CanvasLayer
-## Your bag: Shift+Ctrl. Six pockets; the wheel or 1-6 changes the pocket, the mouse or A/D picks a thing, a click or E uses it, Q drops it.
+## Your bag: Shift+Ctrl. Six pockets (1-6). Every pocket has pages of 16 things: the mouse wheel, Page up and Page down or the two arrows turn them, W A S D or the mouse picks a thing, a click or E uses it, Q drops it.
 const POCKETS := [["Guns", ["weapon", "ammo"], "0  draws or puts away"], ["Food", ["food", "cook", "catch"], "eaten at once; your catch: grill it, cook it or sell it"], ["Protection", ["armour", "hands", "paper"], "vests, wraps, papers"], ["Dress", ["shoes", "cap", "eyes", "wrist", "back", "neck", "ears", "swim", "outfit"], "wear or take off"], ["Biscuits", ["snack"], "biscuits, sweets, drinks"], ["Tools and gifts", ["tool", "gift", "read", "farm", "home", "phone"], "everything else"]]
 var main: Node
 var on := false
@@ -26,6 +26,15 @@ func close() -> void:
 	if not on: return
 	on = false; _root.hide(); if main.state == main.PLAY: main.busy(false)
 func fill() -> void: _items = content(slot); pick = clampi(pick, 0, maxi(0, _items.size() - 1)); _root.queue_redraw()
+const ROW := 8                       # things in one row
+const PER := 16                      # and on one page
+func pages() -> int: return maxi(1, ceili(_items.size() / float(PER)))
+func page() -> int: return pick / PER
+## One page on or back. After the last page comes the next pocket, so the wheel alone goes through everything you have.
+func leaf(d: int) -> void:
+	var n := page() + d; if n >= 0 and n < pages(): pick = n * PER; Sfx.play("click", -18); _root.queue_redraw(); return
+	turn(d); if d < 0: pick = (pages() - 1) * PER; _root.queue_redraw()
+func step(d: int) -> void: pick = clampi(pick + d, 0, maxi(0, _items.size() - 1)); _root.queue_redraw()
 func turn(d: int) -> void: slot = posmod(slot + d, 6); pick = 0; Sfx.play("click", -16); fill()
 func _input(e: InputEvent) -> void:
 	if main == null or main.state != main.PLAY: return
@@ -34,12 +43,21 @@ func _input(e: InputEvent) -> void:
 		if not on: return
 		match e.keycode:
 			KEY_ESCAPE: close(); get_viewport().set_input_as_handled()
-			KEY_A, KEY_LEFT: pick = maxi(0, pick - 1); _root.queue_redraw()
-			KEY_D, KEY_RIGHT: pick = mini(maxi(0, _items.size() - 1), pick + 1); _root.queue_redraw()
+			KEY_A, KEY_LEFT: step(-1)
+			KEY_D, KEY_RIGHT: step(1)
+			KEY_W, KEY_UP: step(-ROW)
+			KEY_S, KEY_DOWN: step(ROW)
+			KEY_PAGEUP: leaf(-1)
+			KEY_PAGEDOWN: leaf(1)
+			KEY_HOME: step(-9999)
+			KEY_END: step(9999)
 			KEY_E, KEY_ENTER: use()
 			KEY_Q: drop()
 			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6: slot = e.keycode - KEY_1; pick = 0; fill()
-	elif on and e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]: turn(1 if e.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1)
+	elif on and e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		var d := 1 if e.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1; get_viewport().set_input_as_handled()
+		if _rects.any(func(q): return q[1] == "slot" and q[0].has_point(_root.get_local_mouse_position())): turn(d)      # the wheel over the pockets changes the pocket
+		else: leaf(d)
 func toggle() -> void:
 	if on:
 		close()
@@ -47,6 +65,7 @@ func toggle() -> void:
 func _mouse(e: InputEvent) -> void:
 	if e is InputEventMouse: for i in _rects.size(): if _rects[i][0].has_point(e.position):
 		if _rects[i][1] == "slot" and e is InputEventMouseButton and e.pressed: slot = _rects[i][2]; pick = 0; fill()
+		elif _rects[i][1] == "leaf": if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: leaf(_rects[i][2])
 		elif _rects[i][1] == "item": if pick != _rects[i][2]: pick = _rects[i][2]; _root.queue_redraw()
 		if _rects[i][1] == "item" and e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: use()
 		return
@@ -64,19 +83,25 @@ func drop() -> void:
 	if main.arms.id == id: main.arms.take("")
 	Goods.take(id); Sfx.play("jump", -10); fill()
 func _draw() -> void:
-	_rects.clear(); var S := _root.size; var F := Style.font(false, 700); var T := Style.font(true, 800); var w := minf(1080.0, S.x - 60); var h := 330.0; var o := Vector2((S.x - w) / 2, S.y - h - 40); var r := Rect2(o, Vector2(w, h)); _root.draw_style_box(Style.box(Color(Style.INK, 0.94), 8, 0), r)
-	_root.draw_string(T, o + Vector2(24, 40), "Bag", HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Style.MARI); _root.draw_string(F, o + Vector2(96, 38), "wheel: pocket    A D: thing    E or click: use    Q: drop    Shift+Ctrl: close", HORIZONTAL_ALIGNMENT_LEFT, w - 260, 15, Style.DIM); _root.draw_string(F, o + Vector2(w - 170, 38), "₹%s" % Store.money(GameState.coins), HORIZONTAL_ALIGNMENT_RIGHT, 146, 20, Style.CREAM)
+	_rects.clear(); var S := _root.size; var F := Style.font(false, 700); var T := Style.font(true, 800); var w := minf(1080.0, S.x - 60); var h := 452.0; var o := Vector2((S.x - w) / 2, S.y - h - 40); var r := Rect2(o, Vector2(w, h)); _root.draw_style_box(Style.box(Color(Style.INK, 0.94), 8, 0), r)
+	_root.draw_string(T, o + Vector2(24, 40), "Bag", HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Style.MARI); _root.draw_string(F, o + Vector2(96, 38), "wheel: next page    1-6: pocket    W A S D: thing    E or click: use    Q: drop    Shift+Ctrl: close", HORIZONTAL_ALIGNMENT_LEFT, w - 260, 15, Style.DIM); _root.draw_string(F, o + Vector2(w - 170, 38), "₹%s" % Store.money(GameState.coins), HORIZONTAL_ALIGNMENT_RIGHT, 146, 20, Style.CREAM)
 	var sw := (w - 48.0) / 6; for i in 6:
 		var q := Rect2(o + Vector2(24 + i * sw, 56), Vector2(sw - 8, 74)); _root.draw_style_box(Style.box(Style.VERM if i == slot else Color(Style.PLUM, 0.8), 6, 0), q); _rects.append([q, "slot", i]); _icon(q.position + Vector2(26, 37), i); _root.draw_string(F, q.position + Vector2(50, 34), POCKETS[i][0], HORIZONTAL_ALIGNMENT_LEFT, q.size.x - 52, 15, Style.CREAM); var n := 0; for id in content(i): n += 1 if id.begins_with("dress:") else Goods.count(id)
 		_root.draw_string(F, q.position + Vector2(50, 56), "%d inside" % n if n > 0 else "empty", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(Style.CREAM, 0.65))
 	if _items.is_empty(): _root.draw_string(F, o + Vector2(24, 190), "Nothing in this pocket. Shops sell %s." % ["sticks, and guns with a licence", "every kind of food", "vests and wraps", "clothes, shoes, watches and caps", "biscuits and drinks", "tools, gifts and books"][slot], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Style.DIM); return
-	var per := 8; var from := maxi(0, pick - per + 1); var iw := (w - 48.0) / per; for k in mini(per, _items.size() - from):
-		var i := from + k; var id: String = _items[i]; var dr := id.begins_with("dress:"); var q := Goods.info(id) if not dr else {"n": Goods.OUTFITS[int(id.substr(6))][0]}; var b := Rect2(o + Vector2(24 + k * iw, 144), Vector2(iw - 8, 116)); _root.draw_style_box(Style.box(Color(Style.PLUM, 0.95 if i == pick else 0.5), 6, 0), b); if i == pick: _root.draw_rect(b, Style.MARI, false, 2.0)
+	var from := page() * PER; var iw := (w - 48.0) / ROW; for k in mini(PER, _items.size() - from):
+		var i := from + k; var id: String = _items[i]; var dr := id.begins_with("dress:"); var q := Goods.info(id) if not dr else {"n": Goods.OUTFITS[int(id.substr(6))][0]}; var b := Rect2(o + Vector2(24 + (k % ROW) * iw, 144 + (k / ROW) * 122), Vector2(iw - 8, 116)); _root.draw_style_box(Style.box(Color(Style.PLUM, 0.95 if i == pick else 0.5), 6, 0), b); if i == pick: _root.draw_rect(b, Style.MARI, false, 2.0)
 		_rects.append([b, "item", i]); var sc: Color = Store._swatch(q) if not dr else Color(0.55, 0.35, 0.60); if q.get("slot", "") == "weapon": sc = Color(0.25, 0.25, 0.28)
 		_root.draw_circle(b.position + Vector2(b.size.x / 2, 38), 20, sc); _icon(b.position + Vector2(b.size.x / 2, 38), slot); _root.draw_multiline_string(F, b.position + Vector2(5, 80), q.n, HORIZONTAL_ALIGNMENT_CENTER, b.size.x - 10, 13, 2, Style.CREAM)
 		if not dr and Goods.count(id) > 1: _root.draw_string(F, b.position + Vector2(b.size.x - 34, 18), "×%d" % Goods.count(id), HORIZONTAL_ALIGNMENT_RIGHT, 30, 14, Style.MARI)
 		if not dr and (Goods.worn(id) or main.arms.id == id) or dr and int(id.substr(6)) == GameState.outfit: _root.draw_circle(b.position + Vector2(12, 12), 5, Style.TEAL.lightened(0.3))
-	var id: String = _items[pick]; var q := Goods.info(id) if not id.begins_with("dress:") else {"n": Goods.OUTFITS[int(id.substr(6))][0], "d": "Clothes you own"}; _root.draw_string(F, o + Vector2(24, 292), q.n, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Style.MARI); _root.draw_string(F, o + Vector2(24, 314), str(q.get("d", POCKETS[slot][2])), HORIZONTAL_ALIGNMENT_LEFT, w - 48, 15, Style.DIM)
+	var id: String = _items[pick]; var q := Goods.info(id) if not id.begins_with("dress:") else {"n": Goods.OUTFITS[int(id.substr(6))][0], "d": "Clothes you own"}; _root.draw_string(F, o + Vector2(24, 414), q.n, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Style.MARI); _root.draw_string(F, o + Vector2(24, 436), str(q.get("d", POCKETS[slot][2])), HORIZONTAL_ALIGNMENT_LEFT, w - 330, 15, Style.DIM); _leaves(o + Vector2(w - 24, 398), F)
+## The sign of the pages: "Page 2 of 3", an arrow on each side, a dot for each page.
+func _leaves(c: Vector2, F: Font) -> void:
+	if pages() < 2: _root.draw_string(F, c + Vector2(-260, 34), "%d things" % _items.size(), HORIZONTAL_ALIGNMENT_RIGHT, 260, 15, Style.DIM); return
+	for d in [-1, 1]:
+		var b := Rect2(c + Vector2(-250 if d < 0 else -46, 0), Vector2(46, 42)); _root.draw_style_box(Style.box(Style.VERM, 6, 0), b); var m := b.get_center(); _root.draw_colored_polygon([m + Vector2(d * 9, 0), m + Vector2(-d * 6, -10), m + Vector2(-d * 6, 10)], Style.CREAM); _rects.append([b, "leaf", d])
+	_root.draw_string(F, c + Vector2(-200, 20), "Page %d of %d" % [page() + 1, pages()], HORIZONTAL_ALIGNMENT_CENTER, 150, 18, Style.CREAM); var n := mini(pages(), 10); for i in n: _root.draw_circle(c + Vector2(-125 + (i - (n - 1) / 2.0) * 14, 34), 4, Style.MARI if i == mini(page(), 9) else Color(Style.CREAM, 0.35))
 func _icon(c: Vector2, i: int) -> void:
 	var k := Style.CREAM; match i:
 		0: _root.draw_rect(Rect2(c + Vector2(-12, -8), Vector2(24, 7)), k); _root.draw_rect(Rect2(c + Vector2(4, -2), Vector2(7, 13)), k)

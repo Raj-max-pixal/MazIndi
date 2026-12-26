@@ -28,7 +28,7 @@ func find(kind: String) -> Array:
 func ask(c: Dictionary, spot: Array, talk_: Callable, done_ := Callable(), want_ := "", hours := 5.0) -> bool:
 	if spot.is_empty(): return false
 	_clear(); who = c; at = spot[0]; where = spot[1]; talk = talk_; done = done_; want = want_; left = hours * 60.0
-	man = Cast.person(self, main, c.look, at, 0.0, "look", c.n); man.rig.until(70.0); _spot = Fair.Spot.new(); _spot.label = "Talk to %s" % c.n; _spot.f = _start; add_child(_spot); _spot.global_position = at
+	man = Cast.person(self, main, c.look, at, 0.0, "look", c.n, c.get("tint", {})); man.rig.until(70.0); _spot = Fair.Spot.new(); _spot.label = "Talk to %s" % c.n; _spot.f = _start; add_child(_spot); _spot.global_position = at
 	_mark.text = c.n; _mark.global_position = at + Vector3.UP * 2.15; _mark.visibility_range_end = 60; _mark.show(); main.nav.go(at, "%s, %s" % [c.n, where]); return true
 func _start() -> void:
 	if TalkScene.on or not is_instance_valid(man): return

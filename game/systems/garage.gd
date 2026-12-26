@@ -19,6 +19,16 @@ static func state(v: Vehicle) -> Dictionary:
 static func _kit() -> bool:
 	if Goods.count("puncture") == 0: return false
 	Goods.take("puncture"); return true
+## Another number for the same vehicle. The papers in the bank keep the first one.
+static func renumber(v: Vehicle, g := {}) -> void:
+	var s := state(v); s.plate = Motors.number(); if g.has("st"): g.st.plate = s.plate
+	if v.has_meta("np"): v.remove_meta("np")
+	Tuning.fit(v)
+## A vehicle in a new colour or with a new number is a stranger to the police, if no officer stood there and saw it being done.
+func fresh(v: Vehicle, what: String) -> bool:
+	GameState.count("repaint"); var L: Law = main.traffic.law; if L.stars() == 0: return true
+	if main.shade.eyes(): GameState.toast.emit(what, "But an officer saw it. They know what to look for now."); L.sees(true); return false
+	L.lose(); GameState.toast.emit(what, "Nobody saw it. The police look for a vehicle that is not there any more."); return true
 static func plate(v: Node3D) -> String:
 	var c: String = {"Tamil Nadu": "TN", "Kerala": "KL", "Karnataka": "KA", "Andhra Pradesh": "AP", "Telangana": "TS", "Puducherry": "PY"}.get(World.P.head.state if World.P else "", "IN"); var h := absi(hash(v.get_instance_id())); return "%s %02d %s%s %04d" % [c, h % 80 + 1, char(65 + h / 80 % 26), char(65 + h / 2080 % 26), h % 9000 + 1000]
 static func part(v: Vehicle, n: String) -> Node3D: return v._model.find_child(n, true, false) as Node3D

@@ -28,6 +28,7 @@ var _snd := AudioStreamPlayer.new()
 var _logo := Style.label("MULTIMAX", 84, Style.MARI, true, 800)
 var _pre := Style.label("presents", 26, Style.CREAM, false, 500)
 var _name := Style.label("MAZINDI", 150, Style.MARI, true, 800)
+var _crest := Menu._logo(250)
 var _by := Style.label("", 24, Style.CREAM, false, 600)
 var _skip := Style.label("Any key: skip", 15, Color(Style.CREAM, 0.55))
 var _rain: MeshInstance3D
@@ -38,6 +39,7 @@ func _ready() -> void:
 	for c in [_black, _view, _ink]: (c as Control).set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); (c as Control).mouse_filter = Control.MOUSE_FILTER_STOP
 	_view.texture = _vp.get_texture(); _view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; _view.stretch_mode = TextureRect.STRETCH_SCALE; _ink.draw.connect(_kolam); _vp.add_child(_cam); _cam.fov = 38; _vp.add_child(_sun); _sun.shadow_enabled = Settings.v.shadows > 0; _sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; _sun.directional_shadow_max_distance = 26
 	_env.background_mode = Environment.BG_COLOR; _env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; _env.tonemap_mode = Environment.TONE_MAPPER_AGX; _env.fog_enabled = true; _env.fog_density = 0.012; var we := WorldEnvironment.new(); we.environment = _env; _vp.add_child(we)
+	add_child(_crest); _crest.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); _crest.offset_left = 36; _crest.offset_right = 286; _crest.offset_top = -280; _crest.offset_bottom = -30; _crest.modulate.a = 0
 	for q in [[_logo, 0.44, 0.0], [_pre, 0.44, 78.0], [_name, 0.30, 0.0], [_by, 0.30, 118.0]]: var l: Label = q[0]; add_child(l); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.set_anchors_preset(Control.PRESET_TOP_WIDE); l.anchor_top = q[1]; l.anchor_bottom = q[1]; l.offset_left = 0; l.offset_right = 0; l.offset_top = q[2] - 90; l.offset_bottom = q[2] + 90; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; l.modulate.a = 0; l.mouse_filter = Control.MOUSE_FILTER_IGNORE; l.add_theme_color_override("font_outline_color", Color(0.10, 0.03, 0.05, 0.85)); l.add_theme_constant_override("outline_size", 14)
 	add_child(_skip); _skip.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); _skip.offset_left = -170; _skip.offset_top = -44; hide()
 func play(p: Place) -> void:
@@ -123,7 +125,7 @@ func _add(m: Mesh, gloss: float) -> void: var x := MeshInstance3D.new(); x.mesh 
 # --- the pictures ----------------------------------------------------------------------------------
 static func _k(a: float, b: float, x: float) -> float: return smoothstep(a, b, x)
 func _step(_dt: float) -> void:
-	_logo.modulate.a = _k(1.0, 2.2, t) * (1 - _k(FAN - 0.9, FAN - 0.2, t)); _pre.modulate.a = _k(2.4, 3.4, t) * (1 - _k(FAN - 0.9, FAN - 0.2, t)); _view.modulate.a = _k(FAN - 0.4, FAN + 0.5, t) * (1 - _k(END - 1.0, END - 0.1, t)); _name.modulate.a = _k(TITLE - 0.05, TITLE + 0.15, t) * (1 - _k(END - 1.0, END - 0.1, t)); _by.modulate.a = _k(TITLE + 0.8, TITLE + 1.5, t) * (1 - _k(END - 1.0, END - 0.1, t)); _name.pivot_offset = _name.size * 0.5; _name.scale = Vector2.ONE * (1.0 + 0.25 * pow(1.0 - _k(TITLE - 0.05, TITLE + 0.5, t), 3.0)); _skip.modulate.a = _k(2.0, 3.0, t) * (1 - _k(12.0, 13.0, t)); _ink.visible = t < FAN + 0.2; if _ink.visible: _ink.queue_redraw()
+	_logo.modulate.a = _k(1.0, 2.2, t) * (1 - _k(FAN - 0.9, FAN - 0.2, t)); _pre.modulate.a = _k(2.4, 3.4, t) * (1 - _k(FAN - 0.9, FAN - 0.2, t)); _view.modulate.a = _k(FAN - 0.4, FAN + 0.5, t) * (1 - _k(END - 1.0, END - 0.1, t)); _name.modulate.a = _k(TITLE - 0.05, TITLE + 0.15, t) * (1 - _k(END - 1.0, END - 0.1, t)); _by.modulate.a = _k(TITLE + 0.8, TITLE + 1.5, t) * (1 - _k(END - 1.0, END - 0.1, t)); _crest.modulate.a = _by.modulate.a; _name.pivot_offset = _name.size * 0.5; _name.scale = Vector2.ONE * (1.0 + 0.25 * pow(1.0 - _k(TITLE - 0.05, TITLE + 0.5, t), 3.0)); _skip.modulate.a = _k(2.0, 3.0, t) * (1 - _k(12.0, 13.0, t)); _ink.visible = t < FAN + 0.2; if _ink.visible: _ink.queue_redraw()
 	if t < FAN - 0.5: return
 	for i in 48:      # the slats lie on one another and turn out to both sides
 		var o := smoothstep(0.0, 1.0, clampf((t - FAN) / (GROW - FAN + 0.5), 0, 1)); var a := (i - 23.5) / 24.0 * PI * o; _slats.set_instance_transform(i, Transform3D(Basis(Vector3.UP, a), Vector3(0, 0.0008 * i, 0)))

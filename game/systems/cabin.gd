@@ -58,7 +58,10 @@ func tell(v: Vehicle, k: String, a: String, b: String) -> void:
 	_say[id] = Time.get_ticks_msec(); GameState.toast.emit(a, b)
 static func lit(v: Vehicle) -> bool: return bool(v.get_meta("lamps_on", World.night > 0.35)) and (not v.has_meta("st") or bool(v.get_meta("st").get("lamps", true)))
 ## How much a seat belt takes off a crash.
-static func soft(v: Vehicle) -> float: return 0.40 if v.size.x > 1.0 and v.has_meta("st") and v.get_meta("st").get("belt", false) else 1.0
+## Belt or helmet: half the harm.
+static func soft(v: Vehicle) -> float:
+	if v.size.x < 1.0: return 0.5 if Wardrobe.helmet() else 1.0
+	return 0.40 if v.size.x > 1.0 and v.has_meta("st") and v.get_meta("st").get("belt", false) else 1.0
 static func horn(v: Vehicle) -> String:
 	var h: String = v.get_meta("st").get("horn", "") if v.has_meta("st") else ""; if h != "": return h
 	if v.kind == "cycle": return "horn_bell"

@@ -80,6 +80,7 @@ func _draw() -> void:
 		taken.append(rc); draw_circle(s, 5, Style.INK); draw_circle(s, 3.5, FlyView.NAME_COL.get(q[3], Style.CREAM)); draw_string_outline(f, s + Vector2(8, 5), q[2], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, Style.INK); draw_string(f, s + Vector2(8, 5), q[2], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Style.CREAM)
 	for q in main.life.facilities("dealer") + main.shade.signs(): var s := to(q.p[0], q.p[2]); draw_circle(s, 11, Color.WHITE); draw_texture_rect(Signs.pic(q.t), Rect2(s - Vector2(8, 8), Vector2(16, 16)), false)
 	var m: Vector3 = main.missions.marker; if m != Vector3.INF: draw_circle(to(m.x, m.z), 8, Style.VERM, false, 3)
+	if m != Vector3.INF: mission_mark(self, main, to(m.x, m.z), 1.0)
 	var p: Vector3 = main.player.global_position; Signs.me(self, to(p.x, p.z), PI - main.player.heading)
 func _streets(P: Place) -> void:
 	var taken: Array[Rect2] = []; var f := Style.font(false, 700)
@@ -90,3 +91,8 @@ func _streets(P: Place) -> void:
 		var w := f.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x; var ang := atan2(q[1].z, q[1].x); if absf(ang) > PI / 2: ang += PI
 		var rc := Rect2(s - Vector2(w / 2, 8), Vector2(w, 16)); if taken.any(func(r): return r.intersects(rc)): continue
 		taken.append(rc); said[n] = said.get(n, 0) + 1; draw_set_transform(s, ang); draw_string_outline(f, Vector2(-w / 2, 5), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 5, Color(Style.CREAM, 0.95)); draw_string(f, Vector2(-w / 2, 5), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Style.INK); draw_set_transform(Vector2.ZERO)
+## The start of a mission: a yellow drop with "!" and its name. Later steps keep only the ring.
+static func mission_mark(c: Control, main: Node, s: Vector2, k: float) -> void:
+	var M: Missions = main.missions; if GameState.step > 0 or M.mission().is_empty() or not M.here(M.step()): return
+	var f := Style.font(true, 800); var t: String = M.mission().title; c.draw_colored_polygon(PackedVector2Array([s, s + Vector2(-8, -17) * k, s + Vector2(8, -17) * k]), Style.INK); c.draw_circle(s + Vector2(0, -23) * k, 13 * k, Style.INK); c.draw_circle(s + Vector2(0, -23) * k, 11 * k, Style.MARI); c.draw_string(f, s + Vector2(-3, -17) * k, "!", HORIZONTAL_ALIGNMENT_LEFT, -1, int(18 * k), Style.INK)
+	c.draw_string_outline(f, s + Vector2(17, -17) * k, t, HORIZONTAL_ALIGNMENT_LEFT, -1, int(17 * k), 6, Style.INK); c.draw_string(f, s + Vector2(17, -17) * k, t, HORIZONTAL_ALIGNMENT_LEFT, -1, int(17 * k), Style.MARI)
