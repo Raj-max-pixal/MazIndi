@@ -934,7 +934,7 @@ Written down as told. The work on it starts when the player says so. A video fol
 - [ ] Shooting made better
 
 **Characters and story**
-- [ ] The main hero is called Rian
+- [ ] The main hero is called Rayan
 - [ ] The friend is called Arjun; he is the second one who can be played
 - [ ] The people of the pictures "Npc player demo image" as an example for people who talk with the player and in the story
 - [ ] The new logo of the player (`assets 2`) in the menu, the loading picture, the icon, the README and the website
@@ -986,7 +986,7 @@ The whole story stands in [STORY.md](STORY.md). The author's questions are answe
 
 **Building the story**
 - [ ] The feeling of a big Indian film: title, chapters, music, slow camera, intermission card "The story continues after the break"
-- [ ] Rushan and Arjun as people of their own: faces, clothes, voices; Rushan also at 35
+- [ ] Rayan and Arjun as people of their own: faces, clothes, voices; Rayan also at 35
 - [ ] The girl, the four friends, the doctor and the children, each with a face, a voice and a way of talking
 - [ ] Chapter 1: Bengaluru, journey, the girl's house, small jobs (auto, bike taxi, fishing), Arjun as a passenger, the apartment for ₹7,000, evenings with the friends
 - [ ] Chapter 2, first half: calls without an answer, police station, race to Besant Nagar, the people who film, hospital, doctor
@@ -998,3 +998,31 @@ The whole story stands in [STORY.md](STORY.md). The author's questions are answe
 
 **Hanging on the player's computer**
 - [ ] The computer has AMD Radeon RX Vega 11 graphics inside the processor. Tune "Normal" and medium quality for exactly this kind: it shares the memory of the computer
+
+## Start order of 27 December 2026: everything except the story
+
+"Everything should be present in next update." Bugs and hanging first, then the wishes of 26 and 27 December. The story waits for the author.
+
+**Bugs**
+- [ ] The whole game freezes: no key works, not even Escape; it had to be ended in the Task Manager. Happens more than once
+- [ ] Hands do not touch the handlebar of the bike; there is a gap
+- [ ] Food in the wheel of things (Ctrl and Shift): only 8 can be seen. More pages or scrolling
+- [ ] People walk into things and do not see obstacles; the temple procession stands inside the car
+- [ ] Walking when injured looks funny. Make it a real limp
+- [ ] The car drives into walls
+- [ ] Mosque in Chennai: its wall stands inside another building, the way out is hidden
+- [ ] Police cars and ambulances drive and turn in the air
+- [ ] Dating app: too few girls; write messages and get answers
+- [ ] A storm comes once a month, rain only on the third day after it; much less water in a storm
+- [ ] Hair in the shop: the hero stands behind the list and cannot be seen
+
+**New**
+- [ ] Climb and jump like a real person: over low walls, onto cars, onto compound walls
+- [ ] Vehicle shop: change the colour for free; then the police do not know the vehicle any more
+- [ ] Quality "Ultra Pro" for very strong computers
+- [ ] Wireless earphones
+- [ ] More girls and women in the streets with new dresses
+- [ ] Insects: butterflies, dragonflies, fireflies, mosquitoes round the lamps
+- [ ] More ideas of our own
+- [ ] The new logo everywhere
+- [ ] A big, attractive README with pictures and moving pictures, the full list of features, and the pictures sent in the chat (folder `assets 2`)
