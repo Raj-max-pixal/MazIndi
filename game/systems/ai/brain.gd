@@ -94,7 +94,7 @@ static func make(seed_: int, state: String, job_ := "") -> Brain:
 	var w := {"office worker": 5, "student": 5, "home maker": 5, "labourer": 3, "sweeper": 1, "retired": 3, "tourist": 2, "driver": 2, "devotee": 2}; var t := b.r.randf() * 28.0; b.job = "student"
 	for k in w: t -= w[k]; if t <= 0: b.job = k; break
 	if job_ != "": b.job = job_
-	var fem := b.r.randf() < 0.45 and not b.job in ["driver", "labourer", "police", "postman", "electrician", "mason", "security guard", "plumber", "tea boy", "newspaper boy", "fisher", "water supplier", "painter", "cobbler"] or b.job == "home maker"; var k2 := b.r.randf()
+	var fem := b.r.randf() < 0.52 and not b.job in ["driver", "labourer", "police", "postman", "electrician", "mason", "security guard", "plumber", "tea boy", "newspaper boy", "fisher", "water supplier", "painter", "cobbler"] or b.job == "home maker"; var k2 := b.r.randf()
 	if fem: b.look = "woman_elder" if b.job == "retired" or b.job == "home maker" and k2 > 0.72 else (["woman_kurta", "woman_tee"][int(k2 > 0.6)] if b.job in ["student", "tourist"] else ("woman_kurta" if k2 < 0.3 else "woman_sari"))
 	elif b.job in ["retired", "devotee"] or b.job in ["street vendor", "labourer", "driver", "farmer", "shopkeeper"] and k2 < (0.35 if state in ["Tamil Nadu", "Kerala"] else 0.12): b.look = "man_veshti"
 	elif b.job in ["office worker", "police", "doctor", "teacher", "bank clerk", "traffic police", "postman", "security guard"]: b.look = "man_formal" if b.job in ["police", "traffic police", "postman", "security guard"] or k2 < 0.7 else "man_shirt"

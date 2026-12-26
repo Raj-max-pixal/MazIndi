@@ -176,6 +176,7 @@ func _gurdwara(W: Color, A: Color, g: RandomNumberGenerator) -> void:
 
 # --- it stands -----------------------------------------------------------------------------------------------------
 func _raise() -> void:
+	Watchdog.mark("prayer house")
 	_show(b.commit(), 1); await get_tree().process_frame; if not is_inside_tree(): return
 	_show(h.commit(), TempleSite.LAYER); await get_tree().process_frame; if not is_inside_tree(): return
 	var rock := StaticBody3D.new(); rock.collision_layer = 16; rock.collision_mask = 0; add_child(rock); for q in solids: var cs := CollisionShape3D.new(); var x := BoxShape3D.new(); x.size = q[1]; cs.shape = x; cs.position = q[0]; rock.add_child(cs)

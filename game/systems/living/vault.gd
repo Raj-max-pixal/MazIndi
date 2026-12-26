@@ -17,7 +17,7 @@ static func armed() -> bool: return GameState.bag.keys().any(func(id): return Go
 func desk(n: String) -> void:
 	var L: Life = main.life; if not GameState.bank.open: L._bank(n); return
 	if GameState.day - int(book().last) < 3: L.ask(n, "Counters are closed. The police are still measuring the vault. The machine outside works.", [["I see", L.close]]); return
-	var o := [["Cash and account", L._bank.bind(n)], ["Fixed deposit", fixed.bind(n)], ["Loan" if int(book().loan) == 0 else "Pay the loan back · ₹%s" % Store.money(int(book().loan)), loan.bind(n)]]
+	var o := [["Cash and account", L._bank.bind(n)], ["Fixed deposit", fixed.bind(n)], ["Loan" if int(book().loan) == 0 else "Pay the loan back · ₹%s" % Store.money(int(book().loan)), loan.bind(n)], ["Instalments" + ("" if Credit.book().is_empty() else " · ₹%s to go" % Store.money(Credit.owed())), main.credit.desk]]
 	if armed(): o.append(["Quietly: open the vault", threat.bind(n)])
 	o.append(["Nothing today", L.close]); L.ask("Clerk", "Token forty-one? That is you. What can we do?", o)
 func fixed(n: String) -> void:

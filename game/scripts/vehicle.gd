@@ -55,6 +55,7 @@ var driver: Player = null
 var stolen := false
 var frozen := false        # held on the starting grid
 var home := Transform3D()
+func _init() -> void: process_physics_priority = -1      # moves before its rider does, or the rider sits half a metre behind at speed
 var _steer := 0.0
 var _fall := 0.0
 var boost := 0.0           # race bottle open
@@ -84,6 +85,8 @@ var _slip := 0.0           # how far the nose points into the bend, ahead of the
 var _fx: VehicleFx = null
 var _model: Node3D
 var _wheels: Array[Node3D] = []
+var _bar: Node3D            # handlebar and fork of a two-wheeler: they turn with the front wheel
+var _fork := Vector3.UP
 var _engine := AudioStreamPlayer3D.new()
 var _hit_cd := 0.0
 var _lamp: SpotLight3D
@@ -131,6 +134,7 @@ func _ready() -> void:
 	collision_layer = 8; collision_mask = 8 | 16; motion_mode = CharacterBody3D.MOTION_MODE_FLOATING; add_to_group("drivable")
 	var c := CollisionShape3D.new(); var b := BoxShape3D.new(); b.size = size; c.shape = b; c.position.y = size.y / 2 + 0.32; add_child(c)
 	for w in _model.find_children("wheel*", "", true, false): _wheels.append(w)
+	_bar = _model.find_child("bar", true, false); _fork = Stunts.fork(kind)
 	if spec.engine != "": _engine.stream = Sfx.stream(spec.engine)
 	_engine.unit_size = 5; _engine.max_distance = 60; _engine.volume_db = -14; add_child(_engine)
 	_lamp = SpotLight3D.new(); _lamp.position = Vector3(0, 0.8, size.z / 2 + 0.1); _lamp.rotation = Vector3(-0.12, PI, 0); _lamp.spot_range = 24; _lamp.spot_angle = 34; _lamp.light_energy = 5; _lamp.light_color = Color(1, 0.93, 0.78); _lamp.visible = false; add_child(_lamp)
@@ -198,13 +202,16 @@ func _physics_process(dt: float) -> void:
 	var moved := (global_position - before).dot(f)
 	if driver and size.x < 3: if not _fx: _fx = VehicleFx.new(); _fx.v = self; add_child(_fx)
 	if _fx: _fx.tick(dt, sliding or hand and speed > 4 or th < -0.5 and speed > 9, boost > 0)
-	for w in _wheels: spin(w, moved, _steer if w.name.begins_with("wheel_f") else 0.0)
+	for w in _wheels: spin(w, moved, _steer if w.name.begins_with("wheel_f") else 0.0, _fork)
+	if _bar: _bar.basis = Basis(_fork, _steer)
 	global_position = World.clamp_pos(global_position)
 
 var _slope := 0.0                  # how steep the ground was a moment ago: the wheels in front look for it higher up on a hill
-static func spin(w: Node3D, moved: float, st: float) -> void:
-	var a: float = w.get_meta("a", 0.0) + moved / maxf(w.position.y, 0.2); w.set_meta("a", a); w.basis = Basis(Vector3.UP, st) * Basis(Vector3.RIGHT, a)
+static func spin(w: Node3D, moved: float, st: float, ax := Vector3.UP) -> void:
+	var a: float = w.get_meta("a", 0.0) + moved / maxf(w.position.y, 0.2); w.set_meta("a", a); w.basis = Basis(ax, st) * Basis(Vector3.RIGHT, a)
 
+## Where a point of the handlebar is now, in the space of the model.
+func on_bar(p: Vector3) -> Vector3: return Stunts.turned(kind, _bar.position, _steer, p) if _bar else p
 func is_on_street() -> bool: return not water_() and not self is Horse and World.P != null
 var lift := 0.0                    # front wheel up (+) or back wheel up (-), in radians
 var _lifted := 0.0
@@ -271,13 +278,17 @@ func water_() -> bool: return spec.has("water") or spec.has("fly")
 func _crash(f: Vector3) -> void:
 	var d := driver; d.damage((absf(speed) - 9) * 2.2 * Cabin.soft(self)); if d.vehicle == self and GameState.health > 0 and size.x < 1.0 and not water_() and speed > 10: d.tumble(f * speed * 0.55 + Vector3.UP * 2.6)
 func _run_over(f: Vector3) -> void:
-	if absf(speed) < 2.5 or tipped != 0.0: return
+	if tipped != 0.0: return
+	if absf(speed) < 2.5:      # slowly through people: they make room
+		if Engine.get_physics_frames() % 5 == 0: for n in get_tree().get_nodes_in_group("npc"): var e: Vector3 = n.global_position - global_position; if e.length_squared() < 60.0 and absf(e.y) < 1.8 and absf(e.dot(f.cross(Vector3.UP))) < size.x / 2 + 0.3 and e.dot(f) * (1.0 if speed >= 0 else -1.0) > -size.z / 2 - 0.2 and e.dot(f) * (1.0 if speed >= 0 else -1.0) < size.z / 2 + 0.4 + absf(speed): n.jump_aside(global_position, f)
+		return
 	if driver.loose and absf(speed) > 3.0 and Engine.get_physics_frames() % 2 == 0: var s := signf(speed); if driver.loose.hit(global_position + f * s * (size.z / 2 + 0.25 + absf(speed) / 30.0) + Vector3.UP * 0.4, size.x / 2 + 0.25, f * speed * 0.9, 3, size.x > 1.0 or absf(speed) > 7) > 0: speed *= 0.93
 	for n in get_tree().get_nodes_in_group("npc"):
 		var d: Vector3 = n.global_position - global_position; if d.length_squared() > 60: continue
 		var fw := d.dot(f) * signf(speed); var sd := absf(d.dot(f.cross(Vector3.UP)))
 		if fw > -size.z / 2 and fw < size.z / 2 + 0.35 and sd < size.x / 2 + 0.25 and absf(speed) > 3.5 and n.has_method("struck"):
-			if n.named == "" and n.state != "down":
+			if n.named == "" and n.state != "down" and not Fight.adult(n): n.jump_aside(global_position, f)      # children are always quicker
+			elif n.named == "" and n.state != "down":
 				n.struck(global_position, absf(speed), driver)
 				speed *= 0.8
 				Sfx.play("hit", -3, 0.7)

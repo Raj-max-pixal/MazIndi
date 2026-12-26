@@ -97,7 +97,11 @@ static func _wear(kind: String, seed_: int, w: Dictionary, opt: Dictionary) -> D
 		"woman_elder": t.bottom = c.call([Color(0.55, 0.42, 0.30), Color(0.36, 0.42, 0.50), Color(0.45, 0.22, 0.24), Color(0.80, 0.76, 0.66), Color(0.30, 0.38, 0.30), Color(0.52, 0.40, 0.52), Color(0.92, 0.90, 0.84), Color(0.64, 0.46, 0.20)]); t.top = c.call([Color(0.70, 0.55, 0.30), Color(0.48, 0.14, 0.16), Color(0.24, 0.32, 0.22)]); t.accent = c.call([Color(0.72, 0.66, 0.56), Color(0.42, 0.34, 0.30), Color(0.86, 0.84, 0.78)])
 		"woman_tee": t.top = c.call(TEE); t.bottom = c.call(JEANS); w.d = "denim"
 		_: t.top = c.call(KURTA); t.bottom = c.call([Color(0.95, 0.93, 0.88), Color(0.16, 0.16, 0.22), t.top.darkened(0.35), Color(0.80, 0.62, 0.30)]); t.accent = c.call([Color(0.98, 0.92, 0.80), Color(0.85, 0.20, 0.35), t.top.lightened(0.45), Color(0.20, 0.40, 0.44), Color(0.95, 0.72, 0.24)])
-	t["who"] = w; if opt.has("folk"): Folk.put_on(t, opt.folk, seed_)
+	t["who"] = w; var young: bool = fem(kind) and not opt.get("kid", false) and not opt.get("plain", false) and String(w.p) in ["f0", "f1", "f2"]
+	if young:
+		w.w[0] = clampf(w.w[0], 0.90, 0.96); w.w[1] = clampf(w.w[1], 0.88, 0.97); w.w[2] = 0.0; var q := RandomNumberGenerator.new(); q.seed = hash([seed_, "dress"]); var s := Attire.pick(kind, q, reg, String(World.P.head.get("state", "")) if World.P else ""); if opt.has("dress"): s = opt.dress
+		if s != "" and not Array(opt.get("folk", [])).any(func(k): return k in ["muslim", "foreign", "rich"]): Attire.put_on(t, s, q)
+	if opt.has("folk"): Folk.put_on(t, opt.folk, seed_)
 	return t
 ## Would these two be taken for the same person, or for two in the same clothes?
 static func clash(a: Dictionary, b: Dictionary) -> bool:
@@ -122,20 +126,39 @@ static var _hair := {}           # kind -> style -> mesh
 static var _mats := {}
 static var _eyes := {}
 static func tex(n: String) -> Texture2D: return load(DIR + n)
-static func head(kind: String, f: int, beard: bool) -> ArrayMesh:
-	var key := "%s %d %s" % [kind, f, beard]; if _heads.has(key): return _heads[key]
+static func head(kind: String, f: int, beard: bool, young := false) -> ArrayMesh:
+	var key := "%s %d %s%s" % [kind, f, beard, " y" if young else ""]; if _heads.has(key): return _heads[key]
 	if not _src.has(kind): var q: Node = load(DIR + "head_%s.glb" % kind).instantiate(); _src[kind] = (q.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh; q.free()
 	var m: ArrayMesh = _src[kind]; var o := ArrayMesh.new()
 	for i in m.get_surface_count():
 		var n := m.surface_get_material(i).resource_name; if n == "beard" and not beard: continue
 		var a := m.surface_get_arrays(i)
 		if f > 0: var s: Array = _shapes(kind, m, i)[f - 1]; for k in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT]: a[k] = s[k]
+		if young: _soften(a, _eyes_of(kind, m, f))
 		o.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], Props.simpler(m, i)); o.surface_set_name(o.get_surface_count() - 1, n)      # not packed: a packed mesh does not follow the skeleton, the head stayed behind when somebody bent down
 		if n == "eyes":
 			var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]; var b := AABB(v[0], Vector3.ZERO)
 			for p in v: b = b.expand(p)
 			_eyes[kind + str(f)] = Vector3(0, b.get_center().y, b.end.z)
 	_heads[key] = o; return o
+## The face of a young woman: larger eyes, a small nose, a narrow chin. The same change on skin and eyeballs, so they fit.
+static func _eyes_of(kind: String, m: ArrayMesh, f: int) -> Vector3:      # the middle of the left eyeball
+	for i in m.get_surface_count():
+		if m.surface_get_material(i).resource_name != "eyes": continue
+		var v: PackedVector3Array = m.surface_get_arrays(i)[Mesh.ARRAY_VERTEX] if f == 0 else _shapes(kind, m, i)[f - 1][Mesh.ARRAY_VERTEX]; var s := Vector3.ZERO; var n := 0
+		for p in v: if p.x > 0: s += p; n += 1
+		return s / maxi(1, n)
+	return Vector3(0.032, 1.53, 0.12)
+static func _soften(a: Array, e: Vector3) -> void:
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	for i in v.size():
+		var p := v[i]; if p.z < e.z - 0.09: continue
+		var s := signf(p.x); var c := Vector3(e.x * s, e.y, p.z); var d := p - c; var q := d.length(); var g := 1.0 - smoothstep(0.012, 0.030, q); p += Vector3(d.x * 0.09, d.y * (0.13 if d.y > 0 else 0.05), 0) * g
+		var y := e.y - p.y; var nose := (1.0 - smoothstep(0.010, 0.022, absf(p.x))) * smoothstep(0.004, 0.020, y) * (1.0 - smoothstep(0.044, 0.056, y)) * smoothstep(e.z - 0.02, e.z + 0.012, p.z); p.x *= 1.0 - 0.24 * nose; p.z -= 0.0055 * nose * smoothstep(0.012, 0.040, y)
+		var jaw := smoothstep(0.035, 0.105, y) * smoothstep(e.z - 0.085, e.z - 0.03, p.z); p.x *= 1.0 - 0.125 * jaw; p.y += 0.0060 * smoothstep(0.075, 0.115, y) * smoothstep(e.z - 0.06, e.z - 0.01, p.z)
+		var lip := (1.0 - smoothstep(0.014, 0.026, absf(p.x))) * (1.0 - smoothstep(0.008, 0.017, absf(y - 0.069))); p.z += 0.0022 * lip; p.y += 0.0034 * smoothstep(0.012, 0.025, absf(p.x)) * (1.0 - smoothstep(0.030, 0.044, absf(p.x))) * (1.0 - smoothstep(0.010, 0.024, absf(y - 0.069)))      # the beginning of a smile
+		v[i] = p
+	a[Mesh.ARRAY_VERTEX] = v
 static var _open := {}           # the unpacked faces of the last kinds: unpacking is the slow part
 static func _shapes(kind: String, m: ArrayMesh, i: int) -> Array:
 	var k := "%s %d" % [kind, i]
@@ -176,7 +199,7 @@ const PIC := {"horseshoe": "short04", "topi": "short04", "turban": "short04", "b
 ## Puts head and hair on a body that was just made.
 static func build(r: CharacterRig, kind: String) -> void:
 	var t := r.tints; var w: Dictionary = t.who; var full: bool = String(w.m).trim_suffix("_g") == "full"; var par := r.mesh.get_parent(); var hc: Color = t.get("hair", w.c)
-	r.head = MeshInstance3D.new(); r.head.name = "head"; r.head.mesh = head(kind, w.f, full); r.hair = MeshInstance3D.new(); r.hair.name = "hair"; r.hair.mesh = hair(kind, w.h, w.fl)
+	r.head = MeshInstance3D.new(); r.head.name = "head"; r.head.mesh = head(kind, w.f, full, fem(kind) and String(w.p) in ["f0", "f1", "f2"]); r.hair = MeshInstance3D.new(); r.hair.name = "hair"; r.hair.mesh = hair(kind, w.h, w.fl)
 	for o: MeshInstance3D in [r.head, r.hair]: par.add_child(o); o.transform = r.mesh.transform; o.skin = r.mesh.skin; o.skeleton = r.mesh.skeleton
 	var tone: Color = t.get("skin", TONES[w.t]); var mark: String = "short" + String(w.m).substr(4) if full else w.m
 	for i in r.head.mesh.get_surface_count():

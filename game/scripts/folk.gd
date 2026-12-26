@@ -191,6 +191,17 @@ static func finish(r: CharacterRig, kind: String) -> void:
 				"phones":
 					some = true; var e: Vector3 = P.eye - J.head; for s in [-1, 1]: h.box("gloss", Vector3(s * (reach(P, P.eye.y, s * PI / 2) + 0.012), e.y - 0.004, 0.0), Vector3(0.026, 0.062, 0.052), Color(0.92, 0.90, 0.88), "fblrtd", true)
 					for i in 10: var a0 := lerpf(-1.62, 1.62, i / 10.0); var a1 := lerpf(-1.62, 1.62, (i + 1) / 10.0); var rx := reach(P, P.eye.y, PI / 2) + 0.012; var ry: float = P.top + 0.02 - P.eye.y; var A := Vector3(sin(a0) * rx, e.y + cos(a0) * ry, 0); var B := Vector3(sin(a1) * rx, e.y + cos(a1) * ry, 0); var z := Vector3(0, 0, 0.012); h.quad("gloss", A - z, A + z, B + z, B - z, Color(0.92, 0.90, 0.88)); h.quad("gloss", B - z, B + z, A + z, A - z, Color(0.3, 0.3, 0.3))
+				"jhumka", "hoops", "nath", "tikka":      # small gold on the head
+					some = true; var gold := Color(0.95, 0.72, 0.22); var e: Vector3 = P.eye - J.head; var ex := reach(P, P.eye.y - 0.045, PI / 2) * 0.99
+					if x == "nath": h.box("metal", e + Vector3(0.0125, -0.0335, 0.0125), Vector3(0.0035, 0.0035, 0.003), gold, "fblrtd")
+					elif x == "tikka": h.lathe("metal", e + Vector3(0, 0.056, 0.010), [Vector2(0, -0.007), Vector2(0.0065, 0.0), Vector2(0, 0.007)], 8, gold); for i in 6: h.box("metal", e + Vector3(0, 0.066 + i * 0.0065, 0.008 - i * i * 0.0011), Vector3(0.0028, 0.0045, 0.0028), gold, "fblrtd")
+					else:
+						for s in [-1, 1]:
+							var q := Vector3(s * (ex + 0.001), e.y - 0.047, e.z - 0.100); h.box("metal", q, Vector3(0.005, 0.006, 0.006), gold, "fblrtd")
+							if x == "jhumka": h.lathe("metal", q + Vector3(s * 0.001, -0.028, 0), [Vector2(0.0115, 0.0), Vector2(0.0105, 0.007), Vector2(0.006, 0.013), Vector2(0.0015, 0.016), Vector2(0.0015, 0.024)], 12, gold); for k in 6: h.box("metal", q + Vector3(s * 0.001 + cos(k * TAU / 6) * 0.0095, -0.031, sin(k * TAU / 6) * 0.0095), Vector3(0.0025, 0.005, 0.0025), gold.lightened(0.2), "fblrtd")
+							else: for k in 14: var a := TAU * k / 14.0; h.box("metal", q + Vector3(0, -0.017 + cos(a) * 0.016, sin(a) * 0.016), Vector3(0.0028, 0.006, 0.006), gold, "fblrtd")
+				"beadrow":      # three rows of beads, as in the hills of the north-east
+					for k in 3: for s in [-1, 1]: ribbon.call([[s * 0.068, ny + 0.004 - k * 0.010], [s * 0.060, ny - 0.03 - k * 0.016], [s * 0.036, ny - 0.066 - k * 0.022], [s * 0.002, ny - 0.085 - k * 0.028]], 0.0085, [Color(0.88, 0.16, 0.10), Color(0.95, 0.90, 0.78), Color(0.10, 0.34, 0.52)][k])
 		_made[key] = [b.commit(), h.commit() if some else null]
 	for i in 2:
 		var m: Mesh = _made[key][i]; if m == null or m.get_surface_count() == 0: continue

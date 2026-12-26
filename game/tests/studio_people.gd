@@ -63,7 +63,7 @@ func folk() -> void:
 	await _snap(float(arg("wide", "7.2")), 0.2, float(arg("y", "0.95")), "folk_" + arg("name", "a"))
 
 func picture() -> void:      # the hero as in the player's own pictures: front, side, back
-	var n := Goods.OUTFITS.size() - 2; GameState.more["cut"] = arg("cut", "short02"); GameState.worn = {"back": "messenger", "wrist": "smart"}
+	var n := HeroChoice.arjuns() - 1; GameState.more["cut"] = arg("cut", "short02"); GameState.worn = {"back": "messenger", "wrist": "smart"}
 	for i in 4: GameState.outfit = n + (1 if i == 3 else 0); _hero(Vector3((i - 1.5) * 0.85, 0, 0), [0.0, -1.1, 2.7, 0.25][i])
 	await _snap(3.5, 1.97, 0.93, "picture")
 	GameState.outfit = n; for i in 3: GameState.more["cut"] = ["", "short02", "short03"][i]; _hero(Vector3((i - 1) * 0.62, 0, 0), 0.15)

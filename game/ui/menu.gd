@@ -63,7 +63,7 @@ func _pause(v: VBoxContainer) -> void:
 	B.row([["Map", open.bind("map")], ["Pets", open.bind("pets")], ["Saves", open.bind("saves")]]); B.board("Play a mission again", open.bind("again")); B.row([["Numbers", open.bind("numbers")], ["Test robot", open.bind("robot")]]); B.board("Ask the helper", func(): main.helper.ui.open())
 	if not Touch.on: B.board("Photo mode", func(): main.photo.open(main))
 	if town:
-		B.board("My real house or shop", func(): main.resume(); main.myplace.open())
+		B.board("Stuck? Bring me out", _bring_out); B.board("My real house or shop", func(): main.resume(); main.myplace.open())
 		for b in B.row([["You are", Callable()]] + HeroChoice.WHO.map(func(q): return [q[1], _be.bind(q[0])])).slice(1):
 			b.disabled = main.missions.talking() or main.life.room != null and main.store.on; if b.text == HeroChoice.title(): b.set_meta("now", 1)
 func _be(id: String) -> void: HeroChoice.be(id, main.player); open("pause")
@@ -72,15 +72,23 @@ func _save() -> void: main.hud.toast("Saved", "Your progress is safe.") if main.
 ## Normal runs on every laptop. Premium is the same game with film light, for a PC with a graphics card.
 func _quality(v: VBoxContainer) -> void:
 	var on: bool = Settings.premium(); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 10); h.alignment = BoxContainer.ALIGNMENT_END; v.add_child(h); h.add_child(Style.label("Picture", 19, Style.CREAM, false, 600))
-	for i in 2:
-		var b := Style.button(["Normal", "PREMIUM"][i], 19, _premium.bind(i == 1)); h.add_child(b)
-		if on == (i == 1): b.add_theme_stylebox_override("normal", Style.box(Style.VERM, 5, 16)); b.add_theme_stylebox_override("hover", Style.box(Style.VERM, 5, 16)); b.add_theme_color_override("font_hover_color", Style.CREAM)
-	h.add_child(Style.label(Settings.premium_note if Settings.premium_note != "" else ("Film light, reflections and soft shadows are on" if on else "Premium: film light, for a PC with a graphics card"), 15, Style.DIM)); _gap(v, 6); Settings.premium_ready()
-func _premium(yes: bool) -> void:
-	if yes == Settings.premium(): return
-	if yes and Settings.card(RenderingServer.get_video_adapter_name()) != "good" and page != "premium": open("premium"); return
-	if not Settings.switch_premium(yes): main.hud.toast("Could not switch", "The game stays in this mode.")
+	var now := 0 if not on else (2 if Settings.pro else 1)
+	for i in 3:
+		var b := Style.button(["Normal", "PREMIUM", "ULTRA PRO"][i], 19, _premium.bind(i > 0, i == 2)); h.add_child(b)
+		if now == i: b.add_theme_stylebox_override("normal", Style.box(Style.VERM, 5, 16)); b.add_theme_stylebox_override("hover", Style.box(Style.VERM, 5, 16)); b.add_theme_color_override("font_hover_color", Style.CREAM)
+	h.add_child(Style.label(Settings.premium_note if Settings.premium_note != "" else ["Premium: film light, for a PC with a graphics card", "Film light, reflections and soft shadows are on", "Everything at its top. Too slow? Take Premium"][now], 15, Style.DIM)); _gap(v, 6); Settings.premium_ready()
+var _want_pro := false
+func _premium(yes: bool, top := false) -> void:
+	if yes == Settings.premium() and (not yes or top == Settings.pro): return
+	if yes and page != "premium" and (top or Settings.card(RenderingServer.get_video_adapter_name()) != "good"): _want_pro = top; open("premium"); return
+	if not Settings.switch_premium(yes, top): main.hud.toast("Could not switch", "The game stays in this mode."); return
+	if Settings.premium() and yes: open(from)
+func _pro_page(v: VBoxContainer) -> void:
+	var c := Settings.card(RenderingServer.get_video_adapter_name()); _head(v, "Ultra Pro picture", "This computer draws with: " + RenderingServer.get_video_adapter_name())
+	for t in ["Ultra Pro needs a very strong gaming PC: a new graphics card with 8 GB of its own memory or more, like PCs that cost one or two lakh rupees.", "You get 4K, the longest view, sun rays in the haze, the finest shadows and mirrors, 120 people and 40 vehicles around you.", {"good": "This computer has its own graphics card. Try it, and go back to Premium if it is not smooth.", "weak": "This one looks like built-in graphics. Ultra Pro will be very slow here, or will not start. Please take Normal.", "none": "This computer has no graphics card at all. Please take Normal."}[c], "If it does not start, open the game again: it comes back in Normal. Your saved game is the same in all of them."]: var l := Style.label(t, 19, Style.CREAM); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 760; v.add_child(l)
+	_gap(v, 14); _btn(v, "Back to the menu", _back); _btn(v, "Start Ultra Pro" if c == "good" else "Try Ultra Pro anyway", _premium.bind(true, true), 20)
 func _premium_page(v: VBoxContainer) -> void:
+	if _want_pro: _pro_page(v); return
 	_head(v, "Premium picture", "This computer draws with: " + RenderingServer.get_video_adapter_name())
 	for t in ["Premium is made for a PC with its own graphics card (GeForce, Radeon RX or Arc).", "This one looks like built-in graphics. Premium may be very slow here, or may not start.", "If it does not start, open the game again: it comes back in Normal. Your saved game is the same in both."]: v.add_child(Style.label(t, 19, Style.CREAM))
 	_gap(v, 14); _btn(v, "Back to the menu", _back); _btn(v, "Try Premium anyway", _premium.bind(true), 20)
@@ -154,6 +162,7 @@ func _robot(v: VBoxContainer) -> void:
 		if FileAccess.file_exists(Playtester.DIR + "report.txt"):
 			var sc := ScrollContainer.new(); sc.size_flags_vertical = Control.SIZE_EXPAND_FILL; v.add_child(sc); var l := Style.label(FileAccess.get_file_as_string(Playtester.DIR + "report.txt"), 15, Style.CREAM); sc.add_child(l)
 			var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); v.add_child(h); h.add_child(Style.button("Copy the report", 19, func(): DisplayServer.clipboard_set(FileAccess.get_file_as_string(Playtester.DIR + "report.txt")); main.hud.toast("Copied", "Paste it to Claude to get the faults fixed."))); h.add_child(Style.button("Open the folder", 19, func(): OS.shell_open(ProjectSettings.globalize_path(Playtester.DIR))))
+	if FileAccess.file_exists(Watchdog.DIR + "hanging.txt"): _btn(v, "Open the report about hanging", func(): main.watch._write(); OS.shell_open(ProjectSettings.globalize_path(Watchdog.DIR)), 20)
 	_btn(v, "Back", _back, 20)
 var _big: BigMap
 var _side: VBoxContainer
@@ -306,7 +315,7 @@ func _settings(v: VBoxContainer) -> void:
 			if not Web.on(): _toggle(v, "Automatic quality", "auto", "goes up or down by itself until it runs smoothly")
 			var hs := [540, 720, 900, 1080, 1440, 2160]; _pick(v, "3D resolution", ["540p", "720p", "900p", "1080p", "1440p", "4K"], hs.find(Settings.v.target_height), func(i): Settings.put("target_height", hs[i]), "4K is drawn in full on any screen")
 			_toggle(v, "Adaptive resolution", "adaptive", "lowers 3D resolution when under 30 FPS"); _pick(v, "Shadows", ["Off", "Low", "Medium", "High", "Ultra"], Settings.v.shadows, func(i): Settings.put("shadows", i)); _pick(v, "Texture detail", ["Low", "Medium", "High"], Settings.v.texture, func(i): Settings.put("texture", i)); _pick(v, "Anti-aliasing", ["Off", "2×", "4×"], Settings.v.msaa, func(i): Settings.put("msaa", i)); _toggle(v, "Glow", "glow"); _toggle(v, "Film look", "film", "contrast, colour and sharpness"); _toggle(v, "V-Sync", "vsync"); _pick(v, "Pictures in a second", ["As many as possible", "Steady 30", "At most 60"], Settings.v.steady, func(i): Settings.put("steady", i), "Steady 30 feels calmer on a weak laptop and keeps it cooler"); _toggle(v, "Show FPS", "show_fps"); _toggle(v, "Fullscreen", "fullscreen")
-		"World": _slide(v, "View distance", "view_chunks", 1, 5, 1, "%d m", 100); _slide(v, "Detail distance", "detail_range", 40, 260, 10, "%d m"); _slide(v, "Pedestrians", "npcs", 0, 70, 1, "%d"); _slide(v, "Traffic", "traffic", 0, 28, 1, "%d"); _slide(v, "Field of view", "fov", 55, 95, 1, "%d°")
+		"World": _slide(v, "View distance", "view_chunks", 1, 6, 1, "%d m", 100); _slide(v, "Detail distance", "detail_range", 40, 460, 10, "%d m"); _slide(v, "Pedestrians", "npcs", 0, 120, 1, "%d"); _slide(v, "Traffic", "traffic", 0, 40, 1, "%d"); _slide(v, "Field of view", "fov", 55, 95, 1, "%d°")
 		"Easier to play": _pick(v, "Food, rest and hits", ["Easy", "Normal", "Real life"], Settings.v.life, func(i): Settings.put("life", i), "Easy: slowly hungry, hits hurt less. Real life: the other way round"); _pick(v, "Size of the spoken lines", ["Small", "Normal", "Large", "Very large"], Settings.v.text, func(i): Settings.put("text", i)); _toggle(v, "Calm camera", "calm", "no shaking, no speed blur"); _toggle(v, "Film camera", "shots", "talks, getting in and finished missions are shown like in a film"); _toggle(v, "Run without holding the key", "run_lock", "press once to run, stop to walk"); _slide(v, "Stick sensitivity (controller)", "pad_sens", 0.3, 2.5, 0.05, "%.2f"); _slide(v, "Voices", "vol_talk", 0, 1, 0.05, "%d%%", 100); _slide(v, "Street, traffic and nature", "vol_city", 0, 1, 0.05, "%d%%", 100); if not Touch.on: _btn(v, "Change the keys", open.bind("keys"), 20)
 		"Life": _toggle(v, "Picture signs over the main places", "signs"); _toggle(v, "People ask for a star rating", "ratings"); _toggle(v, "Opening film when the game starts", "opening"); _toggle(v, "Camera comes down from the sky", "dive", "after start and travel; any key skips it"); _toggle(v, "Ride along in buses, trains and planes", "rides", "off: you arrive at once"); _toggle(v, "Shops close at night", "night_shut", "off: every door is open day and night"); _toggle(v, "Processions, road works, power cuts", "events"); _toggle(v, "Animals can attack", "attacks"); _toggle(v, "Offer help when I am stuck", "helper", "a small card, rarely; the helper key opens it at any time"); _toggle(v, "Local AI for typed talk", "local_ai", "used only if you run Ollama on this PC; without it people answer by themselves")
 		_: _pick(v, "Weather", ["Changing", "Dry", "Rain"], Settings.v.weather, func(i): Settings.put("weather", i)); _slide(v, "Mouse sensitivity", "mouse_sens", 0.2, 3.0, 0.05, "%.2f"); _toggle(v, "Invert vertical look", "invert_y"); _toggle(v, "Local languages in the street", "local_talk"); _pick(v, "Your own voice", Voice.MINE.map(func(q): return q[0]), Voice.mine(), func(i): GameState.more["voice"] = i; Voice.me("This is how I sound."), "Heard when you type a sentence to somebody"); _toggle(v, "People speak aloud", "voices", "" if not Voice.voices().is_empty() else "no English voice is installed in Windows"); _slide(v, "Volume", "volume", 0, 1, 0.05, "%d%%", 100); _slide(v, "Menu music", "music", 0, 1, 0.05, "%d%%", 100)
@@ -379,3 +388,5 @@ func _input(e: InputEvent) -> void:
 	if page == "pause" or page == "map" and from == "pause": main.resume()
 	elif page != "main": _back()
 	get_viewport().set_input_as_handled()
+func _bring_out() -> void:
+	main.resume(); var why: String = main.arrive.bring_out(); if why != "": GameState.toast.emit("Not now", why)

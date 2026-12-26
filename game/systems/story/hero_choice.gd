@@ -25,7 +25,7 @@ var main: Node
 static func woman() -> bool: return String(GameState.more.get("hero", "")) == "woman"
 static func hers(i: int) -> bool: return i >= 0 and i < Goods.OUTFITS.size() and (Goods.OUTFITS[i] as Array).size() > 5 and Goods.OUTFITS[i][5].has("w")
 static func fits(i: int) -> bool: return hers(i) == woman()
-static func first() -> int: return Goods.OUTFITS.size() - WOMEN.size() - Wardrobe.heroes().size() - LATE.size()
+static func first() -> int: return Goods.OUTFITS.size() - WOMEN.size() - Wardrobe.heroes().size() - Wardrobe.latest().size() - LATE.size()
 static func jacket() -> int: return Goods.OUTFITS.size() - LATE.size()
 static func now() -> String: return String(GameState.more.get("hero", ""))
 static func title() -> String:
@@ -53,7 +53,7 @@ static func be(id: String, P: Player) -> void:
 	if w and not jacket() in GameState.wardrobe: GameState.wardrobe.append(jacket())
 	GameState.outfit = i; if P: Goods.dress(P); GameState.toast.emit("You are %s now" % title(), "Your clothes hang in the wardrobe. Everything else stays as it was."); GameState.count("hero")
 ## What Arjun wears at first: the rust hoodie of the two hero sets.
-static func arjuns() -> int: return Goods.OUTFITS.size() - LATE.size() - 1
+static func arjuns() -> int: return Goods.OUTFITS.size() - LATE.size() - Wardrobe.latest().size() - 1
 ## Called by Goods.dress for the woman: the townspeople's bodies, but with a face, hair and clothes that are hers alone.
 static func dress(P: Player) -> void:
 	if not hers(GameState.outfit): GameState.outfit = first()
@@ -62,6 +62,7 @@ static func dress(P: Player) -> void:
 	var cap: bool = GameState.worn.get("cap", "") != ""; var h: String = H.h; if cap and not h in ["bob01", "bob02"]: h = "ponytail01"
 	var high := h == "high"; if high: h = "ponytail01"
 	var t := {"skin": skin, "feet": skin, "top": o[1], "bottom": o[2], "accent": R.get("ac", Color(0.80, 0.62, 0.25)), "hair": hair, "who": {"k": o[4], "f": clampi(int(H.f), 0, People.FACES - 1), "p": H.p, "t": int(H.t), "c": hair, "h": h, "m": H.m, "fl": false, "hc": Color.TRANSPARENT, "g": 0, "w": [1.0, 1.0, 0.0, 1.0, 1.0], "a": R.get("a", ""), "ai": int(R.get("ai", 0)), "d": R.get("d", ""), "n": 7}}
+	if R.has("o"): t.who["o"] = R.o; t.who["oc"] = R.get("oc", t.accent); t.who["x"] = R.get("x", []); t.who.fl = h in ["bun", "plait", "ponytail01"] and R.o in ["half", "lehenga", "mekhela"]
 	var sig := str(t); var rig := P.rig
 	if P.look != o[4] or not rig.has_meta("her") or rig.get_meta("her") != sig:
 		var held := rig._held_n; P.set_look(o[4], t); rig = P.rig; rig.set_meta("her", sig); if held != "": rig.hold(held)

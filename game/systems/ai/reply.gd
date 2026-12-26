@@ -37,7 +37,7 @@ static func memory(b: Brain) -> Dictionary:
 	return M[k]
 static func remember(b: Brain, fact: String) -> void: var m := memory(b); if not fact in m.facts: m.facts.append(fact); if m.facts.size() > 8: m.facts.pop_front()
 static func my_name() -> String: return GameState.more.get("name", "")
-static func age(b: Brain) -> int: var h := absi(hash(b.id)); return {"student": 18 + h % 6, "retired": 60 + h % 18}.get(b.job, 58 + h % 12 if b.look == "woman_elder" else 24 + h % 30)
+static func age(b: Brain) -> int: var h := absi(hash(b.id)); return {"student": 18 + h % 6, "retired": 60 + h % 18}.get(b.job, 58 + h % 12 if b.look == "woman_elder" else (20 + (h % 34) * (h / 37 % 34) / 34 if b.look.begins_with("woman") else 24 + h % 30))
 static func married(b: Brain) -> bool: return b.family.values().any(func(q): return str(q).to_lower() in ["wife", "husband", "son", "daughter"]) or age(b) > 34 or b.id % 5 < 2
 static func woman(b: Brain) -> bool: return b.look.begins_with("woman")
 static func pick(b: Brain, a: Array) -> String: return a[b.r.randi() % a.size()]

@@ -3,6 +3,8 @@ class_name Fair extends Node3D
 ## Also what comes and goes: festival processions, fireworks, road works, power cuts and water in low streets.
 const FESTIVALS := ["Pongal", "Holi", "Temple car festival", "Onam", "Independence Day", "Diwali", "Eid", "Christmas", "New Year", "Republic Day"]
 const WISH := {"New Year": "Happy New Year! Everything will be different. Maybe.", "Republic Day": "Jai Hind! The parade starts at nine.", "Pongal": "Pongalo Pongal!", "Holi": "Happy Holi! Come here, one more colour!", "Temple car festival": "Hold the rope! Pull together!", "Onam": "Onashamsakal! The sadya is ready.", "Independence Day": "Jai Hind!", "Diwali": "Happy Diwali! Mind the rocket!", "Eid": "Eid Mubarak! Eat, eat.", "Christmas": "Merry Christmas! Take the cake."}
+## Water of a storm. UV2.x = how deep the hollow is, in metres. It rises with "up" and is never deeper than a hand.
+const POOL := "shader_type spatial; render_mode depth_draw_never, shadows_disabled, specular_schlick_ggx; uniform float up=0.0; global uniform float rain; varying vec3 w; varying float d; void vertex(){ d=UV2.x*up; VERTEX.y+=min(d,0.11); w=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; } void fragment(){ float a=sin(w.x*3.1+TIME*1.7)*sin(w.z*2.7-TIME*1.4)+0.5*sin(w.x*7.3-w.z*5.1+TIME*2.3); vec2 c=fract(w.xz*1.3)-0.5; float r=length(c); float ring=sin(r*38.0-TIME*9.0+floor(w.x*1.3)*2.1+floor(w.z*1.3)*4.7)*smoothstep(0.42,0.05,r)*rain; NORMAL=normalize((VIEW_MATRIX*vec4(a*0.018+ring*0.05*c.x/max(r,0.05),1.0,cos(w.x*2.3+TIME)*0.018+ring*0.05*c.y/max(r,0.05),0.0)).xyz); ALBEDO=vec3(0.115,0.100,0.078); ROUGHNESS=0.05; SPECULAR=0.75; ALPHA=smoothstep(0.012,0.075,d)*0.66; }"
 class Spot extends Node3D:
 	var label := ""; var f := Callable(); var hours := []
 	func _ready() -> void: add_to_group("interactable")
@@ -34,7 +36,8 @@ var _r := RandomNumberGenerator.new()
 var _parade_day := -1
 var _drum := AudioStreamPlayer3D.new()
 func _ready() -> void:
-	_drum.unit_size = 12; _drum.max_distance = 160; add_child(_drum); var sky := SkyLife.new(); sky.main = main; sky.name = "sky_life"; add_child(sky); _water = MeshInstance3D.new(); var q := PlaneMesh.new(); q.size = Vector2(170, 170); _water.mesh = q; _water.material_override = Mats.shader("shader_type spatial; render_mode depth_draw_never, cull_disabled; varying vec3 w; void vertex(){ w=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; } void fragment(){ float r=sin(w.x*7.0+TIME*3.0)*sin(w.z*6.3-TIME*2.6); NORMAL=normalize((VIEW_MATRIX*vec4(r*0.06,1.0,cos(w.x*5.0+TIME*2.0)*0.05,0.0)).xyz); ALBEDO=vec3(0.10,0.085,0.06); ROUGHNESS=0.06; SPECULAR=0.7; ALPHA=0.62; }"); _water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _water.hide(); add_child(_water)
+	_drum.unit_size = 12; _drum.max_distance = 160; add_child(_drum); var sky := SkyLife.new(); sky.main = main; sky.name = "sky_life"; add_child(sky); _water = MeshInstance3D.new(); _water.material_override = Mats.shader(POOL, {})
+	_water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _water.hide(); add_child(_water)
 	_leaves.amount = 26; _leaves.lifetime = 6; _leaves.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; _leaves.emission_box_extents = Vector3(16, 1, 16); _leaves.gravity = Vector3(0.5, -0.9, 0.2); _leaves.initial_velocity_max = 0.5; _leaves.angular_velocity_max = 180; _leaves.angle_max = 360; var lm := QuadMesh.new(); lm.size = Vector2(0.07, 0.04); var m := StandardMaterial3D.new(); m.albedo_color = Color(0.42, 0.36, 0.10); m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES; m.billboard_keep_scale = true; lm.material = m; _leaves.mesh = lm; add_child(_leaves)
 static func festival(d: int) -> String: return FESTIVALS[(d / 3) % FESTIVALS.size()] if d % 3 == 0 and d > 0 else ""
 func clear() -> void:
@@ -56,11 +59,19 @@ func _busy_ground(p: Vector3, r: float) -> bool:
 		for i in range(1, l.pts.size()): if Geometry2D.get_closest_point_to_segment(c, Vector2(l.pts[i - 1].x, l.pts[i - 1].z), Vector2(l.pts[i].x, l.pts[i].z)).distance_to(c) < r + 7.0: return true
 	for w in World.P.head.get("runways", []): if Geometry2D.get_closest_point_to_segment(c, Vector2(w.a[0], w.a[2]), Vector2(w.b[0], w.b[2])).distance_to(c) < r + float(w.w) / 2 + 12.0: return true
 	return false
+## May something of radius r stand here: no house, no other site.
+func open_at(p: Vector3, r: float) -> bool:
+	var c := Vector2(p.x, p.z); for s in sites: if Vector2(s.position.x, s.position.z).distance_to(c) < s.r + r: return false
+	for q in taken: if Vector2(q[0].x, q[0].z).distance_to(c) < q[1] + r: return false
+	for b in World.P.head.get("civic", []) + World.P.head.get("own", []): if Vector2(b[0], b[2]).distance_to(c) < r + Vector2(b[5], b[6]).length(): return false
+	return not Plot.house(World.P, c, r)
+var gate := NAN                     # which way the gate of what is being placed looks; NAN: towards the street
 func free_land(r: float, near_: float, far_: float, slope := 0.10, tight := false) -> Vector3:
-	var P := World.P; var c: Vector3 = main.spawn_point()
+	var P := World.P; var c: Vector3 = main.spawn_point(); var block := []; for s in sites: block.append([Vector2(s.position.x, s.position.z), s.r])
+	for q in taken: block.append([Vector2(q[0].x, q[0].z), q[1]])
 	var gap := 2.0 if tight else 8.0; var tries := 2600 if tight else 260; for i in tries:
 		var a := _r.randf() * TAU; var d := lerpf(near_, far_, float(i) / tries) + _r.randf() * 60.0; var p := c + Vector3(cos(a), 0, sin(a)) * d; if maxf(absf(p.x), absf(p.z)) > P.R - r - 20: continue
-		p.y = P.height(p.x, p.z); if p.y < 0.8 and P.sea or sites.any(func(s): return s.position.distance_to(p) < s.r + r + gap) or taken.any(func(q): return q[0].distance_to(p) < q[1] + r + gap): continue
+		p.y = P.height(p.x, p.z); if p.y < 0.8 and P.sea or block.any(func(q): return q[0].distance_to(Vector2(p.x, p.z)) < q[1] + r + gap): continue
 		var lo := p.y; var hi := p.y; var bad := false
 		for k in 12: var q := p + Vector3(cos(k * TAU / 12), 0, sin(k * TAU / 12)) * r * (1.0 if k % 2 else 0.6); var y := P.height(q.x, q.z); lo = minf(lo, y); hi = maxf(hi, y); if P.on_road(q, 2.5) or Sea.height(Vector3(q.x, y, q.z)) > y - 0.15 or k % 3 == 0 and Arrive.inside(P, q): bad = true; break
 		if bad or Arrive.inside(P, p) or hi - lo > r * slope or P.on_road(p, 3.0) or _busy_ground(p, r): continue
@@ -69,7 +80,8 @@ func free_land(r: float, near_: float, far_: float, slope := 0.10, tight := fals
 		if P.head.get("landmarks", []).any(func(l): return Vector2(l.p[0] - p.x, l.p[2] - p.z).length() < r + 45): continue
 		if (P.head.get("civic", []) + P.head.get("own", [])).any(func(b): return Vector2(b[0] - p.x, b[2] - p.z).length() < r + Vector2(b[5], b[6]).length() + 2.0): continue
 		var e := P.nearest(p, 8, 2); if e[0] < 0 or e[2] > 90: continue
-		if _lake(p, r + 3.0): continue
+		if _lake(p, r + 3.0) or Plot.house(P, Vector2(p.x, p.z), r + 1.0): continue      # whole walls count, not only corners
+		var a0: Vector3 = P.along(e[0], e[1])[0] - p; var g := gate if not is_nan(gate) else atan2(a0.x, a0.z); if r > 3.0 and Plot.way(P, p + Vector3(sin(g), 0, cos(g)) * (r + 0.4), block, 260 if not tight else 700).is_empty(): continue      # nobody may be shut in
 		p.y = hi; return p
 	return Vector3.INF
 func open(P: Place) -> void:
@@ -91,8 +103,9 @@ func _temple() -> void:
 ## A church, a mosque and in the north a gurdwara, wherever there is free land for it.
 func _place_house(k: String) -> void:
 	if World.P.head.kind in ["ruins", "island"]: return
-	_r.seed = hash(World.P.id) + hash(k) % 1000; var at := Vector3.INF; for q in [[60.0, 700.0, 0.12], [60.0, 1500.0, 0.20], [60.0, 3000.0, 0.32]]: if at == Vector3.INF: at = free_land(15.5, q[0], q[1], q[2])
+	gate = PI / 2 if k == "mosque" else NAN; _r.seed = hash(World.P.id) + hash(k) % 1000; var at := Vector3.INF; for q in [[60.0, 700.0, 0.12], [60.0, 1500.0, 0.20], [60.0, 3000.0, 0.32]]: if at == Vector3.INF: at = free_land(15.5, q[0], q[1], q[2])
 	if at == Vector3.INF: at = free_land(15.5, 40.0, 1800.0, 0.24, true)
+	gate = NAN
 	if at == Vector3.INF: print("no land for a ", k, " in ", World.P.id); return
 	var s := Site.new(); s.kind = k; s.r = 15.5; s.fair = self; s.position = at; s.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(s); sites.append(s); _level(s); PrayerHouse.make(self, s)
 ## The houses of the rich: both families in a city, one in a town. They keep some distance from the noise.
@@ -109,8 +122,29 @@ func _place_temple() -> void:
 ## No tree stands in the middle of what we build, and where the floor is laid no grass comes through.
 func _level(s: Site) -> void:
 	var P := World.P; var o := s.position; var r := s.r - 0.5; for i in range(0, P.trees.size(), 5): if absf(P.trees[i] - o.x) < r and absf(P.trees[i + 2] - o.z) < r and Vector2(P.trees[i] - o.x, P.trees[i + 2] - o.z).length() < r: P.trees[i + 4] = 0.0
+	if s.r >= 5.0 and s.kind != "beach": Plot.level(P, o, s.r); s.position.y = Plot.highest(P, o, 0.0, s.r * 0.6, s.r * 0.6); s.reset_physics_interpolation()
 	if not s.kind in ["love", "court", "custom", "shed", "colony", "auction", "palace", "broker", "bazaar", "terminus", "temple", "church", "mosque", "gurdwara", "villa", "manor", "cycles"] and not (s.kind == "cart" and Ventures.level() >= 2): return
 	var n := int(s.r / P.G) + 1; var cx := roundi((o.x + P.R) / P.G); var cz := roundi((o.z + P.R) / P.G); for x in range(-n, n + 1): for z in range(-n, n + 1): if Vector2(x, z).length() * P.G < s.r and cx + x >= 0 and cz + z >= 0 and cx + x < P.N and cz + z < P.N: P.hard[(cz + z) * P.N + cx + x] = 16
+## Everything stands: from here on the street builder keeps the ground of the sites and the ways from their gates free, and each gate gets its sign.
+func settle() -> void:
+	var P := World.P; var L := []; var W := []; var G := {}; for s in sites: if s.kind != "beach": L.append([s.position, s.r, s])
+	for q in taken: if not L.any(func(z): return Vector2(z[0].x - q[0].x, z[0].z - q[0].z).length() < 0.5): L.append([q[0], q[1], null])
+	for q in L:
+		if q[1] < 4.0 or q[2] == null and q[1] < 9.0: continue
+		var o: Vector3 = q[0]; var g := Vector3.INF; var h: Node3D = null; if q[2] and PLACES_GATE.has(q[2].kind): h = q[2].get_node_or_null(PLACES_GATE[q[2].kind][0])
+		if h: g = h.global_transform * Vector3(0, 0, PLACES_GATE[q[2].kind][1] + float(h.get("down")) * 2.0)
+		else: var e := P.nearest(o, 8, 3); if e[0] >= 0: var m: Vector3 = P.along(e[0], e[1])[0] - o; m.y = 0; g = o + m.normalized() * (q[1] + 0.3)
+		if g == Vector3.INF: continue
+		var w := Plot.way(P, g, L.filter(func(z): return z != q).map(func(z): return [Vector2(z[0].x, z[0].z), z[1]]), 4000); if w.size() > 1: W.append(w)
+		if q[2]: G[q[2].kind] = w
+		if h: _way_out(h, PLACES_GATE[q[2].kind][2])
+	Plot.settle(P, L, W); P.head["gates"] = G
+## [node, how far out the gate lies, where the sign hangs, seen from inside]
+const PLACES_GATE := {"temple": ["temple", 14.8, Vector3(-4.75, 2.0, 10.12)], "church": ["house", 12.4, Vector3(2.62, 1.75, 11.80)], "mosque": ["house", 12.4, Vector3(2.62, 1.75, 11.80)], "gurdwara": ["house", 12.4, Vector3(2.62, 1.75, 11.80)], "villa": ["villa", 11.0, Vector3(-3.2, 2.0, 10.0)], "manor": ["villa", 11.0, Vector3(-3.2, 2.0, 10.0)]}
+const OUT := {"ta": "வெளியே", "ml": "പുറത്തേക്ക്", "kn": "ಹೊರಗೆ", "te": "బయటకు", "hi": "बाहर", "en": "Exit"}
+func _way_out(n: Node3D, p: Vector3) -> void:
+	var b := MeshBuilder.new(); b.box("metal", p + Vector3(0, -p.y / 2, 0.03), Vector3(0.07, p.y, 0.05), Color(0.6, 0.62, 0.64), "blr"); b.box("signpaint", p, Vector3(1.25, 0.52, 0.05), Color(0.02, 0.42, 0.20), "fblrtd"); var m := MeshInstance3D.new(); m.mesh = b.commit(); m.visibility_range_end = 70; n.add_child(m); var side := "◀  " if p.x < 0 else ""; var end := "  ▶" if p.x > 0 else ""      # seen from inside right and left are the other way round
+	OwnPlaces.text(n, side + "WAY OUT" + end, p + Vector3(0, 0.10, -0.03), 1.10, 0.17, Color.WHITE, PI); OwnPlaces.text(n, OUT[Local.LANG.get(World.P.head.state, "hi")], p + Vector3(0, -0.13, -0.03), 1.0, 0.16, Color(0.9, 1.0, 0.9), PI)
 func _make_love(s: Site) -> void: Around.make_love(self, s)
 func _make_colony(s: Site) -> void: Colony.make(self, s)
 func _make_shoot(s: Site) -> void: Shoot.make_set(self, s)
@@ -366,17 +400,36 @@ func road_works() -> bool:
 		for k in 3: var w := Interior.Person.new(); w.rig = CharacterRig.make("man_shirt", {"skin": Npc.SKINS[k], "top": Color(0.92, 0.48, 0.05), "bottom": Color(0.22, 0.24, 0.30), "plain": true}); w.add_child(w.rig); w.rig.hold("rod"); w.act = ["sweep", "sweep", "akimbo"][k]; w.yaw = 1.5 * k; w.position = Vector3(-0.4 + 0.5 * k, 0.03, -2 + k * 2.0); works.add_child(w)
 		var s := AudioStreamPlayer3D.new(); s.stream = Sfx.stream("drill"); s.unit_size = 5; s.max_distance = 60; s.volume_db = -8; works.add_child(s); s.play(); return true
 	return false
+## Where water stands: every spot that lies lower than the ground around it. Worked out from the real heights, so a slope stays dry and a hollow fills.
+var _pool_at := Vector3.INF
+var _pool_for := ""
+func _pools(p: Vector3) -> void:
+	var P := World.P; _pool_at = p; _pool_for = P.id; const N := 36; const K := 5; const M := N + 1 + K * 2; var i0 := roundi((p.x + P.R) / P.G) - N / 2 - K; var j0 := roundi((p.z + P.R) / P.G) - N / 2 - K; var h := PackedFloat32Array(); h.resize(M * M); var a := PackedFloat32Array(); a.resize(M * M)
+	for j in M: var o := clampi(j0 + j, 0, P.N - 1) * P.N; for i in M: h[j * M + i] = P.h[o + clampi(i0 + i, 0, P.N - 1)]
+	for j in M:      # the middle height of the ground within twenty metres, first along x, then along z
+		var sum := 0.0; for i in K * 2 + 1: sum += h[j * M + i]
+		for i in range(K, M - K): a[j * M + i] = sum; if i + K + 1 < M: sum += h[j * M + i + K + 1] - h[j * M + i - K]
+	var d := PackedFloat32Array(); d.resize((N + 1) * (N + 1)); var v := PackedVector3Array(); v.resize((N + 1) * (N + 1)); var u := PackedVector2Array(); u.resize((N + 1) * (N + 1)); var n := K * 2 + 1
+	for i in range(K, M - K):
+		var sum := 0.0; for j in n: sum += a[j * M + i]
+		for j in range(K, M - K):
+			var y := h[j * M + i]; var k := (j - K) * (N + 1) + i - K; d[k] = clampf((sum / (n * n) - y - 0.07) * 0.9, -0.2, 0.13); if P.sea and y < 0.9: d[k] = -0.2
+			v[k] = Vector3((i0 + i) * P.G - P.R - p.x, y + 0.055, (j0 + j) * P.G - P.R - p.z); u[k] = Vector2(d[k], 0); if j + K + 1 < M: sum += a[(j + K + 1) * M + i] - a[(j - K) * M + i]
+	var ix := PackedInt32Array(); for j in N: for i in N: var k := j * (N + 1) + i; if maxf(maxf(d[k], d[k + 1]), maxf(d[k + N + 1], d[k + N + 2])) > 0.0: ix.append_array([k, k + 1, k + N + 2, k, k + N + 2, k + N + 1])
+	var m := ArrayMesh.new(); pools = ix.size() / 6
+	if ix.size() > 0: var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = v; var nn := PackedVector3Array(); nn.resize(v.size()); nn.fill(Vector3.UP); A[Mesh.ARRAY_NORMAL] = nn; A[Mesh.ARRAY_TEX_UV2] = u; A[Mesh.ARRAY_INDEX] = ix; m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A)
+	_water.mesh = m; _water.global_position = Vector3(p.x, 0, p.z); _water.reset_physics_interpolation()
+var pools := 0                     # squares of 4 m that hold water now
 func power(on: bool) -> void:
 	if cut == not on: return
 	cut = not on; main.social.dark(cut); GameState.toast.emit("Power cut" if cut else "The lights are back", "The whole street goes dark. Somebody shouts for candles." if cut else "Everybody cheers a little."); if main.life.room: for l in main.life.room.find_children("*", "OmniLight3D", true, false): l.visible = on
 func _process(dt: float) -> void:
 	if main.state != main.PLAY or not World.P: return
 	_t += dt; var p: Vector3 = main.player.global_position; var out: bool = main.life.room == null; if parade.size() > 0: _walk(dt)
-	flood = move_toward(flood, clampf((Weather.rain - 0.35) * 1.6, 0, 1), dt / 70.0); _water.visible = flood > 0.02 and out and p.y > -5 and not main.fly.on
-	if _water.visible and Engine.get_process_frames() % 20 == 0:
-		var lo := INF; for i in 10: var a := i * TAU / 10; var q := p + Vector3(cos(a), 0, sin(a)) * (14.0 if i % 2 else 34.0); if World.P.on_road(q, 0.5) or i == 0: lo = minf(lo, World.ground(q))
-		if lo == INF or World.P.sea and lo < 1.0: _water.global_position.y = -900
-		else: _water.global_position = Vector3(roundf(p.x), lo - 0.03 + 0.17 * flood, roundf(p.z))
+	# only a storm leaves water behind: it rises in two minutes, stands in the hollows, and is gone two minutes later. Normal rain runs off.
+	flood = move_toward(flood, clampf((Weather.rain - 0.80) * 5.0, 0, 1), dt / (120.0 if Weather.rain > 0.8 else 100.0)); _water.visible = flood > 0.02 and out and p.y > -5 and not main.fly.on
+	if _water.visible:
+		(_water.material_override as ShaderMaterial).set_shader_parameter("up", flood); if Vector2(p.x - _pool_at.x, p.z - _pool_at.z).length() > 20.0 or _pool_for != World.P.id: _pools(p)
 	_leaves.global_position = p + Vector3(0, 6.5, 0); _leaves.emitting = out and Weather.rain < 0.3 and not main.fly.on
 	_slow -= dt; if _slow > 0: return
 	_slow = 2.0; if not Settings.v.get("events", true) or main.race.active(): return

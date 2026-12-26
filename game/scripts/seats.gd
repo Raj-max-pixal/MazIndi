@@ -35,6 +35,4 @@ static func put(v: Vehicle, n: Node3D, small := false, animal := false) -> int:
 static func off(n: Node3D, to: Node) -> void: n.remove_meta("seat"); n.reparent(to, false); n.transform = Transform3D(Basis().scaled(n.scale), Vector3.ZERO); n.visible = true
 ## A child on two wheels wears a helmet.
 static func helmet(r: CharacterRig, on: bool) -> void:
-	var h := r.skel.get_node_or_null("lid"); if h: h.visible = on; return
-	if not on: return
-	var a := BoneAttachment3D.new(); a.name = "lid"; a.bone_name = "head"; r.skel.add_child(a); var m := MeshInstance3D.new(); var b := MeshBuilder.new(); b.lathe("gloss", Vector3.ZERO, [Vector2(0.125, 0.0), Vector2(0.135, 0.05), Vector2(0.125, 0.12), Vector2(0.085, 0.17), Vector2(0.0, 0.19)], 16, Color(0.95, 0.55, 0.08)); m.mesh = b.commit(); m.position = Vector3(0, 0.075, 0.01); a.add_child(m)
+	Wardrobe.lid(r, "half_y" if on else ""); return
