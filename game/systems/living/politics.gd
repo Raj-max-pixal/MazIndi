@@ -151,7 +151,7 @@ func protest() -> bool:
 	var w := (GameState.day / 12) % WANT.size(); var n := _start("protest", at, 260.0, w); n.rotation.y = yaw
 	for i in 8:
 		var q := Vector3((i % 4 - 1.5) * 1.05, 0, -0.9 * (i / 4)); q.y = World.ground(n.to_global(q)) - at.y; var g := _figure(n, LOOKS[(i + 1) % 6], q, 0, ["", "clap", "", "wave"][i % 4]); g.sit = 0.0; crowd.folk.append(g); if i % 3 == 0: _board(g, WANT[w][0], Color(0.96, 0.94, 0.86))
-	crowd.bub = Bubble.on(crowd.folk[1], 2.1); var o := _figure(n, "man_shirt", Vector3(3.6, 0, 0.4), -0.6, "akimbo", {"top": Color(0.62, 0.50, 0.30), "bottom": Color(0.55, 0.44, 0.26), "plain": true}); o.position.y = World.ground(n.to_global(o.position)) - at.y; o.wear_cap(); crowd.folk.append(o)
+	crowd.bub = Bubble.on(crowd.folk[1], 2.1); var o := _figure(n, "man_shirt", Vector3(3.6, 0, 0.4), -0.6, "akimbo", Uniform.tint()); o.position.y = World.ground(n.to_global(o.position)) - at.y; Uniform.cap(o); crowd.folk.append(o)
 	var sp := Fair.Spot.new(); sp.position = Vector3(0, 0, 1.0); sp.label = "Talk to the people with the signs"; sp.f = _sign_it.bind(w); n.add_child(sp); GameState.toast.emit("People with signs", "\"%s\", near %s. All is peaceful." % [WANT[w][0].capitalize(), World.place_name(at)]); return true
 func _sign_it(w: int) -> void:
 	var L: Life = main.life; var T := town(); if int(T.get("signed", -1)) == GameState.day: GameState.toast.emit("You signed already", "\"We counted you once. We are honest people.\""); return
