@@ -1,20 +1,22 @@
 <div align="center">
 
-<a href="https://rajasaranya.me/MazIndi/"><img src="assets%202/logo/logo.png" alt="MAZINDI, an open-world game set in India" width="100%"></a>
+<a href="https://rajasaranya.me/MazIndi/"><img src="assets%202/logo/mazindi_1280.png" alt="MAZINDI by MULTIMAX: a man on a motorbike with his dog, a temple tower, the Taj Mahal, a red court building and the sea" width="560"></a>
 
-### An original open-world game set in India
+# MAZINDI
+
+### Real Indian towns, one open world. Made for the PC you already have.
 
 <a href="https://rajasaranya.me/MazIndi/"><img src="assets%202/button-play.svg" height="52" alt="Play in the browser"></a>
 <a href="CHANGELOG.md"><img src="assets%202/button-new.svg" height="52" alt="What is new"></a>
 <a href="docs/PLAY.txt"><img src="assets%202/button-keys.svg" height="52" alt="How to play"></a>
 
-Version 0.15.1 for Windows, 0.11.0 in the browser · made with Godot 4.7.2
+![Godot 4.7](https://img.shields.io/badge/Godot-4.7-478cbf) ![Windows](https://img.shields.io/badge/Windows-@VER@-f5a623) ![Browser](https://img.shields.io/badge/Browser-0.11.0-c0392b) ![Price](https://img.shields.io/badge/Price-free-2e8b57) ![Places](https://img.shields.io/badge/Places-65-8e44ad)
 
-**[Play now](https://rajasaranya.me/MazIndi/)** · [See it move](#see-it-move) · [What you can do](#what-you-can-do) · [Keys](#keys) · [Pictures](#pictures) · [Build it](#build-it-yourself) · [What is missing](#what-is-missing)
+**[Play now](https://rajasaranya.me/MazIndi/)** · [See it move](#see-it-move) · [Why](#why-this-game-exists) · [What you can do](#what-you-can-do) · [Pictures](#pictures) · [Keys](#keys) · [All features](docs/FEATURES.md) · [The list](docs/NEXT_LIST.md) · [Build it](#build-it-yourself)
 
 </div>
 
-Walk through a street in Chennai, race a motorbike in the tea hills of Munnar, jump out of a plane over Kanyakumari and go home for dinner. MAZINDI has 63 places, each two to five kilometres wide, with streets and building outlines from open map data. Most are in South India; Delhi, Mumbai and Agra are there too.
+You arrive in Chennai with a bag over your shoulder. An auto honks, a cow has the right of way, Amma calls to ask whether you have eaten. What happens next is up to you: drive, work, race, fall in love, open a shop, run from the police or just watch the sun come up over the sea.
 
 <img src="assets%202/road.svg" width="100%" alt="">
 
@@ -43,6 +45,10 @@ These are recordings of the running game, not trailers.
 
 <img src="assets%202/road.svg" width="100%" alt="">
 
+## Why this game exists
+
+Many people in India would love to play the big open-world games and cannot: a console or a gaming PC costs more than a month's salary. MAZINDI is built the other way round. It is about our own streets, it costs nothing, it needs no internet once it is on your PC, and it is made for computers **without** a graphics card. The goal there is 30 pictures a second; it is not reached everywhere yet, and every version gets closer. If you have a strong one, switch to Premium or Ultra Pro.
+
 ## What you can do
 
 | | |
@@ -64,44 +70,56 @@ These are recordings of the running game, not trailers.
 | 🎯 **Play** | Chess, pool, carrom, bowling, archery, badminton, table tennis and volleyball with real rules; one competition a day |
 | 💬 **Meet people** | 120 people in every place, each with a home, a job, a plan for the day and a memory of you. They keep promises, quarrel, say sorry, fall ill and change jobs |
 | 💡 **Ask for help** | Press `F1` and ask in English or Tamil. The answer comes from your own PC, without the internet |
-| 📖 **Follow the story** | 16 missions in Chennai, Nagercoil and Kanyakumari |
+| 📖 **Follow the story** | Story missions in Chennai, Nagercoil, Kanyakumari, Madurai and Delhi, with talking scenes like in a film |
 | 📷 **Move your body** | Optional webcam control on Windows. The picture never leaves your PC |
+| 🧗 **Move like a person** | Climb walls, jump on cars, roll, limp when you are hurt, sit down at your desk, hang from a train door |
+| 👗 **Dress up** | Clothes, saris, hoodies, helmets, earphones, glasses, tattoos, haircuts, a face from your own photo that stays on your PC |
 
-## Play
-
-**In the browser:** open **[rajasaranya.me/MazIndi](https://rajasaranya.me/MazIndi/)** on a computer, or on a phone turned sideways. The first visit downloads about 85 MB.
-
-**On Windows:** build the package as shown [below](#build-it-yourself), then follow [docs/PLAY.txt](docs/PLAY.txt). This version adds webcam control and the World Maker, which builds other spots in India from the open map.
-
-## Keys
-
-| Key | Does | Key | Does |
-|---|---|---|---|
-| `W` `A` `S` `D` | walk, drive | `M` | map of India |
-| `Shift` | sprint, boost | `Tab` or `O` | phone |
-| `Space` | jump, brake | `J` | races, skydive, sea |
-| `E` | talk, buy, sit, go in | `Shift`+`Ctrl` | bag |
-| `F` | get in or out | `G` | view from the sky |
-| `U` | vehicle menu | `Esc` | pause |
-| `N` | your pet | `L` | whistle for the pet |
-| `F1` | ask the helper | `V` | view through your eyes |
-| `'` | engine on and off | `;` | seat belt |
-| `]` | wipers | `I` | low and high beam |
+**Everything, point by point:** [docs/FEATURES.md](docs/FEATURES.md)
 
 <img src="assets%202/road.svg" width="100%" alt="">
 
 ## Pictures
 
+All taken in the running game.
+
 <table>
-<tr><td><img src="assets%202/new/taj-mahal-agra.jpg" alt="Taj Mahal, Agra"></td><td><img src="assets%202/new/gateway-mumbai.jpg" alt="Gateway of India, Mumbai"></td><td><img src="assets%202/new/fishing-boat.jpg" alt="Fishing boat"></td></tr>
-<tr><td align="center">Agra</td><td align="center">Mumbai</td><td align="center">Fishing boat, Kanyakumari</td></tr>
-<tr><td><img src="assets%202/chat/v0.2-2-hampi.jpg" alt="Hampi"></td><td><img src="assets%202/chat/v0.2-4-hyderabad-night.jpg" alt="Charminar at night"></td><td><img src="assets%202/chat/v0.2-5-jatayu.jpg" alt="Jatayu"></td></tr>
-<tr><td align="center">Hampi</td><td align="center">Hyderabad at night</td><td align="center">Jatayu, Chadayamangalam</td></tr>
-<tr><td><img src="assets%202/new/vehicle-showroom.jpg" alt="Showroom"></td><td><img src="assets%202/new/supermarket.jpg" alt="Supermarket"></td><td><img src="assets%202/new/hotel-lobby.jpg" alt="Hotel lobby"></td></tr>
-<tr><td align="center">Showroom</td><td align="center">Supermarket</td><td align="center">Hotel</td></tr>
-<tr><td><img src="assets%202/new/wedding.jpg" alt="Wedding"></td><td><img src="assets%202/new/fish-market.jpg" alt="Fish market"></td><td><img src="assets%202/new/republic-day-street.jpg" alt="Street with flags"></td></tr>
-<tr><td align="center">A wedding</td><td align="center">Fish market</td><td align="center">Republic Day</td></tr>
+<tr><td width="33%"><img src="assets%202/0.15/hero-navy-hoodie.jpg" alt="Rayan, the hero"></td><td width="33%"><img src="assets%202/0.15/fruit-cart-falls.jpg" alt="Sorry about the fruit"></td><td width="33%"><img src="assets%202/0.15/drivers-view-sports-car.jpg" alt="Behind the wheel"></td></tr>
+<tr><td align="center">Rayan, the hero</td><td align="center">Sorry about the fruit</td><td align="center">Behind the wheel</td></tr>
+<tr><td width="33%"><img src="assets%202/0.15/street-with-real-names.jpg" alt="Shop names from the open map"></td><td width="33%"><img src="assets%202/0.15/bus-stand.jpg" alt="Bus stand in the morning"></td><td width="33%"><img src="assets%202/0.15/bazaar-lane.jpg" alt="Cloth lane"></td></tr>
+<tr><td align="center">Shop names from the open map</td><td align="center">Bus stand in the morning</td><td align="center">Cloth lane</td></tr>
+<tr><td width="33%"><img src="assets%202/0.15/river-dawn.jpg" alt="Dawn at the river steps"></td><td width="33%"><img src="assets%202/0.15/kings-dream.jpg" alt="A king's dream"></td><td width="33%"><img src="assets%202/0.15/desert-buggy.jpg" alt="Buggy in the dunes"></td></tr>
+<tr><td align="center">Dawn at the river steps</td><td align="center">A king's dream</td><td align="center">Buggy in the dunes</td></tr>
+<tr><td width="33%"><img src="assets%202/0.15/train-roof.jpg" alt="On the roof of the train"></td><td width="33%"><img src="assets%202/0.15/village-festival.jpg" alt="Village festival"></td><td width="33%"><img src="assets%202/0.15/beach-sunrise.jpg" alt="First light at the beach"></td></tr>
+<tr><td align="center">On the roof of the train</td><td align="center">Village festival</td><td align="center">First light at the beach</td></tr>
 </table>
+
+<details>
+<summary><b>More from 0.15</b></summary>
+<br>
+<table>
+<tr><td width="33%"><img src="assets%202/0.15/heroes.jpg" alt="Two looks"></td><td width="33%"><img src="assets%202/0.15/fruit-cart.jpg" alt="Fruit cart"></td><td width="33%"><img src="assets%202/0.15/cow-and-cart.jpg" alt="Stroke a cow"></td></tr>
+<tr><td align="center">Two looks</td><td align="center">Fruit cart</td><td align="center">Stroke a cow</td></tr>
+<tr><td width="33%"><img src="assets%202/0.15/bus-stop.jpg" alt="Bus stop"></td><td width="33%"><img src="assets%202/0.15/street-chennai.jpg" alt="Street in Chennai"></td><td width="33%"><img src="assets%202/0.15/cloth-banner.jpg" alt="Festival banner"></td></tr>
+<tr><td align="center">Bus stop</td><td align="center">Street in Chennai</td><td align="center">Festival banner</td></tr>
+<tr><td width="33%"><img src="assets%202/0.15/station-bridge.jpg" alt="Bridge over the tracks"></td><td width="33%"><img src="assets%202/0.15/station-board.jpg" alt="Station board"></td><td width="33%"><img src="assets%202/0.15/desert-trail-bike.jpg" alt="Trail bike"></td></tr>
+<tr><td align="center">Bridge over the tracks</td><td align="center">Station board</td><td align="center">Trail bike</td></tr>
+<tr><td width="33%"><img src="assets%202/0.15/beach-chairs.jpg" alt="Beach"></td><td width="33%"><img src="assets%202/0.15/lightning.jpg" alt="Lightning"></td><td width="33%"><img src="assets%202/0.15/rainbow.jpg" alt="Rainbow"></td></tr>
+<tr><td align="center">Beach</td><td align="center">Lightning</td><td align="center">Rainbow</td></tr>
+<tr><td width="33%"><img src="assets%202/0.15/kings-elephant.jpg" alt="The king's elephant"></td><td width="33%"><img src="assets%202/0.15/fish-shed.jpg" alt="Fish shed"></td><td width="33%"><img src="assets%202/0.15/villa.jpg" alt="Villa"></td></tr>
+<tr><td align="center">The king's elephant</td><td align="center">Fish shed</td><td align="center">Villa</td></tr>
+<tr><td width="33%"><img src="assets%202/0.15/garage.jpg" alt="Garage"></td><td width="33%"><img src="assets%202/0.15/globes.jpg" alt="Choose a town"></td><td width="33%"><img src="assets%202/0.15/river-steps.jpg" alt="River steps"></td></tr>
+<tr><td align="center">Garage</td><td align="center">Choose a town</td><td align="center">River steps</td></tr>
+<tr><td width="33%"><img src="assets%202/0.15/church.jpg" alt="Church"></td><td width="33%"><img src="assets%202/0.15/mosque.jpg" alt="Mosque"></td><td width="33%"><img src="assets%202/0.15/festival-gate.jpg" alt="Festival gate"></td></tr>
+<tr><td align="center">Church</td><td align="center">Mosque</td><td align="center">Festival gate</td></tr>
+<tr><td width="33%"><img src="assets%202/0.15/bus-at-night.jpg" alt="Night bus"></td><td width="33%"><img src="assets%202/0.15/selfie.jpg" alt="Selfie"></td><td width="33%"><img src="assets%202/0.15/stairs-flats.jpg" alt="Stairs in the flats"></td></tr>
+<tr><td align="center">Night bus</td><td align="center">Selfie</td><td align="center">Stairs in the flats</td></tr>
+<tr><td width="33%"><img src="assets%202/0.15/cloud-planks.jpg" alt="Over the clouds"></td><td width="33%"><img src="assets%202/0.15/police.jpg" alt="Police"></td><td width="33%"><img src="assets%202/0.15/camel.jpg" alt="Camel ride"></td></tr>
+<tr><td align="center">Over the clouds</td><td align="center">Police</td><td align="center">Camel ride</td></tr>
+<tr><td width="33%"><img src="assets%202/0.15/street-crossing.jpg" alt="Crossing"></td><td width="33%"><img src="assets%202/0.15/shrine.jpg" alt="Temple shrine"></td></tr>
+<tr><td align="center">Crossing</td><td align="center">Temple shrine</td></tr>
+</table>
+</details>
 
 <details>
 <summary><b>More rooms, shops and maps</b></summary>
@@ -165,6 +183,27 @@ These are recordings of the running game, not trailers.
 <img src="assets%202/chat/v0.8-pictures.jpg" width="100%" alt="Version 0.8">
 
 </details>
+
+## Play
+
+**In the browser:** open **[rajasaranya.me/MazIndi](https://rajasaranya.me/MazIndi/)** on a computer, or on a phone turned sideways. The first visit downloads about 85 MB.
+
+**On Windows:** build the package as shown [below](#build-it-yourself), then follow [docs/PLAY.txt](docs/PLAY.txt). This version adds webcam control and the World Maker, which builds other spots in India from the open map.
+
+## Keys
+
+| Key | Does | Key | Does |
+|---|---|---|---|
+| `W` `A` `S` `D` | walk, drive | `M` | map of India |
+| `Shift` | sprint, boost | `Tab` or `O` | phone |
+| `Space` | jump, brake | `J` | races, skydive, sea |
+| `E` | talk, buy, sit, go in | `Shift`+`Ctrl` | bag |
+| `F` | get in or out | `G` | view from the sky |
+| `U` | vehicle menu | `Esc` | pause |
+| `N` | your pet | `L` | whistle for the pet |
+| `F1` | ask the helper | `V` | view through your eyes |
+| `'` | engine on and off | `;` | seat belt |
+| `]` | wipers | `I` | low and high beam |
 
 <img src="assets%202/road.svg" width="100%" alt="">
 

@@ -1,0 +1,848 @@
+# Everything in MAZINDI
+
+Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 389 points are done, 212 partly done and 166 open.
+
+## By version
+
+<details><summary><b>0.15.2</b>: 5 points</summary>
+
+- hens fly up from your feet and from your wheels, and come down a few metres further.
+- stroke a cow or a buffalo. The animal stands still for it.
+- the hero looks like the pictures of the player: hoodie with a woven border, cargo trousers with side pockets, a shoulder bag that swings, black watch, silver kada. A rust-red one hangs in the wardrobe. Old games get both as a present and keep what they wear.
+- bus stops with a curved roof, most of them green.
+- pull a timid driver out and he sits down on the road, shouts about his auto and then calls the police. A brave one still runs after you.
+
+</details>
+
+<details><summary><b>0.15.1</b>: 5 points</summary>
+
+- fruit carts on the footpaths. A vehicle, a hard kick, a full-speed run or somebody falling into one tips it over, and the fruit rolls down the street. You can pay the seller for it.
+- every vehicle near you has its own number plate, the one in its papers: yellow for taxis, autos, buses and lorries, green for electric scooters. A stolen one keeps its number.
+- life at every bus stand with bays: people on the benches and in groups, some walking, a conductor calling the towns, and on free ground a fruit cart, a tea stall, barriers and a tall lamp mast.
+- through your own eyes you now see wheel or handlebar and your hands, on two wheels too.
+- your garage, the vehicle yard, the park, the lake and the beach are built in small pieces. The longest hang while walking in Nagercoil fell from 75 to 29 ms (build computer, not a weak laptop).
+
+</details>
+
+<details><summary><b>0.15.0</b>: 19 points</summary>
+
+- **less lag**. People at far places now really rest. Script work per frame in the test street went from 15.4 to 4.9 ms (measured on the build computer, not on a weak laptop).
+- **far fewer hangs while walking and driving**. Heavy work (far figures, long walks home, new streets, boards, crowds) is now done in small pieces or beside the game. Frames over 25 ms in 4 test walks and drives went from 28 to 41 each down to 0 to 2 in the last run (3 to 30 in the run before); the longest single hang from 161 to 39 ms (62 in the run before). Build computer, no picture drawn; not measured on a weak laptop.
+- more of the people walk in the street you are in, not only in the streets behind the houses.
+- a purple line on the maps leads along the streets to the next story mark, with the metres to go. Your own pin keeps its blue line.
+- story mission "Reach the Bus": run beside the moving bus, jump on at the back door, ride, get off.
+- 55 more Tamil voice lines: king story, bus conductor, talk in the street.
+- in the bazaar cloth hangs over the lane, with cloth rolls, sacks, hand carts and a bullock cart; a small dark helicopter crosses the sky; a gas cylinder stands at the tea stall.
+- story scenes from the player's list: a village dance contest, a box tower to climb, hanging from a train door, a boat ride past the river steps, a camel ride over the dunes, a fish shed job, a king's dream, choosing the hero (man or woman).
+- church, mosque and gurdwara to visit; a villa; neighbours; festival corners; tattoos; your own face from a photo (stays on your computer).
+- village festival stage with a striped roof, banner in the state's language, singers and dancers.
+- beach with a lifeguard tower, umbrellas, deck chairs to lie in, an ice box with soda. Clothes under "Heroes" in the dress shop.
+- railway platforms with name boards in three languages, platform numbers, benches and water taps.
+- lightning with late thunder, rainbows, dust wind; wet roads make braking longer.
+- the player grows older, at a pace you choose. Gates, dividers and arrows on the roads.
+- real shop names. 32,812 names from the open map in 65 towns stand on the street boards near their true spots, offices on small flag boards. Own letters, no logos.
+- cloth banners in the language of the state hang across some roads.
+- an iron footbridge over the tracks at stations; five small shrines with lamps in the temple.
+- trail bike Kaadu and sand buggy Manal, in the showrooms and for hire in the dunes.
+- trick calls on the phone (never read out a code), a food stall that was not clean, a red edge of the picture when you are hit.
+
+</details>
+
+<details><summary><b>0.14.0</b>: 23 points</summary>
+
+- a housing colony with a gate and watchman, two blocks of flats with washing on the balconies, a small shrine, a play area. In the morning there are flower sellers, a milkman, a fruit cart, a sweeper, a wet car, children on the way to school and pigeons. Six newspapers wait to be thrown onto balconies.
+- people who meet in the street stop for a word more often.
+- **the players make their own place**. Stand before your real house or shop and make it yours: your name on the board, your colour, your own photo (pause menu).
+- people speak real Tamil. Story, street and passengers were recorded with a man's and a woman's voice (AI4Bharat Indic-TTS, free licence); text stays in English.
+- story missions 17 to 19 in Madurai: Amma comes to town, the grey car, where the river was. You take somebody along, drive behind a car without being noticed, talk your way past the police, and decide.
+- the name of the place in very large letters when a story begins. Passengers complain when you brake hard; people shout after a crash.
+- a People's Hall in every capital, a central bus station, a market lane, a property dealer with seven more houses, and the flag day street on 15 August and 26 January.
+- house fronts of nine kinds, different from state to state. Street name plates in five scripts, green direction boards with real distances, road signs.
+- five more story missions from the player's list: Only One Fish, Protect the Gold, The Boy with the Blue Bag, Get Home Safe, Five Hours in Delhi.
+- talking scenes like in a film: black bars, soft background, the Tamil line above the English one. A song on the radio is sung.
+- potholes with and without water; wheels drop in and the vehicle rocks. Dust in the sunlight, falling leaves, trees in flower, light beams, blur at high speed.
+- trees with single painted leaves, near and far. F9 makes a film with sound.
+- a real garage. Drive in through the wide door; the vehicle stands on a turning plate, workers weld and paint, you change colour, wheels, lamps, bumper, wing, engine and more, repair it, and drive out.
+- the map opens where you stand. A blue button brings you back, a filter chooses city and kind, the small map shows signs. Every town has an own mall, theatre, park, water side, dealer, garage and vehicle yard with special signs.
+- take the metro. Token, platform, ride, order from the trolley, get out at any station. Fill petrol yourself with the hose.
+- old saloon cars, a small white car, jeeps, a scooter, state buses and autos, and a yellow digger to drive. Bikes: front wheel up, back wheel up, firm hands on the bars. A yard buys vehicles, whatever their story.
+- people hit back. Punch, heavy punch, kick, block, dodge, grab, throw; use a stick, a bat or a chair. Who is hurt limps and calls; the ambulance comes with a stretcher. Children cannot be hurt.
+- 34 outfits, 45 caps, glasses and shoes, stronger bodies, visitors from abroad, neighbours of every faith, people with sacks, baskets, pots and suitcases. The salon changes your face with 15 sliders.
+- street quarrels, a proposal with an angry mother, street dance, and a school stage where you dance for a prize.
+- Amma and Appa call you. Friends, offices and advertisers too. The phone rings at the side while you walk. A dating app for grown-ups, "Inai", where a no is a no.
+- a temple with an entrance tower, pillared hall, shoe rack, queue, lamp, bells and a festival rope. Morning hymn from the loudspeaker. Meet Amma there and pray together.
+- sit down in a restaurant, the waiter comes, neighbours talk. Eat here or parcel. Farewell of a neighbour, with respect. A beach with a giant wheel, rides, horses, games and sellers.
+- rice-flour patterns, slippers, flower pots and water pots before the doors. A second sung song on the radio.
+
+</details>
+
+<details><summary><b>0.13.0</b>: 17 points</summary>
+
+- the pet has its own key (N), a corner in every home with bed and bowls, and rides along on the bike and in the car. Pet food in the grocery shop.
+- a map like on a phone, with a blue line, a red pin, metres and minutes. The line goes away when you arrive. Search finds every kind of place. Picture signs over the main places.
+- a wedding meal on a banana leaf, fish to see, catch, grill and sell, morning exercise, star ratings, passengers in the bus you drive, a dealer who also sells.
+- a food cart that grows into a restaurant, an old motorbike to repair, animals to save from the flood, a temple car festival, coconut trees to climb, basketball, footprints, feelings above the heads.
+- dolphins, turtles, butterflies and a crocodile, each in its own place. Wet evenings with frogs, paper boats and hot bajji. A film set where you begin as an extra. Weddings with a band, a guest book and gifts.
+- a night lorry job with a dhaba half way. A day with the forest guard in hill towns. Long train rides with a tunnel and a small station with food at the window.
+- shops are open day and night. Bullets and guns cost much less. Sand and grass slow a vehicle down.
+- towns that change. Prices of homes and shops follow how well the town does, streets are fuller on some days, trees, squares, lamps and pumps get built, your children grow up and find work, people remember what you did in the story.
+- everybody walks in an own way; heavy parcels slow you down. Seven voices for yourself. Photos remember place, day and friends.
+- listen at the tea stall, where all news is true. Old people tell of five hidden places in every town. Offices with tokens and a ration card, letters by post, a cricket cup between four streets.
+- the rubbish vehicle with its tune, a recycling yard, gas cylinders for the kitchen. Towns vote: banners, meetings, a march, and what the winner promised is built.
+- streets are about a quarter wider, so two vehicles pass each other. Every city was drawn anew for this from the open map. A house you bought stays yours.
+- each state has its festival ground: bull taming in Tamil Nadu, snake boats in Kerala, kites in the north, kabaddi elsewhere. Share autos with passengers who talk. One day as traffic police.
+- hideouts, a dealer in old things, lost gold at the roadside with a daily limit, vehicle doors that lock from inside.
+- couples in the town, proposals in public, six outings with your partner, who also walks and rides with you.
+- Paaru, the photo and video app of the town, with real events, followers and live video. A timetable that the trains keep, parcels to your door, warnings before heavy rain, a collection of all you have seen, neighbours who borrow sugar.
+- a riding school with horses, a camp site with a fire, your own tent, a rock to climb with a rope, and marked treks to the highest ground in hilly towns.
+
+</details>
+
+<details><summary><b>0.12.0</b>: 16 points</summary>
+
+- townspeople with ten face shapes for women and ten for men, beards, glasses, 17 hairstyles, sarees, lungis, kurtas and patterned cloth. Two people who look alike do not stand next to each other.
+- 32 kinds of shops with their own goods, shelves and boards that you see from the street.
+- softer rain with splashes, rings in puddles, water from roofs; a shower, a tap, a fountain. Rooms, buses and the space under an umbrella stay dry.
+- a helper. Press F1 and ask in English or Tamil how to do something. It works without the internet.
+- in the driver's seat. Key and starter, fuel, battery, belt, low and high beam, wipers, six horns, moving panel, seat, parking brake. A pickup comes when you break down. Vehicles can be stolen, reported and insured.
+- your business. Opening hours, four sizes, a menu, hotel bookings, complaints, account book and tax. Taxi, delivery and rental companies with your own vehicles.
+- people who are in a hurry, lose patience, say sorry, remember promises, sit with friends, fall ill, get promoted, change work and move house.
+- an opening film, the camera that comes down from the sky, a view through your own eyes (V), photo mode, 14 helping stories with choices, respect in each town.
+- five save places, autosave every five minutes, rescue of a broken save, lessons step by step, missions again, numbers, own keys, larger text, difficulty.
+- games with real rules at the sports ground and with people in the street: chess, pool, carrom, bowling, archery, badminton, table tennis, volleyball. One competition a day: photo, cooking, dance, fishing, gaming, treasure hunt, sports.
+- life at home. Light switches, curtains, windows, a door bell and visitors, lost keys, washing, ironing, water and power bills, repairs, garden pots, seven TV channels.
+- things a town builds for everybody. Toilets, drinking water, foot bridges, passages, parking houses, toll plazas, charging points, fountains, notice boards, a paper stand. Cobbler, barber, tailor, ironing cart, repair table, photographer, musicians.
+- a film camera for the story, for getting in and out and for finished missions. The person you talk to moves the lips, blinks and shows feelings. Music follows what happens, each region has its own sounds. "Film camera" in the settings switches the shots off.
+- own logo and icon.
+- a night lasts about four minutes. Most shops are open from 6 till late. You get tired more slowly and run longer.
+- police come at once for an officer hurt or a robbed bank. For other people it takes much more than before. There are seven stars.
+
+</details>
+
+<details><summary><b>0.11.0</b>: 13 points</summary>
+
+- thirst, a morning routine, wounds and treatment, a hospital with bandages and first-aid kits, a fridge, stove, microwave and washing machine that work. A saved game opens exactly where you stopped.
+- homes of four kinds to rent, buy, sell and decorate; hotels with nights; a mall with two floors, escalator, trolley and till; cinema tickets with show times.
+- shops of one trade each: cakes, burgers, pizza, momo, meat, fish, laptops, tailor and more. Prices move with what is bought.
+- a showroom with 29 original vehicles, colours, papers, exchange and sale; tyre air, engine heat, a rear-view mirror.
+- college with batches, exams, fest, sports day and graduation; laptop, courses, small jobs, IT careers.
+- family. Relatives, dating, a wedding, children, birthdays, guests. School children walk with a teacher. Children cannot be hurt.
+- bank desk, deposit, loan, locker and vault. Shops change owners, a building site grows, crashed walls stay broken for a while.
+- long rifle with scope, shield, gun care, steel cupboard; police write a report at accidents.
+- seasons with winter fog, dry summers and monsoon; street decorations for every festival, Santa with presents; calves and birds.
+- city districts such as a tech park, sea towers, a cotton mill, a night bazaar, a boat yard and a gated estate.
+- cars make way for ambulances and slow down in rain and fog; people open umbrellas, bargain and cut into your talk; garden gates swing; tins roll.
+- the story is spoken, with film bars.
+- the phone battery always shows 100 %.
+
+</details>
+
+<details><summary><b>0.10.0</b>: 4 points</summary>
+
+- one map of India. Click a state, then a city, then a place. The list is on the left, and a 3D view of that spot is on the right; drag to turn it.
+- six stars. Police start at the station or on far roads and drive to you. They no longer appear out of nowhere. They lose you when they cannot see you.
+- crashes by weight and speed. Lamps bend and fall, trees shake and drop leaves and coconuts, walls crack, vehicles tip over, rain makes braking longer. Damage stays for two days.
+- the city is not drawn while the map covers it.
+
+</details>
+
+<details><summary><b>0.9.1</b>: 4 points</summary>
+
+- a phone at the top right of the screen, with its key. It shakes when somebody calls.
+- MY HOME on a big board at your house, a signpost on the street, a floating name with the distance, and a green house on the small map. Houses to rent have boards too. The mark you set on the map also floats over its spot.
+- vehicles, animals, trees and people are loaded and drawn once behind the loading screen, so they no longer stop the game when they first come into view. Far cars and people are one light piece each: a third fewer draws in a street.
+- the automatic resolution changes seldom, because every change stopped the picture for a moment.
+
+</details>
+
+<details><summary><b>0.9.0</b>: 11 points</summary>
+
+- guns with a licence, fights where people hit back or run, searching a body, gangs with jobs, a rival corner and a robbery in four steps.
+- police on motorbikes, in jeeps and in a helicopter, a police station with cells, cases, witnesses and cameras that remember clothes and vehicles. Call 100 and they arrest somebody who hit you. Ambulances and fire engines.
+- a bag with six pockets (Shift+Ctrl), and an arms shop, gym, club, games hall, radio studio and workshop to walk into.
+- ride inside buses, trains and planes, with conductor, TTR, crew, berths and tea sellers.
+- restaurants with a menu card and a waiter, eaten at the table.
+- people talk freely. Type anything; they remember it, become friends, give their number, call and write.
+- careers with an interview at offices, among them offices with the names of real companies.
+- farm, fish market, cricket ground, zoo, concert stage and wedding; eight festivals, processions, road works, power cuts and water in low streets.
+- twelve more kinds of animals. Some attack.
+- police jeep and motorbike, moped, ambulance, lorry, fire engine, digger, tractor and pickup. Doors, boot, key, tyres, dirt, damage, service and insurance.
+- a body that gets wet, dirty, tired and fit; hair and beard grow. Shops have opening hours. Separate players on one PC.
+
+</details>
+
+<details><summary><b>0.8.0</b>: 8 points</summary>
+
+- the story of the Blue Ledger, 12 missions in Chennai, Nagercoil and Kanyakumari, with fights, a chase, following somebody, collecting pages, evidence photos and an escape from the police.
+- people on the street ask for help: parcels, a lost wallet, the way, a photo, a race, bullies, a lift. Taxi work with any vehicle (Z).
+- three challenges a day, medals, and 12 peacock feathers in each place.
+- buy shops that pay every morning. Buy, paint and tune vehicles. Radio in vehicles (Y).
+- kicks (K or right click), combos and blocking. People fall with a simulated body, and loose things on the street fly.
+- 24 street trades work in their own way: sweepers, postmen, electricians, traffic police, fishers and more.
+- two agents in tools/agents find faults and repair them.
+- the game goes up or down in quality by itself until it runs smoothly.
+
+</details>
+
+<details><summary><b>0.7.0</b>: 1 points</summary>
+
+- a home to walk through, a phone, 17 kinds of shops, a mall, a cinema, buses at every stand, 120 residents a place with a plan for each day, 28 villages and towns around Nagercoil.
+
+</details>
+
+<details><summary><b>0.6.0</b>: 5 points</summary>
+
+- pets. Dogs, cats, goats and parakeets live in the streets, and cows rest beside the road. Feed one until it trusts you, take it home, name it. It follows, sits, stays, fetches, rides along, and a dog chases thieves. L whistles.
+- races have an opening flight, starting lamps, a cheering crowd behind barriers, garlands over the street, kerbs, confetti and a finish camera. Shift opens the boost. The handbrake in a bend makes the car slide, with smoke and tyre marks.
+- browser version (build it with tools/package_web.sh). Each place is downloaded when you travel there. A link such as ?place=nagercoil opens straight in that town.
+- Test robot in the pause menu. It drives, crosses bridges, goes through doors and looks at every vehicle and person near it, and writes a report with the position of each fault.
+- webcam: run on the spot to run; raise both hands wide to brake and then reverse. Marching now also works in Hybrid mode.
+
+</details>
+
+<details><summary><b>0.5.0</b>: 9 points</summary>
+
+- the map (M). All India with its towns and villages, and every street of Kanniyakumari district. Click anywhere, mark it and go.
+- World Maker, an optional add-on that builds any spot in India on your PC from open map data.
+- nine more places, 35 in all: Marthandam, Thuckalay, Colachel, Suchindram, the airports of Thiruvananthapuram and Chennai, Delhi, Mumbai and Agra, with India Gate, the Gateway of India and the Taj Mahal. Nagercoil now covers the whole town.
+- airports with runways. Fly a small plane or an airliner: take-off speed, stall, flaps, landing help. Trains and metro on the real lines, with stations and tickets.
+- hospitals, schools, colleges, banks, police and fire stations, offices, shops and restaurants where the map has them, with doors that open.
+- 13 jobs with pay and promotion, a bank account, a home to rent or buy, sleep, food, clothes.
+- when you are knocked out you wake up in the nearest hospital.
+- people have a home and a workplace and go there.
+- M opens the map; F2 switches keyboard and webcam. T still opens the list of places.
+
+</details>
+
+<details><summary><b>0.4.0</b>: 7 points</summary>
+
+- 16 more places, 26 in all: Rameswaram, Thanjavur, Mahabalipuram, Ooty, Coimbatore, Srirangam, Puducherry, Nagercoil, Kochi, Thiruvananthapuram, Kozhikode, Bengaluru, Mangaluru, Warangal, Tirupati and Vijayawada. Kanyakumari now covers the whole town, 4 km across.
+- Sky view (G). Rise above the real streets like a globe, read the names, and step out anywhere. Street map (N) with a route to any place.
+- people hold whole conversations, partly in Tamil, Malayalam, Kannada or Telugu with the sounds and the meaning below. They pass on news about you. You can ask them the way. They speak aloud with the voices installed in Windows.
+- traffic lights where the map has them, overtaking, bus stops, autos that pick people up, drivers who honk and shout when you block them, and a fine for jumping a red light.
+- a real sea. Waves that rise and break, clear shallows, light on the sand, foam, swimming and diving.
+- boats at the beaches, lakes and canals: fishing boats, water scooters, surfboards, launches and houseboats. In Kanyakumari the launch goes to the Vivekananda rock. Surfing with points.
+- rain, wet streets with puddles, and head and tail lights that shine on the road.
+
+</details>
+
+<details><summary><b>0.3.0</b>: 3 points</summary>
+
+- skydiving. Jump from a plane at 950 m, steer in free fall, open the parachute and land on the mark for prize money. The parachute also works when you fall from any high place.
+- street races in all ten places with auto-rickshaws, scooters, motorbikes, cars and supercars, against five rivals, with lap times, prizes and records.
+- motorbike and supercar to drive freely, parked near the start.
+
+</details>
+
+## Points of the player's list that are done
+
+**AI helper in the game**
+
+- A helper to ask at any time, by typing: "how do I open the phone?", "where is the petrol bunk?", "what do I do now?". Answers in simple words, in Tamil and English first, shows the key and marks the place on the map
+- Notices when the player is stuck, does the same wrong thing again or cannot find the way, and offers help once, politely. Can be switched off
+- Works without internet and without a paid key, from the game's own knowledge: keys, missions, places, shops, rules
+
+**New name: MAZINDI, a game by MULTIMAX (decided; wait for "start")**
+
+- In the game: start menu, loading, pause, phone, credits, window title, program file, icon and own logo
+- Opening film: "MULTIMAX presents", then "MAZINDI", own design and own music
+- Website: page title and pictures; its address changes with the GitHub name, so old links and the new address are tested. Only when the owner allows a website update
+- Old saved games must still open after the change of name
+- Check before release that no other game or company already uses MAZINDI or MULTIMAX
+
+**Bugs to fix first (reported by the player, cause found by reading the code)**
+
+- Rain falls inside homes and hospitals: the rain follows the camera and never checks for a room. Stop it in every room, under roofs, in cars, buses and trains; only the sound stays, softer
+- Umbrella cannot be seen when opened: it has no 3D shape at all. Make it for the player and for people: opens, closes, held over the head, local colours
+- Rain still falls through the umbrella: keep a dry space under it, drops run off the edge; test that clothes stay dry
+
+**Bugs to fix first (reported by the player, cause found by reading the code): Rules of the game the player finds wrong (numbers read in the code)**
+
+- Night is too long: now dark for about 11 of 24 game hours. New: night is 4 hours on the game clock, from 2 to 6; sunrise 1 hour, 6 to 7; full daylight 7 to 1 at night; sunset 1 hour, 1 to 2. One game hour is one real minute
+- Shops open too late and close too early: most start at 9 or 10. New: every shop is open all the time and closed only in the 4 night hours. Workers and people get new day plans to match
+- Rest falls too fast: a full rest is gone in about 22 minutes now. New: at least three times slower; no missions stopped by tiredness
+- Food falls a little slower. Water stays as it is
+- After hospital, police station, jail or a day of work: rest and food full again
+- Running: faster, and longer. Now the breath is empty after about 11 seconds and the speed drops. New: much longer breath, slow change instead of a sudden drop
+- Health: comes back a little faster by itself
+- Police come far too early: now one hit and one phone call bring a star and an arrest. New: no star and no arrest for hitting or a few killings; the police jeep comes only after about 10 killings, more units at 15, 20 and 30. They still drive from the station, never appear beside the player
+- Seven stars instead of six
+- Hitting people still has results: they shout, run, hit back, remember it, neighbours like the player less
+- Roads too narrow: two vehicles must pass each other; main roads wider. The line of the real road stays
+
+**Video 1: Indian cities (looks AI-made)**
+
+- Mumbai: bike race beside the train, police jeeps behind, jump into the train door
+- People hanging from the train and sitting on its roof
+- Jaipur: police elephant with a light bar chases a thief through the pink gate
+- Delhi: funny roadside barber, wild hair and beard colours
+- Varanasi: cycle delivery with a huge tower of boxes that can fall
+- Emoji reactions above people's heads
+
+**Video 2: Kovai (a friend, Unreal)**
+
+- "I love <city>" sign with a plaza, benches, lamps and play area
+- Shop boards in the language of each state
+
+**Video 4: Morning in an apartment society (FAVOURITE: the first street to build): Inside the building**
+
+- Neighbour in a green checked shirt standing by his door
+- Steps outside with a steel railing and ball top
+
+**Video 4: Morning in an apartment society (FAVOURITE: the first street to build): The society street**
+
+- Four to five floor flats in faded green and pink: balconies, window shades, grills, AC units, stains, water tanks
+- Clothes drying on balconies and on long lines, satellite dishes, tangled overhead wires
+- Small red-brown temple with golden dome and red light inside, under the tree
+- Security cabin with a round lamp, dishes on its roof; gate pillars with lamps and notices, black iron gate with spikes
+
+**Video 4: Morning in an apartment society (FAVOURITE: the first street to build): People, each doing a job**
+
+- Milkman in a blue shirt on an old black cycle with milk cans
+- Four women in silk saris on a bench with plates of flowers, fruit basket on the floor, a man taking flowers. Press E to talk
+- Woman in a purple sari walking a child to school; children in uniform with bags (always protected)
+- Man in blue overalls washing a white car with a yellow-green hose
+- Fruit seller with a wooden cart: watermelon, cabbage, red and yellow fruit
+- Sweeper with a grass broom who greets the player, watchman in light blue, old woman on a blue stool, walkers
+- Dry leaves and flower petals on the ground, newspapers thrown in the air
+
+**Video 3: Krishnagiri (looks AI-made): City sign**
+
+- White letters, red I, heart and LOVE on a wooden boat-like base over a plinth
+- Paving stones with a red-yellow star pattern, plants in green pots, hedges, steel railings, sharp shadows
+
+**Video 3: Krishnagiri (looks AI-made): Fish stall**
+
+- Shed of rusty tin sheets, wooden poles, sloping roof, black smoke marks, god calendar on the wall
+- Huge black iron pan on a round mud stove with ash and charcoal
+
+**Video 3: Krishnagiri (looks AI-made): Beach**
+
+- Wooden lifeguard tower, red-white umbrella, deck chairs, yellow surfboard, carved wooden name board
+
+**Video 3: Krishnagiri (looks AI-made): Bus**
+
+- Running beside the coming bus, mission line "Reach the bus"
+
+**Video 3: Krishnagiri (looks AI-made): Temple**
+
+- Gate on two carved pillars painted green, pink, blue; statue on each pillar with joined hands
+
+**Video 3: Krishnagiri (looks AI-made): Evening drive**
+
+- Small dark helicopter with one rotor crossing the sky; purple route on the map with distance
+
+**Video 3: Krishnagiri (looks AI-made): Railway station**
+
+- Yellow name board in the state language, English and Hindi on yellow posts
+
+**Video 5: Village festival and auto (a friend, Unreal): Festival**
+
+- Stage cloth roof in red, green and purple stripes with wavy edge, printed round orange cloth inside, red-yellow poles
+- Pink pleated side cloth with cream-gold top, banana leaves and mango leaves tied on, wooden box speakers
+- Burning fire pot on an orange three-leg stand with flower garlands and yellow cloth
+
+**Video 6: Red-haired girl at the river steps (FAVOURITE, looks AI-made): Start: walking in the crowd**
+
+- Street children run up, stand around her and ask "Give money": give, or say no and they go. Dressed in shirts and shorts, never hurt
+
+**Video 8: Delivery rider in Tamil Nadu (AI look, a political advert): We take the street and the actions only: no party names, flags, leaders or faces**
+
+- Tamil Nadu street: Tamil shop boards, yellow cloth banner across the road, brown-yellow autos, red-cream and green buses, tea stall with gas cylinder and stool, parked bikes, wire coils on poles, torn paper on the ground, warm dust
+
+**Video 9: Peacock-jacket girl (FAVOURITE, looks AI-made)**
+
+- Cloth market: rolls of cloth, sacks, cloth hanging over the road, spilled bananas, hand carts, bullock
+
+**Video 10: Seven games from one post (screen recording, last one, FAVOURITES: rally car, 500 cities, Kyoto opening): Rally car (post: every 3D model and its own engine)**
+
+- Garage show: car turns in a dark hall, body lifts off, frame, engine, springs, tyres and seat are seen one by one
+
+**Video 10: Seven games from one post (screen recording, last one, FAVOURITES: rally car, 500 cities, Kyoto opening): 500 cities (post: cities inside snow globes)**
+
+- City picker as glass globes: a small living city in each globe, go in through the glass
+
+**Video 10: Seven games from one post (screen recording, last one, FAVOURITES: rally car, 500 cities, Kyoto opening): Kyoto opening (post: 5 line prompt and real map data)**
+
+- Opening film each time the game starts, 30 to 60 seconds, can be skipped: a hand fan or palm leaf opens, the map of the place grows out of it like a wood model, buildings rise, seasons change
+
+**Real city: "a player finds their own home"**
+
+- "My home": the player finds the house on the map, sets floors, colour, gate, balcony, name board and own photos of the front; kept on their computer
+- No copying from Google Maps or Street View: their terms forbid it. Own photos and open data only
+
+**Ultra look on a weak laptop**
+
+- A new programming language is not planned: it does not make the graphics chip faster. Fast parts go in C++ and shaders
+
+**State by state (look up each one first)**
+
+- Autos in the right colours for each state: Delhi green-yellow, Tamil Nadu yellow, Kerala black with yellow, and the others
+- First-person view for walking, bikes, autos and cars
+
+**For the whole game**
+
+- Browser version stays at 0.11.0 until told otherwise
+
+**Streets and people**
+
+- Wall paintings: Pasumaiye Thunai, No Plastic, Save Water, Clean India, in the language of the place
+- Rubbish vehicle goes from house to house, rings the bell, asks for wet and dry waste; recycling yard
+- Politicians in every city: posters on walls, party meetings on the road, rallies, peaceful protest, elections, phone message a day before. Invented leaders and parties
+- Mothers take children to school in the morning and fetch them at 3; a child cries, the mother scolds and comforts; a lost child is found. Children cross roads safely and are never beaten or hurt
+- Good deeds: respect grows, people greet, thank and give flowers
+- People film accidents and fights with the phone and post them
+
+**Love and family**
+
+- Couples everywhere: beach, park, theatre, mall, cafe, station: talk, hold hands, laugh, quarrel, make up. No kissing
+- One person proposes to another in public; people around clap
+- Dating app: look at profiles, message, ask to meet, she calls, meet and talk. Friend, close friend, love, each step takes time
+- Dating places: cafe, beach, park, film, dinner, long ride
+- Everybody in dating is an adult; a no is a no; nobody is bought. Beach clothes are normal, people joke with each other, no harassment
+
+**Home**
+
+- Wake, brush, wash, cook, fridge, washing machine, TV, floors, walls, furniture
+- Bills for electricity and water, water tank, water cut
+- Repair and improve the home
+
+**Vehicles and travel**
+
+- Timetable on the phone and announcements
+- Panel: fuel, vehicle, engine and tyre condition, speed, gear, indicators; beside food and water. Red means it will not start
+- Petrol bunk: fill up or work there
+- Trail bikes, off-road buggies; upgrades can be seen on the engine
+- Police jeeps by state, with the word for police in the local language. To look up: Tamil "Kaval" is on police jeeps, "Kazhagam" is on buses
+
+**Action and crime (adults only, invented story world)**
+
+- Hideouts where the police do not come
+- Illegal dealer in every city, own sign on the map: buys stolen vehicles, gold, diamonds; gives jobs (steal this car, bring this, deal with a gang boss)
+- Gold, diamonds and secret packets lying in streets and grounds; some rich people wear gold. A daily limit, so that killing never becomes the best way to earn
+- Secret packets are invented goods: only carry or sell, never use
+
+**Phone**
+
+- Own photo and video app: watch, post, likes, comments, followers, live videos; events seen there are really happening on the map
+- Video making with the camera; photo mode with free camera and filters
+- Shopping, warnings of rain, storm and flood, city news on phone and TV
+
+**Nature and fun**
+
+- Fishing and selling, coconuts fall and can be eaten, parachute, surfing, pets, cricket
+- Climb coconut trees
+
+**City that lives**
+
+- Power cuts, flooded streets, shops that close and open, changing prices
+
+**Menu, speed, online**
+
+- Save, load, player profiles, settings from Low to Ultra, controller
+- New name everywhere: the game is MAZINDI, the company is MULTIMAX (see the section at the top)
+
+**Added by Intern**
+
+- Wedding hall: guest list, food on banana leaf, band, gifts
+- Tea stall talk: hear news, rumours and secret missions
+- Ration shop, post office and government office with queue and tokens
+- Share autos and night buses with their own characters
+- Street cricket league between areas, with a cup
+- Jallikattu, boat race, kite festival and kabaddi, each in its own state; animals not hurt
+- Temple car festival pulled by hundreds of people
+- Monsoon evening: tin roof sound, frogs, paper boats, hot bajji
+- Railway journey with tea sellers, window seat, tunnels and station food
+- Neighbours visit, borrow sugar, bring sweets on festivals
+- Grandparents tell stories that open old treasure missions
+- Lorry journey over the ghats by night, with dhaba stops
+- Cook own dishes and open a food cart that grows into a restaurant
+- Film shooting in the city: be an extra, a stunt rider, later the hero
+- Forest guard: count elephants, stop poachers
+- Old vehicle found in a shed: repair it part by part
+- Traffic police day: guide the crossing by hand signs
+- Album: every city, food, festival and animal the player has seen
+- Easy, normal and real life mode: choose how much food, sleep and bills matter
+
+**1. Player realism**
+
+- Character voice selection and different voice styles
+- Character grows older over long play
+- Different walking styles by personality and fitness
+- Different movements for carrying heavy things
+- Personal photo album to look at memories
+
+**2. Indian street life**
+
+- Newspaper stands with different newspapers
+- Ironing shops with steam irons
+- Street photographers taking instant photos
+- Roadside barbers cutting hair
+- Small repair shops for electronics
+- LPG cylinder delivery workers
+- People waiting outside medical shops
+- People buying flowers before going to the temple
+- Street vendors packing the goods sold
+- Local announcements through loudspeakers
+
+**3. Home**
+
+- House keys and locked doors
+- Curtains that open and close
+- Windows that open for fresh air
+- Working fans and air conditioners
+- Light switches for every room
+- Iron clothes before work
+- Change bedsheets and clean rooms
+- Visitors bring gifts at festivals
+- Maintenance workers and plumbers come home
+
+**4. Vehicles**
+
+- Engine start and stop sounds
+- Working dashboard displays
+- Rear-view camera in vehicles that have one
+- Seatbelts
+- Different horns
+- Doors locked from inside
+- Windows open and close
+- Wipers with several speeds
+- Low and high beam
+- Parking brake
+- Battery and starting problems
+- Towing and roadside help
+- Registration and ownership papers
+- Insurance renewal
+- Vehicle inspection and pollution test
+- Theft report and getting the vehicle back
+- Different driving on gravel, mud, sand and wet road
+
+**5. Clever people**
+
+- Recognise familiar faces
+- Remember promises the player made
+- Refuse to talk when busy
+- Become angry when disturbed again and again
+- Say sorry after a quarrel
+- Form groups and circles of friends
+- Change the day plan during festivals
+- React to a sudden power cut
+- Go to hospital when sick
+- Celebrate promotions and personal success
+- Move house and change jobs over time
+
+**6. City**
+
+- Public toilets and washrooms
+- Public drinking water
+- Foot overbridges
+- Underground passages for walkers
+- Parking buildings
+- Toll plazas on highways
+- Highway restaurants and rest stops
+- Charging stations for electric vehicles
+- Fire hydrants and emergency equipment
+- Fountains and water features
+- Public notice boards
+
+**7. Business**
+
+- Open a hotel and manage bookings
+- Own and run a restaurant
+- Vehicle rental business
+- Open a supermarket
+- Run a clothing store
+- Repair and service centre
+- Taxi company
+- Delivery company
+- Working times of the staff
+- Customer complaints
+- Accounts and taxes
+- A small shop grows into a large business
+- Name of the business through customer reviews
+- Competition with other businesses in the city
+- Business messages on the phone
+
+**8. Games and activities**
+
+- Badminton
+- Volleyball
+- Table tennis
+- Chess
+- Carrom
+- Bowling
+- Pool and snooker
+- Horse riding
+- Archery
+- Rock climbing
+- Mountain trekking
+- Camping
+- Photo competitions
+- Cooking competitions
+- College sports tournaments
+- Fishing competitions
+- Street dance competitions
+- Local gaming tournaments
+- Treasure-hunt competitions
+
+**9. Story and missions**
+
+- Help an elderly person reach a hospital
+- Find a lost wallet and give it back
+- Help a stranded family repair their vehicle
+- Bring medicine to somebody who needs it
+- Rescue animals in a flood
+- Help a shopkeeper after a break-in
+- Look into a mysterious empty building
+- Hidden places found by talking to people
+- Help a family move into a new house
+- Treasure hunt across the whole city
+- Help to organise a local festival
+- Take part in a regional sports competition
+- Solve an invented mystery from history
+- Help a lost tourist
+
+**10. Settings and quality**
+
+- Change every key of the keyboard
+- Own sensitivity settings for the controller
+- Camera sensitivity
+- Field of view
+- Subtitles with a choice of text size
+- Separate volume for music, talk, traffic and surroundings
+- Help for players with different needs
+- Autosave and several save places
+- Backup and rescue of a broken save
+- Difficulty settings
+- Tutorial that teaches step by step
+- Detailed guide to the controls
+- Photo mode with free camera
+- Replay of chosen missions
+- Statistics: distance, places, jobs, vehicles
+
+**11. Film feeling**
+
+- Smooth change between play and film camera
+- Different camera angles at important story moments
+- Faces show feelings during talk
+- Lips move with the spoken words
+- Different cameras indoors and outdoors
+- Film-like getting in and out of vehicles
+- Opening film can be played again
+- Music changes with place and situation
+- Own sounds for each city
+
+**12. A world that grows**
+
+- People move to other neighbourhoods
+- Children grow older over a long time
+- Businesses of the player grow
+- Property prices change
+- Number of people and traffic in the city changes
+
+**Reported by the player on 25 December**
+
+- Bug: F does not get into the vehicle, above all after a crash or a fall
+- Bug: the rider is thrown far away by every small touch. Small hit: wobble. Medium: a slight fall. Only a hard hit at high speed throws the rider
+- Bug: hitting a street light with a vehicle must break it and let it fall
+- Bug: people who get a ride run behind the vehicle. In a car they sit beside the driver, on a bike behind the rider
+- Bug: vehicles of other people do not drive by day and by night
+- Bug: E does nothing at market stalls: fruit, vegetables, spices
+- Bug: juice, tea and every other drink must fill the thirst bar, from a shop, a stall and the bag
+- Bug: the work as a bus driver does not work; riding a bus as a passenger must work too
+- Bug: glitches when people talk to the player
+- Bug: search finds only place names, not "hospital" and other kinds of places
+- Bug: the way to a marked place stays on the map after arriving
+- Map like a phone map: red pin on the goal, blue line for the way, metres left and time, own position
+- Sand and grass: vehicles are slower and softer there than on the road, each kind of vehicle in its own way
+- Shops and everything else open every day at every time
+- Bullets and guns cost much less
+- Dealer in old and secret things: sell to them and also buy from them
+- An own key for the pet
+- A place for the pet in every rented and own house: bed, bowl, water; pet food in the grocery shop
+- The pet rides along: in front on a bike, on the seat beside the driver in a car. A child sits in front too, slowly and with a helmet
+- Wedding meal for free, served as in India: banana leaf, dish after dish
+- Ratings: shops, food and rides ask for stars; the player also rates drivers, shops and passengers, and good or bad behaviour counts
+- Emoji signs for the main places and things: park, beach, temple, hospital, food, work and so on
+- Fish in the sea to see and catch; eat them, or sell them to people who come and buy
+- Morning exercise
+
+**Reported by the player, second list: Bugs first**
+
+- Bug: a cap sits on the side of the head. It must sit on top, on every hero and hairstyle
+- Bug: spectacles show on one eye only. Both glasses must be seen
+- Bug: while choosing a dress in a shop the hero moves and jumps. He must stand still
+- Bug: a person who is shot does not go down. A shot must always count: the first ones injure (slow, limping, ambulance), more of them kill. Children are never hurt
+- Bug: people only run away in a fight. Some must hit back and really fight, both sides can win
+- Bug: the metro runs, but nobody can get into it
+- Bug: caught fish cannot be kept. They must go into the backpack
+- Bug: the vehicle workshop says "bring your vehicle", but it is a house and no vehicle can get in. Make a real garage: wide door, drive in, the vehicle stands inside while it is changed, drive out again
+
+**Reported by the player, second list: Our hero, clothes and looks**
+
+- The hero looks like the picture that the player puts into `references for player` (to be done last)
+- Hoodies, Gen Z T-shirts and baggy trousers for the hero
+- Many more modern clothes for the hero and for the people
+- Many more traditional clothes, also old styles, for the hero and for the people
+- More shoes and accessories
+- More beards, spectacles and caps, all sitting right
+- Views changed with one key: first person, second person (camera in front, looking at the hero), third person near and far, eagle eye from high above
+
+**Reported by the player, second list: People**
+
+- Injured people walk slowly, hold the place that hurts and ask for help
+- People call the ambulance for somebody injured, or the injured person calls; it comes, treats them and takes them away
+- Girls and boys dance in the street
+- School and college functions with a stage; the player can go and dance too
+
+**Reported by the player, second list: Eating**
+
+- In a restaurant: go in, sit down at any table, order; after a moment the waiter brings the food to the table
+- People at the tables nearby talk to the player: how are you, where are you from
+- Tea and coffee made by the player at home: check what is there and make it complete
+
+**Reported by the player, second list: Temple**
+
+- Temple festival with the rope pulled by many people: the player can pull too
+- A queue for darshan; famous temples have a long one
+- After praying sometimes food is given, or a garland is put around the neck
+- Money can be given to the temple (game money)
+
+**Reported by the player, second list: Animals, hunting, selling**
+
+- Monkeys, peacocks, elephants, deer, cows, hens and horses live free where they belong, not only in the zoo
+- What is hunted can be eaten, kept in the backpack or sold
+- Fish shops and meat shops have "Sell": fish and meat from the backpack
+- Auction: buy and sell anything, others bid too
+
+**Reported by the player, second list: City and vehicles**
+
+- Metro like the railway: buy a ticket, go in, sit, order something, look out, get out at each station
+- More cars, after the pictures in `references from internet`, as own designs without real badges
+
+**Reported by the player, second list: Your own face in the game (to be done last)**
+
+- Face and hair shop (salon): shave, beard, hairstyle, and a new choice "Change face"
+- "Create a face": sliders for face shape, eyes, nose, mouth, chin, skin, and also for the body
+- "Upload a photo": every player can take a photo of their own face, and the game makes a hero that looks similar
+- The photo is worked on only on the player's own computer, is never sent anywhere, and can be deleted with one button
+- The result can be corrected with the same sliders; without a clear photo the game says so and keeps the old face
+
+**Reported by the player, third list: Bugs first**
+
+- Bug: "Exit" in the main menu is too low and out of the screen. Everything in the menu must be seen and clickable on every screen size, with Exit in easy reach
+- Bug: the parachute opens inside the shopping mall and in houses. It must never open in a room
+- Bug: there is no way to drop the parachute. One key lets it go, and the key is shown on the screen
+- Bug: the marked gym in Chennai (name begins with B or V) stands inside another building and nobody can get in. Check the door of every gym, shop and office in every city, and move what cannot be reached
+- Bug: a stolen vehicle cannot be brought in to be sold. A yard with a wide gate: drive in, get an offer, sell
+- Bug: vehicles are hard to find in some places. More parked and driving ones everywhere, also in small streets, still smooth on a weak laptop
+
+**Reported by the player, third list: Map**
+
+- The map opens at the player's own place, not with all of India
+- A round blue button at the lower right: goes to the player's exact place
+- The small map shows places with their signs: shops, food, hospital, petrol and so on
+- Search finds kinds of places everywhere, also from the main menu: "shopping mall" shows malls, not only towns
+- A filter beside the search: choose the city and the kind of place, then see the list
+- The mall is easy to find: one big sign of its own on the map, the small map and in the street
+- Every city has at least one mall, beach or lake side, park, theatre and secret dealer made by the game. These have their own special signs, different from the ordinary ones, and can be shown alone
+
+**Reported by the player, third list: People and streets**
+
+- Beach like Marina: games, food stalls, rides, horses, kites, things to do, families and couples
+- Now and then people quarrel and fight in the street
+- A man proposes to a woman, both adults, and her mother comes and chases him with a slipper. Funny, not cruel
+- Funeral, with respect: the family cries before the house, the player can join and mourn, help to carry, and go along to the burning ground or the burial ground
+
+**Reported by the player, third list: Food**
+
+- Bananas, apples, oranges, grapes, orange juice and fruit juice in the shops: check what is there and add what is missing
+- Every food shop asks "Eat here or parcel?". Parcels, snacks and juice go into the bag and can be eaten later
+
+**Reported by the player, third list: Temple sound**
+
+- Suprabhatam in the morning: the old Sanskrit text in our own recording, not a singer's recording
+- Bells that the player can ring, and the bells and lamp of the evening prayer
+
+**From the temple video (a friend's Bengaluru game) and the message with it: Phone calls**
+
+- Bug: hardly anybody ever calls. Only saved contacts can call, and the chance is very small. Amma and Appa must call from the first day, without being saved
+- The phone rises at the side of the screen when it rings: picture or first letter, name, green button to answer, red one to refuse, a key for each. No need to stop walking
+- A ringtone that can be heard; choice of own ringtones, louder, quieter, silent
+- During the call: spoken words with subtitles, a clock, a red button that ends the call at any moment
+- Friends, the lover and family members call with a reason: come home, where are you, buy something, meet me
+- Office calls: electricity bill is open, pay now or later; the lines are repaired after a power cut
+- Advertising calls: "take this policy", loan, credit card. Listen, say no or cut the call
+- Calls lead to something: go there, meet the person, talk, and it counts for the friendship
+
+**From the temple video (a friend's Bengaluru game) and the message with it: Dating app**
+
+- An own dating app with its own sign on the phone, grown-ups only: profiles, like or pass, chat, ask to meet, calls; a no is a no
+
+**From the temple video (a friend's Bengaluru game) and the message with it: Temple, close to this quality**
+
+- Tall entrance tower: grey stone below, red upper floors full of figures, name board in two languages, leaf and flower garland over the gate
+- A painted guardian figure on each side of the gate
+- Slippers off at the gate: they stay on a rack, the hero walks barefoot, and puts them on again when leaving
+- Big stone yard with a small hall, flag post, railings, a brass vessel and a flower rangoli
+- Pillared hall: carved stone pillars, marigold garlands, hanging bells, tall brass lamps, warm light, people sitting on the floor
+- Innermost room: the god's figure with garlands, small lamps, the priest showing the flame; everybody folds their hands
+- Worshippers in sari, veshti and shirt, old and young, each different, with flowers in the hair
+- Mission: Amma calls, wait at the temple, find her in the hall, talk with camera changes and subtitles, see the flame together
+
+**From the long video of the Bengaluru game (4 minutes) and the message with it: Garage and changing vehicles**
+
+- Drive into the garage; the vehicle stands on a turning round plate in a dark hall with spotlights, doors open, lamps on
+- Workers in the garage: one welds, one paints, one changes a wheel, one talks to the customer
+- Three pages: My garage, Showroom, Repair; row of small pictures below, price and big button at the right, "It is yours!" at the end
+- Changing as in big games: colour, wheels, lamps, bumper, spoiler, horn, seat, window tint, engine, brakes, number plate. Seen at once on the vehicle, and kept
+- Damaged vehicles show their condition in percent and can be repaired
+
+**From the long video of the Bengaluru game (4 minutes) and the message with it: Vehicles, own designs with invented names**
+
+- Old round saloon car, old long saloon in red, small white family car, jeep, white police jeep with red-blue lamp, scooter as seen everywhere in India, blue-white city bus, green-black auto
+- Yellow digger to drive: front shovel and rear arm move, people stand and look
+- Bikes: wheelie and other stunts, the rider leans and sits firmly
+- Filling petrol: stand beside the bike, hold the hose, numbers run on the pump
+
+**From the long video of the Bengaluru game (4 minutes) and the message with it: Music**
+
+- A folder "My music": the player puts own songs in, the car radio plays them. Nothing is uploaded or shared
+- Radio follows the state: Tamil in Tamil Nadu, Kannada in Karnataka, Malayalam, Telugu, Hindi, and English everywhere. Own songs and free songs whose licence allows it
+- The name of the song is shown above the small map when it begins
+
+**From the long video of the Bengaluru game (4 minutes) and the message with it: Body and fighting**
+
+- Hero with a stronger body: broad shoulders, firm arms, upright walk; the body still changes with training and food
+- Punch, heavy punch (hold and let go), kick, block, dodge, keep looking at one opponent; a short lesson in the first fight
+- Arms, hips and legs really work together; the one who is hit staggers, falls, crawls away or gets up
+- Take and use what lies about: stick, bat, golf club, chair
+- Grab, throw to the ground, hold down, finish: several different ones. Grown-ups only, never children, no gore
+- Red edge of the screen when hurt, comic word with each hard hit, count of hits in a row
+- People nearby shout, run, film with the phone or call the police
+
+**From the long video of the Bengaluru game (4 minutes) and the message with it: People**
+
+- Women and men of all faiths: Muslim women in burqa or headscarf, Muslim men with cap, Christian women in dress or sari with a small cross, Sikhs with turban, Hindus. All with the same respect, as neighbours, never as a joke
+- Modern young women: skirt and top, jeans, long kurta; office worker with ID card on a red ribbon, glasses, loose hair
+
+**From the long video of the Bengaluru game (4 minutes) and the message with it: Streets and places**
+
+- Narrow market street: shade cloths, umbrellas, baskets, sacks, tyres, crates, wires, strong light and shade
+- Potholes, also with water in them: vehicles shake, slow down; many in villages, fewer in cities
+- Shop boards in the language of the state and in English, all different
+- A big palace-like public building in each capital: domes, pillars, wide steps, lawn, hedges, iron fence, visitors
+- Big bus station in the rain: long curved roofs, many buses, wet ground, passengers with umbrellas, footbridge full of people, stairs down to the platforms
+- Flag day in the street: fences on both sides, crowd with flags, police who hold people back and close the road, loudspeaker, caps and flags handed out
+- Houses for sale in the city with picture, size and price; property dealer in an office
+
+**From the long video of the Bengaluru game (4 minutes) and the message with it: Scenes and missions**
+
+- Talking scenes like a film: black bars, camera on the one who speaks, blurred background, line in the local language with English below, key for the next line
+- Name of the place in big letters with year and time at the start of a mission
+- Missions: carry a suitcase through the closed road, follow a person without being seen, follow a car in the rain, drive Amma home while she talks
+- People speak while the vehicle drives: passenger complains, people on the street shout after a crash
+
+**Wishes of the last talk (26 December 2026)**
+
+- Quality levels: low on a weak laptop, high clarity on a strong PC; chosen by itself at the first start, can be changed

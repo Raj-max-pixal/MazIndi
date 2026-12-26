@@ -43,6 +43,11 @@ func _ready() -> void:
 	_premium_check(c, args)
 	apply.call_deferred()
 
+## Graphics inside the processor (Vega, Iris, UHD): the same levels, drawn with less work where it is hardly seen.
+var _shared := -1
+func shared() -> bool:
+	if _shared < 0: _shared = int(card(RenderingServer.get_video_adapter_name()) == "weak" and not DayNight.rich() or "--shared" in OS.get_cmdline_user_args())
+	return _shared == 1
 func premium() -> bool: return DayNight.rich()
 ## Words for the menu about the card this computer draws with. Built-in graphics can run Premium, but slowly.
 static func card(n: String) -> String:
@@ -104,7 +109,7 @@ func apply() -> void:
 
 func _scale() -> void:
 	var h := float(get_window().size.y)
-	var w := get_window(); var k := clampf(float(v.target_height) / maxf(h, 1.0), 0.25, 2.0 if v.target_height >= 2160 else 1.0) * _adapt      # 4K is drawn in full and scaled down on a smaller screen
+	var w := get_window(); var k := clampf(float(mini(v.target_height, 900) if shared() and v.preset != "CUSTOM" else v.target_height) / maxf(h, 1.0), 0.25, 2.0 if v.target_height >= 2160 else 1.0) * _adapt      # 4K is drawn in full and scaled down on a smaller screen
 	w.scaling_3d_scale = k; if not DayNight.rich(): return
 	w.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if k < 0.99 else Viewport.SCALING_3D_MODE_BILINEAR; w.use_taa = k >= 0.99 and k < 1.3; w.use_debanding = true
 ## Gaming PCs: how finely light, contact shadows and reflections are computed.
