@@ -61,6 +61,7 @@ static func plan(p: Place) -> void:
 			if q[1] < K[5] or p.ecls(q[2]) > K[6] or used.has(q): continue
 			if k in ["bridge", "toll"] and (p.ewidth(q[2]) < 6.5 or p.ewidth(q[2]) > 24.0 or p.elen[q[2]] < 34 or q[4] < 0): continue
 			if k == "subway" and (p.ewidth(q[2]) < 5.5 or q[4] < 0): continue
+			if k in OPEN and _hides(p, q, K): continue
 			var a := p.along(q[2], q[3]); var o := Vector2(a[0].x, a[0].z); if got.any(func(g): return g.distance_to(o) < gap): continue
 			var t: Vector3 = a[1]; var nn := t.cross(Vector3.UP).normalized() * float(q[4]); var both: bool = k in ["bridge", "toll", "subway"]
 			var off: float = p.ewidth(q[2]) / 2 + 1.55 + K[1] / 2; var m: Vector3 = a[0] + nn * off
@@ -73,6 +74,12 @@ static func plan(p: Place) -> void:
 		for i in range(0, p.trees.size(), 5): if absf(p.trees[i] - o.x) < R and absf(p.trees[i + 2] - o.z) < R and _in_box(b, p.trees[i], p.trees[i + 2], 1.2): p.trees[i + 4] = 0.0
 		if b[4] in ["bridge", "toll", "subway"]: continue
 		for x in range(-int(b[5] / 2), int(b[5] / 2) + 1): for z in range(-int(b[6] / 2), int(b[6] / 2) + 1): var v := o + bs * Vector3(x * 2.0, 0, z * 2.0); p.hard[clampi(roundi((v.z + p.R) / p.G), 0, p.N - 1) * p.N + clampi(roundi((v.x + p.R) / p.G), 0, p.N - 1)] = 16
+## Long things nobody wants before a shop window: they need open ground behind them.
+const OPEN := ["mural", "notice", "wash"]
+static func _hides(p: Place, q: Array, K: Array) -> bool:
+	var a := p.along(q[2], q[3]); var t: Vector3 = a[1]; var n := t.cross(Vector3.UP).normalized() * float(q[4]); var o: Vector3 = a[0] + n * (p.ewidth(q[2]) / 2 + 1.55 + K[1])
+	for i in 5: for j in 5: if Nav.at(p, o + t * K[0] * (i / 4.0 - 0.5) + n * (0.6 + j * 1.3)) >= 0: return true
+	return false
 static func _fits(p: Place, m: Vector3, t: Vector3, n: Vector3, W: float, D: float, e: int, near: Array, out: Array) -> bool:
 	if maxf(absf(m.x), absf(m.z)) > p.R - 25: return false
 	var o := Vector2(m.x, m.z); var R := Vector2(W, D).length() / 2; for q in near: if q[0].distance_to(o) < q[1] + maxf(W, D) / 2: return false

@@ -176,12 +176,12 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [~] Man with a phone comes near, bends to her: "Mam, mam, can I take a selfie?" Film close-up with subtitles; answers: yes, no, "Get lost" **Asks for a picture together: yes or no.**
 - [~] People react to the player: turn the head, come near, follow, step back, talk about it **When you are known or play as the woman.**
 **Fight and police**
-- [ ] A man grabs her arm: fists up, dodge, punches, name and health bar of the opponent; he falls into the fruit cart and fruit rolls away
+- [~] A man grabs her arm: fists up, dodge, punches, name and health bar of the opponent; he falls into the fruit cart and fruit rolls away **A person who falls into a fruit cart tips it and the fruit rolls away. The grab of the arm as its own scene is missing.**
 - [~] Policeman in khaki with a stick notices ("?" over the head), blows and runs; three stars; red screen edge when hit; she slips past **Police, stars and the red screen edge at a hit are there; the "?" over the head is not.** **Police, "!" over the officer who means you, stars and the red screen edge at a hit; no slipping past yet.**
 - [ ] Jump on a parked classic motorbike and escape
 **Chase**
 - [ ] River walk, narrow lanes, under hanging clothes that brush over the camera, hens fly up, hay on the ground, dogs, people jump aside
-- [ ] Second part on a scooter: pink, blue and yellow old houses, carved balconies, shutters, cloth roofs, cow in the lane, fruit carts break
+- [~] Second part on a scooter: pink, blue and yellow old houses, carved balconies, shutters, cloth roofs, cow in the lane, fruit carts break **Fruit carts tip when a vehicle touches them, balconies and shutters exist; the scooter mission itself is missing.**
 - [ ] Short film moment: she looks back at a smiling fruit seller in an orange sari, then at the police behind her
 - [ ] Out to the river steps: police bikes with two riders crash, scooter rides up the stone steps, four stars
 - [~] Jump from the steps: scooter and rider part in the air, splash, under water, swim, climb out wet **Stone slide with a plank at the river in Varanasi.**
@@ -215,7 +215,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [~] Street fight beside parked bikes: men pull, push and swing sticks, shop shutter falls, dust; ride around it. "Side quest: Get home safe" **Mission "Get Home Safe": three deliveries and a gang on the way**
 - [~] Mother in a green sari with a "Missing" paper stops him, crying; black van drives away. "Find the missing child": follow, call the police, child comes home safe **Mission "The Boy with the Blue Bag": the boy is found safe**
 - [~] Two men on a bike snatch a gold chain and race off. "Protect the gold": chase and bring it back **Mission "Protect the Gold": follow the car, fight, catch the one with the chain. A car, not a bike**
-- [ ] Men run and fight in the market, he turns round, knocks a fruit cart, bananas and apples roll. "Survive the street", then black-white picture and "Mission succeeded"
+- [~] Men run and fight in the market, he turns round, knocks a fruit cart, bananas and apples roll. "Survive the street", then black-white picture and "Mission succeeded" **Fruit carts tip over, fruit rolls. The mission around it is missing.**
 - [x] Tamil Nadu street: Tamil shop boards, yellow cloth banner across the road, brown-yellow autos, red-cream and green buses, tea stall with gas cylinder and stool, parked bikes, wire coils on poles, torn paper on the ground, warm dust **Tamil boards, autos, buses, tea stalls and parked bikes are there; gas cylinder and cloth banner still missing.** **Tamil boards, cloth banner across the road, autos, buses, tea stalls and parked bikes are there; the gas cylinder at the tea stall is missing.** **Tamil boards, cloth banner across the road, autos, buses, tea stalls with gas cylinder and stools, parked bikes, wires, posters.**
 
 ## Video 9: Peacock-jacket girl (FAVOURITE, looks AI-made)

@@ -113,6 +113,8 @@ func _build(q: Array) -> void:
 		"vyard": yard = OwnYard.new(); yard.main = main; yard.s = s; yard.half = Vector2(b[5], b[6]); s.add_child(yard); yard.build(name_of(World.P.id, k))
 	if k != "beach": apron(s, b)
 	badge(self, k, s.to_global(Vector3(0, 7.6 if k != "beach" else 5.4, 0.0 if k == "beach" else b[6])), 260.0, 0.0105)
+## A frame of rest between two parts of a place, so that building it never holds up the picture.
+func _breath(s: Node) -> bool: await get_tree().process_frame; return is_instance_valid(s) and not s.is_queued_for_deletion()
 ## The golden sign in the air, always turned to you.
 static func badge(to: Node3D, k: String, p: Vector3, far: float, px: float) -> void:
 	var g := Sprite3D.new(); g.texture = Signs.gold(k); g.billboard = BaseMaterial3D.BILLBOARD_ENABLED; g.pixel_size = px; g.shaded = false; g.visibility_range_end = far; g.no_depth_test = false; g.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD; g.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; to.add_child(g); g.global_position = p
@@ -157,9 +159,15 @@ func _park(s: Fair.Site, w: float, d: float) -> void:
 	m.lathe("glass", Vector3.ZERO, [Vector2(1.38, 0.50), Vector2(0, 0.50)], 24, Color(0.20, 0.45, 0.52, 0.7)); var j := CPUParticles3D.new(); j.amount = 40; j.lifetime = 0.9; j.position = Vector3(0, 1.85, 0); j.direction = Vector3.UP; j.spread = 26; j.initial_velocity_min = 2.0; j.initial_velocity_max = 2.8; j.gravity = Vector3(0, -8, 0); var jm := QuadMesh.new(); jm.size = Vector2(0.05, 0.12); var jt := StandardMaterial3D.new(); jt.albedo_color = Color(0.8, 0.92, 1.0, 0.6); jt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; jt.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES; jt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; jm.material = jt; j.mesh = jm; j.visibility_range_end = 60; s.add_child(j)
 	for q in [[-w * 0.5, d * 0.5], [w * 0.5, d * 0.5], [w * 0.52, -d * 0.52]]: _flowers(m, q[0], q[1], minf(1.5, d * 0.17), 26)
 	bench(s, m, -2.9, 2.9, PI * 0.75); bench(s, m, 2.9, 2.9, -PI * 0.75); bench(s, m, 2.9, -2.9, -PI * 0.25); bench(s, m, -w + 1.4, 0, PI / 2); put(s, m); solid(s, B)
+	if not await _breath(s): return
 	for q in [["neem", -w + 2.0, -d + 2.0, 0.75], ["rain", w - 2.2, -d + 2.2, 0.55], ["bougain", w - 1.6, d - 1.8, 0.9], ["palm", -w + 1.5, d - 1.6, 0.8]]: tree(s, q[0], q[1], q[2], q[3])
 	if w > 10: Around._play_ground(main.fair, s, 0.0)
-	man(s, w * 0.42, -d * 0.35, 0.6, "woman_kurta", "yoga"); man(s, w * 0.62, -d * 0.28, 0.6, "man_tee", "stretch"); man(s, -1.6, 4.0, 0.5, "woman_elder", "talk"); man(s, -0.6, 4.4, -2.0, "woman_sari", "laugh"); var g := man(s, -w * 0.5, -d * 0.35, 1.0, "man_veshti", "sweep"); main.fair._voice(s, g, "Do not pick the flowers. They know my face.|Walk three rounds, live three years more.|The fountain works today. Take a photo, quickly.")
+	if not await _breath(s): return
+	man(s, w * 0.42, -d * 0.35, 0.6, "woman_kurta", "yoga"); man(s, w * 0.62, -d * 0.28, 0.6, "man_tee", "stretch")
+	if not await _breath(s): return
+	man(s, -1.6, 4.0, 0.5, "woman_elder", "talk"); man(s, -0.6, 4.4, -2.0, "woman_sari", "laugh")
+	if not await _breath(s): return
+	var g := man(s, -w * 0.5, -d * 0.35, 1.0, "man_veshti", "sweep"); main.fair._voice(s, g, "Do not pick the flowers. They know my face.|Walk three rounds, live three years more.|The fountain works today. Take a photo, quickly.")
 	spot(s, Vector3(w * 0.5, 0.2, -d * 0.2), "Join the morning exercise", func(): GameState.health = minf(main.living.cap(), GameState.health + 12); main.life.skip(0.4); GameState.toast.emit("Yoga in the park", "Your back says thank you."))
 func _lake(s: Fair.Site, w: float, d: float) -> void:
 	var m := MeshBuilder.new(); _arch(s, m, "lake", d, 1.7, Color(0.06, 0.24, 0.36)); m.box("paving", Vector3(0, 0.0, d - 1.9), Vector3(w * 2, 0.06, 3.6), Color(0.70, 0.62, 0.52), "fblrt"); m.box("flat", Vector3(0, 0.0, -1.8), Vector3(w * 2, 0.05, d * 2 - 3.6), Color(0.18, 0.32, 0.12), "t")
@@ -168,12 +176,15 @@ func _lake(s: Fair.Site, w: float, d: float) -> void:
 		m.quad("concrete", Vector3(u.x * e, 0.05, (u.z + 1.9) * e - 1.9), u + Vector3.UP * 0.16, v + Vector3.UP * 0.16, Vector3(v.x * e, 0.05, (v.z + 1.9) * e - 1.9), Color(0.66, 0.60, 0.52)); m.quad("concrete", Vector3(v.x * e, 0.05, (v.z + 1.9) * e - 1.9), v + Vector3.UP * 0.16, u + Vector3.UP * 0.16, Vector3(u.x * e, 0.05, (u.z + 1.9) * e - 1.9), Color(0.66, 0.60, 0.52))
 	put(s, m); var q := MeshInstance3D.new(); var t := SurfaceTool.new(); t.begin(Mesh.PRIMITIVE_TRIANGLES); t.set_normal(Vector3.UP); for i in N: t.add_vertex(Vector3(0, 0.1, -1.9)); t.add_vertex(Vector3(cos(i * TAU / N) * rx, 0.1, sin(i * TAU / N) * rz - 1.9)); t.add_vertex(Vector3(cos((i + 1) * TAU / N) * rx, 0.1, sin((i + 1) * TAU / N) * rz - 1.9))
 	q.mesh = t.commit(); q.material_override = Mats.shader("shader_type spatial; render_mode cull_disabled; varying vec3 w; void vertex(){ w=VERTEX; } void fragment(){ float r=sin(w.x*3.0+TIME*1.1)*sin(w.z*2.7-TIME*0.9)+0.5*sin(w.x*7.0-TIME*1.7+w.z*5.0); NORMAL=normalize((VIEW_MATRIX*vec4(r*0.05,1.0,cos(w.x*2.6+TIME)*0.05,0.0)).xyz); ALBEDO=mix(vec3(0.02,0.13,0.15),vec3(0.05,0.24,0.22),0.5+0.5*r); ROUGHNESS=0.05; SPECULAR=0.7; }"); q.visibility_range_end = 170; s.add_child(q)
+	if not await _breath(s): return
 	var L := MeshBuilder.new(); var g := RandomNumberGenerator.new(); g.seed = 5; for i in 26:
 		var a := g.randf() * TAU; var k := g.randf_range(0.45, 0.9); var p := Vector3(cos(a) * rx * k, 0.115, sin(a) * rz * k - 1.9); var r := g.randf_range(0.18, 0.34); L.lathe("cloth", p, [Vector2(r, 0.0), Vector2(0, 0.012)], 9, Color(0.10, 0.36, 0.12)); if i % 3 == 0: L.lathe("cloth", p + Vector3(0, 0.03, 0), [Vector2(0.05, 0), Vector2(0.15, 0.10), Vector2(0.07, 0.05), Vector2(0, 0.09)], 7, Color(0.95, 0.52, 0.70))
 	for x in [-w * 0.62, w * 0.62]: bench(s, L, x, d - 1.0, PI)
 	L.box("wood", Vector3(0, 0.2, d - 4.1), Vector3(1.5, 0.07, 2.6), Color(0.48, 0.33, 0.20), "fblrtd"); put(s, L, 110); tree(s, "palm", -w + 0.9, d - 1.0, 0.9); tree(s, "palm", w - 0.9, d - 1.2, 0.8); tree(s, "neem", -w + 1.0, -d + 1.0, 0.6)
+	if not await _breath(s): return
 	var B := []; for i in 14: var a := i * TAU / 14; if sin(a) < 0.9: B.append([Vector3(cos(a) * rx * 1.02, 0.4, sin(a) * rz * 1.02 - 1.9), Vector3(0.5, 0.8, 0.5)])
 	solid(s, B); var b := MeshInstance3D.new(); b.mesh = Props.mesh("boat"); b.position = Vector3(w * 0.42, 0.02, -d * 0.4); b.rotation.y = 0.7; b.scale = Vector3.ONE * 0.5; b.visibility_range_end = 110; s.add_child(b)
+	if not await _breath(s): return
 	var f := man(s, -w * 0.32, d - 2.6, PI, "man_veshti", "cast"); main.fair._voice(s, f, "Quiet. The big one is thinking about it.|Lotus outside, mud inside. Like people.|Sit, sit. The wind here is free."); man(s, w * 0.30, d - 2.4, PI, "woman_kurta", "selfie")
 	spot(s, Vector3(0, 0.3, d - 3.4), "Feed the fish · ₹10", func(): if main.life.pay(10, "Puffed rice"): Sfx.at("splash", s.to_global(Vector3(0, 0, d - 5)), -10, 1.6); GameState.count("fishfeed"); GameState.toast.emit("Splash!", "Fifty mouths come up at once."))
 func _sand(s: Fair.Site) -> void:
@@ -184,6 +195,7 @@ func _sand(s: Fair.Site) -> void:
 		m.xf = Transform3D(); var ox: float = q[0]; var oz: float = q[1]; spot(s, o + Vector3(0.8, 0.3, 1.1), "Lie in the sun", func(): main.player.resting = ["bench", s.to_global(Vector3(ox + 0.8, o.y - 0.05, oz + 0.3)), s.global_rotation.y])
 	for x in [-1.9, 1.9]: m.box("wood", Vector3(x, y.call(x, -5.0) + 1.6, -5.0), Vector3(0.12, 3.2, 0.12), Color(0.45, 0.32, 0.20), "fblr")
 	var h: float = y.call(0, -5.0); m.box("signpaint", Vector3(0, h + 2.9, -5.0), Vector3(4.4, 0.75, 0.12), Color(0.04, 0.33, 0.45), "fblrtd"); text(s, name_of(World.P.id, "beach"), Vector3(0, h + 2.9, -5.07), 4.0, 0.5, Color("ffe9b0"), PI); text(s, name_of(World.P.id, "beach"), Vector3(0, h + 2.9, -4.93), 4.0, 0.5, Color("ffe9b0")); put(s, m)
+	if not await _breath(s): return
 	var st := MeshInstance3D.new(); st.mesh = Props.mesh("stall"); st.position = Vector3(-6.4, y.call(-6.4, -3.0), -3.0); st.rotation.y = 0.5; st.visibility_range_end = 120; s.add_child(st)
 	for q in [["man_tee", 2.4, 5.0, 0.2, "stretch"], ["woman_kurta", 3.4, 5.2, -0.4, "selfie"], ["man_veshti", -5.6, -2.2, 0.5, "akimbo"]]: var p := man(s, q[1], q[2], q[3], q[0], q[4]); p.position.y = y.call(q[1], q[2]); if q[4] == "akimbo": main.fair._voice(s, p, "Sundal! Hot sundal with sea wind!|Umbrella free, if you buy sundal.|The sea is in a good mood today.")
 	spot(s, Vector3(-5.4, y.call(-5.4, -1.8) + 0.3, -1.8), "Hot sundal · ₹20", func(): if main.life.pay(20, "Sundal"): main.life.eat(0.2, 6); GameState.toast.emit("Sundal", "Peas, coconut, green mango and a little sand."))

@@ -35,9 +35,12 @@ func build(title: String) -> void:
 	var B := [[Vector3(0, 1.2, -d), Vector3(w * 2, 2.4, 0.2)], [Vector3(-w, 1.2, 0), Vector3(0.2, 2.4, d * 2)], [Vector3(w, 1.2, 0), Vector3(0.2, 2.4, d * 2)], [Vector3(-(w + GATE) / 2, 1.2, d), Vector3(w - GATE, 2.4, 0.2)], [Vector3((w + GATE) / 2, 1.2, d), Vector3(w - GATE, 2.4, 0.2)], [Vector3(hx, 1.25, hz), Vector3(3.6, 2.5, 2.6)], [Vector3(-w + 1.3, 0.6, 1.9), Vector3(1.6, 1.2, 2.4)]]
 	var i := 0; for q in [["hatch", w - 1.3, -d + 2.4, 0.05, 0.0, 0.0], ["car", w - 1.35, -d + 2.5, 0.12, 1.22, 0.05], ["auto", w - 1.3, d - 2.2, 2.8, 0.0, 0.0], ["sedan", w - 3.6, -d + 2.7, -0.1, 0.0, 0.0]]:
 		if w < 8.0 and q[0] == "sedan": continue
+		if not await main.own._breath(self): return
 		var c := Vehicle.model(q[0], [Color(0.42, 0.30, 0.22), Color(0.30, 0.34, 0.30), Color.WHITE, Color(0.36, 0.10, 0.08)][i], false); c.position = Vector3(q[1], q[4], q[2]); c.rotation = Vector3(0, q[3], q[5]); add_child(c); Garage.scar(c, [Color(0.42, 0.30, 0.22), Color(0.30, 0.34, 0.30), Color.WHITE, Color(0.36, 0.10, 0.08)][i], 0.95, true); if q[4] == 0.0: B.append([Vector3(q[1], 1.0, q[2]), Vector3(1.7, 2.0, 3.4)])
 		i += 1
-	OwnPlaces.solid(self, B); var o: OwnPlaces = main.own; _boss = o.man(s, -3.6, 1.0, PI / 2, "man_shirt", "akimbo", 0.0, {"shirt": Color(0.75, 0.55, 0.05)}); o.man(s, -w + 3.0, -0.6, 0.6, "man_tee", "haul"); main.fair._voice(s, _boss, "Cash in the hand, wind in the tank!|Papers? What papers?|Everything has a price. Yours is lower.|Bring me a sedan and I will sing for you.")
+	OwnPlaces.solid(self, B); var o: OwnPlaces = main.own
+	if not await main.own._breath(self): return
+	_boss = o.man(s, -3.6, 1.0, PI / 2, "man_shirt", "akimbo", 0.0, {"shirt": Color(0.75, 0.55, 0.05)}); o.man(s, -w + 3.0, -0.6, 0.6, "man_tee", "haul"); main.fair._voice(s, _boss, "Cash in the hand, wind in the tank!|Papers? What papers?|Everything has a price. Yours is lower.|Bring me a sedan and I will sing for you.")
 	o.spot(self, Vector3(-3.0, 0.2, 1.4), "Ask what he buys today", func(): GameState.toast.emit("\"Today somebody wants...\"", ", ".join(wanted().map(func(k): return Vehicle.SPECS[k].name)) + ". \"Half as much again for these. Drive it in through the gate.\""))
 func inside(p: Vector3) -> bool: var q := to_local(p); return absf(q.x) < half.x - 0.5 and q.z < half.y - 1.0 and q.z > -half.y + 0.5 and absf(q.y) < 4.0
 func _process(dt: float) -> void:

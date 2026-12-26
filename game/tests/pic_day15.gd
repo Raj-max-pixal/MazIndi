@@ -129,3 +129,12 @@ func p_stand() -> void:
 	F.sort_custom(func(a, b): return a.bays[0] > b.bays[0]); var q: Array = F[0].bays; var o := Vector3(q[1], q[2], q[3]); var f := Vector3(sin(q[4]), 0, cos(q[4])); var r := f.cross(Vector3.UP); print("NOTE bays ", q); main.player.teleport(o + f * 12.0 + Vector3.UP * 0.4, 0.0); Settings.v.npcs = 4; await get_tree().create_timer(6.0).timeout; for c in main.get_children(): if c is CanvasLayer: c.hide()
 	for c in main.stands.crowds.values(): print("NOTE crowd ", c.folk.size(), " stalls ", c.stalls, " done ", c.done)
 	main.player.hide(); _look(o + f * 19.0 + r * 9.0 + Vector3.UP * 3.0, o - f * 2.0 + Vector3.UP * 1.2, 62); await shot("stand"); _look(o - f * 1.0 + r * 11.0 + Vector3.UP * 1.7, o - f * 5.0 - r * 4.0 + Vector3.UP * 1.2, 62); await shot("stand_near")
+
+func p_cart() -> void:      # a fruit cart in the street, standing and tipped over
+	await _start(OS.get_environment("PLACE") if OS.get_environment("PLACE") != "" else "chennai", 10.0); Settings.v.npcs = 14; for i in 30:
+		await get_tree().create_timer(0.5).timeout; if main.carts.live.size() > 1: break
+	print("NOTE carts ", main.carts.live.size()); if main.carts.live.is_empty(): return
+	var c: Carts.Cart = main.carts.live.values()[0]; var o := c.global_position; var f := Vector3(sin(c.yaw), 0, cos(c.yaw)); var r := f.cross(Vector3.UP); main.player.teleport(o + f * 6.0 + r * 9.0 + Vector3.UP * 0.4, 0.0); await get_tree().create_timer(3.0).timeout; for k in main.get_children(): if k is CanvasLayer: k.hide()
+	if not is_instance_valid(c): print("NOTE cart went away"); return
+	main.player.hide(); _look(o + f * 3.4 + r * 1.6 + Vector3.UP * 1.7, o + Vector3.UP * 0.95, 58); await shot("cart"); c.tip((f * 0.5 + r).normalized(), 6.0, true); for i in 90: await get_tree().process_frame
+	await get_tree().create_timer(2.0).timeout; _look(o + f * 5.2 + r * 7.5 + Vector3.UP * 2.6, o + Vector3.UP * 0.3 + r * 1.0 + f * 0.8, 60); await shot("cart_down")

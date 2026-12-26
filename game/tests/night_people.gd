@@ -178,8 +178,9 @@ func v9_standcrowd() -> void:
 	for i in 40: await secs(0.4); for k in main.stands.crowds.values(): if is_instance_valid(k) and k.global_position.distance_to(o) < 2.0 and k.done: c = k; if c: break
 	ok(c != null and c.folk.size() >= 8, "people wait there", c.folk.size() if c else 0); if c == null: return
 	var low := c.folk.filter(func(m): return m.global_position.y < World.P.height(m.global_position.x, m.global_position.z) - 0.15); ok(low.is_empty(), "nobody sinks into the ground", low.size()); ok(c.folk.filter(func(m): return m.sit > 0).size() > 0, "some sit on the benches")
-	var w: Array = c._pace[0]; var a: Vector3 = w[0].position; await secs(2.0); ok(w[0].position.distance_to(a) > 0.6, "some walk up and down", w[0].position.distance_to(a))
-	if c.stalls > 0: var L := c.get_children().filter(func(n): return n is Fair.Spot); ok(L.size() == c.stalls, "every stall sells", L.size()); L[0].interact(P); await secs(0.6); ok(main.store.visible if "visible" in main.store else true, "the shop opens"); main.store.close() if main.store.has_method("close") else null
+	var w: Array = c._pace[0]; var a: Vector3 = w[0].position; var gone_ := 0.0; for i in 16: await secs(0.25); gone_ = maxf(gone_, w[0].position.distance_to(a))
+	ok(gone_ > 0.8, "some walk up and down", gone_)
+	if c.stalls > 0: var L := c.get_children().filter(func(n): return n is Fair.Spot) + ([c._cart.get_node("buy")] if is_instance_valid(c._cart) else []); ok(L.size() == c.stalls, "every stall sells", L.size()); L[0].interact(P); await secs(0.6); ok(main.store.visible if "visible" in main.store else true, "the shop opens"); main.store.close() if main.store.has_method("close") else null
 	P.teleport(o + Vector3(600, 1, 0) if absf(o.x + 600) < 900 else o - Vector3(600, -1, 0), 0.0); await secs(3.0); ok(not is_instance_valid(c) or c.is_queued_for_deletion(), "gone when you are far"); P.teleport(home_, 0.0)
 ## A thin corner of a house just before the feet: they slide round it. (Somebody stood at this one for minutes.)
 func v9_corner() -> void:
@@ -196,3 +197,22 @@ func v9_corner() -> void:
 		if far < 0.8: stuck += 1
 		if is_instance_valid(n): n.queue_free()
 	ok(first > 0.8, "round the corner by the bank", first); ok(tried > 5 and stuck == 0, "nobody stands still at a thin corner", [stuck, tried])
+## Fruit carts: they stand on free ground, a car, a kick, a runner and a falling body tip them, the fruit rolls and comes to rest, and you can pay.
+func v9_cart() -> void:
+	Settings.v.npcs = 4; GameState.day += 1; var C: Carts = main.carts; for i in 24: await secs(0.5); if C.live.size() > 1: break
+	ok(C.live.size() > 0, "carts stand near you", C.live.size()); var bad := C.live.values().filter(func(c): return World.P.on_road(c.global_position, 0.2) or Nav.at(World.P, c.global_position) >= 0); ok(bad.is_empty(), "none on the street or in a house")
+	var at := P.global_position; var f := Vector3(sin(P.heading), 0, cos(P.heading)); var mk := func(o: Vector3) -> Carts.Cart: var p := at + o; p.y = World.P.height(p.x, p.z) + 0.02; return Carts.make(main, p, 0.0, -50, 4)
+	GameState.coins = 1000; var c: Carts.Cart = mk.call(Vector3(0, 0, 8)); await secs(0.3); ok(not c.down and c.body.collision_layer > 0, "it stands and is solid"); c.body.on_punched(P, 1.0, false); await secs(0.3); ok(not c.down, "a light blow only shakes it"); c.body.on_punched(P, 1.35, true); await secs(0.7); ok(c.down and c.top.transform.basis.y.y < 0.5, "a hard kick tips it", c.top.transform.basis.y.y)
+	var a := c.pos.duplicate(); await secs(0.4); var mv := 0; for i in Carts.N: mv += int(a[i].distance_to(c.pos[i]) > 0.05)
+	ok(mv > 30, "the fruit rolls", mv); await secs(9.0); var far := 0.0; var low := 0; for i in Carts.N: far = maxf(far, c.pos[i].length()); var w := c.global_position + c.pos[i]; low += int(absf(w.y - World.P.height(w.x, w.z)) > 0.25)
+	ok(far > 1.0 and far < 40.0, "it spreads", far); ok(low == 0, "all fruit lies on the ground", low); var n := 0; for v in c.vel: n += int(v != Vector3.ZERO)
+	a = c.pos.duplicate(); await secs(0.6); ok(a == c.pos, "and rests, so that it costs nothing", n); var sp: Node = c.get_node_or_null("pay"); ok(sp != null, "you can pay"); if sp: sp.interact(P); ok(GameState.coins == 700, "300 rupees", GameState.coins)
+	c.queue_free(); await secs(0.2); P.stamina = 1.0; GameInput.virtual = {"forward": 1.0, "sprint": 1.0}; await secs(0.8); var top := P.pace(); var go := Vector3(P.velocity.x, 0, P.velocity.z).normalized(); var q0 := P.global_position + go * 9.0; q0.y = World.P.height(q0.x, q0.z) + 0.02; c = Carts.make(main, q0, atan2(-go.x, -go.z), -50, 4)
+	for i in 180:
+		await get_tree().physics_frame; if c.down: break
+	GameInput.virtual = {}; print("NOTE running ", top, " left ", P.global_position.distance_to(q0))
+	ok(c.down, "running into it tips it"); c.queue_free(); P.teleport(at, 0.0); await secs(0.4)
+	c = mk.call(Vector3(5, 0, 0)); await secs(0.2); var N_: Npc = null; for q in main.traffic.people: if q.named == "" and q.state in ["act", "go", "task", "walk"]: N_ = q; break
+	if N_: N_.global_position = c.global_position + Vector3(0.6, 0, 0.3); N_.state = "down"; N_._t = 5.0; await secs(0.6); ok(c.down, "somebody falls into it")
+	c.queue_free(); c = mk.call(Vector3(0, 0, 0)); P.teleport(at + Vector3(9, 0.4, 0), 0.0); var K := {"size": Vector3(1.7, 1.4, 3.9)}; var car := Node3D.new(); main.add_child(car); car.global_position = c.global_position + Vector3(0, 0, -9); for i in 80: car.global_position.z += 0.18; c._touch(car, K.size, 10.8, Vector3.BACK); await get_tree().physics_frame; if c.down: break
+	ok(c.down and car.global_position.z < c.global_position.z - 1.0, "a car tips it at the first touch", car.global_position.z - c.global_position.z); car.queue_free(); c.queue_free(); P.teleport(at, 0.0)

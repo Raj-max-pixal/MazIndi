@@ -1,6 +1,7 @@
 # Changelog
 
-## 0.15.1 (in work)
+## 0.15.1
+New: fruit carts on the footpaths. A vehicle, a hard kick, a full-speed run or somebody falling into one tips it over, and the fruit rolls down the street. You can pay the seller for it.
 New: every vehicle near you has its own number plate, the one in its papers: yellow for taxis, autos, buses and lorries, green for electric scooters. A stolen one keeps its number.
 New: life at every bus stand with bays: people on the benches and in groups, some walking, a conductor calling the towns, and on free ground a fruit cart, a tea stall, barriers and a tall lamp mast.
 Changed: through your own eyes you now see wheel or handlebar and your hands, on two wheels too.
@@ -9,6 +10,8 @@ Fixed: long numbers were cut off in the vehicle panel.
 Fixed: some people stood still for minutes at a thin house corner. They slide round it now, or choose another way.
 Fixed: 0.15.0 let some people appear inside houses on footpaths that the map draws through a building. Measured in three towns: nobody inside a wall now.
 Fixed: two people who start to walk together walk over to each other, they no longer jump.
+Fixed: painted walls, notice boards and washing places no longer stand in front of shop windows.
+Faster: your garage, the vehicle yard, the park, the lake and the beach are built in small pieces. The longest hang while walking in Nagercoil fell from 75 to 29 ms (build computer, not a weak laptop).
 
 ## 0.15.0
 Changed: **less lag**. People at far places now really rest. Script work per frame in the test street went from 15.4 to 4.9 ms (measured on the build computer, not on a weak laptop).

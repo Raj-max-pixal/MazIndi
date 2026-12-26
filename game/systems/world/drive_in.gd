@@ -41,11 +41,14 @@ func build(title: String) -> void:
 	OwnPlaces.solid(self, [[Vector3(0, H / 2, -d + 0.12), Vector3(w * 2, H, 0.24)], [Vector3(-w + 0.12, H / 2, 0), Vector3(0.24, H, d * 2)], [Vector3(w - 0.12, H / 2, 0), Vector3(0.24, H, d * 2)], [Vector3(-(w + GATE) / 2, H / 2, d - 0.12), Vector3(w - GATE, H, 0.24)], [Vector3((w + GATE) / 2, H / 2, d - 0.12), Vector3(w - GATE, H, 0.24)], [Vector3(0, H + 0.1, 0), Vector3(w * 2, 0.2, d * 2)], [Vector3(0, 0.5, -d + 0.75), Vector3(w * 1.7, 1.0, 0.9)], [Vector3(0, H - 0.5, d - 0.12), Vector3(GATE * 2, 1.0, 0.24)]])
 	for q in [[Vector3(-3.0, H - 0.7, 3.4), Color(1.0, 0.90, 0.72), 9.0], [Vector3(3.4, H - 0.7, 1.6), Color(0.78, 0.88, 1.0), 7.0], [Vector3(0.4, H - 0.6, -3.6), Color(1.0, 0.72, 0.42), 6.0]]:
 		var l := SpotLight3D.new(); l.position = q[0]; l.spot_range = 9.5; l.spot_angle = 38; l.light_energy = q[2]; l.light_color = q[1]; l.shadow_enabled = false; add_child(l); l.look_at_from_position(q[0], Vector3(0, 0.4, -0.4)); l.transform = Transform3D(Basis.looking_at(Vector3(0, 0.4, -0.4) - q[0]), q[0]); _lights.append(l)
+	if not await main.own._breath(self): return
 	var car := Vehicle.model("hatch", Color(0.05, 0.10, 0.28), false); car.position = Vector3(w - 2.0, 0.78, -1.2); add_child(car); for c in car.find_children("wheel_fl", "", true, false) + car.find_children("wheel_rl", "", true, false): c.hide()
 	var j := MeshBuilder.new(); for z in [-2.6, 0.2]: for x in [w - 2.55, w - 1.45]: j.box("metal", Vector3(x, 0.45, z), Vector3(0.12, 0.9, 0.12), Color(0.80, 0.55, 0.05), "fblr"); j.box("metal", Vector3(w - 2.0, 0.90, z), Vector3(1.3, 0.08, 0.14), Color(0.80, 0.55, 0.05), "fblrtd")
 	OwnPlaces.put(self, j, 60); OwnPlaces.solid(self, [[Vector3(w - 2.0, 1.0, -1.2), Vector3(1.6, 2.0, 3.6)]])
 	var o: OwnPlaces = main.own; var blue := {"shirt": Color(0.08, 0.16, 0.34)}
-	_men = [o.man(s, w - 3.2, -2.3, PI / 2, "man_shirt", "kneel", 0.0, blue), o.man(s, -w + 2.2, -d + 2.1, PI, "man_tee", "spray", 0.0, blue), o.man(s, -w + 2.0, 1.2, 0.8, "man_shirt", "kneel", 0.0, blue), o.man(s, GATE + 1.0, d - 1.6, -0.9, "man_shirt", "akimbo", 0.0, blue)]
+	for q in [[w - 3.2, -2.3, PI / 2, "man_shirt", "kneel"], [-w + 2.2, -d + 2.1, PI, "man_tee", "spray"], [-w + 2.0, 1.2, 0.8, "man_shirt", "kneel"], [GATE + 1.0, d - 1.6, -0.9, "man_shirt", "akimbo"]]:
+		if not await main.own._breath(self): return
+		_men.append(o.man(s, q[0], q[1], q[2], q[3], q[4], 0.0, blue))
 	_spark.position = Vector3(w - 2.75, 0.75, -2.2); _spark.amount = 46; _spark.lifetime = 0.55; _spark.direction = Vector3(-1, 0.6, 0.2); _spark.spread = 42; _spark.initial_velocity_min = 1.8; _spark.initial_velocity_max = 4.6; _spark.gravity = Vector3(0, -9, 0); var qm := QuadMesh.new(); qm.size = Vector2(0.022, 0.05); var sm := StandardMaterial3D.new(); sm.albedo_color = Color(1.0, 0.75, 0.35); sm.emission_enabled = true; sm.emission = Color(1, 0.65, 0.2); sm.emission_energy_multiplier = 4.0; sm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES; sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; qm.material = sm; _spark.mesh = qm; add_child(_spark)
 	_flash.position = _spark.position; _flash.light_color = Color(0.65, 0.82, 1.0); _flash.omni_range = 5.0; add_child(_flash)
 	main.fair._voice(s, _men[3], "Drive in! Straight, straight, stop!|Which colour today, boss?|Wide gate. Even a lorry driver finds it.|No house here. A real garage!")
@@ -81,5 +84,5 @@ func out(v: Vehicle, sit: bool) -> void:
 	v.global_transform = global_transform * Transform3D(Basis(), Vector3(0, 0.03, 0.6)); if not sit: main.vehicles.erase(v); v.queue_free(); return      # your own ones wait in the store room
 	v.reset_physics_interpolation(); Garage.state(v).on = true; _done = true; main.player.enter_vehicle(v); main.cam.yaw = v.rotation.y + PI; main.cam.snap()
 func work(t: float) -> void:
-	busy = t; for i in 3: var q: Interior.Person = _men[i]; q.act = ["kneel", "spray", "wipe"][i]
+	busy = t; for i in mini(3, _men.size()): var q: Interior.Person = _men[i]; q.act = ["kneel", "spray", "wipe"][i]
 	Sfx.play("drill", -14, 1.1)
