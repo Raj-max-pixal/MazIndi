@@ -155,7 +155,13 @@ func _menu_(t: String, c: Vector3, w: float) -> void:
 	var s := ""; for id in Goods.ids(t).slice(0, 5): s += "%s  %d\n" % [str(Goods.info(id).n).get_slice(",", 0), Goods.info(id).p]
 	_b.box("paint", c, Vector3(w, 0.95, 0.04), Color(0.08, 0.07, 0.07), "fblrtd"); _text(s.strip_edges(), c + Vector3(0, 0, 0.03), 0, w - 0.3, 0.82, Color(1, 0.90, 0.66))
 func _laptop(c: Vector3, yaw: float, col: Color, on := true) -> void:
-	_b.xf = _at * Transform3D(Basis(Vector3.UP, yaw), c); _b.box("rail", Vector3(0, 0.010, 0), Vector3(0.34, 0.018, 0.24), col, "fblrtd"); _b.box("paint", Vector3(0, 0.0195, -0.02), Vector3(0.29, 0.001, 0.12), Color(0.06, 0.06, 0.07), "t"); _b.xf = _b.xf * Transform3D(Basis(Vector3.RIGHT, -0.30), Vector3(0, 0.02, -0.12)); _b.box("rail", Vector3(0, 0.11, 0), Vector3(0.34, 0.23, 0.010), col, "fblrtd"); _b.box("screen" if on else "paint", Vector3(0, 0.115, 0.006), Vector3(0.315, 0.20, 0.001), Color(0.22, 0.46, 0.72) if on else Color(0.03, 0.03, 0.03), "f"); _b.xf = _at
+	_b.xf = _at * Transform3D(Basis(Vector3.UP, yaw), c); _b.box("rail", Vector3(0, 0.010, 0), Vector3(0.34, 0.018, 0.24), col, "fblrtd"); _b.box("paint", Vector3(0, 0.0195, -0.02), Vector3(0.29, 0.001, 0.12), Color(0.06, 0.06, 0.07), "t"); _b.xf = _b.xf * Transform3D(Basis(Vector3.RIGHT, -0.30), Vector3(0, 0.02, -0.12)); _b.box("rail", Vector3(0, 0.11, 0), Vector3(0.34, 0.23, 0.010), col, "fblrtd"); _b.box("screen" if on else "paint", Vector3(0, 0.115, 0.006), Vector3(0.315, 0.20, 0.001), Color(0.22, 0.46, 0.72) if on else Color(0.03, 0.03, 0.03), "f"); if on: _start_picture(_b.xf * Transform3D(Basis.IDENTITY, Vector3(0, 0.115, 0.0085)))
+	_b.xf = _at
+static var _pict: QuadMesh
+## Our logo on the screen, one mesh for all laptops, seen from near only.
+func _start_picture(x: Transform3D) -> void:
+	if _pict == null: _pict = QuadMesh.new(); _pict.size = Vector2(0.18, 0.18); var m := StandardMaterial3D.new(); m.albedo_texture = load("res://assets/logo.png"); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR; _pict.material = m
+	var q := MeshInstance3D.new(); q.mesh = _pict; q.transform = x; q.visibility_range_end = 9.0; q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(q)
 func _unit(t: String, w: float, d: float, name_ := "") -> void:
 	if not t in ["coffee", "pizza", "burger", "cakes", "laptops", "fishshop", "vegetables", "meat", "tea", "momo", "tailor"]: super._unit(t, w, d, name_); return
 	var b := -d / 2 + 0.24; var who := "man_tee"; var cz := -d / 2 + 1.75; var say := "See the menu"

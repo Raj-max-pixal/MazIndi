@@ -14,7 +14,7 @@ var _title: Label
 func _ready() -> void:
 	layer = 5; process_mode = Node.PROCESS_MODE_ALWAYS; for c in [root, _load]: add_child(c); c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var bg := ColorRect.new(); bg.color = Style.INK; bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); _load.add_child(bg); var t := Style.label("MAZINDI", 72, Style.MARI, true, 800); _load.add_child(t); t.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); t.offset_left = 72; t.offset_top = -190
-	_cap = Style.label("Building the neighbourhood…", 18, Style.DIM); _load.add_child(_cap); _cap.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); _cap.offset_left = 76; _cap.offset_top = -88; _title = t; _bar.color = Style.VERM; _load.add_child(_bar); _bar.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); _bar.offset_top = -8; _bar.offset_bottom = 0; root.hide()
+	_cap = Style.label("Building the neighbourhood…", 18, Style.DIM); _load.add_child(_cap); _cap.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); _cap.offset_left = 76; _cap.offset_top = -88; _title = t; _bar.color = Style.VERM; _load.add_child(_bar); _bar.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); _bar.offset_top = -8; _bar.offset_bottom = 0; root.hide(); var lg := _logo(330); _load.add_child(lg); lg.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT); lg.offset_left = -420; lg.offset_right = -72; lg.offset_top = -210; lg.offset_bottom = 170
 func show_loading(on: bool, info := {}) -> void:
 	_load.visible = on; if on: root.hide()
 	if not info.is_empty(): _title.text = info.name; _cap.text = "%s, %s  ·  %.3f° N  %.3f° E" % [info.area, info.state, info.lat, info.lon]
@@ -29,20 +29,10 @@ func open(p: String) -> void:
 	root.show(); var shade := TextureRect.new(); var g := Gradient.new(); g.set_color(0, Color(Style.INK, 0.96)); g.set_color(1, Color(Style.INK, 0.05 if p == "main" else (1.0 if p == "map" else 0.55))); g.set_offset(0, 0.18); g.set_offset(1, 0.72 if p == "main" else 1.0); var gt := GradientTexture2D.new(); gt.gradient = g; gt.width = 512; gt.height = 4; shade.texture = gt; shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; root.add_child(shade); shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var stripe := ColorRect.new(); stripe.color = Style.MARI; root.add_child(stripe); stripe.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE); stripe.offset_right = 10; var st2 := ColorRect.new(); st2.color = Style.INK; root.add_child(st2); st2.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE); st2.offset_left = 10; st2.offset_right = 14
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 2); root.add_child(v); v.position = Vector2(64, 0); v.anchor_bottom = 1; v.offset_left = 64; v.offset_right = 1190; v.offset_top = 36; v.offset_bottom = -28
-	var outer := v; if p in ["main", "pause"]:      # the list scrolls when it is too long; Exit stands below it and is always seen
-		var sc := _scrolled(outer); v = VBoxContainer.new(); v.add_theme_constant_override("separation", 2); v.size_flags_horizontal = Control.SIZE_EXPAND_FILL; sc.add_child(v)
 	match p:
 		"main": _main(v)
 		"pause":
-			_head(v, "Paused", World.place_name(main.player.global_position)); _btn(v, "Resume", main.resume); _btn(v, "Travel", open.bind("globes")); _btn(v, "Races, flying, sea", open.bind("events")); if main.race.active() or main.player.air: _btn(v, "Leave this event", func(): main.resume(); main.race.stop(); main.quit_dive())
-			var h1 := HBoxContainer.new(); h1.add_theme_constant_override("separation", 14); v.add_child(h1); for q in [["Map", "map"], ["Pets", "pets"], ["Test robot", "robot"], ["Saves", "saves"], ["Play a mission again", "again"], ["Numbers", "numbers"]]: h1.add_child(Style.button(q[0], 23, open.bind(q[1])))
-			h1.add_child(Style.button("Ask the helper", 23, func(): main.helper.ui.open()))
-			if not Touch.on: h1.add_child(Style.button("Photo mode", 23, func(): main.photo.open(main)))
-			if main.state != main.MENU and World.P:
-				var who := HBoxContainer.new(); who.add_theme_constant_override("separation", 14); v.add_child(who); who.add_child(Style.label("You are", 20, Style.DIM)); for q in [["The man", false], ["The woman", true]]: var hb := Style.button(q[0], 20, func(): HeroChoice.choose(q[1], main.player); open("pause")); hb.disabled = main.missions.talking() or main.life.room != null and main.store.on; who.add_child(hb); if q[1] == HeroChoice.woman(): hb.add_theme_stylebox_override("normal", Style.box(Style.VERM, 5, 12))
-			if main.state != main.MENU and World.P: _btn(v, "My real house or shop", func(): main.resume(); main.myplace.open())
-			_btn(v, "Save game", _save); _btn(v, "Settings", open.bind("settings")); _btn(v, "Controls", open.bind("controls")); if not Web.on(): _btn(v, "Webcam setup", open.bind("webcam"))
-			_foot(outer, "Save and go to the main menu", main.to_menu)
+			_pause(v)
 		"settings": _settings(v)
 		"players": _players(v)
 		"travel": _travel(v)
@@ -59,20 +49,29 @@ func open(p: String) -> void:
 		"numbers": _numbers(v)
 		"credits": _credits(v)
 		"premium": _premium_page(v)
+	var h := v.find_children("*", "Hang", true, false); if h.size() > 0: (h[0] as Hang).first().grab_focus(); return
 	for c in v.get_children(): if c is Button and not c.disabled: c.grab_focus(); break
 func _btn(v: Control, t: String, f: Callable, size := 23) -> Button: var b := Style.button(t, size, f); b.custom_minimum_size.x = 320; b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN; v.add_child(b); return b
 func _head(v: Control, t: String, sub := "") -> void: v.add_child(Style.label(t, 50, Style.MARI, true, 800)); if sub != "": v.add_child(Style.label(sub, 17, Style.DIM)); _gap(v, 12)
-## The row that never leaves the screen: Exit, and beside it one more way out.
-func _foot(v: Control, more := "", f := Callable()) -> void:
-	var h := HBoxContainer.new(); h.name = "foot"; h.add_theme_constant_override("separation", 14); v.add_child(h)
-	if more != "": h.add_child(Style.button(more, 23, f))
-	if Web.on(): return
-	var b := Style.button("Exit game", 23, main.quit_game); b.name = "exit"; b.add_theme_stylebox_override("normal", Style.box(Style.VERM, 5, 16)); h.add_child(b)
+## Exit hangs last of all; with the choice on it, it turns red.
+func _exit(H: Hang) -> void: if not Web.on(): H.board("Exit game", main.quit_game, true).name = "exit"
+func _pause(v: VBoxContainer) -> void:
+	_head(v, "Paused", World.place_name(main.player.global_position)); v.offset_top = 14; v.offset_bottom = -12; var two := HBoxContainer.new(); two.add_theme_constant_override("separation", 56); two.size_flags_vertical = Control.SIZE_EXPAND_FILL; v.add_child(two); var A := Hang.make(420); var B := Hang.make(420); two.add_child(A); two.add_child(B); var town: bool = main.state != main.MENU and World.P != null
+	A.board("Resume", main.resume); A.board("Travel", open.bind("globes")); A.board("Races, flying, sea", open.bind("events")); if main.race.active() or main.player.air: A.board("Leave this event", func(): main.resume(); main.race.stop(); main.quit_dive())
+	A.board("Save game", _save); A.board("Settings", open.bind("settings")); A.board("Controls", open.bind("controls")); if not Web.on(): A.board("Webcam setup", open.bind("webcam"))
+	A.board("Save and go to the main menu", main.to_menu); _exit(A)
+	B.row([["Map", open.bind("map")], ["Pets", open.bind("pets")], ["Saves", open.bind("saves")]]); B.board("Play a mission again", open.bind("again")); B.row([["Numbers", open.bind("numbers")], ["Test robot", open.bind("robot")]]); B.board("Ask the helper", func(): main.helper.ui.open())
+	if not Touch.on: B.board("Photo mode", func(): main.photo.open(main))
+	if town:
+		B.board("My real house or shop", func(): main.resume(); main.myplace.open())
+		for b in B.row([["You are", Callable()], ["The man", _be.bind(false)], ["The woman", _be.bind(true)]]).slice(1):
+			b.disabled = main.missions.talking() or main.life.room != null and main.store.on; if (b.text == "The woman") == HeroChoice.woman(): b.set_meta("now", 1)
+func _be(w: bool) -> void: HeroChoice.choose(w, main.player); open("pause")
 func _gap(v: Control, h: float) -> void: var c := Control.new(); c.custom_minimum_size.y = h; v.add_child(c)
 func _save() -> void: main.hud.toast("Saved", "Your progress is safe.") if main.save() else main.hud.toast("Could not save", "Check that your disk is not full.")
 ## Normal runs on every laptop. Premium is the same game with film light, for a PC with a graphics card.
 func _quality(v: VBoxContainer) -> void:
-	var on: bool = Settings.premium(); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 10); v.add_child(h); h.add_child(Style.label("Picture", 19, Style.CREAM, false, 600))
+	var on: bool = Settings.premium(); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 10); h.alignment = BoxContainer.ALIGNMENT_END; v.add_child(h); h.add_child(Style.label("Picture", 19, Style.CREAM, false, 600))
 	for i in 2:
 		var b := Style.button(["Normal", "PREMIUM"][i], 19, _premium.bind(i == 1)); h.add_child(b)
 		if on == (i == 1): b.add_theme_stylebox_override("normal", Style.box(Style.VERM, 5, 16)); b.add_theme_stylebox_override("hover", Style.box(Style.VERM, 5, 16)); b.add_theme_color_override("font_hover_color", Style.CREAM)
@@ -86,14 +85,17 @@ func _premium_page(v: VBoxContainer) -> void:
 	for t in ["Premium is made for a PC with its own graphics card (GeForce, Radeon RX or Arc).", "This one looks like built-in graphics. Premium may be very slow here, or may not start.", "If it does not start, open the game again: it comes back in Normal. Your saved game is the same in both."]: v.add_child(Style.label(t, 19, Style.CREAM))
 	_gap(v, 14); _btn(v, "Back to the menu", _back); _btn(v, "Try Premium anyway", _premium.bind(true), 20)
 func _main(v: VBoxContainer) -> void:
-	var t := Style.label("MAZINDI", 92, Style.MARI, true, 800); t.add_theme_color_override("font_shadow_color", Style.VERM); t.add_theme_constant_override("shadow_offset_x", 4); t.add_theme_constant_override("shadow_offset_y", 4); v.add_child(t); v.add_child(Style.label("a game by  MULTIMAX", 20, Style.MARI, true, 600)); v.add_child(Style.label("வணக்கம்  ·  നമസ്കാരം  ·  ನಮಸ್ಕಾರ  ·  నమస్కారం  ·  South India", 21, Style.CREAM, false, 600)); _gap(v, 14)
-	if not Web.on(): _quality(v)
-	var has := GameState.has_save(); if has: _btn(v, "Continue", main.continue_game)
-	if not has and Saves.has_any(): _btn(v, "Continue", main.continue_game)
-	_btn(v, "Start game" if not has else "New game", main.new_game); _btn(v, "Travel to a place", open.bind("globes")); _btn(v, "Map of India", open.bind("map")); _btn(v, "Player: " + (str(Profiles.current().name) if Profiles.current().size() > 0 else "guest"), open.bind("players")); _btn(v, "Settings", open.bind("settings")); if not Web.on(): _btn(v, "Webcam setup", open.bind("webcam"))
-	var h := HBoxContainer.new(); v.add_child(h); var two: Array[Button] = [_btn(h, "Controls", open.bind("controls")), _btn(h, "Saves", open.bind("saves")), _btn(h, "Credits", open.bind("credits"))]
-	for q in two: q.custom_minimum_size.x = 0      # one row: with a saved game the list must still fit the screen
-	var out: Control = v.get_parent().get_parent(); _foot(out); out.add_child(Style.label("v%s prototype   ·   %s" % [ProjectSettings.get_setting("application/config/version"), RenderingServer.get_video_adapter_name()], 14, Style.DIM))
+	var t := Style.label("MAZINDI", 92, Style.MARI, true, 800); t.add_theme_color_override("font_shadow_color", Style.VERM); t.add_theme_constant_override("shadow_offset_x", 4); t.add_theme_constant_override("shadow_offset_y", 4); v.add_child(t); v.add_child(Style.label("a game by  MULTIMAX", 20, Style.MARI, true, 600)); v.add_child(Style.label("வணக்கம்  ·  നമസ്കാരം  ·  ನಮಸ್ಕಾರ  ·  నమస్కారం  ·  South India", 21, Style.CREAM, false, 600))
+	var H := Hang.make(420); v.add_child(H); v.offset_top = 6; v.offset_bottom = -10; var has := GameState.has_save(); if has or Saves.has_any(): H.board("Continue", main.continue_game)
+	H.board("Start game" if not has else "New game", main.new_game); H.board("Travel to a place", open.bind("globes")); H.board("Map of India", open.bind("map")); H.board("Player: " + (str(Profiles.current().name) if Profiles.current().size() > 0 else "guest"), open.bind("players")); H.board("Settings", open.bind("settings")); if not Web.on(): H.board("Webcam setup", open.bind("webcam"))
+	H.row([["Controls", open.bind("controls")], ["Saves", open.bind("saves")], ["Credits", open.bind("credits")]]); _exit(H)
+	# right below: the picture logo, Normal or Premium, and the version
+	var c := VBoxContainer.new(); c.alignment = BoxContainer.ALIGNMENT_END; root.add_child(c); c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); c.offset_left = 540; c.offset_right = -28; c.offset_bottom = -12; c.offset_top = 20; c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var pn := PanelContainer.new(); pn.add_theme_stylebox_override("panel", Style.box(Color(Style.INK, 0.62), 8, 14)); pn.size_flags_horizontal = Control.SIZE_SHRINK_END; var l := _logo(190); l.size_flags_horizontal = Control.SIZE_SHRINK_END; c.add_child(l); c.add_child(pn); var pv := VBoxContainer.new(); pn.add_child(pv); c = pv
+	if not Web.on(): _quality(c)
+	var ver := Style.label("v%s prototype   ·   %s" % [ProjectSettings.get_setting("application/config/version"), RenderingServer.get_video_adapter_name()], 14, Style.DIM); ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; c.add_child(ver)
+## The player's own picture logo, the same everywhere.
+static func _logo(n: float) -> TextureRect: var l := TextureRect.new(); l.texture = load("res://assets/logo.png"); l.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; l.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; l.custom_minimum_size = Vector2(n, n); l.mouse_filter = Control.MOUSE_FILTER_IGNORE; return l
 func _row(v: Control, name_: String, w: Control, note := "") -> void:
 	var h := HBoxContainer.new(); var l := Style.label(name_, 19, Style.CREAM, false, 500); l.custom_minimum_size.x = 300; h.add_child(l); h.add_child(w); if note != "": var n := Style.label("   " + note, 15, Style.DIM); h.add_child(n)
 	h.custom_minimum_size.y = 40; v.add_child(h)
@@ -362,11 +364,11 @@ func _webcam(v: VBoxContainer) -> void:
 	BodySync.preview.connect(con); pr.tree_exiting.connect(func(): BodySync.preview.disconnect(con)); _live.append(func(): st.text = BodySync.status + ("\n%d%% confidence, %d FPS, %s" % [BodySync.confidence * 100, BodySync.fps, "calibrated" if BodySync.calibrated else "not calibrated"] if BodySync.linked() else ""); var g: Array[String] = []; for k in BodySync.counts: g.append("%s ×%d" % [str(k).replace("_", " "), BodySync.counts[k]]); ge.text = "   ".join(g))
 	_gap(v, 6); _btn(v, "Back", _back, 20)
 func _credits(v: VBoxContainer) -> void:
-	_head(v, "Credits"); for t in ["Tamil voices: made with Indic-TTS, Copyright (c) 2023 AI4Bharat, MIT licence.", "MAZINDI is an original game by MULTIMAX. Streets, building outlines, water and land use are real; shop and theatre names come from the map where it has them; people, goods, rooms and house designs are invented, and most building heights are estimates.", "Map data © OpenStreetMap contributors and Overture Maps Foundation (ODbL). Terrain: Mapzen terrain tiles, from SRTM and other public elevation data.", "Ground, wall, sky, rock and leaf photographs: Poly Haven (CC0).", "Made with Godot Engine (MIT licence) and Blender.", "People are built from the MakeHuman base mesh, released as CC0 by the MakeHuman community.", "Body tracking by Google MediaPipe (Apache 2.0) and OpenCV (Apache 2.0).", "Typefaces: the Anek family and Baloo Thambi 2 by Ek Type (SIL Open Font Licence).", "Landmarks, vehicles, music and sound effects were generated for this project."]: var l := Style.label(t, 19); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 820; v.add_child(l); _gap(v, 6)
-	if main.state == main.MENU: _btn(v, "Watch the opening film", main.show_film, 20)
+	_head(v, "Credits"); var lg := _logo(230); root.add_child(lg); lg.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT); lg.offset_left = -258; lg.offset_top = -250; lg.offset_right = -28; lg.offset_bottom = -20; for t in ["Tamil voices: made with Indic-TTS, Copyright (c) 2023 AI4Bharat, MIT licence.", "MAZINDI is an original game by MULTIMAX. Streets, building outlines, water and land use are real; shop and theatre names come from the map where it has them; people, goods, rooms and house designs are invented, and most building heights are estimates.", "Map data © OpenStreetMap contributors and Overture Maps Foundation (ODbL). Terrain: Mapzen terrain tiles, from SRTM and other public elevation data.", "Ground, wall, sky, rock and leaf photographs: Poly Haven (CC0).", "Made with Godot Engine (MIT licence) and Blender.", "People are built from the MakeHuman base mesh, released as CC0 by the MakeHuman community.", "Body tracking by Google MediaPipe (Apache 2.0) and OpenCV (Apache 2.0).", "Typefaces: the Anek family and Baloo Thambi 2 by Ek Type (SIL Open Font Licence).", "Landmarks, vehicles, music and sound effects were generated for this project."]: var l := Style.label(t, 19); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 820; v.add_child(l); _gap(v, 6)
+	if main.state == main.MENU: var fr := HBoxContainer.new(); fr.add_theme_constant_override("separation", 12); v.add_child(fr); _btn(fr, "Watch the opening film", main.show_film, 20); _btn(fr, "Trailer", main.show_trailer, 20)
 	_btn(v, "Back", _back, 20)
 func _process(_dt: float) -> void:
-	var off: bool = root.visible and page == "map" or is_instance_valid(main.opening) and main.opening.t >= 0.0; if get_viewport().disable_3d != off: get_viewport().disable_3d = off      # the city behind the map need not be drawn
+	var off: bool = root.visible and page == "map" or is_instance_valid(main.opening) and main.opening.t >= 0.0 or is_instance_valid(main.trailer) and main.trailer.t >= 0.0; if get_viewport().disable_3d != off: get_viewport().disable_3d = off      # the city behind the map need not be drawn
 	if root.visible: for c in _live: c.call()
 func _input(e: InputEvent) -> void:
 	if root.visible and _new_key(e): get_viewport().set_input_as_handled(); return
