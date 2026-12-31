@@ -1081,7 +1081,7 @@ Films of other people again, used only as ideas: no names, logos, figures or pic
 - [x] Fight by keys at the right moment: arrows light up, a good hit in slow motion **Three arrows after a perfect block, the third blow floors him**
 - [ ] Rider in the holy city: speed boat to the river steps, a stowaway on the boat, dive into the dirty river and swim across
 - [ ] A cook fights with a pan as a shield; bad food makes you see green
-- [ ] Lunch-box run: carry a steel lunch box through the city, four checkpoints, a result card with time and damage
+- [x] Lunch-box run: carry a steel lunch box through the city, four checkpoints, a result card with time and damage **Four doors, hot and without bumps, a medal at the end; by message or in the phone under Jobs**
 - [ ] Pink auto with a flower garland, through a cheering crowd beside an open team bus
 - [x] Police officer takes a bribe and the stars go; a haircut makes you less wanted **One or two stars and one officer: offer a note; almost half are honest and it gets worse. Haircut or shave takes two stars**
 - [ ] Large garden wedding with flowers, gifts and a buffet you can run over

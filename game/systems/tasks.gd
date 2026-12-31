@@ -79,6 +79,7 @@ func _say(t: String) -> void: main.missions.objective.emit(t, job.get("title", "
 func _point(p: Vector3) -> void: job["to"] = p; main.missions.marker = p; _beam.global_position = p + Vector3.UP * 13; _beam.show()
 func _end(ok: bool, why: String) -> void:
 	if is_instance_valid(job.get("n")): job.n.set_meta("keep", null)
+	if job.k == "lunch": main.lunch.done()
 	var j := job; job = {}; deeds.stop(); if j.k == "deed" and is_instance_valid(j.get("n")): j.n.rig.show(); j.n._t = 0
 	if ok and j.k != "deed" and j.k != "fare": Deeds.add(2)
 	_beam.hide(); main.way = PackedVector3Array(); main.missions.time_left = -1; main.missions._clear(); player.carrying = false; if is_instance_valid(_rider): _rider.queue_free()
@@ -161,6 +162,7 @@ func _work(dt: float) -> void:
 		"lift", "fare": _lift(n)
 		"deed": deeds.tick(dt)
 		"headtea": main.street_life.tea_work(dt)
+		"lunch": main.lunch.work(dt)
 ## Passengers: stop beside them, wait until they sit, drive with care, stop at the door.
 func _lift(n: Npc) -> void:
 	var v := player.vehicle

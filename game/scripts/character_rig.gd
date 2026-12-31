@@ -205,6 +205,9 @@ func hold(n: String) -> void:
 			"phone": b.box("flat", Vector3(0, 0.03, 0), Vector3(0.076, 0.155, 0.010), phone_col); b.box("interior", Vector3(0, 0.03, 0.006), Vector3(0.068, 0.142, 0.002), Color(0.55, 0.75, 1.0), "f")
 			"nozzle": b.box("flat", Vector3(0, 0.02, 0.02), Vector3(0.04, 0.17, 0.05), Color(0.05, 0.35, 0.14)); b.box("metal", Vector3(0, 0.17, 0.03), Vector3(0.022, 0.16, 0.022), Color(0.7, 0.7, 0.72))
 			"glass": b.lathe("metal", Vector3(0, -0.05, 0), [Vector2(0.0, 0), Vector2(0.028, 0.0), Vector2(0.036, 0.10), Vector2(0.032, 0.10), Vector2(0.0, 0.085)], 10, Color(0.80, 0.80, 0.78))
+			"lunchbox":
+				for i in 4: b.lathe("metal", Vector3(0, -0.46 + i * 0.082, 0), [Vector2(0.0, 0), Vector2(0.074, 0.0), Vector2(0.076, 0.074), Vector2(0.081, 0.076), Vector2(0.081, 0.081), Vector2(0.0, 0.081)], 14, Color(0.78, 0.79, 0.81))
+				b.lathe("cloth", Vector3(0, -0.475, 0), [Vector2(0.0, 0), Vector2(0.09, 0.005), Vector2(0.092, 0.13), Vector2(0.086, 0.15)], 12, Color(0.66, 0.05, 0.07)); for s in [-1, 1]: b.quad("cloth", Vector3(s * 0.088, -0.34, 0.03), Vector3(s * 0.088, -0.34, -0.03), Vector3(s * 0.010, -0.04, -0.012), Vector3(s * 0.010, -0.04, 0.012), Color(0.66, 0.05, 0.07)); b.quad("cloth", Vector3(s * 0.088, -0.34, -0.03), Vector3(s * 0.088, -0.34, 0.03), Vector3(s * 0.010, -0.04, 0.012), Vector3(s * 0.010, -0.04, -0.012), Color(0.60, 0.04, 0.06))
 			"bucket": b.lathe("metal", Vector3(0, -0.34, 0), [Vector2(0.0, 0), Vector2(0.10, 0.0), Vector2(0.13, 0.22), Vector2(0.12, 0.22), Vector2(0.10, 0.17), Vector2(0.0, 0.17)], 14, Color(0.74, 0.75, 0.77)); for s in [-1, 1]: b.box("wire", Vector3(s * 0.062, -0.06, 0), Vector3(0.13, 0.008, 0.008), Color(0.6, 0.6, 0.62), "fblrtd")
 			"plate": b.lathe("metal", Vector3(0, -0.01, 0), [Vector2(0.0, 0), Vector2(0.085, 0.0), Vector2(0.11, 0.02), Vector2(0.09, 0.012), Vector2(0.0, 0.03)], 14, Color(0.78, 0.76, 0.70))
 			"paper": for s in [-1, 1]: b.quad("wire", Vector3(minf(0, s * 0.30), -0.16, 0.06 * (1 if s < 0 else 0)), Vector3(maxf(0, s * 0.30), -0.16, 0.06 * (1 if s > 0 else 0)), Vector3(maxf(0, s * 0.30), 0.26, 0.06 * (1 if s > 0 else 0)), Vector3(minf(0, s * 0.30), 0.26, 0.06 * (1 if s < 0 else 0)), f)
@@ -221,7 +224,14 @@ func hold(n: String) -> void:
 	var m := MeshInstance3D.new(); m.mesh = _hm[key]; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _held = BoneAttachment3D.new(); _held.bone_name = "head" if n == "load" else "hand_R"; skel.add_child(_held)
 	if n == "load": m.position = Vector3(0, 0.20, 0.0)
 	else: var d: Vector3 = _dir["fR"]; var z := -d; var y := (Vector3.BACK - z * Vector3.BACK.dot(z)).normalized(); m.transform = Transform3D(Basis(y.cross(z), y, z), d * 0.085) if n != "bag" else Transform3D(Basis(), d * 0.10)
-	_held.add_child(m)
+	_held.add_child(m); if n in ["bucket", "lunchbox"]: var g := Dangle.new(); g.m = m; g.rig = self; g.grip = _dir["fR"] * 0.085; m.add_child(g)
+## A thing with a handle: it hangs straight down from the hand and swings a little with the step.
+class Dangle extends Node:
+	var m: Node3D; var rig: Node3D; var grip := Vector3.ZERO; var _v := Vector3.ZERO; var _lean := Vector3.ZERO; var _p := Vector3.INF
+	func _process(dt: float) -> void:
+		if not m.is_visible_in_tree(): return
+		var h: Transform3D = (m.get_parent() as Node3D).global_transform; var at := h * grip; if _p == Vector3.INF or at.distance_to(_p) > 3.0: _p = at
+		var v := (at - _p) / maxf(dt, 0.001); _p = at; _v = _v.lerp(v, 1.0 - exp(-9.0 * dt)); _lean = _lean.lerp(((v - _v) * 0.10).limit_length(0.30), 1.0 - exp(-7.0 * dt)); var up := (Vector3.UP + Vector3(_lean.x, 0, _lean.z)).normalized(); var f := rig.global_transform.basis.z.normalized(); var x := up.cross(f).normalized(); m.global_transform = Transform3D(Basis(x, up, x.cross(up)), at)
 func wear_cap() -> void: hold("cap"); var c := _held; _held = null; _held_n = ""; c.bone_name = "head"; c.get_child(0).transform = Transform3D(Basis(Vector3.RIGHT, 0.10).scaled(Vector3(0.96, 1.0, 1.12)), Vector3(0, 0.106, 0.010))
 func punch(side := "", how := "") -> void:
 	if _punch < 0: style = how if how != "" else ("swing" if club else "jab"); wind = 0.0

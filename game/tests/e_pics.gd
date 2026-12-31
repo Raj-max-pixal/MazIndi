@@ -29,3 +29,5 @@ func p_card() -> void:
 func p_night() -> void:
 	await _start("chennai", 2.6); var P: Player = main.player; var F: NightStreet = main.fair.site("nightfood").get_node("nightfood"); var X := F.global_transform; var y := F._y0; P.teleport(X * Vector3(-6.4, y + 0.3, 5.8), F.rotation.y + PI); await _w(5.0); _look(X * Vector3(2.6, y + 2.4, 9.4), X * Vector3(-0.4, y + 1.4, -2.0), 62); await shot("e_night"); _look(X * Vector3(-3.0, y + 1.6, 3.2), X * Vector3(-3.6, y + 1.7, -3.0), 66); await shot("e_night2"); _look(X * Vector3(6.6, y + 1.5, 4.4), X * Vector3(1.0, y + 0.8, 0.2), 62); await shot("e_night3")
 	GameState.hour = 15.0; await _w(3.0); _look(X * Vector3(2.6, y + 2.4, 9.4), X * Vector3(-0.4, y + 1.4, -2.0), 62); await shot("e_night4")
+func p_lunch() -> void:
+	await _start("chennai", 11.0); await _w(2.0); var P: Player = main.player; main.lunch.begin(); await _w(1.0); var X := P.global_position; var f := P.heading; _look(X + Vector3(sin(f + 2.0), 0.9, cos(f + 2.0)) * 1.9 + Vector3.UP * 0.2, X + Vector3.UP * 0.85, 55); await shot("e_lunch"); _look(X + Vector3(sin(f - 0.8), 0.7, cos(f - 0.8)) * 1.9, X + Vector3.UP * 0.85, 55); await shot("e_lunch2")

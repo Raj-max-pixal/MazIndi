@@ -95,3 +95,12 @@ func v9_night() -> void:
 		ok(P.global_position.y > F.to_global(Vector3(0, F._y0, 0)).y - 0.2, "you stand on it", P.global_position.y); GameState.coins = 500; GameState.hunger = 0.8; F.order(1); ok(main.life.asking(), "the cook asks"); F.buy(1); await secs(4.5); ok(GameState.coins == 360 and GameState.hunger < 0.4, "eaten and paid", [GameState.coins, GameState.hunger]); F.sit_down(); await secs(5.0); ok(main.life.asking(), "somebody talks"); main.life.close()
 		P.teleport(F.to_global(Vector3(0.8, F._y0 + 0.2, 7.6)), F.rotation.y + PI); await secs(0.6); P.cam.yaw = F.rotation.y; GameInput.virtual = {"forward": 1.0}; await secs(1.6); GameInput.virtual = {}; ok(P.global_position.y > F.to_global(Vector3(0, F._y0, 0)).y - 0.2, "up the step on foot", [F.to_local(P.global_position), F._y0])
 	ok(n >= 3, "in the towns", n)
+func v9_lunch() -> void:
+	await town("madurai"); Settings.v.npcs = 1; Settings.v.traffic = 0; GameState.more.erase("lunch"); GameState.coins = 0; GameState.hour = 12.0; await to(World.P.roadside(main.spawn_point(), 1.0, 0.8)); var L: LunchRun = main.lunch; ok(L.begin() and main.tasks.busy() and P.rig._held_n == "lunchbox", "begun, boxes in hand", [main.tasks.job, P.rig._held_n]); if L.got.is_empty(): return
+	var S: Array = L.got.stops.duplicate(); print("NOTE par ", L.got.par, " ", L.got.names); for i in S.size(): await _put(S[i]); await secs(0.5); ok(L.got.is_empty() if i == 3 else L.got.i == i + 1, "door %d" % (i + 1), L.got)
+	ok(GameState.coins == 450 and int(LunchRun.book().best) == 3 and not main.tasks.busy() and P.rig._held_n == "", "gold, paid, hands free", [GameState.coins, LunchRun.book(), P.rig._held_n])
+	ok(L.begin(), "a second run"); L.got.t = L.got.par * 1.2; L._dent(20.0, 0.0); S = L.got.stops.duplicate(); for i in S.size(): await _put(S[i]); await secs(0.5)
+	ok(GameState.coins == 730 and int(LunchRun.book().best) == 3, "silver this time, gold stays the best", [GameState.coins, LunchRun.book()]); ok(L.begin(), "a third"); main.travel("nagercoil"); while main.state != main.PLAY or World.P.id != "nagercoil": await get_tree().process_frame
+	await secs(0.5); ok(not main.tasks.busy() and P.rig._held_n == "", "travelling ends it", [main.tasks.job, P.rig._held_n]); L.message(); await secs(0.4); ok(main.street_life.asking.up(), "the kitchen asks"); main.street_life.asking.drop()
+	var n := 0; for id in ["chennai", "kochi", "varanasi", "nagercoil"]: await town(id); if L.begin(): n += 1; main.tasks._end(false, "")
+	ok(n == 4, "everywhere there are four doors", n)

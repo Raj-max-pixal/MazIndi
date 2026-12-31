@@ -277,7 +277,8 @@ func _app_things() -> void:
 	_text(v, "Clothes hang in the wardrobe at home, and under Shop, Dress.", 13, Style.DIM); Store.rows(v, l, func(id): GameState.toast.emit(Goods.info(id).n, Goods.use(id, main.player)); _hand(true); show_app("things"), true)
 	for b in v.find_children("*", "Button", true, false): var id: String = b.get_meta("id", ""); if id != "" and not Goods.one_time(id): (b.get_child(b.get_child_count() - 1) as Label).text = "x%d" % Goods.count(id)
 func _app_jobs() -> void:
-	var L: Life = main.life; var v := _title("Jobs", "%d of 3 shifts done today. Touch one for the way there." % GameState.shifts); for k in L.jobs.jobs:
+	var L: Life = main.life; var v := _title("Jobs", "%d of 3 shifts done today. Touch one for the way there." % GameState.shifts); if not main.tasks.busy(): _btn(v, "Lunch-box run    up to ₹450", func(): close(); if not main.lunch.begin(): GameState.toast.emit("Lunch box kitchen", "Nobody near here has ordered."), "Four doors, best medal: %s" % ["none yet", "bronze", "silver", "gold"][int(LunchRun.book().best)])
+	for k in L.jobs.jobs:
 		var j: Dictionary = L.jobs.jobs[k]; var f := {}; for t in j.at: f = L.nearest(t, main.player.global_position); if not f.is_empty(): break
 		if not f.is_empty(): _btn(v, "%s    ₹%d" % [j.title, L.wage(k)], _way.bind(Life.front(f), Life.title(f)), "%s, %d m" % [Life.title(f), Vector2(f.p[0] - main.player.global_position.x, f.p[2] - main.player.global_position.z).length()])
 func _app_tasks() -> void:
