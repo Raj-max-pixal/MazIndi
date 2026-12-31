@@ -492,3 +492,16 @@ func v9_clubmarks() -> void:
 	Marks.it.hit(P.global_position + Vector3.UP, Vector3.RIGHT); await secs(0.1); ok(Marks.it._m[1].visible, "a mark on the wall")
 	var q := SeaLife.beach(P.global_position); if q != Vector3.INF: await to(q + Vector3.UP * 0.3); await secs(0.3); var a := int(Marks.it._i[0]); Marks.it.foot(P.global_position + Vector3(0, 0, 0), 0.0); ok(Marks.soft(Vector3(q.x, World.ground(q), q.z)) == (Marks.it._i[0] != a), "sand keeps a foot where it is dry", [a, Marks.it._i[0], q])
 	var v := Vehicle.make("sedan", Transform3D(Basis(), P.global_position + Vector3(0, 0.5, 3.6))); main.add_child(v); main.vehicles.append(v); await secs(0.8); P.global_position = v.to_global(Vector3(0, 0.3, -v.size.z * 0.5 - 0.6)); await secs(0.4); ok("boot" in main.hud._pl.text, "E opens the boot", main.hud._pl.text); Goods.give("soap"); main.garage.state(v).trunk["soap"] = 1; main.garage.trunk(v); await secs(0.8); ok(main.garage.open_(v, "boot") and v._model.find_child("stowed", true, false) != null, "it is open and full")
+func v9_bullock() -> void:
+	await town("nagercoil"); main.functions.auto = false; main.crime_wave.auto = false; GameState.coins += 500; var s: Fair.Site = main.fair.site("farm"); ok(s != null, "a farm"); if s == null: return
+	await to(s.position + Vector3(0, 0.5, s.r + 2)); var c = main.outdoors.cart(s); await secs(0.5); ok(c is BullockCart and P.vehicle == c, "on the cart"); if c == null: return
+	var p0: Vector3 = c.global_position; GameInput.virtual = {"forward": 1.0}; await secs(3.0); var v1: float = c.speed; GameInput.virtual = {"forward": 1.0, "sprint": 1.0}; var v2 := 0.0; for i in 25: await secs(0.1); v2 = maxf(v2, c.speed)
+	GameInput.virtual = {}; ok(v1 > 1.5 and v1 < 2.6 and v2 > 3.0 and v2 < 5.6, "walk and trot", [v1, v2]); ok(c.global_position.distance_to(p0) > 6.0, "it moves", c.global_position.distance_to(p0)); await secs(2.5); P.leave_vehicle(); await secs(0.4); ok(P.vehicle == null, "and off again")
+func v9_porch() -> void:
+	await town("thuckalay"); Settings.v.npcs = 24; main.functions.auto = false; main.crime_wave.auto = false; var n := 0; var bad := []; var high := 0; var o: Vector3 = P.global_position
+	for r in 180: for i in 180: var q: Vector3 = o + Vector3(r - 90, 0, i - 90) * 1.2; q.y = World.P.height(q.x, q.z); var g: float = World.surface(q, 2.0, 3.0); if g != INF and g > q.y + 0.17 and g < q.y + 1.5 and not World.P.on_road(q, 0.0): n += 1; if g > q.y + 1.35: high += 1
+	ok(n > 0, "platforms met on the way round", n); ok(high == 0, "none stands far above the ground", high)
+	var w := 0; for i in 60:
+		for f in main.traffic.people: if is_instance_valid(f) and f.visible and not f.dead: var g: float = World.surface(f.global_position + Vector3.UP * 0.2, 1.0, 2.0); if g != INF and g > f.global_position.y + 0.2: w += 1; bad.append(f.state)
+		await secs(0.1)
+	ok(w < 25, "nobody wades through a platform", [w, bad.slice(0, 6)])

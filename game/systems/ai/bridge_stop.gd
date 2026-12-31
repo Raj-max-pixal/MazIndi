@@ -42,7 +42,7 @@ func _process(dt: float) -> void:
 	var P: Player = main.player; var far := P.global_position.distance_to(here); _root.visible = far < 130.0 and not main.life.room; if far > 90.0 or main.life.room: _wave = false; return
 	_rest -= dt; _look -= dt; var v: Vehicle = P.vehicle; men[0].act = "hail" if _wave or _look > 0.0 else ""
 	_car_t -= dt; if _car_t < 0.0 and not _wave: _car_t = randf_range(14.0, 24.0); _one_car()
-	if v == null or v is Boat or v is Aeroplane or v.kind in ["police", "police_bike", "ambulance", "fire_engine", "cycle", "horse", "camel"]: _wave = false; return
+	if v == null or v is Boat or v is Aeroplane or v.kind in ["police", "police_bike", "ambulance", "fire_engine", "cycle", "horse", "camel", "bullock"]: _wave = false; return
 	var q := v.global_position - here; var ahead := -q.dot(dir); var on_way: bool = absf(q.dot(dir.cross(Vector3.UP))) < 7.0 and absf(q.y) < 3.0
 	if not _wave:
 		if _rest < 0.0 and on_way and ahead > 8.0 and ahead < 34.0 and v.global_basis.z.dot(dir) > 0.5 and v.speed > 2.0 and main.traffic.law.stars() == 0 and main.tasks.job.is_empty(): _wave = true; Sfx.at("whistle", men[0].global_position, 2); _bub.put("Stop! To the side!", 3.0)

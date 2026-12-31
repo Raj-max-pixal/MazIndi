@@ -233,3 +233,12 @@ func p_quarry() -> void:
 	await _start("tenkasi" if Place.index().has("tenkasi") else "madurai", 11.0); var Q: Quarry = main.quarry; var o := Q.pit.global_position; main.player.teleport(o + Vector3(-1.5, 0.5, 9.0), PI); await _w(4.0); _look(o + Vector3(3.0, 3.4, 16.0), o + Vector3(0, 1.6, -4), 66); await _w(0.4); await shot("e_quarry1")
 	GameState.hour = 3.0; o = Q.cut.global_position; main.player.teleport(o + Vector3(-1.5, 0.5, 9.5), PI); await _w(4.0); _look(o + Vector3(2.0, 3.2, 15.0), o + Vector3(0, 1.4, -4), 66); await _w(0.4); await shot("e_quarry2")
 	var L: Life = main.life; L.go_in({"t": "club", "n": "", "p": [o.x, o.y, o.z], "yaw": 0.0}); await _w(0.6); GameState.coins += 2000; main.club_night.hire(); await _w(1.5); var r := L.room.global_position; _look(r + Vector3(4.6, 2.3, 4.2), r + Vector3(-0.5, 0.9, -1.5), 70); await _w(0.3); await shot("e_quarry3")
+func p_bullock() -> void:
+	await _start("nagercoil", 10.0); GameState.coins += 500; var s: Fair.Site = main.fair.site("farm"); var c = main.outdoors.cart(s); await _w(2.5); var B: Basis = c.global_basis; _look(c.global_position + B * Vector3(4.6, 2.2, 4.4), c.global_position + B * Vector3(0, 0.9, 0.4), 60); await _w(0.3); await shot("e_bull1"); _look(c.global_position + B * Vector3(-3.6, 2.4, -4.6), c.global_position + B * Vector3(0, 1.0, 0.4), 60); await _w(0.3); await shot("e_bull2"); main.player.leave_vehicle()
+func p_porch() -> void:
+	await _start("thuckalay", 10.0); var L := []; var o: Vector3 = main.player.global_position
+	for r in 150: for i in 150:
+		var q := o + Vector3(r - 75, 0, i - 75) * 1.4; q.y = World.P.height(q.x, q.z); var g := World.surface(q, 2.0, 3.0); if g == INF or g < q.y + 0.2 or g > q.y + 1.5 or World.P.on_road(q, 0.0) or L.any(func(x): return x.distance_to(q) < 14.0): continue
+		var e := World.P.nearest(q, 8, 3); if e[0] >= 0 and World.P.ewidth(e[0]) < 9.0 and q.distance_to(World.P.along(e[0], e[1])[0]) < 14.0: L.append(q)
+	print("PORCHES ", L.size()); for i in mini(4, L.size()):
+		var q: Vector3 = L[i * L.size() / 4]; var e := World.P.nearest(q, 8, 3); var m: Vector3 = World.P.along(e[0], e[1])[0]; main.player.teleport(m + Vector3.UP * 0.3, 0.0); await _w(1.2); var d := ((m - q) * Vector3(1, 0, 1)).normalized(); _look(q + d * 6.0 + d.cross(Vector3.UP) * 2.5 + Vector3.UP * 1.9, q + Vector3.UP * 1.1, 65); await _w(0.3); await shot("e_porch%d" % (i + 1))

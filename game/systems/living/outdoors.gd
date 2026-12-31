@@ -20,7 +20,7 @@ func _process(dt: float) -> void:
 	if horse and horse.driver == null and horse.alone > 3.0:
 		var far: float = horse.global_position.distance_to(main.player.global_position); var near: bool = horse.global_position.distance_to(horse.stable) < 22
 		if near or far > 60 or horse.alone > 240: _give_back(near)
-func _give_back(near: bool) -> void: main.vehicles.erase(horse); horse.queue_free(); horse = null; GameState.toast.emit("The horse is back", "Rubbed down and fed." if near else "It found the way to its stable alone.")
+func _give_back(near: bool) -> void: var cart_ := horse is BullockCart; main.vehicles.erase(horse); horse.queue_free(); horse = null; GameState.toast.emit("The cart is back" if cart_ else "The horse is back", "Rubbed down and fed." if near else "The way home they find alone.")
 # --- horses --------------------------------------------------------------------------------------------
 func make_stable(s: Fair.Site) -> void:
 	var F: Fair = main.fair; var b := MeshBuilder.new(); var y := F._y(s, 0, -s.r * 0.55); var z := -s.r * 0.55; F._shed(b, 0, y, z, 9.0, 3.6, 2.8, Color(0.50, 0.20, 0.12))
@@ -31,6 +31,12 @@ func make_stable(s: Fair.Site) -> void:
 	for i in 2: F._beast(s, "horse", -2.93 + i * 2.93, z, 0.3, 0.5, i + 1)
 	F._beast(s, "horse", s.r * 0.3, 0.5, 2.0, 2.0, 0); var m := F._man(s, -2.2, 2.4, 0, "man_shirt", "akimbo"); F._voice(s, m, "Sit straight, hands low!|She is called Rani. She knows it, too.|Never stand behind a horse, sir.")
 	F._spot(s, -1.0, 3.2, "Ride a horse · ₹150", hire.bind(s), [6, 19]); F._spot(s, s.r * 0.3, 2.9, "Give the horse a carrot · ₹10", func(): if main.life.pay(10, "Carrots"): F.feed(s.beasts[2]); GameState.toast.emit("Crunch", "Warm breath in your palm, and then the pocket is searched for more."))
+## The farmer lends you the cart with the two bullocks.
+func cart(s: Fair.Site) -> Horse:
+	if horse and is_instance_valid(horse): GameState.toast.emit("You have animals out", "Bring them back first."); return null
+	if main.player.carrying or not main.life.pay(80, "Bullock cart"): return null
+	var e := World.P.nearest(s.position, 8, 5); var to: Vector3 = World.P.along(e[0], e[1])[0] if e[0] >= 0 else s.position + Vector3(0, 0, 20); var d := (to - s.position) * Vector3(1, 0, 1); d = d.normalized(); var p := s.position + d * (s.r + 1.5); p.y = World.P.height(p.x, p.z) + 0.05
+	horse = BullockCart.yoke(Transform3D(Basis(Vector3.UP, atan2(d.x, d.z)), p)); horse.process_mode = Node.PROCESS_MODE_PAUSABLE; main.add_child(horse); main.vehicles.append(horse); horse.reset_physics_interpolation(); main.player.enter_vehicle(horse); GameState.count("bullock"); GameState.toast.emit("Haaai, haaai!", "They know the way better than you. Hold run and they trot. Get off near the farm to give them back."); return horse
 func hire(s: Fair.Site) -> Horse:
 	if horse and is_instance_valid(horse): GameState.toast.emit("You have a horse out", "Bring it back first."); return null
 	if main.player.carrying: GameState.toast.emit("Hands full", "A horse needs both hands."); return null

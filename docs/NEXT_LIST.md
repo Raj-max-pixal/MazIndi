@@ -1111,7 +1111,7 @@ Films of other people again, used only as ideas: no names, logos, figures or pic
 - [x] Vehicle workshop: after changing one car and pressing go out, it looks as before **The colour was never saved; now it is saved at once**
 - [x] Workshop: it is not clear what to do; colours free, only other parts cost money; own bike, and another person's bike or car can be made one's own and changed **Colours are free; "Make it mine" writes any vehicle on your name**
 - [x] Player eats sitting on the floor though a table stands there: sit at the table, everywhere and at home; also eat before the TV
-- [ ] The porch before some houses stands too high and people walk through it
+- [x] The porch before some houses stands too high and people walk through it **Porches now stand on the ground with steps, carry whoever walks on them, and there is none where people walk along the street**
 - [x] People walk inside vehicles
 - [x] It rains inside the car
 - [x] Mother calls all the time **Once a day at most, never with the same story until all were told**
@@ -1156,7 +1156,7 @@ Films of other people again, used only as ideas: no names, logos, figures or pic
 - [x] More than 150 species: 61 to hunt, 60 birds, 35 fish, 34 cats and dogs **190: 61 wild animals, 60 birds, 35 fish, 17 kinds of dog, 17 kinds of cat; each has its land and its hour. Four new pages in the collection. Many wild animals are protected by law: hunting those brings the police**
 - [x] Binoculars **In the bag from the start, key \, the wheel zooms, what you look at gets its name**
 - [x] Open the car boot and put anything in **E behind the car; what lies inside can be seen**
-- [ ] Ride the bullock cart, horse and other carts; more of Tamil culture
+- [x] Ride the bullock cart, horse and other carts; more of Tamil culture **Bullock cart with two bullocks at the farm (₹80), horse at the stable, camel in Jaipur; quarry, functions and songs of the state are new**
 - [x] Menu: premium, no weak buttons; the picture must fill the screen **Dark lacquer with gold rims, gold for the chosen board, chains instead of ropes, full-size picture**
 - [ ] Metro ride: look over it again
 

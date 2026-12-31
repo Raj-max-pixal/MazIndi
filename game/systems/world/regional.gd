@@ -7,13 +7,14 @@ const TILE := Color(0.66, 0.33, 0.21)
 const WOOD := Color(0.33, 0.20, 0.12)
 const LIME := Color(0.93, 0.91, 0.85)
 const GAY := [Color(0.80, 0.22, 0.20), Color(0.16, 0.42, 0.62), Color(0.88, 0.62, 0.16), Color(0.20, 0.50, 0.34), Color(0.62, 0.26, 0.46), Color(0.90, 0.88, 0.82)]
+var cb: ChunkBuilder
 var b: MeshBuilder      # seen from far
 var d: MeshBuilder      # seen from near
 var L: float; var h: float; var bays: int; var bw: float; var sd: int; var col: Color; var trim: Color; var shop: bool; var fl: int; var door: int
 
 static func dress(cb: ChunkBuilder, L_: float, h_: float, shop_: bool, bays_: int, bw_: float, sd_: int, col_: Color, trim_: Color, flat: bool) -> void:
 	var way: String = WAY.get(cb.P.head.state, "haveli"); if L_ < 3.6: return
-	var R := Regional.new(); R.b = cb.base; R.d = cb.detail; R.L = L_; R.h = h_; R.shop = shop_; R.bays = bays_; R.bw = bw_; R.sd = sd_; R.col = col_; R.trim = trim_; R.fl = int((h_ + 0.1) / ChunkBuilder.FH); R.door = int(bays_ * 0.5)
+	var R := Regional.new(); R.cb = cb; R.b = cb.base; R.d = cb.detail; R.L = L_; R.h = h_; R.shop = shop_; R.bays = bays_; R.bw = bw_; R.sd = sd_; R.col = col_; R.trim = trim_; R.fl = int((h_ + 0.1) / ChunkBuilder.FH); R.door = int(bays_ * 0.5)
 	if flat: R._crest(["rail", "block", "steps", "merlon", "wave", "plain"][{"tamil": [2, 1, 0, 4], "kerala": [0, 1, 0, 5], "karnataka": [0, 4, 1, 5], "deccan": [3, 4, 0, 1], "andhra": [1, 2, 0, 5], "french": [0, 0, 5, 0], "rajput": [3, 3, 4, 3], "wada": [5, 0, 1, 5], "haveli": [3, 1, 0, 4]}[way][(sd_ / 3) % 4]])
 	R.call("_" + way, flat)
 
@@ -59,8 +60,10 @@ func _pillar(m: MeshBuilder, x: float, z: float, y: float, t: float, c: Color, k
 		_: m.box("granite", Vector3(x, y + 0.15, z), Vector3(0.34, 0.30, 0.34), c, "fblrt"); m.box("granite", Vector3(x, y + t / 2, z), Vector3(0.20, t, 0.20), c, "fblr"); m.box("granite", Vector3(x, y + t - 0.10, z), Vector3(0.36, 0.20, 0.30), c, "fblrd")
 ## The raised sitting place before the door, with pillars and a tiled roof: people sit and talk there in the evening.
 func _veranda(kind: int, c: Color, z := 1.05) -> void:
-	var y := 0.24; b.box("plaster", Vector3(0, y / 2 - 0.1, z / 2), Vector3(L - 0.1, y + 0.2, z), Color(0.50, 0.20, 0.14), "flrt"); _tiles(b, 0, 3.02, L + 0.3, z + 0.35, 0.62); var n := maxi(2, roundi(L / 1.9))
-	for i in n + 1: var x := -L / 2 + 0.2 + i * (L - 0.4) / n; if absf(x - _x(door)) > 0.55: _pillar(d if kind == 0 else b, x, z - 0.16, y, 2.42 - y, c, kind)
+	var y := 0.24
+	if not cb.porch(0.0, L - 0.1, z, y, Color(0.50, 0.20, 0.14), "plaster", _x(door), 0.8): _tiles(b, 0, 3.02, L + 0.3, 0.75, 0.42); return      # no room or too steep: only the shade over the door
+	_tiles(b, 0, 3.02, L + 0.3, z + 0.35, 0.62); var n := maxi(2, roundi(L / 1.9))
+	for i in n + 1: var x := -L / 2 + 0.2 + i * (L - 0.4) / n; if absf(x - _x(door)) > 0.55: _pillar(d if kind == 0 else b, x, z - 0.16, y, 2.42 - y, c, kind); cb.post(x, z - 0.16, y, 2.42 - y)
 	b.box("wood", Vector3(0, 2.46, z - 0.16), Vector3(L - 0.1, 0.10, 0.12), WOOD, "fbd"); d.box("plaster", Vector3(_x(door) + 1.35, y + 0.20, 0.30), Vector3(1.1, 0.40, 0.55), Color(0.50, 0.20, 0.14), "flrt")
 func _bands(y: float, c1: Color, c2: Color) -> void: d.box("plaster", Vector3(0, y, 0.02), Vector3(L, 0.13, 0.05), c1, "f"); d.box("plaster", Vector3(0, y - 0.14, 0.02), Vector3(L, 0.08, 0.05), c2, "f")
 func _each(f: Callable, from := 0) -> void: for k in range(maxi(from, 1 if shop else 0), fl): for i in bays: if k > 0 or i != door: f.call(_x(i), k * ChunkBuilder.FH, i, k)

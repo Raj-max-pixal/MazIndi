@@ -41,7 +41,7 @@ func look() -> void:
 	var e: Vector3 = main.cam.cam.global_position; var f: Vector3 = -main.cam.cam.global_transform.basis.z
 	for q in _beasts(p): if (q[0] - e).normalized().dot(f) > 0.55: add_quiet("animal", q[1])
 	for q in main.birds.around(p, 22.0): if q[3] != "animal" and (q[0] - e).normalized().dot(f) > 0.55: add_quiet(q[3], q[2])
-	for v in main.vehicles: if is_instance_valid(v) and v is Horse and v.global_position.distance_to(p) < 14: add_quiet("animal", "horse")
+	for v in main.vehicles: if is_instance_valid(v) and v is Horse and v.kind == "horse" and v.global_position.distance_to(p) < 14: add_quiet("animal", "horse")
 func _beasts(p: Vector3) -> Array:
 	var o := []; if main.life.room != null: return o
 	for b in main.pets.strays + ([main.pets.mine] if main.pets.mine else []): if is_instance_valid(b) and b.global_position.distance_to(p) < 22: o.append([b.global_position, b.kind])

@@ -376,7 +376,7 @@ func _interact() -> void:
 		if not veh: for c in traffic.cars: if c.speed < 7: var d := _gap(c, p); if d < vb: vb = d; jack = c
 		if veh and not _near and offer.is_empty(): offer = garage.behind(veh)
 		var say := ""
-		if veh: say = ({"scooter": "Ride ", "moped": "Ride ", "vandi": "Ride ", "bike": "Ride ", "police_bike": "Ride ", "surf": "Take the ", "jetski": "Ride ", "cycle": "Ride ", "horse": "Ride ", "camel": "Climb on the ", "escooter": "Ride ", "cruiser": "Ride ", "streetbike": "Ride ", "racer": "Ride ", "trail": "Ride "}.get(veh.kind, "Drive ")) + veh.spec.name
+		if veh: say = ({"scooter": "Ride ", "moped": "Ride ", "vandi": "Ride ", "bike": "Ride ", "police_bike": "Ride ", "surf": "Take the ", "jetski": "Ride ", "cycle": "Ride ", "horse": "Ride ", "camel": "Climb on the ", "bullock": "Climb on the ", "escooter": "Ride ", "cruiser": "Ride ", "streetbike": "Ride ", "racer": "Ride ", "trail": "Ride "}.get(veh.kind, "Drive ")) + veh.spec.name
 		elif jack: say = "Take the " + jack.prompt_name()
 		if say == "" and not _near and offer.is_empty() and pets.mine and pets.mine.visible and pets.mine.global_position.distance_to(p) < 1.6 and player.pace() < 0.3: say = "[N]  " + String(pets.mine.own.name)
 		if say.begins_with("[N]"): hud.set_prompt(""); hud.say_prompt(say)

@@ -72,7 +72,7 @@ func _physics_process(_dt: float) -> void:
 func covered(p: Vector3) -> bool:
 	if DayNight.indoors: return true
 	return not get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p, p + Vector3.UP * 14.0, 17)).is_empty()
-static func _has_roof(v: Node3D) -> bool: return "kind" in v and Vehicle.SPECS.has(v.kind) and Vehicle.SPECS[v.kind].size.x > 1.0 and not v.kind in ["tractor", "digger", "buggy", "jetski", "cart", "camel", "horse"]
+static func _has_roof(v: Node3D) -> bool: return "kind" in v and Vehicle.SPECS.has(v.kind) and Vehicle.SPECS[v.kind].size.x > 1.0 and not v.kind in ["tractor", "digger", "buggy", "jetski", "cart", "camel", "bullock", "horse"]
 ## Where the picture shows the vehicle, not where the physics has it: at speed that is some decimetres.
 static func _box_of(v: Node3D, S: Vector3, a: PackedVector4Array, b: PackedVector4Array) -> void:
 	var T := v.get_global_transform_interpolated(); var f := T.basis.z; var g := Vector2(f.x, f.z).normalized(); a.append(Vector4(T.origin.x, T.origin.y, T.origin.z, S.x * 0.5 + 0.06)); b.append(Vector4(g.x, g.y, S.z * 0.5 + 0.06, S.y))

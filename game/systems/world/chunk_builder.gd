@@ -203,7 +203,7 @@ func _front(a: Vector3, b: Vector3, L: float, ref: float, top: float, flags: int
 	for f in range(1 if shop else 0, fl):
 		for i in bays:
 			var q := Vector3(-L / 2 + (i + 0.5) * bw, f * FH, 0); if f == 0 and not shop and own.any(func(e): return e.front.k == i): continue
-			if f == 0 and i == int(bays * 0.5): if not shop: detail.box("concrete", q + Vector3(0, 2.32, 0.45), Vector3(1.7, 0.09, 0.9), trim, "ftdlr"); base.box("concrete", q + Vector3(0, 0.04, 0.4), Vector3(1.6, 0.24, 0.8), trim.darkened(0.25), "ftlr"); _doorstep(q, sd, L, bays); continue
+			if f == 0 and i == int(bays * 0.5): if not shop: detail.box("concrete", q + Vector3(0, 2.32, 0.45), Vector3(1.7, 0.09, 0.9), trim, "ftdlr"); _entry(q, trim.darkened(0.25)); _doorstep(q, sd, L, bays); continue
 			if f == 0 and shop: continue
 			if (f > 1 or f == 1 and not shop and own.is_empty()) and balc < 2 and (i + balc) % 2 == 0 and bw > 2.3: _balcony(q, bw, trim, col, sd + i)
 			else:
@@ -215,6 +215,29 @@ func _front(a: Vector3, b: Vector3, L: float, ref: float, top: float, flags: int
 	base.xf = Transform3D(); detail.xf = base.xf
 ## What stands before a house door: a kolam drawn with rice flour in the south, slippers, flower pots, a tulsi stand, water pots. Small things cast no shadow and end early.
 const SOUTH := ["Tamil Nadu", "Puducherry", "Kerala", "Andhra Pradesh", "Telangana", "Karnataka"]
+## A platform before a door, in the space of the front: it stands on the ground however the street falls, has steps when it is high, and carries whoever walks on it.
+## Where people walk along the street there is none. y: its top above the floor of the house.
+func porch(x: float, w: float, z: float, y: float, c: Color, mat := "plaster", door_x := 0.0, most := 1.3) -> bool:
+	var lo := INF; var hi := -INF
+	for k in 3:
+		var p := base.xf * Vector3(x - w / 2 + w * k / 2.0, 0, z + 0.05); var paved := false
+		if P.on_road(O + p, 1.25): var e := P.nearest(O + p, 9, 2); paved = e[0] >= 0 and P.epaved(e[0])
+		if P.on_road(O + p, 1.25 if paved else 0.1): return false
+		var g: float = H(p.x, p.z) - base.xf.origin.y; lo = minf(lo, g); hi = maxf(hi, g)
+	if y - lo > most or hi > y + 0.05: return false
+	_slab(Vector3(x, 0, z / 2), w, z, y, lo - 0.25, c, mat); var dp := base.xf * Vector3(door_x, 0, z + 0.3); var dy: float = H(dp.x, dp.z) - base.xf.origin.y; var n := ceili((y - dy) / 0.19) - 1
+	for i in n:
+		var sz := z + 0.14 + i * 0.28; var sp := base.xf * Vector3(door_x, 0, sz + 0.14); if P.on_road(O + sp, 0.05): break
+		_slab(Vector3(door_x, 0, sz), 1.3, 0.28, y - (i + 1) * (y - dy) / (n + 1), dy - 0.3, c.darkened(0.08), mat)
+	return true
+func _entry(q: Vector3, c: Color) -> void: if not porch(q.x, 1.6, 0.8, 0.16, c, "concrete", q.x, 0.6): base.box("concrete", q + Vector3(0, 0.02, 0.15), Vector3(1.3, 0.28, 0.3), c, "ftlr")
+func _slab(p: Vector3, w: float, z: float, y: float, y0: float, c: Color, mat: String) -> void:
+	base.box(mat, Vector3(p.x, (y + y0) / 2, p.z), Vector3(w, y - y0, z), c, "flrt"); solid(Vector3(p.x, (y + y0) / 2, p.z), Vector3(w, y - y0, z))
+	var A := base.xf * Vector3(p.x - w / 2, y, p.z + z / 2); var B := base.xf * Vector3(p.x + w / 2, y, p.z + z / 2); var C := base.xf * Vector3(p.x + w / 2, y, p.z - z / 2); var D := base.xf * Vector3(p.x - w / 2, y, p.z - z / 2); floor_.append_array([A, C, B, A, D, C])
+## A post nobody walks through: four thin walls in the hull of the house.
+func post(x: float, z: float, y: float, t: float, r := 0.10) -> void:
+	var q := [Vector3(x - r, 0, z - r), Vector3(x + r, 0, z - r), Vector3(x + r, 0, z + r), Vector3(x - r, 0, z + r)]
+	for i in 4: var a: Vector3 = base.xf * (q[i] + Vector3.UP * y); var b: Vector3 = base.xf * (q[(i + 1) % 4] + Vector3.UP * y); var u := Vector3.UP * t; hull.append_array([a, b + u, b, a, a + u, b + u])
 func _doorstep(q: Vector3, sd: int, L: float, bays: int) -> void:
 	entries.append(base.xf * q); var at := base.xf * (q + Vector3(0, 0, 1.55)); if P.on_road(O + at, 0.25): return
 	var o := base.xf; var y: float = H(at.x, at.z) - o.origin.y + (0.155 if P.on_road(O + at, 1.7) else 0.02); if absf(y) > 0.7: return

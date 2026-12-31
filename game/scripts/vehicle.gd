@@ -20,6 +20,7 @@ const SPECS := {
 	"tractor": {"size": Vector3(1.7, 1.6, 3.2), "top": 10.0, "acc": 2.6, "brake": 8.0, "base": 1.8, "steer": 0.75, "seat": Vector3(0, 0.22, -0.52), "cam_dist": 6.4, "cam_height": 2.4, "engine": "engine_bus", "horn": "horn_auto", "name": "tractor"},
 	"pickup": {"size": Vector3(1.55, 1.7, 3.7), "top": 20.0, "acc": 4.6, "brake": 12.0, "base": 2.15, "steer": 0.6, "seat": null, "cam_dist": 6.4, "cam_height": 2.1, "engine": "engine_auto", "horn": "horn_auto", "name": "mini lorry"},
 	"camel": {"size": Vector3(0.8, 2.1, 2.3), "top": 3.4, "acc": 2.4, "brake": 4.5, "base": 1.7, "steer": 0.8, "seat": Vector3(0, 1.36, -0.08), "cam_dist": 6.4, "cam_height": 3.4, "engine": "", "horn": "moo", "name": "camel"},
+	"bullock": {"size": Vector3(1.8, 1.9, 5.2), "top": 2.4, "acc": 1.4, "brake": 3.5, "base": 2.6, "steer": 0.55, "seat": Vector3(0, 0.02, 0.35), "cam_dist": 7.4, "cam_height": 2.7, "engine": "", "horn": "moo", "name": "bullock cart"},
 	"horse": {"size": Vector3(0.7, 1.7, 2.1), "top": 4.4, "acc": 3.4, "brake": 6.0, "base": 1.5, "steer": 0.9, "seat": Vector3(0, 0.55, -0.05), "cam_dist": 5.2, "cam_height": 2.5, "engine": "", "horn": "neigh", "name": "horse"},
 	"cycle": {"size": Vector3(0.55, 1.1, 1.8), "top": 8.0, "acc": 2.2, "brake": 7.0, "base": 1.16, "steer": 0.7, "seat": Vector3(0, 0.08, -0.26), "cam_dist": 4.0, "cam_height": 1.7, "engine": "", "horn": "beep", "name": "cycle"},
 	"escooter": {"size": Vector3(0.6, 1.2, 1.85), "top": 20.0, "acc": 7.0, "brake": 12.0, "base": 1.25, "steer": 0.6, "seat": Vector3(0, -0.13, -0.40), "cam_dist": 4.2, "cam_height": 1.7, "engine": "", "horn": "horn_auto", "name": "electric scooter"},
@@ -74,7 +75,7 @@ var burn := false
 var _burn_t := 0.0
 var _squeal := 0.0
 func _burning(th: float, st: float, dt: float) -> bool:
-	var yes: bool = GameInput.held("jump") and th > 0.6 and absf(speed) < 3.0 and not water_() and not frozen and not driver.want_out and spec.has("engine") and not kind in ["cycle", "horse", "camel", "bus", "lorry", "tipper", "coach", "tractor", "digger", "fire_engine", "escooter"]
+	var yes: bool = GameInput.held("jump") and th > 0.6 and absf(speed) < 3.0 and not water_() and not frozen and not driver.want_out and spec.has("engine") and not kind in ["cycle", "horse", "camel", "bullock", "bus", "lorry", "tipper", "coach", "tractor", "digger", "fire_engine", "escooter"]
 	if yes:
 		_burn_t += dt; if fmod(_burn_t, 0.55) < dt: Sfx.at("skid", global_position, -7, randf_range(0.85, 1.05))
 		if absf(st) > 0.1: var fr: Vector3 = global_position + Vector3(sin(rotation.y), 0, cos(rotation.y)) * spec.base * 0.5; rotation.y -= st * 1.9 * dt; global_position = fr - Vector3(sin(rotation.y), 0, cos(rotation.y)) * spec.base * 0.5
