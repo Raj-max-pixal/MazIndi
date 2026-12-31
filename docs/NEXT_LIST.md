@@ -965,7 +965,7 @@ The video shows the trailer of another Indian game, Mumbai Gullies. It is an exa
 
 **People**
 - [x] Young people walk while playing on the phone and do not look; sometimes one bumps into the player, stops and says sorry
-- [ ] Somebody runs after the player on foot in a mission, with the camera close behind
+- [x] Somebody runs after the player on foot in a mission, with the camera close behind **"The bag": two or three people behind you, camera low and close, fight or outrun them**
 
 **Rain**
 - [x] Flood in the rain is too much: less water, only at low places, rising slowly and going away again; no flood in a normal rain **0.16**

@@ -545,7 +545,7 @@ func _pursue(dt: float) -> float:
 			_arrest += dt; rig.act = "point"; if _arrest > 1.1: _arrest = 0; mgr.law.bust(P)
 		else: _arrest = maxf(0, _arrest - dt); rig.act = ""
 		return 5.3 if L > 1.2 else 0.0
-	if ride and state == "fight" or L > 22: _resume(); return 0.0
+	if ride and state == "fight" or L > (22 if not has_meta("sprint") else 60): _resume(); return 0.0
 	if state == "chase" and L < 1.3:
 		if target is Npc and target.has_meta("wanted"): mgr.get_parent().force.nabbed(target, self); return 0.0
 		if target is Npc: target._fall(q.normalized(), 6); mgr.recovered(target, self); _resume(); return 0.0
@@ -556,4 +556,4 @@ func _pursue(dt: float) -> float:
 		if brain.health < 26 and brain.job != "goon" and brain.brave < 0.72: set_meta("sore", 20.0); _start("flee", target, target.global_position); return 0.0
 		if target is Npc and (target.dead or target.state == "down"): _resume(); return 0.0
 		return Fight.think(self, dt, q, L)
-	return 4.6 if L > 3 else 2.2
+	return float(get_meta("sprint", 4.6)) if L > 3 else (2.2 if not has_meta("sprint") else 4.6)

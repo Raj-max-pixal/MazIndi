@@ -48,6 +48,7 @@ var flagday := FlagDay.new()            # Independence Day and Republic Day in t
 var signposts := Signposts.new()        # street names, direction boards, road signs
 var soak := Soak.new()
 var jam := Jam.new()
+var hunted := Hunted.new()
 var shore_nets := ShoreNets.new()
 var fare_talk := FareTalk.new()
 var mundu := Mundu.new()
@@ -133,8 +134,8 @@ func _ready() -> void:
 	life.main = self; life.player = player; stands.main = self; carts.main = self; for n in [life, hubs, stands, carts]: n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
 	pets.main = self; pets.player = player; pets.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(pets); robot.main = self; add_child(robot); robot.said.connect(func(t): hud.robot(t)); robot.done.connect(func(): hud.toast("Test robot", robot.line))
 	arms.main = self; arms.player = player; force.main = self; force.player = player; garage.main = self; garage.player = player; cabin.main = self; cabin.player = player; body.main = self; body.player = player
-	for n in [play, journey, work, heist, fair, civic, dwell, shows, trade, motors, mirror, learn, kin, kids, vault, town, identity, season, street, broker, flagday, chatter, signposts, look, soak, jam, shore_nets, fare_talk, mundu, myplace, recorder, board]: n.main = self
-	for n in [civic, dwell, shows, trade, motors, mirror, learn, kin, kids, vault, town, identity, season, street, broker, flagday, chatter, signposts, look, soak, jam, shore_nets, fare_talk, mundu, myplace]: n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
+	for n in [play, journey, work, heist, fair, civic, dwell, shows, trade, motors, mirror, learn, kin, kids, vault, town, identity, season, street, broker, flagday, chatter, signposts, look, soak, jam, hunted, shore_nets, fare_talk, mundu, myplace, recorder, board]: n.main = self
+	for n in [civic, dwell, shows, trade, motors, mirror, learn, kin, kids, vault, town, identity, season, street, broker, flagday, chatter, signposts, look, soak, jam, hunted, shore_nets, fare_talk, mundu, myplace]: n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
 	add_child(board); add_child(photo); add_child(recorder); dive.main = self; dive.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(dive)
 	for n in [feed, times, herald, seen, shade, pairs, buddy, rounds, politics, whispers, customs, credit, around, fight, aid, scenes, street_life, palm, finds, lunch, ventures, wild, monsoon, storm, shoot, forest, haul]: n.main = self; n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
 	outdoors.main = self; outdoors.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(outdoors); sport.main = self; add_child(sport); contest.main = self; add_child(contest); social.main = self; add_child(social); firms.main = self; add_child(firms); tutor.main = self; add_child(tutor); film.main = self; add_child(film); growth.main = self; add_child(growth)

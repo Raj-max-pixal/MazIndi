@@ -15,6 +15,7 @@ New: a night food corner in every larger town: neon signs, wet ground with colou
 New: the lunch-box run. Four steel boxes in red cloth to four doors, against the time and without bumps. Medal and pay at the end.
 Better: buckets and boxes hang straight down from the hand and swing with the step.
 New: in the rain cars throw brown water over the people beside them (and over you), and people without an umbrella run with a hand over the head.
+New: "The bag", a run on foot with people behind you and the camera close at your back.
 New: the great shore nets of Kochi, and a paddy field with a banana grove where you can work or buy a bunch.
 New: old provision stores with shelves up to the ceiling, glass jars on a long counter, sacks, a ladder and the owner behind them.
 New: traffic jams at rush hour. A lorry breaks down, rows of vehicles stand in both directions; walk between them, run over the roofs or send the traffic past by hand.
