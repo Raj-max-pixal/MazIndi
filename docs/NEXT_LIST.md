@@ -1063,7 +1063,7 @@ They are fan films and adverts of other people. Nothing in them is copied: no na
 - [ ] Traffic under the metro line, white taxi, inside view with a hand on the wheel
 - [~] Dance club with coloured light and a crowd; a street with neon signs in the evening **the neon street is there; the club on the street is open**
 - [x] Rainy day: people run, brown water splashes high from the wheels, warm light from the small shops **People without umbrella run, puddles stand up beside the wheels and wet you too, shops light up under black clouds**
-- [ ] Get out of the car during a chase, run through a house, and ride away as the second on a friend's bike
+- [x] Get out of the car during a chase, run through a house, and ride away as the second on a friend's bike **In a real chase a friend may call: leave the car at a door, run through the house, out at the back and up behind him on the motorbike; the police give up**
 - [x] Shop with shelves up to the ceiling, jars on the counter, and the owner behind them **Old provision store: eight boards on three walls, 13 jars, sacks, ladder, packets on a rod; in more than half of the grocery shops**
 - [x] Take a passenger in the auto; when you do not speak the language of the state, the passenger gets angry **Nine languages, three sentences each; guess or be taught, learned words stay; Bengali, Gujarati and Punjabi are written by sound only**
 - [ ] Kerala: jeep on a dam between water, tea hills with a jeep, an office full of files, eating rice in a restaurant, driving a painted bus from the driver's seat

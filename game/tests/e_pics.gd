@@ -177,3 +177,6 @@ func p_grade() -> void:
 	await _start("chennai", 10.0); main.player.teleport(World.P.roadside(main.spawn_point(), 1.0, 0.8), 0.0); await _w(3.0); main.player.hide(); var P: Vector3 = main.player.global_position; var e := World.P.nearest(P, 6, 3); var c: Vector3 = World.P.along(e[0], e[1])[0]; var d: Vector3 = World.P.along(e[0], e[1])[1]; _look(c + Vector3.UP * 2.0, c + Vector3.UP * 2.4 + d * 14.0, 66); var i := 0
 	for h in [12.0, 0.9]: for on in [false, true]:
 		GameState.hour = h; main.sky.update(); Settings.v.glow = on; main.sky.update(); main.sky.env.glow_enabled = true; await _w(0.5); await shot("e_grade%d" % i); i += 1
+func p_away() -> void:
+	await _start("nagercoil", 15.0); var G: GetAway = main.get_away; G.begin(); main.player.teleport(Life.front(G._house, 1.0) + Vector3.UP * 0.2, 0.0); await _w(1.0); print("NOTE stage ", G.stage); main.player.cam.yaw = atan2(-G._gate.x + main.life.room.enter.x, -G._gate.z + main.life.room.enter.z); await _w(0.4); await shot("e_away1"); G._outside(); await _w(3.5); await shot("e_away2"); main.player.teleport(G.bike.global_position + Vector3(1.0, 0.3, 0.6), 0.0); await _w(3.0); await shot("e_away3")
+	main.cam.yaw = G.bike.rotation.y + PI * 0.5; await _w(0.1); await shot("e_away4")
