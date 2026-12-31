@@ -77,3 +77,13 @@ func p_cloth() -> void:
 				if mt == Mats.get_mat(k): found.append([k if k != "fabric" or cl[j].a < 0.5 else "x", m.global_transform * v[j], v.size()])
 	print("CLOTH ", found.slice(0, 12)); for k in ["signcloth", "banner", "fabric"]:
 		for q in found: if q[0] == k: n += 1; var p: Vector3 = q[1]; var e := P.nearest(p, 6, 2); var t: Vector3 = P.along(e[0], e[1])[1]; _look(p + t * 4.6 - Vector3.UP * 1.4, p + Vector3.UP * 0.4, 52); await _w(0.5); await shot("e_cloth%d" % (n + 1)); break
+func p_mundu() -> void:
+	await _start("kochi", 9.0); await _w(5.0); var P: Player = main.player; var o := P.global_position; main.hud.hide(); var L := []; for i in Goods.OUTFITS.size(): GameState.outfit = i; if Mundu.worn(): L.append(i)
+	GameState.outfit = L[0]; GameState.more["fold"] = true; Goods.dress(P); P.heading = 0.4; await _w(0.6)
+	for i in 4:
+		var k: String = ["man_lungi", "man_veshti", "man_lungi", "man_veshti"][i]; var r := CharacterRig.make(k, {"skin": Color(0.72, 0.55, 0.42), "top": Color(0.85, 0.85, 0.80), "bottom": [Color(0.25, 0.35, 0.60), Color(0.95, 0.93, 0.86), Color(0.5, 0.2, 0.2), Color(0.95, 0.93, 0.86)][i], "accent": Color(0.75, 0.55, 0.15)}); main.add_child(r); r.global_position = o + Vector3(0.9 + i * 0.8, 0, 0); r.rotation.y = 0.2; if i < 3: Mundu.street(r, k)
+		r.speed = 1.2 if i == 2 else 0.0; for j in 40: r.animate(0.03)
+	_look(o + Vector3(1.6, 1.3, 4.0), o + Vector3(1.6, 0.85, 0), 54); await _w(0.5); await shot("e_mundu1"); GameState.outfit = L[-1]; Goods.dress(P); GameInput.virtual = {"forward": 1.0}; await _w(1.6); var q := P.global_position; _look(q + Vector3(2.0, 1.0, 1.6), q + Vector3(0, 0.8, 0), 50); await _w(0.05); await shot("e_mundu2"); GameInput.virtual = {}
+func p_storm() -> void:
+	await _start("kochi", 11.0); await _w(4.0); var P: Player = main.player; var o := P.global_position + Vector3(0, 60, 0); main.hud.hide(); P.rig.hide(); for i in 3: var m := MeshInstance3D.new(); m.mesh = Props.mesh(["palm", "palm", "neem"][i]); main.add_child(m); m.global_position = o + Vector3(i * 6.5, 0, 0); m.rotation.y = i * 1.3
+	for i in 3: RenderingServer.global_shader_parameter_set("wind", [0.3, 0.7, 1.0][i]); Weather.wind = [0.3, 0.7, 1.0][i]; main.weather.set_process(false); _look(o + Vector3(6.5, 5.0, 17), o + Vector3(6.5, 4.6, 0), 60); await _w(0.8); await shot("e_storm%d" % (i + 1))

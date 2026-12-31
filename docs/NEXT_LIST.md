@@ -924,7 +924,7 @@ Written down as told. The work on it starts when the player says so. A video fol
 
 **World and picture**
 - [ ] Soft fog with sun rays when the sun is low, between hills and houses; only on strong computers by itself
-- [ ] Small potholes on the roads like in reality
+- [x] Small potholes on the roads like in reality **Broken edge, stones, some with brown water, sizes like real ones; wheels feel them**
 - [ ] More rivers, more flowers
 - [ ] Temples with a river: people bathe, leave their shoes, go in, pray, give money, receive pottu, food and blessings
 - [x] Christmas: Santa comes, stars and lights **Santa with presents, paper stars and lights over the street, every Christmas of the game**
@@ -1032,11 +1032,11 @@ The whole story stands in [STORY.md](STORY.md). The author's questions are answe
 Three videos and a text in the repository. They are other people's work and only examples: nothing in them is copied, no names, no figures, no pictures.
 
 **Video 1: people, work and culture of Kerala**
-- [ ] Fold the mundu up to the knee and let it down again, with a key; people of Kerala do it too
+- [x] Fold the mundu up to the knee and let it down again, with a key; people of Kerala do it too **Key [ on foot; many men in Kerala and Tamil Nadu wear it folded**
 - [ ] Yellow digger digs red earth and tears an old house down
 - [ ] The mason builds the wall again brick by brick; you can do that work yourself for money
 - [ ] A bus hits a tiled house: tiles fall, dust rises, later it is repaired
-- [ ] Wind in the rain bends the palms
+- [x] Wind in the rain bends the palms **Trunk and crown bend together, strongest in a storm**
 - [x] Banana plant with a sign in a pothole that nobody repairs **In small streets, with stones round it and a sign; drive over it and the street is angry**
 - [ ] Cliff beach as at Varkala, large fishing nets as at Fort Kochi
 

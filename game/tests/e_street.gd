@@ -196,3 +196,11 @@ func v9_banana() -> void:
 		await to(at + Vector3(3, 0, 3)); await secs(2.5); ok(main.holes.plants.has(at), "its sign"); var v: Vehicle = Vehicle.make("bike", Transform3D(Basis.IDENTITY, at + Vector3(6, 0.3, 0))); main.add_child(v); main.vehicles.append(v); await secs(0.3)
 		main.holes.hit(v, [at, 0.5, 0.1, false], Vector3.ZERO); ok(main.holes.bent > 0, "driven over")
 	ok(all > 0 and all < 400, "a few in the town", all)
+func v9_mundu() -> void:
+	await town("kochi"); Settings.v.npcs = 1; var M: Mundu = main.mundu; var P: Player = main.player; main.life.wear(0); ok(not Mundu.worn() and not Mundu.up(), "trousers do not fold")
+	for i in Goods.OUTFITS.size():
+		GameState.outfit = i; if not Mundu.worn(): continue
+		GameState.more["fold"] = false; Goods.dress(P); var n := P.rig.mesh.mesh.get_surface_count(); ok(P.rig.skirt, "small steps in the long cloth: " + Goods.OUTFITS[i][0]); await M.turn(); ok(Mundu.up() and not P.rig.skirt and P.rig.mesh.mesh.get_surface_count() == n + 1, "folded, and there are legs"); var lo := INF
+		for k in P.rig.mesh.mesh.get_surface_count(): if P.rig.mesh.mesh.surface_get_name(k) == "bottom": for v in P.rig.mesh.mesh.surface_get_arrays(k)[0]: lo = minf(lo, v.y)
+		ok(lo > 0.44 and lo < 0.62, "up to the knee", lo); await M.turn(); ok(not Mundu.up() and P.rig.skirt, "down again")
+	var a := CharacterRig.make("man_lungi"); main.add_child(a); ok(Mundu.street(a, "man_lungi") and not a.skirt, "people too"); var b := CharacterRig.make("man_tee"); main.add_child(b); ok(not Mundu.street(b, "man_tee"), "but not in trousers"); a.queue_free(); b.queue_free()

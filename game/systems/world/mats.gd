@@ -43,7 +43,7 @@ static func use_place(p: Place) -> void:
 	_m["water"] = shader(Shaders.WATER, ct.merged({"ocean": false, "deep": Color(0.03, 0.10, 0.08), "shallow": Color(0.13, 0.20, 0.13)}))
 	if p.sea: var st := ct.merged({"shore": Sea.tex}); _m["sea"] = shader(Shaders.SEA.replace("//A", "ALPHA=FRONT_FACING?clamp(max(max(body,fr),foam),0.0,1.0):0.96;"), st); _m["sea_far"] = shader(Shaders.SEA, st.merged({"horizon": true}))
 	var wl := shader(Shaders.WALL, {"plaster": tex("plaster.jpg"), "pnrm": tex("plaster_n.jpg"), "stone": tex("sandstone.jpg"), "noise": noise, "stripes": p.head.state == "Tamil Nadu"}); _m["wall"] = wl; _m["far_wall"] = with(wl, far); var rf := shader(Shaders.ROOF, {"alb": tex("concrete.jpg"), "nrm": tex("concrete_n.jpg"), "noise": noise}); _m["roof"] = rf; _m["far_roof"] = with(rf, far)
-	for q in [["far_leaf_a", B + "tree_a.png"], ["far_leaf_b", B + "tree_b.png"], ["far_leaf_c", B + "tree_c.png"], ["far_palm", T + "leaf_palm.png"], ["far_palmbark", ""]]: _m[q[0]] = with(shader(Shaders.LEAF, {"cut": 0.33, "sway": 0.02, "bloom": 1.0 if q[0] == "far_leaf_b" else 0.0, "tint": Color(0.62, 0.66, 0.50) if q[0] == "far_palm" else Color(0.85, 0.88, 0.76)}), far.merged({"tex": load(q[1])} if q[1] != "" else {"tex": tex("palmbark.jpg")}))
+	for q in [["far_leaf_a", B + "tree_a.png"], ["far_leaf_b", B + "tree_b.png"], ["far_leaf_c", B + "tree_c.png"], ["far_palm", T + "leaf_palm.png"], ["far_palmbark", ""]]: _m[q[0]] = with(shader(Shaders.LEAF, {"cut": 0.33, "sway": 0.02, "give": 2.6 if "palm" in q[0] else 1.0, "bloom": 1.0 if q[0] == "far_leaf_b" else 0.0, "tint": Color(0.62, 0.66, 0.50) if q[0] == "far_palm" else Color(0.85, 0.88, 0.76)}), far.merged({"tex": load(q[1])} if q[1] != "" else {"tex": tex("palmbark.jpg")}))
 	var tongue: String = {"Tamil Nadu": "ta", "Puducherry": "ta", "Kerala": "ml", "Karnataka": "kn", "Telangana": "te", "Andhra Pradesh": "te"}.get(p.head.state, "hi")
 	for n in ["signs", "signs2"]: _m[n] = shader(SIGN, {"tex": load(T + "%s_%s.jpg" % [n, tongue])})
 	_m["signcloth"] = shader(Fabric.code("signcloth"), {"tex": load(T + "signs_%s.jpg" % tongue), "weave": load(T + "linen_n.jpg")})
@@ -61,7 +61,8 @@ static func get_mat(n: String) -> Material:
 	match n:
 		"jet", "drip", "fall", "pool", "tap": return WaterFx.mat(n)
 		"leaf_a", "leaf_b", "leaf_c": r = shader(Shaders.LEAF, {"tex": tex(n + ".png"), "sway": 0.04, "cut": 0.38, "tint": Color(0.80, 0.84, 0.72), "bloom": 1.0 if n == "leaf_b" else 0.0})
-		"leaf_palm", "leaf_bougain": r = shader(Shaders.LEAF, {"tex": load(T + n + ".png"), "sway": 0.10 if n == "leaf_palm" else 0.03, "tint": Color(0.62, 0.66, 0.50) if n == "leaf_palm" else Color(1.35, 0.62, 1.05)})
+		"leaf_palm", "leaf_bougain": r = shader(Shaders.LEAF, {"tex": load(T + n + ".png"), "sway": 0.10 if n == "leaf_palm" else 0.03, "give": 2.6 if n == "leaf_palm" else 1.0, "tint": Color(0.62, 0.66, 0.50) if n == "leaf_palm" else Color(1.35, 0.62, 1.05)})
+		"treebark", "treepalm": r = shader(Shaders.TRUNK, {"tex": tex("bark.jpg" if n == "treebark" else "palmbark.jpg"), "nrm": tex("bark_n.jpg" if n == "treebark" else "palmbark_n.jpg"), "give": 1.0 if n == "treebark" else 2.6})
 		"leaf_solid": r = shader(Shaders.LEAF.replace("ALPHA=t.a; ALPHA_SCISSOR_THRESHOLD=cut;", "").replace("ALPHA=min(", "float zz=min(").replace("depth_prepass_alpha, ", ""), {"tex": tex("leaf_a.png"), "sway": 0.0, "tint": Color(0.75, 0.95, 0.50)})
 		"goods": r = shader(GOODS, {"tex": load(T + "goods.jpg")})
 		"glass": r = shader(GLASS)

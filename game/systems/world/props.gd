@@ -56,12 +56,12 @@ static func mesh(n: String) -> Mesh:
 		"neem", "rain", "jack", "oak", "bougain":     # photographed leaf clusters on cards around a real branching trunk
 			var q: Array = {"neem": [3.0, 2.6, 0.80, 60, "leaf_a", 1.0], "rain": [3.4, 4.4, 0.55, 84, "leaf_b", 1.05], "jack": [2.2, 1.9, 1.05, 44, "leaf_c", 0.85], "oak": [7.0, 1.7, 3.1, 60, "leaf_a", 0.92], "bougain": [0.7, 1.0, 0.8, 22, "leaf_bougain", 1.0]}[n]
 			var h: float = q[0]; var R: float = q[1]; var flat: float = q[2]; var N: int = q[3]; var col := Color(0.95, 0.88, 0.80); var top := h + R * flat * (0.75 if n != "oak" else 0.55); var bg := n == "bougain"; var th := 1.0 if not bg else 0.3
-			var bend := [Vector3.ZERO, Vector3(0.10, h * 0.45, 0.05), Vector3(0.02, h, -0.06)]; b.lathe("bark", bend[0], [Vector2(0.42, -0.4) * th, Vector2(0.30, 0.25) * th, Vector2(0.21, h * 0.5), Vector2(0.17, h)] if not bg else [Vector2(0.05, 0), Vector2(0.03, h)], 9, col)
+			var bend := [Vector3.ZERO, Vector3(0.10, h * 0.45, 0.05), Vector3(0.02, h, -0.06)]; b.lathe("treebark", bend[0], [Vector2(0.42, -0.4) * th, Vector2(0.30, 0.25) * th, Vector2(0.21, h * 0.5), Vector2(0.17, h)] if not bg else [Vector2(0.05, 0), Vector2(0.03, h)], 9, col)
 			if not bg:
 				for i in 6:
-					var a := i * TAU / 6 + r.randf() * 0.6; var up := 0.9 if n != "oak" else 1.6; var d := Vector3(cos(a), up, sin(a)).normalized(); var keep := b.xf; b.xf = Transform3D(Basis(Quaternion(Vector3.UP, d)), Vector3(0, h * (0.80 + 0.03 * i), 0)); var L := R * 0.95; b.lathe("bark", Vector3.ZERO, [Vector2(0.13, 0), Vector2(0.08, L * 0.5), Vector2(0.03, L)], 6, col)
-					b.xf = b.xf * Transform3D(Basis(Vector3.RIGHT, 0.7), Vector3(0, L * 0.5, 0)); b.lathe("bark", Vector3.ZERO, [Vector2(0.06, 0), Vector2(0.02, L * 0.55)], 5, col); b.xf = keep
-				if n == "oak": b.lathe("bark", Vector3(0, h, 0), [Vector2(0.17, 0), Vector2(0.04, R * flat * 1.2)], 7, col)
+					var a := i * TAU / 6 + r.randf() * 0.6; var up := 0.9 if n != "oak" else 1.6; var d := Vector3(cos(a), up, sin(a)).normalized(); var keep := b.xf; b.xf = Transform3D(Basis(Quaternion(Vector3.UP, d)), Vector3(0, h * (0.80 + 0.03 * i), 0)); var L := R * 0.95; b.lathe("treebark", Vector3.ZERO, [Vector2(0.13, 0), Vector2(0.08, L * 0.5), Vector2(0.03, L)], 6, col)
+					b.xf = b.xf * Transform3D(Basis(Vector3.RIGHT, 0.7), Vector3(0, L * 0.5, 0)); b.lathe("treebark", Vector3.ZERO, [Vector2(0.06, 0), Vector2(0.02, L * 0.55)], 5, col); b.xf = keep
+				if n == "oak": b.lathe("treebark", Vector3(0, h, 0), [Vector2(0.17, 0), Vector2(0.04, R * flat * 1.2)], 7, col)
 			var ctr := Vector3(0, top, 0)
 			for i in N:
 				var y := 1.0 - 1.72 * (i + 0.5) / N; var a := i * 2.39996; var w := sqrt(maxf(0, 1 - y * y)); var dir := Vector3(cos(a) * w, y, sin(a) * w); var rad := r.randf_range(0.55, 0.95) * (1.0 + 0.16 * sin(a * 3.0)); var p := ctr + dir * Vector3(R, R * flat, R) * rad
@@ -86,13 +86,13 @@ static func mesh(n: String) -> Mesh:
 			var H := 8.6; var prev := Vector3.ZERO; var pr := []
 			for i in 9: pr.append(Vector3(sin(i / 8.0 * 1.3) * 0.9, i / 8.0 * H, 0))
 			for i in 8:
-				var d: Vector3 = pr[i + 1] - pr[i]; var k := b.xf; b.xf = Transform3D(Basis(Quaternion(Vector3.UP, d.normalized())), pr[i]); b.lathe("palmbark", Vector3.ZERO, [Vector2(0.21 - i * 0.012, 0), Vector2(0.185 - i * 0.012, d.length() + 0.02)], 8, Color(0.95, 0.92, 0.88)); b.xf = k
+				var d: Vector3 = pr[i + 1] - pr[i]; var k := b.xf; b.xf = Transform3D(Basis(Quaternion(Vector3.UP, d.normalized())), pr[i]); b.lathe("treepalm", Vector3.ZERO, [Vector2(0.21 - i * 0.012, 0), Vector2(0.185 - i * 0.012, d.length() + 0.02)], 8, Color(0.95, 0.92, 0.88)); b.xf = k
 			var top: Vector3 = pr[8]
 			# long arching leaves, each folded along its rib so that it is never a flat card; the old ones hang down brown
 			for i in 22: _frond(b, "leaf_palm", top, i * 2.39996, lerpf(1.25, -0.40, i / 21.0), 4.3 if i > 3 else 3.2, 5, 0.66, 1.0, 0.33)
 			for i in 3: _frond(b, "leaf_palm", top + Vector3.DOWN * 0.12, i * 2.1 + 0.7, -1.5, 2.6, 3, 0.5, 1.0, 0.25, Color(1.25, 0.80, 0.55))
-			b.lathe("palmbark", top + Vector3.DOWN * 0.5, [Vector2(0.10, 0), Vector2(0.20, 0.22), Vector2(0.17, 0.62), Vector2(0.03, 0.95)], 7, Color(0.85, 0.80, 0.62))
-			for i in 9: var ca := i * 2.39996; b.xf = Transform3D(Basis(Vector3(sin(ca), 0, cos(ca)), 0.3), top + Vector3(cos(ca) * 0.30, -0.34 - 0.13 * (i % 3), sin(ca) * 0.30)); b.lathe("flat", Vector3.ZERO, [Vector2(0.01, -0.16), Vector2(0.10, -0.10), Vector2(0.135, 0.0), Vector2(0.10, 0.10), Vector2(0.02, 0.15)], 7, Color(0.40, 0.50, 0.13) if i % 4 else Color(0.62, 0.46, 0.14))
+			b.lathe("treepalm", top + Vector3.DOWN * 0.5, [Vector2(0.10, 0), Vector2(0.20, 0.22), Vector2(0.17, 0.62), Vector2(0.03, 0.95)], 7, Color(0.85, 0.80, 0.62))
+			for i in 9: var ca := i * 2.39996; b.xf = Transform3D(Basis(Vector3(sin(ca), 0, cos(ca)), 0.3), top + Vector3(cos(ca) * 0.30, -0.34 - 0.13 * (i % 3), sin(ca) * 0.30)); b.lathe("treepalm", Vector3.ZERO, [Vector2(0.01, -0.16), Vector2(0.10, -0.10), Vector2(0.135, 0.0), Vector2(0.10, 0.10), Vector2(0.02, 0.15)], 7, Color(0.66, 0.95, 0.22) if i % 4 else Color(1.0, 0.80, 0.24))
 			b.xf = Transform3D()
 		"lamp":
 			b.lathe("metal", Vector3.ZERO, [Vector2(0.09, 0), Vector2(0.08, 0.8), Vector2(0.055, 0.85), Vector2(0.045, 6.4)], 7, Color(0.42, 0.44, 0.46)); b.box("metal", Vector3(0, 6.42, 0.75), Vector3(0.06, 0.06, 1.6), Color(0.42, 0.44, 0.46)); b.box("flat", Vector3(0, 6.42, 1.65), Vector3(0.24, 0.10, 0.62), Color(0.3, 0.31, 0.33)); b.box("bulb", Vector3(0, 6.355, 1.65), Vector3(0.18, 0.04, 0.5), Color.WHITE, "dlrfb")

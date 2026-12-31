@@ -1,10 +1,10 @@
 # Everything in MAZINDI
 
-Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 462 points are done, 221 partly done and 132 open.
+Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 465 points are done, 221 partly done and 129 open.
 
 ## By version
 
-<details><summary><b>0.17.0</b>: 17 points</summary>
+<details><summary><b>0.17.0</b>: 18 points</summary>
 
 - a thief can snatch your phone in a busy street. Run, catch, fight, get it back. If they get away you buy a simple phone.
 - messages that want a yes or a no. The village head asks for tea: two minutes, hot, without spilling, to a small tiled office.
@@ -17,6 +17,7 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 - a card after each mission with time, damage and a bronze, silver or gold medal. Play it again for a better one.
 - a night food corner in every larger town: neon signs, wet ground with coloured light, plastic chairs, parotta, kebab, falooda. By day the shutters are down.
 - the lunch-box run. Four steel boxes in red cloth to four doors, against the time and without bumps. Medal and pay at the end.
+- fold the mundu up and let it down with the key [ ; men in the south do it too.
 - rebuild a shop you own: name, board, sun roof, walls, shelves, plants.
 - a banana plant in the hole that nobody repairs.
 - a calendar in the phone with festivals, birthdays, payments and the real festival year of India.
@@ -922,6 +923,7 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 
 **Wishes of 27 December 2026: World and picture**
 
+- Small potholes on the roads like in reality
 - Christmas: Santa comes, stars and lights
 - A calendar with all festivals and dates
 - Apartments: go inside, and rent a flat there
@@ -986,6 +988,8 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 
 **The player's uploads of 29 to 31 December 2026: Video 1: people, work and culture of Kerala**
 
+- Fold the mundu up to the knee and let it down again, with a key; people of Kerala do it too
+- Wind in the rain bends the palms
 - Banana plant with a sign in a pothole that nobody repairs
 
 **The player's uploads of 29 to 31 December 2026: Video 3: walking and clothes of an old man, all places in one game**
