@@ -178,7 +178,31 @@ func _folded(o: Vector3, w: float, h: float) -> void:
 	var n := int(w / 0.36); for i in n: var c: Color = Color.from_hsv(_r.randf(), _r.randf_range(0.2, 0.7), _r.randf_range(0.3, 0.92)); var k := _r.randi_range(3, int(h / 0.055) - 1); for j in k: _b.box("linen", o + Vector3(-w / 2 + (i + 0.5) * w / n, 0.022 + j * 0.046, 0.04), Vector3(0.29, 0.042, 0.27), c if j % 3 else c.lightened(0.25), "flrt", true)
 
 # --- one shop, w wide and d deep, its back wall at -z -----------------------------------------
+## The old provision store: shelves up to the ceiling on three walls, a long counter with glass jars, sacks in front, a ladder, and the owner behind it all.
+static func old_style(q: Dictionary) -> bool: return q.t == "grocery" and int(absf(q.p[0]) * 3.0 + absf(q.p[2])) % 5 < 3
+func _old_store(w: float, d: float) -> void:
+	var b := -d / 2 + 0.24; var H := 2.76; var keep := _at; var z := -0.75; var L := w - 0.3
+	_shelves(Vector3(0, 0, b), w - 0.95, 8, _packs, Color(0.72, 0.58, 0.42), H)
+	for sd in [-1.0, 1.0]: _at = keep * Transform3D(Basis(Vector3.UP, -sd * PI / 2), Vector3(sd * (w / 2 - 0.24), 0, -2.35)); _b.xf = _at; _shelves(Vector3.ZERO, 2.3, 8, _packs if sd < 0 else _put.bind("carton", 0.15), Color(0.72, 0.58, 0.42), H); _at = keep; _b.xf = _at
+	_box("wood", Vector3(0, 0.48, z), Vector3(L, 0.96, 0.62), WOOD * 0.8, true); _b.box("wood", Vector3(0, 0.98, z + 0.02), Vector3(L + 0.04, 0.05, 0.74), WOOD * 1.2, "fblrtd"); for i in 7: _b.box("wood", Vector3(-L / 2 + (i + 0.5) * L / 7, 0.48, z + 0.315), Vector3(L / 7 - 0.12, 0.72, 0.012), WOOD * 1.15, "f")
+	var n := 13      # the jars: sweets, murukku, nuts, each with a red, blue or yellow lid
+	for i in n:
+		var x := -L / 2 + 0.3 + i * 0.27; var c: Color = [Color(0.93, 0.62, 0.14), Color(0.62, 0.32, 0.12), Color(0.90, 0.20, 0.30), Color(0.95, 0.88, 0.66), Color(0.30, 0.60, 0.24), Color(0.44, 0.20, 0.10)][i % 6]; var o := Vector3(x, 1.005, z + 0.16)
+		for k in 26: var a := k * 2.4; _ball("gloss", o + Vector3(cos(a) * 0.055 * sqrt((k % 9) / 9.0), 0.012 + int(k / 9) * 0.055, sin(a) * 0.055 * sqrt((k % 9) / 9.0)), 0.026, c * _r.randf_range(0.8, 1.15), 6)
+		_b.lathe("pane", o, [Vector2(0.085, 0), Vector2(0.095, 0.03), Vector2(0.095, 0.21), Vector2(0.07, 0.25)], 14, Color(0.85, 0.95, 1.0, 0.16)); _b.lathe("gloss", o + Vector3(0, 0.25, 0), [Vector2(0.078, 0), Vector2(0.078, 0.04), Vector2(0, 0.045)], 14, [Color(0.78, 0.08, 0.06), Color(0.10, 0.28, 0.62), Color(0.92, 0.72, 0.10)][i % 3])
+	var sc := Vector3(L / 2 - 1.75, 1.005, z + 0.05); _b.box("gloss", sc + Vector3(0, 0.06, 0), Vector3(0.30, 0.12, 0.28), Color(0.85, 0.85, 0.82), "fblrt"); _b.box("room_light", sc + Vector3(0, 0.06, 0.142), Vector3(0.14, 0.05, 0.002), Color(0.10, 0.85, 0.25), "f"); _b.lathe("rail", sc + Vector3(0, 0.12, 0), [Vector2(0.04, 0), Vector2(0.15, 0.03), Vector2(0.17, 0.05)], 18, STEEL)
+	for i in 5:      # strips of small packets that hang from a rod over the counter
+		var x := -1.9 + i * 0.95; for j in 7: _b.box("gloss", Vector3(x + sin(i * 3.0 + j) * 0.01, H - 0.12 - j * 0.115, z + 0.30), Vector3(0.10, 0.105, 0.012), [Color(0.85, 0.10, 0.12), Color(0.12, 0.45, 0.75), Color(0.95, 0.65, 0.08), Color(0.20, 0.60, 0.25), Color(0.55, 0.15, 0.55)][i], "fb")
+	_b.box("rail", Vector3(0, H - 0.05, z + 0.30), Vector3(L, 0.025, 0.025), STEEL, "fblrtd")
+	for i in 5:      # open sacks before the counter
+		var c := Vector3(-L / 2 + 0.55 + i * 0.68, 0, z + 0.78); var g: Color = [Color(0.94, 0.92, 0.84), Color(0.78, 0.42, 0.10), Color(0.70, 0.10, 0.06), Color(0.86, 0.72, 0.34), Color(0.36, 0.24, 0.16)][i]; _b.lathe("linen", c, [Vector2(0.24, 0), Vector2(0.28, 0.10), Vector2(0.27, 0.36), Vector2(0.23, 0.46), Vector2(0.27, 0.50), Vector2(0.23, 0.47)], 14, Color(0.72, 0.62, 0.44)); _b.lathe("linen", c + Vector3(0, 0.42, 0), [Vector2(0.235, 0), Vector2(0.14, 0.07), Vector2(0, 0.11)], 14, g)
+		_shade(c, Vector2(0.55, 0.55))
+	_solid(Vector3(-L / 2 + 1.9, 0.25, z + 0.78), Vector3(3.3, 0.5, 0.5)); var ld := Vector3(1.9, 0, b + 0.95)      # the ladder
+	for sd in [-1.0, 1.0]: _b.xf = _at * Transform3D(Basis(Vector3.RIGHT, -0.26), ld + Vector3(sd * 0.21, 0, 0)); _b.box("wood", Vector3(0, 1.3, 0), Vector3(0.05, 2.6, 0.07), WOOD * 1.3, "fblrt")
+	_b.xf = _at * Transform3D(Basis(Vector3.RIGHT, -0.26), ld); for i in 8: _b.box("wood", Vector3(0, 0.28 + i * 0.30, 0), Vector3(0.40, 0.035, 0.05), WOOD * 1.3, "fblrtd")
+	_b.xf = _at; staff.reverse(); _who(Vector3(0.7, 0, z - 0.75), 0, "man_veshti" if _r.randf() < 0.5 else "man_shirt"); staff.reverse(); _spot(Vector3(0.9, 0, z + 1.35), "shop", "See what they sell", ["grocery"])
 func _unit(t: String, w: float, d: float, name_ := "") -> void:
+	if name_ == "" and t == "grocery" and old_style(f): _old_store(w, d); return
 	var b := -d / 2 + 0.24; var cx := w / 2 - 1.55; var cz := 0.35; var types: Array = [t]; var who: String = ["man_formal", "woman_kurta", "woman_sari", "man_shirt", "woman_tee", "man_tee"][_r.randi() % 6]; var left := Transform3D(Basis(Vector3.UP, PI / 2), Vector3(-w / 2 + 0.24, 0, 0)); var keep := _at; var counter := true
 	match t:
 		"clothes":
