@@ -1085,7 +1085,7 @@ Films of other people again, used only as ideas: no names, logos, figures or pic
 - [ ] Pink auto with a flower garland, through a cheering crowd beside an open team bus
 - [x] Police officer takes a bribe and the stars go; a haircut makes you less wanted **One or two stars and one officer: offer a note; almost half are honest and it gets worse. Haircut or shave takes two stars**
 - [ ] Large garden wedding with flowers, gifts and a buffet you can run over
-- [ ] Kites over the roofs in the evening; hang on a large kite and glide
+- [x] Kites over the roofs in the evening; hang on a large kite and glide **Kites with tails stand over every town until the sun is gone; at the beach a big one carries you up and you glide over the roofs**
 - [x] Neon street at midnight with plastic chairs, food tables and wet road **Night food corner: three neon stalls, tables, wet ground; awake from sunset to 6**
 - [x] Result card after a mission: time, damage, medal **Time against a fair time, damage, bronze to gold; replay for a better medal**
 

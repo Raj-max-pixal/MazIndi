@@ -21,6 +21,8 @@ var _flare := 1.0
 var _engine := AudioStreamPlayer3D.new()
 var _mark := MeshInstance3D.new()
 var _filled := false
+var wing := false                     # hanging on the big kite instead of the parachute
+var _gust := 0.0                      # seconds of wind that still lifts
 
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; _engine.stream = Sfx.stream("engine_bus"); _engine.unit_size = 14; _engine.max_distance = 600; _engine.pitch_scale = 2.3; add_child(_engine)
@@ -67,6 +69,7 @@ func indoors() -> bool: return get_parent().life.room != null or Arena.now != nu
 func cut() -> void:
 	if state != CHUTE: return
 	if _chute: _drift(_chute); _chute = null
+	wing = false
 	Sfx.play("chute", -8, 1.4); player.cam.fly(4.6, 0.6)
 	if height() < 14.0: var v := player.velocity; stop(); player.velocity = v
 	else: state = FALL; _t = 0; open = 0
@@ -76,7 +79,11 @@ func _drift(c: Node3D) -> void:
 func deploy() -> void:
 	if state != FALL or height() < 14 or indoors(): return
 	state = CHUTE; _t = 0; open = 0; _flare = 1; _brake = 0; _chute = Vehicle.model("chute"); player.add_child(_chute); _chute.position = Vector3(0, 1.35, 0); player.cam.fly(9.5, 3.4); Sfx.play("chute", 0)
+## The big kite: a gust pulls you up for some seconds, then you glide; warm air over the streets carries a little.
+func kite() -> void:
+	target = Vector3.INF; _mark.hide(); state = CHUTE; wing = true; _gust = 4.2; _t = 0; open = 0.75; _flare = 1; _brake = 0; _bank = 0; player.air = self; player.rig.hold(""); player.velocity = Vector3(sin(player.heading), 0.9, cos(player.heading)) * 5.0; player.global_position.y += 0.25; _chute = KiteWing.wing(); player.add_child(_chute); _chute.position = Vector3(0, 1.35, 0); player.cam.fly(7.5, 2.4); Sfx.play("chute", -4, 1.3)
 func stop() -> void:
+	wing = false; _gust = 0.0
 	if _plane: _plane.queue_free(); _plane = null
 	if _chute: _chute.queue_free(); _chute = null
 	_engine.stop(); _mark.hide(); target = Vector3.INF; if state == OFF: return
@@ -108,16 +115,17 @@ func tick(dt: float) -> void:
 		else: _flare = minf(1, _flare + dt * 0.35)
 		_bank = lerpf(_bank, mv.x * 0.55, 1 - exp(-2.2 * dt)); player.heading -= _bank * 1.9 * dt * e
 		var sink := lerpf(5.0, 1.5 if _flare > 0 else 5.8, _brake) + 3.2 * fast + absf(_bank) * 3.0; var vt := 53.0 * pow(sink / 53.0, e); vy = lerpf(vy, -vt, 1 - exp(-3.2 * dt)); vf = vf.lerp(f * (9.0 + 4.5 * fast - 6.0 * _brake), 1 - exp(-1.1 * dt))
+		if wing: _gust = maxf(0.0, _gust - dt); var lift := 8.5 * smoothstep(0.0, 1.0, _gust) + 0.7 * sin(_t * 0.45); vy = lerpf(player.velocity.y, lift - lerpf(1.7, 1.1 if _flare > 0 else 3.0, _brake) - 2.6 * fast - absf(_bank) * 1.6, 1 - exp(-2.6 * dt))
 	player.velocity = Vector3(vf.x, vy, vf.z); var hit := Vector2(vf.x, vf.z).length(); player.move_and_slide(); var lim := World.clamp_pos(player.global_position); if lim != player.global_position: player.global_position = lim
 	_pose(dt); if low < 70 and not _filled: _filled = true; get_parent().traffic.fresh = 2.5
 	if low > 90: _filled = false
-	if player.is_on_floor() or low < 0.12: _land(-vy, hit)
+	if (player.is_on_floor() or low < 0.12) and _gust < 3.4: _land(-vy, hit)
 func _pose(dt: float) -> void:
 	var r := player.rig; var e := smoothstep(0.0, 1.0, open) if state == CHUTE else 0.0; var mv := GameInput.move_vector(); r.speed = 0; r.crouch = 0; r.stance = 0; r.sit = move_toward(r.sit, 0.0, dt * 3); r.airborne = 1.0 if state == FALL else 0.35; r.carry = 0; r.lean = 0
 	r.act = "skydive" if state == FALL else "chute"; var pitch := lerpf(1.32 + 0.35 * maxf(0, -mv.y) if _t > 0.5 or state == CHUTE else _t * 2.6, 0.0, smoothstep(0.0, 0.35, e)); if state == FALL: pitch += 0.05 * sin(_t * 5.0)
 	var b := Basis(Vector3.UP, player.heading) * Basis(Vector3.FORWARD, -_bank * (1.0 if state == FALL else 0.8)) * Basis(Vector3.RIGHT, pitch); r.basis = r.basis.orthonormalized().slerp(b.orthonormalized(), 1 - exp(-9 * dt)); r.position = Vector3.UP * 0.95 - r.basis.y * 0.95
 	player._body(dt); r.animate(dt)
-	if _chute: _chute.basis = Basis(Vector3.UP, player.heading) * Basis(Vector3.FORWARD, -_bank * 0.8) * Basis(Vector3.RIGHT, 0.10 * _brake - 0.06); _chute.scale = Vector3(lerpf(0.07, 1, smoothstep(0.25, 1.0, open)) * (1 + 0.02 * sin(_t * 7)), lerpf(0.55, 1, smoothstep(0.0, 0.4, open)), lerpf(0.10, 1, smoothstep(0.1, 0.8, open))); _chute.position = r.position + r.basis.y * 1.35
+	if _chute: _chute.basis = Basis(Vector3.UP, player.heading) * Basis(Vector3.FORWARD, -_bank * 0.8) * Basis(Vector3.RIGHT, 0.10 * _brake - 0.06); _chute.scale = Vector3(lerpf(0.07, 1, smoothstep(0.25, 1.0, open)) * (1 + 0.02 * sin(_t * 7)), lerpf(0.55, 1, smoothstep(0.0, 0.4, open)), lerpf(0.10, 1, smoothstep(0.1, 0.8, open))); _chute.position = r.position + r.basis.y * (1.35 if not wing else 1.16)
 func _land(v: float, side: float) -> void:
 	var tg := target; var p := player.global_position; var wet := World.water_level() - World.ground(p) > 1.0; var flown := state == CHUTE; stop(); player.velocity = Vector3(player.velocity.x * 0.3, 0, player.velocity.z * 0.3); player.rig.airborne = 0
 	if not wet and v > 7.5 and p == player.global_position: Sfx.play("hit", -2); player._hurt = 0; player._falling = true; player.damage((v - 6.5) * (9 if v > 14 else 6)); player._falling = false

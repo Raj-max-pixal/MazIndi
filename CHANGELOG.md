@@ -15,6 +15,7 @@ New: a night food corner in every larger town: neon signs, wet ground with colou
 New: the lunch-box run. Four steel boxes in red cloth to four doors, against the time and without bumps. Medal and pay at the end.
 Better: buckets and boxes hang straight down from the hand and swing with the step.
 New: in the rain cars throw brown water over the people beside them (and over you), and people without an umbrella run with a hand over the head.
+New: kites over the roofs in the evening; at the beach (or for ₹150 by the kite man) a big kite carries you up over the town.
 New: sun rays while the sun is low (settings: Sun rays, Auto from High upwards).
 New: clothes move with the step and the wind.
 Fixed: some people with a cap or sun hat came without hair and with an error.

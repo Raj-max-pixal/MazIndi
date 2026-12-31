@@ -213,6 +213,7 @@ func _sky() -> void:
 		_hands.append(loc(q.x, q.y, 1.5 if i != 1 else 1.0)); L.append([Transform3D(), KITE[i % 5]]); T.append(Transform3D())
 	var k := b.commit(); var m := StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.vertex_color_is_srgb = true; m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; k.surface_set_material(0, m); _kites = _many(k, L, 220.0, true); _kites.custom_aabb = AABB(Vector3(-60, 0, -60), Vector3(120, 50, 120)); var x := BoxMesh.new(); x.size = Vector3(0.012, 0.012, 1.0); var w := StandardMaterial3D.new(); w.albedo_color = Color(0.95, 0.95, 0.95); w.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; x.material = w; _strings = _many(x, T, 60.0); _strings.custom_aabb = _kites.custom_aabb
 	_spot((_hands[0] - Vector3.ZERO).dot(al) + 1.2, 18.0 - (_hands[0] as Vector3).dot(up), "Fly a kite · ₹20", func(): if main.life.pay(20, "Kite"): main.play.begin("kites", [], func(z): GameState.toast.emit("The kite", "It stands so high that you only feel the string." if z >= 0.5 else "It dives into the sand. The boy laughs and brings it back.")))
+	_spot((_hands[0] - Vector3.ZERO).dot(al) - 1.4, 18.0 - (_hands[0] as Vector3).dot(up), "Hang on the big kite · ₹150", main.kite_wing.hire)
 func _fly() -> void:
 	for i in _hands.size():
 		var h: Vector3 = _hands[i]; if i == 0 and main.play.on and main.play.id == "kites": h = main.player.global_position - s.position + Vector3.UP * 1.6
