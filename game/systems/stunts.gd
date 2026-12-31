@@ -41,7 +41,7 @@ func _physics_process(dt: float) -> void:
 	if w > 0.16: up += absf(v.speed) * dt
 	elif w < -0.16: nose += absf(v.speed) * dt
 	elif up > 0.0 or nose > 0.0: _end(v)
-	stand = move_toward(stand, 1.0 if GameInput.held("stance") and v.speed > 1.0 else 0.0, dt * 3.0)
+	stand = move_toward(stand, 1.0 if GameInput.held("stance") and v.speed > 1.0 and not main.dare_ride.on() else 0.0, dt * 3.0)
 	if up > 6.0 or nose > 3.0: _boo -= dt; if _boo <= 0: _boo = 1.6; _crowd(v)
 	if not _said and v.speed > 7.0: _said = true; if not GameState.more.get("knows_stunts", false): GameState.more["knows_stunts"] = true; main.hud.toast("Bike tricks", "Hold [Q]: front wheel up. Hold [R]: stand on the front wheel. Hold [X]: stand up. Let go in time.")
 func _end(v: Vehicle) -> void:

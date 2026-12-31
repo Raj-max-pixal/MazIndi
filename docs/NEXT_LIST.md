@@ -1052,7 +1052,7 @@ Three videos and a text in the repository. They are other people's work and only
 They are fan films and adverts of other people. Nothing in them is copied: no names, no figures, no logos, no pictures.
 - [x] A thief snatches your phone in the market: run after him through the lanes, fight, get it back ****Done: comes from behind, runs with it in the hand; catch, knock down or fight. Without it the phone does not open. If they get away you buy a simple one.****
 - [x] Block a blow at the right moment, with a short slow moment **A ring closes round a heavy blow; X at the last moment blocks it, time goes slow**
-- [ ] Ride under a high lorry, lying flat on the bike; a buffalo herd fills the lane and you jump over it with a kite wing
+- [x] Ride under a high lorry, lying flat on the bike; a buffalo herd fills the lane and you jump over it with a kite wing **"Under and over": a friend calls with the dare. Under the hay lorry flat on the tank (hold X), then over eleven buffaloes with the kite; no buffalo is hurt**
 - [x] Spice market: open sacks in all colours, powder on the ground, a goat between the people ****Done: at the gate of the market lane, with prices, powder on the stones and the goat.****
 - [x] Give money to an old person who sits at the side of the street ****Done: give ₹10, ₹100 or food, or listen. After three days of help they sell peanuts there.****
 - [x] A real traffic jam: run over the car roofs and between lorries, people lean out of the windows **At rush hour on wide roads: up to 48 vehicles, people lean out, horns, you can clear the road by hand**

@@ -140,7 +140,7 @@ func _work(dt: float) -> void:
 	var n := _body(); var M: Missions = main.missions
 	if job.left > 0:
 		job.left -= dt; M.time_left = job.left; if job.left <= 0: _end(false, "Too late. They could not wait any longer."); return
-	if GameState.health <= 0 or main.life.room and job.k != "parcel" or player.air or main.race.active(): _end(false, "You gave it up."); return
+	if GameState.health <= 0 or main.life.room and job.k != "parcel" or player.air and job.k != "dare" or main.race.active(): _end(false, "You gave it up."); return
 	match job.k:
 		"parcel": if _gap(job.to) < 3.2 and player.vehicle == null: _end(true, "Delivered to %s." % Life.title(job.f))
 		"wallet":
@@ -164,6 +164,7 @@ func _work(dt: float) -> void:
 		"headtea": main.street_life.tea_work(dt)
 		"lunch": main.lunch.work(dt)
 		"hunted": main.hunted.work(dt)
+		"dare": main.dare_ride.work(dt)
 		"surfboat": main.surf_trip.work(dt)
 ## Passengers: stop beside them, wait until they sit, drive with care, stop at the door.
 func _lift(n: Npc) -> void:
