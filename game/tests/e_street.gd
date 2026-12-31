@@ -259,3 +259,13 @@ func v9_surfboat() -> void:
 	while T.on() and t < 90.0: var h: Vector3 = T._home - T.boat.global_position; T.boat.rotation.y = atan2(h.x, h.z); GameInput.virtual = {"forward": 1.0}; await secs(0.1); t += 0.1
 	GameInput.virtual = {}; ok(T.trips == 1 and GameState.coins > c, "home with the catch", GameState.coins - c); await secs(0.5); ok(main.player.vehicle == null, "on the beach again")
 	ok(T.begin(), "a second time"); T.crest(0.1); T.crest(0.2); T.crest(0.0); await secs(0.3); ok(not T.on(), "side to the waves sinks it"); await secs(0.5); ok(main.player.vehicle == null, "you swim")
+func v9_tiles() -> void:
+	for id in ["madurai", "kochi"]:
+		await town(id); GameState.hour = 10.0; main.sky.update(); var s: Fair.Site = main.fair.site("tilehouse"); print("NOTE ", id, " ", s != null); if s == null: continue
+		var H: TileHouse = s.get_node("tilehouse"); await to(H.to_global(Vector3(-4, 2.0, 12))); await secs(2.0); print("NOTE bricks ", H.bricks.size(), " tiles ", H.tiles.size(), " road ", H._road.size(), " ", H.book()); ok(H.book().phase == "tear", "the digger works", H.book().phase); ok(is_instance_valid(H.digger), "a digger stands there")
+		if id != "madurai": continue
+		await secs(14.0); ok(H.bites >= 2, "it bites the wall down", H.bites); while H.bites < TileHouse.BITES: H.bite()
+		await secs(0.3); ok(H._walls.all(func(q): return q[0].disabled), "nothing left to run into"); GameState.day += 1; await secs(1.6); ok(H.book().phase == "build", "the mason has come", H.book().phase); var n: int = H.book().n; await secs(8.0); ok(int(H.book().n) > n, "a brick by the mason", H.book().n)
+		var c := GameState.coins; H.lay(); await secs(9.0); ok(GameState.coins - c == TileHouse.PAY and int(H.book().n) >= n + 13, "you lay twelve", H.book().n); GameState.day += 4; await secs(1.6); ok(H.book().phase == "new", "it stands again", H.book()); ok(not H._walls[0][0].disabled, "walls are walls")
+		if H._road.is_empty(): H._road = PackedVector3Array([H.to_global(Vector3(-20, 0, 30)), H.to_global(Vector3(0, 0, 20)), H.to_global(Vector3(1.7, 0, 5.8))])
+		ok(H.miss_bend(), "a bus misses the bend"); await secs(9.0); ok(H._u >= 1.0 and H.gone.size() > 60, "tiles and bricks fall", H.gone.size()); GameState.day += 1; await secs(1.6); ok(H.gone.is_empty() and H.bus == null, "repaired")

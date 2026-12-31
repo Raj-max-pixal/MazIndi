@@ -1033,9 +1033,9 @@ Three videos and a text in the repository. They are other people's work and only
 
 **Video 1: people, work and culture of Kerala**
 - [x] Fold the mundu up to the knee and let it down again, with a key; people of Kerala do it too **Key [ on foot; many men in Kerala and Tamil Nadu wear it folded**
-- [ ] Yellow digger digs red earth and tears an old house down
-- [ ] The mason builds the wall again brick by brick; you can do that work yourself for money
-- [ ] A bus hits a tiled house: tiles fall, dust rises, later it is repaired
+- [x] Yellow digger digs red earth and tears an old house down **The old tiled house: bite by bite, bricks and tiles fall one by one, dust, rubble; the digger waits while somebody stands too near**
+- [x] The mason builds the wall again brick by brick; you can do that work yourself for money **614 bricks; lay twelve yourself for ₹60, six times a day**
+- [x] A bus hits a tiled house: tiles fall, dust rises, later it is repaired **Where a road leads to the house a bus can miss the bend; your own car does it too; repaired the next day**
 - [x] Wind in the rain bends the palms **Trunk and crown bend together, strongest in a storm**
 - [x] Banana plant with a sign in a pothole that nobody repairs **In small streets, with stones round it and a sign; drive over it and the street is angry**
 - [~] Cliff beach as at Varkala, large fishing nets as at Fort Kochi **The nets stand in the water at Kochi and go down and up, you can pull with the men; the cliff beach is still to do**
