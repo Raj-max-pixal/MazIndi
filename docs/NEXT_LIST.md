@@ -1076,8 +1076,8 @@ They are fan films and adverts of other people. Nothing in them is copied: no na
 
 **Three videos of the night of 31 December**
 Films of other people again, used only as ideas: no names, logos, figures or pictures are taken over.
-- [ ] Fish farm: a pond with fish, a floating garden on bamboo, a paddle wheel that brings air into the water, ducks, a frog on a lotus leaf, a farmer who feeds the fish; you can feed, harvest and earn
-- [ ] Beside the pond: paddy field, haystack, banana plants, a red tiled house with green shutters
+- [x] Fish farm: a pond with fish, a floating garden on bamboo, a paddle wheel that brings air into the water, ducks, a frog on a lotus leaf, a farmer who feeds the fish; you can feed, harvest and earn **Fish farm outside the town: feed daily, wheel on or off, net after four days, buy half of it**
+- [x] Beside the pond: paddy field, haystack, banana plants, a red tiled house with green shutters
 - [ ] Fight by keys at the right moment: arrows light up, a good hit in slow motion
 - [ ] Rider in the holy city: speed boat to the river steps, a stowaway on the boat, dive into the dirty river and swim across
 - [ ] A cook fights with a pan as a shield; bad food makes you see green

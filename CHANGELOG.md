@@ -7,6 +7,7 @@ New: messages that want a yes or a no. The village head asks for tea: two minute
 New: somebody old sits at the side of the street. Give money or food, or listen to a story. After some days they sell peanuts.
 New: the spice end of the market lane: open sacks in fourteen colours, prices, powder on the stones.
 New: on the day of Holi a whole crowd dances round a decorated cart with drummers. Throw colours, dance, and nobody stays white.
+New: a fish farm at the edge of town. Feed the carps, keep the paddle wheel running, take the net, or buy half of the farm. Ducks, a frog, a floating garden, banana plants.
 Better: old people walk like old people: slow, bent, one hand on the back.
 
 ## 0.16.0

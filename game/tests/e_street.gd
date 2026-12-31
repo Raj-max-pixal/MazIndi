@@ -47,3 +47,15 @@ func v9_colours() -> void:
 		ok(C != null, id + ": a crowd round the cart"); if C == null: continue
 		ok(C.folk.size() >= 10, "many people", C.folk.size()); ok(not World.P.on_road(C.global_position, 5.0), "not on the road"); var bad := C.folk.filter(func(q): return Nav.at(World.P, q.global_position) >= 0).size(); ok(bad == 0, "nobody in a wall", bad)
 		await _put(C.to_global(Vector3(0, 0.4, 5.6))); await secs(0.5); C.throw_(); await secs(2.6); ok(P.rig.mesh.material_overlay != null and int(GameState.more.get("holi", -1)) == GameState.day, "colour on the hero"); C.join(); await secs(0.4); ok(P._emote.begins_with("dance"), "dancing", P._emote); P._emote = ""; main.season.clear(); GameState.more.erase("holi"); FeastCorner.again(P.rig)
+func v9_farm() -> void:
+	var n := 0
+	for id in ["nagercoil", "chennai", "madurai", "varanasi"]:
+		await town(id); var s: Fair.Site = main.fair.site("fishfarm"); print("NOTE ", id, " ", s != null, " ", s.position.distance_to(main.spawn_point()) if s else 0.0); if s == null: continue
+		n += 1; if n > 1: continue
+		var F: FishFarm = s.get_node("fishfarm"); GameState.more.erase("fishfarm"); GameState.coins = 100; GameState.hour = 10.0; await to(F.to_global(Vector3(1.4, 1.0, FishFarm.CZ + FishFarm.HZ + 0.6))); await secs(0.5); ok(P.global_position.y > F.person.global_position.y - 0.3, "you stand on the bank", [P.global_position.y, F.person.global_position.y])
+		for d in FishFarm.READY: Goods.give("feed"); F.feed(); await secs(2.4); GameState.day += 1
+		ok(int(FishFarm.book().fed) == FishFarm.READY and GameState.coins == 340, "fed every day and paid", [FishFarm.book(), GameState.coins]); ok(float(F._fm.get_shader_parameter("gather")) > 0.5, "the fish come together")
+		var c := GameState.coins; var f := Goods.count("fishes"); F.net(); await secs(4.8); ok(GameState.coins == c + 600 and Goods.count("fishes") == f + 2, "the net", [GameState.coins, Goods.count("fishes")]); F.air(); ok(not F._spray.emitting, "wheel off"); Goods.give("feed"); F.feed(); await secs(2.4); ok(int(FishFarm.book().fed) == 0, "without air they do not grow"); F.air(); F.talk(); ok(main.life.asking(), "talk"); main.life.close(); GameState.day -= FishFarm.READY
+		var bad := 0; for i in 60: await get_tree().process_frame; for q in F.ducks: if absf(q[0].position.x) > FishFarm.HX or absf(q[0].position.z - FishFarm.CZ) > FishFarm.HZ: bad += 1
+		ok(bad == 0, "ducks stay in the pond", bad); P.teleport(F.to_global(Vector3(0, 0.3, 7.5)), F.rotation.y + PI); await secs(0.5); GameInput.virtual = {"forward": 1.0}; await secs(2.2); GameInput.virtual = {}; ok(P.global_position.y > F.person.global_position.y - 0.25, "up the steps on foot", [P.global_position.y, F.person.global_position.y, F.to_local(P.global_position)])
+	ok(n >= 2, "farms in the towns", n)
