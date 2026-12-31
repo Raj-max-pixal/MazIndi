@@ -198,6 +198,7 @@ func _physics_process(dt: float) -> void:
 			if k.get_collider() is TrafficCar or k.get_collider() is Race.Racer: k.get_collider().bumped(driver if driver else self, absf(speed))
 			speed *= -0.18; break
 	if not global_position.is_finite() or not is_finite(speed) or not push.is_finite(): global_position = before if before.is_finite() else Vector3.UP; speed = 0.0; push = Vector3.ZERO; spin_ = 0.0; velocity = Vector3.ZERO      # never let one bad number spread
+	_wedged(dt, before, th)
 	if driver: _run_over(f)
 	# ride height and tilt from the ground under each axle and side. A wheel over a bridge edge must not lift the rest.
 	global_position.y = before.y; var y := before.y; var h: Array[float] = []; var hz := size.z * 0.38; var hx := size.x * 0.42; var b := Basis(Vector3.UP, rotation.y); var up := minf(0.8 + hz * 0.3, 1.8); var near := 0.45 + hz * 0.45
@@ -290,6 +291,18 @@ func _hurt_by(dv: float, come: Vector3) -> void:
 	if dv < THROW: d.tumble(way * minf(dv * 0.16, 2.2) + Vector3.UP * 0.5, Vector3.ZERO, 0.45)      # it falls over, and the rider lies beside it
 	else: d.tumble(way * clampf((dv - THROW) * 0.5 + 3.5, 3.5, 9.0) + Vector3.UP * clampf(dv * 0.12, 1.4, 2.6))      # the machine stops, the rider does not
 ## A hard stop hurts; on two wheels the rider goes over the handlebar.
+## Whoever still sits inside when a vehicle is taken away stands beside it and does not hold a thing that is gone.
+func _exit_tree() -> void:
+	if is_queued_for_deletion() and is_instance_valid(driver) and driver.is_inside_tree() and not driver.is_queued_for_deletion() and driver.vehicle == self: driver.leave_vehicle()
+var _wedge := 0.0                    # seconds held between things although the wheels turn
+var _loose_t := 0.0
+## Held fast: the speed is what the vehicle really does, and after a second and a half other vehicles let it through instead of holding it for good.
+func _wedged(dt: float, before: Vector3, th: float) -> void:
+	if _loose_t > 0.0: _loose_t -= dt; if _loose_t <= 0.0: collision_mask |= 8
+	if get_slide_collision_count() == 0 or absf(th) < 0.05: _wedge = maxf(0.0, _wedge - dt * 2.0); return
+	if absf(speed) > 0.6 and Vector2(global_position.x - before.x, global_position.z - before.z).length() > absf(speed) * dt * 0.2: _wedge = maxf(0.0, _wedge - dt * 2.0); return
+	_wedge += dt; if _wedge > 0.2 and absf(speed) > 1.5: speed = signf(speed) * 1.2
+	if _wedge > 1.5 and collision_mask & 8 and _loose_t <= 0.0: _wedge = 0.0; _loose_t = 1.6; collision_mask &= ~8
 func water_() -> bool: return spec.has("water") or spec.has("fly")
 func _crash(f: Vector3) -> void:
 	var d := driver; d.damage((absf(speed) - 9) * 2.2 * Cabin.soft(self)); if d.vehicle == self and GameState.health > 0 and size.x < 1.0 and not water_() and speed > 10: d.tumble(f * speed * 0.55 + Vector3.UP * 2.6)

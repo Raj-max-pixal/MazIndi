@@ -86,6 +86,7 @@ static func load_place(n: String) -> Place:
 	if s.has("apron"): p.apron = raw.call("apron").to_vector3_array()
 	for l in p.head.landmarks: if l.has("axis"):          # an open view: no trees between the garden gate and the monument
 		for i in range(0, p.trees.size(), 5): if absf(p.trees[i] - l.p[0]) < l.axis[0] and p.trees[i + 2] - l.p[2] > 0 and p.trees[i + 2] - l.p[2] < l.axis[1]: p.trees[i + 4] = 0.0
+	for k in ["facilities", "own", "civic", "plots", "ways", "gates"]: if not p.head.has(k): p.head[k] = []      # all rows exist before other threads read this table: a new row while they read can end the game
 	p._harden(); p._graph(); p._lift_streets(); p._join_bridges(); p._low_decks(); BusStand.plan(p); Civic.plan(p); OwnPlaces.plan(p); p.names = Names.of(p); return p
 ## Nothing grows on runways, tracks and platforms.
 func _harden() -> void:

@@ -1,11 +1,45 @@
 # Changelog
 
-## 0.15.2 (in work)
+## 0.16.0
+**Repaired**
+Fixed: the whole game could stop for good. A guard now watches it, writes a report (`hanging.txt` in the folder `report` beside the saved games) and starts again; holding Escape for a while frees all keys. Three real causes were found and removed; the last one: two parts of the game wrote into the same table at the same moment while grass and streets were loading. Whether it was the cause on your computer can only be seen there.
+Fixed: people who had already left the street were still in its list; that could end the game.
+Fixed: hands stay on the grips of every two-wheeler, and the bar turns with the wheel.
+Fixed: vehicles are solid in the shape they have. A car no longer drives its nose into a wall.
+Fixed: called police cars and ambulances keep their wheels on the road, on bridges and slopes too.
+Fixed: people of processions, dances, stalls and exercises step aside for a slow vehicle and are hurt like others by a fast one. Children always get away.
+Fixed: walkers go round vehicles and stalls.
+Fixed: a real limp when you are hurt: short on the bad leg, long on the good one, a hand on the thigh.
+Fixed: places never stand inside each other and always have a way out (mosque in Chennai). "Stuck? Bring me out" stands in the pause menu.
+Fixed: the tech park stands on the ground, with a fountain.
+Fixed: the bag shows everything: pages of 16, with wheel, keys and arrows.
+Fixed: in the salon and the dress shop you always see yourself beside the list.
+Fixed: "Player: guest" no longer lies under Exit.
+Changed: a storm comes once a month, rain only on the third day after it, and water stands only in hollows. Sand drives like a road.
+Changed: lighter shadows on graphics inside the processor (Vega, Iris, UHD). The gain is not measured yet.
+
+**New**
+New: menus as wooden boards on ropes; the chosen board has another colour, Exit is red. The new logo is everywhere.
+New: an opening film of the game itself, and five new Tamil pieces of music.
+New: Rayan, Arjun and Yazhini, three heroes with their own faces and clothes.
+New: climb walls up to 2.35 m, bonnets and car roofs, catch an edge in the air, roll after a high drop.
+New: four missions: The Yellow Box, One Take, Scammed, Surviving Delhi (first version). A clear mark with a name shows where a mission begins.
+New: what people near you say stands at the right side of the screen with their names (Settings > Easier to play).
+New: free repaint and a new number in the vehicle shop; then the police no longer know the vehicle.
+New: costly things and vehicles on monthly instalments (game money only).
+New: earphones, headphones and helmets to wear. Riders wear helmets, and a helmet comes along with the bike.
+New: many more dresses: half sari, lehenga, anarkali, kurti, mekhela, puan, with ear rings.
+New: the dating app has endless different grown-ups, who answer later, in their own way, and remember.
+New: fireflies over the grass, moths round the lamps, dragonflies at the water and before rain.
+New: coconut palms with arching leaves and nuts, darker storm clouds.
+New: picture level "Ultra Pro" for very strong computers. It was not measured on such a computer.
 New: hens fly up from your feet and from your wheels, and come down a few metres further.
 New: stroke a cow or a buffalo. The animal stands still for it.
 New: the hero looks like the pictures of the player: hoodie with a woven border, cargo trousers with side pockets, a shoulder bag that swings, black watch, silver kada. A rust-red one hangs in the wardrobe. Old games get both as a present and keep what they wear.
 New: bus stops with a curved roof, most of them green.
 New: pull a timid driver out and he sits down on the road, shouts about his auto and then calls the police. A brave one still runs after you.
+Fixed: a car could hang fast between other vehicles for good. The wheels now show the true speed, and after a second and a half the others let it through.
+Fixed: in "One Take" lorries no longer stop on the road of the film, and it ends in a wide street, not in a yard.
 Fixed: a cart or an animal could push you up to 1.5 m into the ground and you stayed there. You come out again within a second.
 
 ## 0.15.1

@@ -60,12 +60,21 @@ func at(s_: float) -> Array:
 	q.y += 0.05; return [q, a[1]]
 func _trim() -> float: return minf(World.P.elen[e] * 0.35, 3.0 + World.P.ewidth(e) * 0.5)
 func start(e_: int, d: int, f: float) -> void: e = e_; dirn = d; _lane = 1.0 if _rng.randf() < 0.6 else -1.0; s = lerpf(_trim(), World.P.elen[e] - _trim(), f); _pick(); var a := at(s); global_position = a[0]; rotation.y = atan2(a[1].x, a[1].z)
+## A long vehicle takes only a bend where its corners stay out of the houses.
+func _room_to_turn(q: int) -> bool:
+	var P := World.P; var a := at(P.elen[e] - _trim()); var keep := [e, dirn]; e = q / 2; dirn = 1 if q % 2 == 0 else -1; var b := at(_trim()); var c := at(_trim() + size.z * 0.5); e = keep[0]; dirn = keep[1]
+	var L: float = a[0].distance_to(b[0]); var p: Array = [a[0], a[0] + a[1] * L * 0.45, b[0] - b[1] * L * 0.45, b[0]]; var o: Vector3 = a[0]
+	for i in range(1, 8):
+		var m: Vector3 = p[0].bezier_interpolate(p[1], p[2], p[3], i / 6.0) if i < 7 else c[0]; var d := ((m - o) * Vector3(1, 0, 1)).normalized(); o = m; if d == Vector3.ZERO: continue
+		var n := Vector3(d.z, 0, -d.x); for x in [-0.5, 0.5]: for z in [-0.5, 0.0, 0.5]: if Nav.at(P, m + n * size.x * x + d * size.z * z) >= 0: return false
+	return true
 func _pick() -> void:
 	var P := World.P; var o: Array[int] = []; var back := e * 2 + (1 if dirn > 0 else 0); var t: Vector3 = P.along(e, P.elen[e], dirn)[1]
 	for q in P.nodes[P.enode(e, 1 if dirn > 0 else 0)]:
 		if q == back or not usable(P, q, kind): continue
 		o.append(q); var n: Vector3 = P.along(q / 2, 0, 1 if q % 2 == 0 else -1)[1]; if n.dot(t) > 0.8: o.append(q); 
 		if P.ecls(q / 2) <= P.ecls(e): o.append(q)
+	if size.z > 6.0 and line.is_empty() and o.size() > 0: var ok_ := o.filter(func(q): return _room_to_turn(q)); if ok_.size() > 0: o.assign(ok_)
 	nxt = o[_rng.randi() % o.size()] if o.size() > 0 else back
 	var hk: int = mgr._signals.hand.get("k", -1); if hk >= 0 and o.size() > 0 and not has_meta("over"):
 		if P.enode(e, 1 if dirn > 0 else 0) == hk: set_meta("over", true)

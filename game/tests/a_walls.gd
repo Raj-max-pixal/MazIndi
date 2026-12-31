@@ -40,7 +40,8 @@ func _ram(id: String, n: int) -> void:
 				if (not v.last_hit.is_empty() or f > 90) and not push: push = true; hits += int(not v.last_hit.is_empty()); GameInput.virtual = {"forward": 1.0, ("left" if sharp > 0 else "right"): 1.0}
 				if f == 200: GameInput.virtual = {"back": 1.0, ("left" if sharp > 0 else "right"): 1.0}
 				await get_tree().physics_frame; if not is_instance_valid(v): break
-				GameState.health = 100; deep = maxf(deep, inside(v.global_transform, v.size)); var u := Vector3.UP * 1.0; var now := v.global_position
+				GameState.health = 100; var dd := inside(v.global_transform, v.size); if dd > 0.3 and dd > deep: print("NOTE deep ", i, " ", q[0], " f ", f, " d %.2f" % dd, " at ", v.global_position.snapped(Vector3.ONE * 0.1), " ground %.1f" % World.ground(v.global_position), " house ", Nav.at(World.P, v.global_position), " v %.1f" % v.speed)
+				deep = maxf(deep, dd); var u := Vector3.UP * 1.0; var now := v.global_position
 				if old.distance_to(now) > 0.02 and not sp.intersect_ray(PhysicsRayQueryParameters3D.create(old + u, now + u, 16)).is_empty(): through.append([i, q[0], now.snapped(Vector3.ONE * 0.1)])
 				old = now
 			GameInput.virtual = {}; worst = maxf(worst, deep); if deep > 0.3: bad.append([i, q[0], snappedf(deep, 0.01), w[3].snapped(Vector3.ONE * 0.1), v.global_position.snapped(Vector3.ONE * 0.1)])

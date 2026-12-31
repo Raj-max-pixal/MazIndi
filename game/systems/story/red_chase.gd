@@ -50,10 +50,14 @@ func _plan() -> void:
 		for k in range(1, L.size()): var u := L[k].distance_to(L[k - 1]); l += u; var e := P.nearest(L[k], 9, 2); wide += u * (1.0 if e[0] >= 0 and P.ewidth(e[0]) > 5.5 else 0.35)
 		if wide > bl: bl = wide; best = L
 		if bl > 760.0: break
-	if bl < 180.0: return
+	len_ = 0.0; way = PackedVector3Array(); if bl < 180.0: return
 	for k in best.size(): if way.is_empty() or Vector2(best[k].x - way[-1].x, best[k].z - way[-1].z).length() > 1.0: way.append(best[k])
 	for k in range(1, way.size()):
 		len_ += way[k].distance_to(way[k - 1]); if len_ > 780.0: way.resize(k + 1); break
+	var gone := 0.0; for k in range(1, way.size()):      # after a good while it ends before the first narrow lane
+		gone += way[k].distance_to(way[k - 1]); var e := P.nearest(way[k], 9, 2)
+		if gone > 420.0 and (e[0] < 0 or P.ewidth(e[0]) < 5.5): way.resize(k); break
+		if gone > 420.0 and k + 1 < way.size() and ((way[k] - way[k - 1]) * Vector3(1, 0, 1)).normalized().dot(((way[k + 1] - way[k]) * Vector3(1, 0, 1)).normalized()) < 0.2: way.resize(k); break      # nor behind a hairpin
 	len_ = 0.0; for k in range(1, way.size()): len_ += way[k].distance_to(way[k - 1])
 	start = at(12.0)[0]; goal = at(len_ - 4.0)[0]
 func at(x: float) -> Array:
@@ -61,6 +65,13 @@ func at(x: float) -> Array:
 		var l := way[k].distance_to(way[k - 1]); if x > l and k < way.size() - 1: x -= l; continue
 		var d := ((way[k] - way[k - 1]) * Vector3(1, 0, 1)).normalized(); var p := way[k - 1].lerp(way[k], clampf(x / maxf(l, 0.01), 0, 1)); p.y = World.ground(p); return [p, d]
 	return [way[-1], Vector3.BACK]
+var _shut := 0.0
+## The street is closed for the film: whoever stands or drives on the way ahead, too far off to be seen well, is gone.
+func _free(here: Vector3) -> void:
+	var C: Array = main.traffic.cars; for i in range(C.size() - 1, -1, -1):
+		var p: Vector3 = C[i].global_position; if p.distance_to(here) < 55.0 or p.distance_to(here) > 260.0: continue
+		for k in range(1, way.size()):
+			if Geometry3D.get_closest_point_to_segment(p, way[k - 1], way[k]).distance_to(p) < 5.0: C[i].queue_free(); C.remove_at(i); break
 func _clear() -> void:
 	for j in jeeps: if is_instance_valid(j): j.queue_free()
 	jeeps.clear(); things.clear(); _smoke.clear(); _bits.clear(); if is_instance_valid(_set): _set.queue_free()
@@ -115,6 +126,7 @@ func step(s: Dictionary, dt: float) -> int:
 		if P.vehicle == car: st = "run"; Tales.toast("Camera... and GO!", "Through the market to the other end. The jeeps must not touch you."); Sfx.play("horn_car", -4)
 		return 0
 	M.marker = goal; left -= dt; var here := car.global_position; if track[-1].distance_to(here) > 1.0: var o := track[-1]; var n := int(o.distance_to(here)); for i in n: track.append(o.lerp(here, (i + 1.0) / n))
+	_shut -= dt; if _shut <= 0.0: _shut = 0.5; _free(here)
 	if track.size() > 700: track = track.slice(300); for j in jeeps: j.at -= 300.0
 	var v := absf(car.speed); var gas := GameInput.throttle() > 0.3; for p in _smoke: p.emitting = gas and v < 9.0 or absf(car._steer) > 0.35 and v > 9.0
 	for i in 2:

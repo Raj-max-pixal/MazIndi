@@ -1,11 +1,27 @@
 # Everything in MAZINDI
 
-Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 389 points are done, 212 partly done and 166 open.
+Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 429 points are done, 219 partly done and 132 open.
 
 ## By version
 
-<details><summary><b>0.15.2</b>: 5 points</summary>
+<details><summary><b>0.16.0</b>: 21 points</summary>
 
+- a storm comes once a month, rain only on the third day after it, and water stands only in hollows. Sand drives like a road.
+- lighter shadows on graphics inside the processor (Vega, Iris, UHD). The gain is not measured yet.
+- menus as wooden boards on ropes; the chosen board has another colour, Exit is red. The new logo is everywhere.
+- an opening film of the game itself, and five new Tamil pieces of music.
+- Rayan, Arjun and Yazhini, three heroes with their own faces and clothes.
+- climb walls up to 2.35 m, bonnets and car roofs, catch an edge in the air, roll after a high drop.
+- four missions: The Yellow Box, One Take, Scammed, Surviving Delhi (first version). A clear mark with a name shows where a mission begins.
+- what people near you say stands at the right side of the screen with their names (Settings > Easier to play).
+- free repaint and a new number in the vehicle shop; then the police no longer know the vehicle.
+- costly things and vehicles on monthly instalments (game money only).
+- earphones, headphones and helmets to wear. Riders wear helmets, and a helmet comes along with the bike.
+- many more dresses: half sari, lehenga, anarkali, kurti, mekhela, puan, with ear rings.
+- the dating app has endless different grown-ups, who answer later, in their own way, and remember.
+- fireflies over the grass, moths round the lamps, dragonflies at the water and before rain.
+- coconut palms with arching leaves and nuts, darker storm clouds.
+- picture level "Ultra Pro" for very strong computers. It was not measured on such a computer.
 - hens fly up from your feet and from your wheels, and come down a few metres further.
 - stroke a cow or a buffalo. The animal stands still for it.
 - the hero looks like the pictures of the player: hoodie with a woven border, cargo trousers with side pockets, a shoulder bag that swings, black watch, silver kada. A rust-red one hangs in the wardrobe. Old games get both as a present and keep what they wear.
@@ -846,3 +862,76 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 **Wishes of the last talk (26 December 2026)**
 
 - Quality levels: low on a weak laptop, high clarity on a strong PC; chosen by itself at the first start, can be changed
+
+**Wishes of 27 December 2026: Bugs, to be done first**
+
+- Stuck in places like temples: no way out. Every place gets a clear exit, and a "bring me out" button that always works
+- Sand slows the vehicles down. Take that away: driving on sand like on the road
+- People who do something (exercise, Republic Day, dance, stalls) are not hit: the vehicle drives through them. They must fall, be injured or die like everybody else; children stay protected
+- The IT company stands in the air: green grass, white ground below it, looks like a fountain. Put it on the ground, with a real small fountain in front
+
+**Wishes of 27 December 2026: Voices and subtitles**
+
+- Subtitles for every talk, at the right side of the screen, not below where the keys are shown
+
+**Wishes of 27 December 2026: Money, things and shops**
+
+- Buy costly things on loan with monthly payments, for example the 65 inch television
+- Helmet: buy it, put it on and take it off; many riders wear one, and it comes along when their bike is stolen
+
+**Wishes of 27 December 2026: World and picture**
+
+- Better jump of the hero
+
+**Wishes of 27 December 2026: Characters and story**
+
+- The main hero is called Rayan
+- The friend is called Arjun; he is the second one who can be played
+- The new logo of the player (`assets 2`) in the menu, the loading picture, the icon, the README and the website
+
+**The video and the menu picture of 27 December 2026: A trailer of our own, and the opening of the story**
+
+- Starts low before a round city tower, the camera moves sideways, green moving letters run around the building, the sun is bright behind it
+- A blue street plate on a curled iron holder slides into the picture, in the local language and English
+- Night street with an old stone building in orange lamp light and haze: somebody runs across the road, a car follows close behind
+- Milk and tea kiosk at night: bright blue light in the dark, people stand before it, somebody walks by close to the camera, wet ground shines
+- Hand with a phone very close, everything behind it soft
+- The name of the game painted as a large coloured picture on a street wall, with our own hero; wet road and black-yellow kerb before it
+- At the end our logo in glowing letters on black
+
+**The video and the menu picture of 27 December 2026: Rain**
+
+- Flood in the rain is too much: less water, only at low places, rising slowly and going away again; no flood in a normal rain
+
+**The video and the menu picture of 27 December 2026: Menu**
+
+- Menu of wooden boards that hang on ropes, with leaves on top, drawn by ourselves (the picture belongs to somebody else and is not used)
+- The chosen board gets another colour, and its letters too; Exit turns red
+- The words of our menu stay as they are: play, resume, settings, controls
+
+**Story mode "The Lost File" and the menu, 27 December 2026: Menu**
+
+- The logo and the words of the menu stay exactly as they are. Only the look of boards joined by ropes is added
+- Bug: "Player: guest" lies half under the red Exit button. All lines must be seen or scroll cleanly
+
+**Start order of 27 December 2026: everything except the story: Bugs**
+
+- Hands do not touch the handlebar of the bike; there is a gap
+- Food in the wheel of things (Ctrl and Shift): only 8 can be seen. More pages or scrolling
+- People walk into things and do not see obstacles; the temple procession stands inside the car
+- Walking when injured looks funny. Make it a real limp
+- The car drives into walls
+- Mosque in Chennai: its wall stands inside another building, the way out is hidden
+- Police cars and ambulances drive and turn in the air
+- Dating app: too few girls; write messages and get answers
+- A storm comes once a month, rain only on the third day after it; much less water in a storm
+- Hair in the shop: the hero stands behind the list and cannot be seen
+
+**Start order of 27 December 2026: everything except the story: New**
+
+- Climb and jump like a real person: over low walls, onto cars, onto compound walls
+- Vehicle shop: change the colour for free; then the police do not know the vehicle any more
+- Wireless earphones
+- More girls and women in the streets with new dresses
+- The new logo everywhere
+- A big, attractive README with pictures and moving pictures, the full list of features, and the pictures sent in the chat (folder `assets 2`)

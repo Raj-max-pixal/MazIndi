@@ -8,5 +8,6 @@
 | 5 phone screenshots, 24 December | Kerala temple, parachute over a river, red bus, tea hills, Jatayu rock | Temple, parachute, state buses, Munnar, Jatayu |
 | 3 phone screenshots, 24 December | Racing game, city at night in the rain, shooter with webcam hands | Driver's view, wet streets, webcam control |
 | 13 videos, 24 to 26 December | Streets, chases, temples, trailers of other games | Point by point in the [list](../../docs/NEXT_LIST.md) |
+| 3 videos and a text, 29 to 31 December (in `references for player`) | Kerala people and work, moving cloth, an old man's walk, list of picture techniques | New points at the end of the [list](../../docs/NEXT_LIST.md) |
 
 The phone screenshots and videos show other people's work, names and profile pictures, so the files themselves are not here. They are only examples; nothing is copied from them.

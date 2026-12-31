@@ -880,20 +880,20 @@ They are used as examples to look at. Nothing is copied out of them: no brand na
 - [ ] Temple: two towers around a pond, long painted hall with coloured pillars, large stone bull, carved rock temples, fire festival at night with lamps
 - [ ] People: more saris, half saris, lehenga with flowers in the hair, tribal head dress and red ear rings from the north-east
 - [ ] Red car chase through a market: smoke from the tyres, police jeeps with blue and red light, painted lorry, blue city bus, boards on every house (own names)
-- [ ] Delivery rider missions with a yellow box: jump on the train, dance on its roof, ride standing on the bike, fight the angry cook, swim over the river
+- [~] Delivery rider missions with a yellow box: jump on the train, dance on its roof, ride standing on the bike, fight the angry cook, swim over the river **0.16: first version "The Yellow Box"**
 
 ## Wishes of 27 December 2026
 
 Written down as told. The work on it starts when the player says so. A video follows. The big story is talked about first and is not started before that.
 
 **Bugs, to be done first**
-- [ ] Hanging: the game still hangs badly on the player's laptop at medium quality. Find the cause there: a small report file that the game writes by itself (which moment, how long, what was loading), then fix it
-- [ ] Stuck in places like temples: no way out. Every place gets a clear exit, and a "bring me out" button that always works
+- [~] Hanging: the game still hangs badly on the player's laptop at medium quality. Find the cause there: a small report file that the game writes by itself (which moment, how long, what was loading), then fix it **0.16: report file and lighter shadows for graphics inside the processor; to be judged on the player's computer**
+- [x] Stuck in places like temples: no way out. Every place gets a clear exit, and a "bring me out" button that always works **0.16: "Stuck? Bring me out" in the pause menu**
 - [ ] The player gets stuck on roads
-- [ ] People on the street get stuck as well
-- [ ] Sand slows the vehicles down. Take that away: driving on sand like on the road
-- [ ] People who do something (exercise, Republic Day, dance, stalls) are not hit: the vehicle drives through them. They must fall, be injured or die like everybody else; children stay protected
-- [ ] The IT company stands in the air: green grass, white ground below it, looks like a fountain. Put it on the ground, with a real small fountain in front
+- [~] People on the street get stuck as well **0.16: they go round vehicles and stalls**
+- [x] Sand slows the vehicles down. Take that away: driving on sand like on the road **0.16**
+- [x] People who do something (exercise, Republic Day, dance, stalls) are not hit: the vehicle drives through them. They must fall, be injured or die like everybody else; children stay protected **0.16**
+- [x] The IT company stands in the air: green grass, white ground below it, looks like a fountain. Put it on the ground, with a real small fountain in front **0.16**
 - [ ] Train: with a sleeper ticket the player sits, and the head is inside the seat above. With a sleeper ticket he lies on his berth; seated, nothing touches the head
 - [ ] Studying: sit down on a chair at a table with the book, not standing
 - [ ] Office work: go to the chair, sit down in front of the computer, then work
@@ -902,10 +902,10 @@ Written down as told. The work on it starts when the player says so. A video fol
 - [ ] Real Tamil voices everywhere. Amma speaks Tamil well, many others still do not
 - [ ] Look at the free voice programs on GitHub (the player names Omni Voice Studio): quality in Tamil, licence, size
 - [ ] People speak the language of their state: Tamil Nadu in Tamil and so on
-- [ ] Subtitles for every talk, at the right side of the screen, not below where the keys are shown
+- [x] Subtitles for every talk, at the right side of the screen, not below where the keys are shown **0.16**
 
 **Music and dance**
-- [ ] Tamil music: more own songs, also with singing
+- [~] Tamil music: more own songs, also with singing **0.16: five more songs, without singing**
 - [ ] Dance with real steps: each key moves a part of the body (W shakes the hands and so on), the keys are shown on the screen
 - [ ] Beat the drum yourself: each key or click is one beat, Indian rhythms
 
@@ -917,10 +917,10 @@ Written down as told. The work on it starts when the player says so. A video fol
 **Money, things and shops**
 - [ ] Money lies on the ground and glitters; walking near it is enough to take it
 - [ ] Search places: sometimes a football, a gift, gold or ammunition is hidden there
-- [ ] Buy costly things on loan with monthly payments, for example the 65 inch television
+- [x] Buy costly things on loan with monthly payments, for example the 65 inch television **0.16**
 - [ ] Shops can be changed and rebuilt: colours, shelves, board
 - [ ] Real cloth banners at the shops: folds, texture and normal map on every cloth, keeping the shape
-- [ ] Helmet: buy it, put it on and take it off; many riders wear one, and it comes along when their bike is stolen
+- [x] Helmet: buy it, put it on and take it off; many riders wear one, and it comes along when their bike is stolen **0.16**
 
 **World and picture**
 - [ ] Soft fog with sun rays when the sun is low, between hills and houses; only on strong computers by itself
@@ -930,14 +930,14 @@ Written down as told. The work on it starts when the player says so. A video fol
 - [ ] Christmas: Santa comes, stars and lights
 - [ ] A calendar with all festivals and dates
 - [ ] Apartments: go inside, and rent a flat there
-- [ ] Better jump of the hero
+- [x] Better jump of the hero **0.16**
 - [ ] Shooting made better
 
 **Characters and story**
-- [ ] The main hero is called Rayan
-- [ ] The friend is called Arjun; he is the second one who can be played
+- [x] The main hero is called Rayan **0.16**
+- [x] The friend is called Arjun; he is the second one who can be played **0.16**
 - [ ] The people of the pictures "Npc player demo image" as an example for people who talk with the player and in the story
-- [ ] The new logo of the player (`assets 2`) in the menu, the loading picture, the icon, the README and the website
+- [x] The new logo of the player (`assets 2`) in the menu, the loading picture, the icon, the README and the website **0.16**
 - [ ] Story mode, about two hours of talking scenes: to be talked about with the player first
 
 **Question of the player**
@@ -948,13 +948,13 @@ Written down as told. The work on it starts when the player says so. A video fol
 The video shows the trailer of another Indian game, Mumbai Gullies. It is an example for mood and camera only. Its name, logo, pictures and streets are not copied.
 
 **A trailer of our own, and the opening of the story**
-- [ ] Starts low before a round city tower, the camera moves sideways, green moving letters run around the building, the sun is bright behind it
-- [ ] A blue street plate on a curled iron holder slides into the picture, in the local language and English
-- [ ] Night street with an old stone building in orange lamp light and haze: somebody runs across the road, a car follows close behind
-- [ ] Milk and tea kiosk at night: bright blue light in the dark, people stand before it, somebody walks by close to the camera, wet ground shines
-- [ ] Hand with a phone very close, everything behind it soft
-- [ ] The name of the game painted as a large coloured picture on a street wall, with our own hero; wet road and black-yellow kerb before it
-- [ ] At the end our logo in glowing letters on black
+- [x] Starts low before a round city tower, the camera moves sideways, green moving letters run around the building, the sun is bright behind it **0.16**
+- [x] A blue street plate on a curled iron holder slides into the picture, in the local language and English **0.16**
+- [x] Night street with an old stone building in orange lamp light and haze: somebody runs across the road, a car follows close behind **0.16**
+- [x] Milk and tea kiosk at night: bright blue light in the dark, people stand before it, somebody walks by close to the camera, wet ground shines **0.16**
+- [x] Hand with a phone very close, everything behind it soft **0.16**
+- [x] The name of the game painted as a large coloured picture on a street wall, with our own hero; wet road and black-yellow kerb before it **0.16**
+- [x] At the end our logo in glowing letters on black **0.16**
 
 **Street and traffic**
 - [ ] Dense traffic in lanes: painted milk van, red city bus, black-yellow autos and taxis, all close together
@@ -968,20 +968,20 @@ The video shows the trailer of another Indian game, Mumbai Gullies. It is an exa
 - [ ] Somebody runs after the player on foot in a mission, with the camera close behind
 
 **Rain**
-- [ ] Flood in the rain is too much: less water, only at low places, rising slowly and going away again; no flood in a normal rain
+- [x] Flood in the rain is too much: less water, only at low places, rising slowly and going away again; no flood in a normal rain **0.16**
 
 **Menu**
-- [ ] Menu of wooden boards that hang on ropes, with leaves on top, drawn by ourselves (the picture belongs to somebody else and is not used)
-- [ ] The chosen board gets another colour, and its letters too; Exit turns red
-- [ ] The words of our menu stay as they are: play, resume, settings, controls
+- [x] Menu of wooden boards that hang on ropes, with leaves on top, drawn by ourselves (the picture belongs to somebody else and is not used) **0.16**
+- [x] The chosen board gets another colour, and its letters too; Exit turns red **0.16**
+- [x] The words of our menu stay as they are: play, resume, settings, controls **0.16**
 
 ### Story mode "The Lost File" and the menu, 27 December 2026
 
 The whole story stands in [STORY.md](STORY.md). The author's questions are answered first; the work starts when the player says so.
 
 **Menu**
-- [ ] The logo and the words of the menu stay exactly as they are. Only the look of boards joined by ropes is added
-- [ ] Bug: "Player: guest" lies half under the red Exit button. All lines must be seen or scroll cleanly
+- [x] The logo and the words of the menu stay exactly as they are. Only the look of boards joined by ropes is added **0.16**
+- [x] Bug: "Player: guest" lies half under the red Exit button. All lines must be seen or scroll cleanly **0.16**
 - [ ] A menu entry "Story mode". Without it the free world is played as before, with its own saved game
 
 **Building the story**
@@ -1004,25 +1004,50 @@ The whole story stands in [STORY.md](STORY.md). The author's questions are answe
 "Everything should be present in next update." Bugs and hanging first, then the wishes of 26 and 27 December. The story waits for the author.
 
 **Bugs**
-- [ ] The whole game freezes: no key works, not even Escape; it had to be ended in the Task Manager. Happens more than once
-- [ ] Hands do not touch the handlebar of the bike; there is a gap
-- [ ] Food in the wheel of things (Ctrl and Shift): only 8 can be seen. More pages or scrolling
-- [ ] People walk into things and do not see obstacles; the temple procession stands inside the car
-- [ ] Walking when injured looks funny. Make it a real limp
-- [ ] The car drives into walls
-- [ ] Mosque in Chennai: its wall stands inside another building, the way out is hidden
-- [ ] Police cars and ambulances drive and turn in the air
-- [ ] Dating app: too few girls; write messages and get answers
-- [ ] A storm comes once a month, rain only on the third day after it; much less water in a storm
-- [ ] Hair in the shop: the hero stands behind the list and cannot be seen
+- [~] The whole game freezes: no key works, not even Escape; it had to be ended in the Task Manager. Happens more than once **0.16: a guard writes a report and restarts the picture, long Escape frees all keys, two real causes of a stop found and fixed. Whether it was the cause on the player's computer is not proven**
+- [x] Hands do not touch the handlebar of the bike; there is a gap **0.16, measured on every two-wheeler: less than 4 cm**
+- [x] Food in the wheel of things (Ctrl and Shift): only 8 can be seen. More pages or scrolling **0.16: pages of 16, wheel, keys and arrows**
+- [x] People walk into things and do not see obstacles; the temple procession stands inside the car **0.16**
+- [x] Walking when injured looks funny. Make it a real limp **0.16**
+- [x] The car drives into walls **0.16: vehicles are solid in the shape they have**
+- [x] Mosque in Chennai: its wall stands inside another building, the way out is hidden **0.16**
+- [x] Police cars and ambulances drive and turn in the air **0.16, tested in Chennai and Ooty**
+- [x] Dating app: too few girls; write messages and get answers **0.16**
+- [x] A storm comes once a month, rain only on the third day after it; much less water in a storm **0.16**
+- [x] Hair in the shop: the hero stands behind the list and cannot be seen **0.16: mirror beside the list**
 
 **New**
-- [ ] Climb and jump like a real person: over low walls, onto cars, onto compound walls
-- [ ] Vehicle shop: change the colour for free; then the police do not know the vehicle any more
-- [ ] Quality "Ultra Pro" for very strong computers
-- [ ] Wireless earphones
-- [ ] More girls and women in the streets with new dresses
-- [ ] Insects: butterflies, dragonflies, fireflies, mosquitoes round the lamps
+- [x] Climb and jump like a real person: over low walls, onto cars, onto compound walls **0.16: walls up to 2.35 m, bonnets, roofs, a roll after a high drop**
+- [x] Vehicle shop: change the colour for free; then the police do not know the vehicle any more **0.16**
+- [~] Quality "Ultra Pro" for very strong computers **0.16: built; not measured on a strong graphics card**
+- [x] Wireless earphones **0.16**
+- [x] More girls and women in the streets with new dresses **0.16**
+- [~] Insects: butterflies, dragonflies, fireflies, mosquitoes round the lamps **0.16: butterflies, dragonflies, fireflies, moths round the lamps; mosquitoes open**
 - [ ] More ideas of our own
-- [ ] The new logo everywhere
-- [ ] A big, attractive README with pictures and moving pictures, the full list of features, and the pictures sent in the chat (folder `assets 2`)
+- [x] The new logo everywhere **0.16, Windows game and README; the website keeps its old build**
+- [x] A big, attractive README with pictures and moving pictures, the full list of features, and the pictures sent in the chat (folder `assets 2`) **0.16**
+
+## The player's uploads of 29 to 31 December 2026
+
+Three videos and a text in the repository. They are other people's work and only examples: nothing in them is copied, no names, no figures, no pictures.
+
+**Video 1: people, work and culture of Kerala**
+- [ ] Fold the mundu up to the knee and let it down again, with a key; people of Kerala do it too
+- [ ] Yellow digger digs red earth and tears an old house down
+- [ ] The mason builds the wall again brick by brick; you can do that work yourself for money
+- [ ] A bus hits a tiled house: tiles fall, dust rises, later it is repaired
+- [ ] Wind in the rain bends the palms
+- [ ] Banana plant with a sign in a pothole that nobody repairs
+- [ ] Cliff beach as at Varkala, large fishing nets as at Fort Kochi
+
+**Video 2: cloth**
+- [ ] Shirts and skirts swing a little with the body, not stiff
+
+**Video 3: walking and clothes of an old man, all places in one game**
+- [ ] Old people walk in their own way: slow, bent, one hand on the back
+- [ ] Banana grove and paddy fields to walk through
+- [ ] Take a fishing boat out through the surf
+
+**The text for development**
+- [ ] Movement: a short moment for the jump after an edge (done), a tiny stop at a hard hit, softer camera
+- [ ] Picture: water that breaks at the edge of the beach, light patterns under water, colour of the picture by time of day

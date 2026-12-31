@@ -10,7 +10,7 @@ var _mi := {}
 var _at := {}
 var _job := {}
 var _out := {}
-var _mx := Mutex.new()
+var _mx := Mutex.new()      # _out belongs to several threads: never touch it without this lock, a torn table can stop the whole game
 func _ready() -> void:
 	_nz = load("res://assets/pbr/noise.png").get_image(); if _nz.is_compressed(): _nz.decompress()
 	for k in KIND: var m := MultiMeshInstance3D.new(); m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if k == "grass" or (k != "tea" and Settings.v.shadows < 3) else GeometryInstance3D.SHADOW_CASTING_SETTING_ON; var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true; m.multimesh = mm; m.custom_aabb = AABB(Vector3(-5000, -500, -5000), Vector3(10000, 3000, 10000)); add_child(m); _mi[k] = m
@@ -24,7 +24,7 @@ func update(f: Vector3) -> void:
 		var R: float = Settings.v.detail_range * {"grass": 0.28, "tea": 0.62}.get(k, 0.75); var c: float = KIND[k].cell; var at := Vector2i(roundi(f.x / c), roundi(f.z / c)); if k == "grass" and Settings.v.shadows == 0: R = 0
 		if _job.has(k):
 			_mx.lock(); var done := _out.has(k); _mx.unlock()
-			if done: WorkerThreadPool.wait_for_task_completion(_job[k]); _job.erase(k); var b: PackedFloat32Array = _out[k]; _out.erase(k); var mm: MultiMesh = _mi[k].multimesh; mm.instance_count = b.size() / 16; if b.size() > 0: mm.buffer = b
+			if done: WorkerThreadPool.wait_for_task_completion(_job[k]); _job.erase(k); _mx.lock(); var b: PackedFloat32Array = _out[k]; _out.erase(k); _mx.unlock(); var mm: MultiMesh = _mi[k].multimesh; mm.instance_count = b.size() / 16; if b.size() > 0: mm.buffer = b
 		elif _at.get(k) != [at, R]: _at[k] = [at, R]; _job[k] = WorkerThreadPool.add_task(_fill.bind(k, Vector2(at) * c, R, P))
 static func _h(x: int, y: int, s: int) -> float: var n := (x * 374761393 + y * 668265263 + s * 1274126177) & 0x7fffffff; n = ((n ^ (n >> 13)) * 1103515245) & 0x7fffffff; return float((n ^ (n >> 16)) & 0xffff) / 65535.0
 func _fill(k: String, o: Vector2, R: float, p: Place) -> void:

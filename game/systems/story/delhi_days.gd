@@ -35,10 +35,17 @@ func spot(n: String) -> Vector3:
 	if _spots.has(n): return _spots[n]
 	var P := World.P; var L: Life = main.life; var p: Vector3 = main.spawn_point()
 	match n:
-		"cart": var F := L.facilities("food"); p = P.roadside((Life.front(F[mini(1, F.size() - 1)], 3.0) if F.size() > 0 else p) + Vector3(9, 0, 5), 1.0, 1.0)
+		"cart": var F := L.facilities("food"); p = P.roadside((Life.front(F[mini(1, F.size() - 1)], 3.0) if F.size() > 0 else p) + Vector3(9, 0, 5), 1.0, 1.0); p = _open_place(p)
 		"door": var h := L.nearest("hospital", p); p = P.roadside(Life.front(h, 4.0) if not h.is_empty() else p, 1.0, -1.4)
 		"room": p = _lane(p)
 	_spots[n] = p; return p
+## Beside the same street, but not under a tree and not on a slope.
+func _open_place(p: Vector3) -> Vector3:
+	var P := World.P; for i in 30:
+		var q := P.roadside(p + Vector3(cos(i * 2.4), 0, sin(i * 2.4)) * i * 1.6, 1.0, 1.0); var good := absf(World.ground(q + Vector3(1.2, 0, 0)) - World.ground(q - Vector3(1.2, 0, 0))) < 0.25 and absf(World.ground(q + Vector3(0, 0, 1.2)) - World.ground(q - Vector3(0, 0, 1.2))) < 0.25
+		for k in range(0, P.trees.size(), 5): if absf(P.trees[k] - q.x) < 2.6 and absf(P.trees[k + 2] - q.z) < 2.6 and P.trees[k + 4] > 0.0: good = false; break
+		if good: return q
+	return p
 ## A narrow lane for the room: the narrowest street that is near.
 func _lane(c: Vector3) -> Vector3:
 	var P := World.P; var best := P.roadside(c, 1.0, 0.8); var bw := 99.0
@@ -132,7 +139,7 @@ func _make_party() -> void:
 			var a: float = TAU * i / q[1]; var o := Vector3(cos(a), 0, sin(a)); var sd := Vector3(-o.z, 0, o.x); var R: float = q[0]; var w: float = q[3]; var y := Vector3(0, 0.062, 0); b.quad("flat", o * (R - w) + y, o * R - sd * w * 0.6 + y, o * (R + w) + y, o * R + sd * w * 0.6 + y, C[q[2]]); b.quad("flat", o * R + sd * w * 0.6 + y, o * (R + w) + y, o * R - sd * w * 0.6 + y, o * (R - w) + y, C[q[2]]); b.lathe("flat", o * R + Vector3(0, 0.063, 0), [Vector2(w * 0.22, 0), Vector2(0, 0.006)], 8, C[4])
 	for i in 8:      # poles with chains of lamps and marigold
 		var a := TAU * i / 8; var a2 := TAU * (i + 1) / 8; var p := Vector3(cos(a) * 7.0, 0, sin(a) * 7.0); p.y = gy.call(p.x, p.z); var p2 := Vector3(cos(a2) * 7.0, 0, sin(a2) * 7.0); p2.y = gy.call(p2.x, p2.z); b.lathe("wood", p, [Vector2(0.05, -0.2), Vector2(0.04, 3.8)], 7, Color(0.45, 0.32, 0.2)); var t := p + Vector3(0, 3.7, 0); var t2 := p2 + Vector3(0, 3.7, 0)
-		for k in 16: var u := (k + 0.5) / 16.0; var c := t.lerp(t2, u) - Vector3(0, 0.6 * sin(PI * u), 0); b.lathe("bulb", c, [Vector2(0, 0), Vector2(0.045, 0.05), Vector2(0, 0.10)], 6, [Color(1.0, 0.72, 0.3), Color(1.0, 0.25, 0.25), Color(0.35, 0.8, 1.0), Color(0.5, 1.0, 0.4)][k % 4])
+		for k in 16: var u := (k + 0.5) / 16.0; var c := t.lerp(t2, u) - Vector3(0, 0.6 * sin(PI * u), 0); b.lathe("bulb", c, [Vector2(0, 0), Vector2(0.045, 0.05), Vector2(0, 0.10)], 6, [Color(0.60, 0.26, 0.04), Color(0.60, 0.03, 0.03), Color(0.03, 0.20, 0.62), Color(0.05, 0.36, 0.06)][k % 4])
 		for k in 11: b.lathe("flat", t - Vector3(0, 0.12 + k * 0.10, 0), [Vector2(0, -0.055), Vector2(0.065, 0), Vector2(0, 0.055)], 7, Color(1.0, 0.55, 0.05) if k % 3 else Color(1.0, 0.80, 0.10))
 	for i in LAMPS: var a := TAU * i / LAMPS + 0.2; var p := Vector3(cos(a) * 4.3, 0, sin(a) * 4.3); p.y = gy.call(p.x, p.z) + 0.02; b.lathe("wood", p, [Vector2(0.10, 0), Vector2(0.16, 0.06), Vector2(0.13, 0.06), Vector2(0, 0.035)], 14, Color(0.62, 0.30, 0.18)); _lights.append([p, false]); Tales.use(party, p + Vector3(0, 0.1, 0), "Light the lamp", _light_.bind(i))
 	Tales.mesh(party, b, 240); var l := OmniLight3D.new(); l.position.y = 3.4; l.omni_range = 12; l.light_energy = 1.7; l.light_color = Color(1.0, 0.78, 0.52); party.add_child(l)
@@ -148,8 +155,9 @@ static func _flame() -> ShaderMaterial:
 	return _fm
 func _festival(dt: float) -> int:
 	if not is_instance_valid(party): begin({"scene": "delhi_lights"}); return 0
-	var P: Player = main.player; var d := P.global_position.distance_to(yard); main.missions.marker = yard; if GameState.hour > 6.0 and GameState.hour < 18.8:
-		_tell("The feast begins when it is dark. Come to the square"); if d < 14.0: main.life._blink(); main.life.skip(19.3 - GameState.hour)
+	var P: Player = main.player; var d := P.global_position.distance_to(yard); main.missions.marker = yard; if lit > 0 and DayNight.dark(): GameState.hour = minf(GameState.hour, DayNight.DAWN - 0.4)      # the night lasts as long as the feast
+	if lit == 0 and not DayNight.dark():
+		_tell("The feast begins when it is dark. Come to the square"); if d < 14.0: main.life._blink(); main.life.skip(fposmod(DayNight.DUSK + 0.2 - GameState.hour, 24.0))
 		return 0
 	if d < 90.0:
 		for c in _dancers: c.animate(dt)
