@@ -16,7 +16,7 @@ const PRESETS := {
 }
 var v := {
 	"film": true,
-	"preset": "LOW", "target_height": 900, "shadows": 1, "view_chunks": 1, "detail_range": 65.0, "npcs": 14, "traffic": 7, "texture": 1, "msaa": 1, "glow": true, "auto": true, "auto_most": 3, "steady": 0,
+	"preset": "LOW", "target_height": 900, "shadows": 1, "view_chunks": 1, "detail_range": 65.0, "npcs": 14, "traffic": 7, "texture": 1, "msaa": 1, "glow": true, "auto": true, "rays": 0, "auto_most": 3, "steady": 0,
 	"adaptive": true, "vsync": true, "show_fps": true, "fullscreen": true, "fov": 68.0, "mouse_sens": 1.0, "invert_y": false, "volume": 0.8, "music": 0.6,
 	"control_mode": 0, "cam_index": 0, "cam_enabled": false, "cam_preview": true, "cam_sensitivity": 1.0, "cam_confidence": 0.6, "cam_hands": true, "cam_face": false, "stealth_turn": false, "voices": true, "local_talk": true, "weather": 0,
 	"keys": {}, "text": 1, "subs": true, "life": 1, "calm": false, "shots": true, "run_lock": false, "pad_sens": 1.0, "vol_talk": 1.0, "vol_city": 1.0,

@@ -157,3 +157,7 @@ func p_sway2() -> void:
 	for v in 3:
 		for n in R: n.rig.mesh.set_instance_shader_parameter("sway", Vector4([0.0, 1.6, 4.7][v], [0.0, 1.0, 1.0][v], 1.0, 0.0 if v == 0 else 1.0))
 		await _w(0.05); await shot("e_swc%d" % v)
+func p_rays() -> void:
+	await _start("nagercoil", 6.9); var g: Node3D = main.fair.site("grove").get_node("grove"); main.player.teleport(g.to_global(Vector3(7, 1.0, 0)), 0.0); await _w(5.0); main.player.hide(); var i := 0; for h in [7.8, 0.6]:
+		GameState.hour = h; main.sky.update(); var a := DayNight.sun_angle(h); var d := Vector3(cos(a), 0, 0.42).normalized(); var P := g.to_global(Vector3(6, 0, 0)) - d * 12.0; P.y = World.ground(P + Vector3.UP * 3); _look(P + Vector3.UP * 1.7, P + Vector3.UP * (1.7 + sin(a) * 6.0) + d * 10.0, 66)
+		for on in [false, true]: Settings.v["rays"] = 1 if on else 2; await _w(0.4); print("RAYS ", SunRays.strength(GameState.hour), " ", main.rays._r.visible); await shot("e_rays%d" % i); i += 1

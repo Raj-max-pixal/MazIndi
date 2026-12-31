@@ -923,7 +923,7 @@ Written down as told. The work on it starts when the player says so. A video fol
 - [x] Helmet: buy it, put it on and take it off; many riders wear one, and it comes along when their bike is stolen **0.16**
 
 **World and picture**
-- [ ] Soft fog with sun rays when the sun is low, between hills and houses; only on strong computers by itself
+- [x] Soft fog with sun rays when the sun is low, between hills and houses; only on strong computers by itself **Rays between palms and houses in the morning and evening; by itself from High upwards, switch "Sun rays" in the settings**
 - [x] Small potholes on the roads like in reality **Broken edge, stones, some with brown water, sizes like real ones; wheels feel them**
 - [ ] More rivers, more flowers
 - [ ] Temples with a river: people bathe, leave their shoes, go in, pray, give money, receive pottu, food and blessings
