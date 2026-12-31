@@ -52,7 +52,7 @@ func _side(e: int, end: int, s: float, extra: float) -> Array:
 	var P := World.P; if P.ebridge(e) or P.elen[e] < s + 2.0: return []
 	var a := P.along(e, s if end == 0 else P.elen[e] - s); var d: Vector3 = a[1] * (-1.0 if end == 0 else 1.0); var q: Vector3 = a[0] - d.cross(Vector3.UP).normalized() * (P.ewidth(e) / 2 + extra)
 	if P.on_road(q, 0.15) or Arrive.inside(P, q): return []
-	q.y = P.height(q.x, q.z); return [q, d]
+	q.y = P.height(q.x, q.z); return [q, d, e, a[0]]
 func _corner(n: int) -> Node3D:
 	var P := World.P; var o := Node3D.new(); add_child(o); var names := {}; var big := 9; var r := RandomNumberGenerator.new(); r.seed = n * 7919 + 13
 	for k in P.nodes[n]: var e: int = k / 2; if P.ename(e) != "" and P.ecls(e) <= 5: names[P.ename(e)] = k
@@ -95,10 +95,27 @@ func _board(o: Node3D, s: Array, n: int) -> void:
 		var side := f.dot(d.cross(Vector3.UP)); var ar := "↑" if f.dot(d) > 0.72 else ("→" if side > 0 else "←"); if f.dot(d) < -0.8: continue
 		if not L.any(func(q): return q[1] == g[0]): L.append([ar, g[0], far])
 	if L.is_empty(): return
+	if _over(o, s, L): return
 	var H := 0.42 * L.size() + 0.16; var W := 3.1; var y := 2.35 + H / 2; var b := MeshBuilder.new(); for x in [-1.05, 1.05]: b.lathe("paint", Vector3(x, 0, -0.06), [Vector2(0.05, 0), Vector2(0.05, y + H / 2)], 8, Color(0.55, 0.56, 0.58))
 	b.box("signpaint", Vector3(0, y, 0), Vector3(W, H, 0.05), Color(0.94, 0.95, 0.93), "fblrtd"); b.box("signpaint", Vector3(0, y, 0.027), Vector3(W - 0.07, H - 0.07, 0.006), GREEN, "f")
 	var m := _mesh(o, b, s[0] - d.cross(Vector3.UP).normalized() * 1.2, atan2(-d.x, -d.z)); m.set_meta("lines", L)
 	for i in L.size(): var yy := y + H / 2 - 0.29 - i * 0.42; _write(m, L[i][0], 0.4, 0.34, Vector3(-W / 2 + 0.28, yy, 0.036), 0, Color(1, 1, 1), 110); _write(m, L[i][1], W - 1.35, 0.27, Vector3(-0.16, yy, 0.036), 0, Color(1, 1, 1), 110); _write(m, ("%.1f km" % (L[i][2] / 1000.0)) if L[i][2] >= 950 else "%d m" % (roundi(L[i][2] / 50.0) * 50), 0.62, 0.20, Vector3(W / 2 - 0.40, yy, 0.036), 0, Color(1, 0.9, 0.4), 110)
+## On a wide main road the boards hang over the whole road from an iron frame, one for each way.
+func _over(o: Node3D, s: Array, L: Array) -> bool:
+	var P := World.P; var w := P.ewidth(s[2]); if w < 7.0: return false
+	var d: Vector3 = (s[1] * Vector3(1, 0, 1)).normalized(); var n := d.cross(Vector3.UP).normalized(); var A: Vector3 = s[0]; var B: Vector3 = s[3] + n * (w / 2 + 0.9); if P.on_road(B, 0.15) or Arrive.inside(P, B): return false
+	B.y = P.height(B.x, B.z); var g := maxf(A.y, B.y); var c := (A + B) / 2; c.y = g; var half := Vector2(A.x - B.x, A.z - B.z).length() / 2; var b := MeshBuilder.new(); var iron := Color(0.58, 0.60, 0.62); var y := 6.55
+	for q in [[-half, A.y - g], [half, B.y - g]]: b.lathe("metal", Vector3(q[0], q[1], 0), [Vector2(0.15, -0.2), Vector2(0.13, 0.5), Vector2(0.11, y - q[1] + 0.75)], 9, iron); b.box("concrete", Vector3(q[0], q[1] + 0.2, 0), Vector3(0.6, 0.5, 0.6), Color(0.62, 0.60, 0.56), "fblrt")
+	for h in [0.0, 0.62]: b.box("metal", Vector3(0, y + h, 0), Vector3(half * 2, 0.09, 0.09), iron, "fbtd")
+	var N := maxi(4, int(half * 2 / 0.75)); for i in N: var x0 := -half + i * half * 2 / N; var x1 := x0 + half * 2 / N; var u := y + (0.0 if i % 2 else 0.62); var v := y + (0.62 if i % 2 else 0.0); b.quad("metal", Vector3(x0, u - 0.03, 0.02), Vector3(x1, v - 0.03, 0.02), Vector3(x1, v + 0.03, 0.02), Vector3(x0, u + 0.03, 0.02), iron.darkened(0.1)); b.quad("metal", Vector3(x1, v - 0.03, -0.02), Vector3(x0, u - 0.03, -0.02), Vector3(x0, u + 0.03, -0.02), Vector3(x1, v + 0.03, -0.02), iron.darkened(0.1))
+	var W := minf(3.3, (half * 2 - 0.6) / L.size() - 0.15); var H := 1.35; var X := []; for i in L.size(): X.append((i - (L.size() - 1) / 2.0) * (W + 0.15))
+	for x in X: b.box("signpaint", Vector3(x, y + 0.30, 0.10), Vector3(W, H, 0.05), Color(0.94, 0.95, 0.93), "fblrtd"); b.box("signpaint", Vector3(x, y + 0.30, 0.127), Vector3(W - 0.09, H - 0.09, 0.006), GREEN, "f"); b.box("metal", Vector3(x, y + 0.30, 0.072), Vector3(W, H, 0.004), Color(0.45, 0.46, 0.47), "b")
+	var m := _mesh(o, b, c, atan2(-d.x, -d.z)); m.set_meta("lines", L); m.set_meta("over", true); L.sort_custom(func(a, e): return ["←", "↑", "→"].find(a[0]) < ["←", "↑", "→"].find(e[0]))
+	for i in L.size():
+		_write(m, L[i][1], W - 0.3, 0.32, Vector3(X[i], y + 0.66, 0.136), 0, Color(1, 1, 1), 150); var sub := local(L[i][1], P.head.state); if sub != "": _write(m, sub, W - 0.4, 0.24, Vector3(X[i], y + 0.33, 0.136), 0, Color(1, 1, 1), 110)
+		_write(m, L[i][0], 0.6, 0.44, Vector3(X[i] - W * 0.28, y - 0.08, 0.136), 0, Color(1, 1, 1), 150); _write(m, ("%.1f km" % (L[i][2] / 1000.0)) if L[i][2] >= 950 else "%d m" % (roundi(L[i][2] / 50) * 50), W * 0.5, 0.28, Vector3(X[i] + W * 0.16, y - 0.08, 0.136), 0, Color(1, 1, 1), 110)
+	var k := StaticBody3D.new(); k.collision_layer = 16; k.collision_mask = 0; for q in [[-half, A.y - g], [half, B.y - g]]: var z := CollisionShape3D.new(); var x := BoxShape3D.new(); x.size = Vector3(0.5, 4.0, 0.5); z.shape = x; z.position = Vector3(q[0], q[1] + 1.8, 0); k.add_child(z)
+	k.transform = m.transform; o.add_child(k); return true
 func _sign(o: Node3D, s: Array, r: RandomNumberGenerator) -> void:
 	var d: Vector3 = s[1]; var b := MeshBuilder.new(); b.lathe("paint", Vector3.ZERO, [Vector2(0.032, 0), Vector2(0.032, 2.5)], 7, Color(0.62, 0.63, 0.64)); var near_ := ""; var t: String
 	for g in _goals: if g[1].distance_to(s[0]) < 120.0 and g[0] in ["Hospital", "College"]: near_ = g[0]

@@ -29,6 +29,12 @@ static func _blocks(b: ChunkBuilder, e: int, L: float) -> void:      # the divid
 		for i in 7:
 			var a := _at(b, e, 13.0 + i * 1.35 if end == 0 else L - 13.0 - i * 1.35); var p: Vector3 = a[0]; if not b._in(p) or b.P.on_road(b.O + p, 0.2, e): continue
 			p.y = b.H(p.x, p.z) + 0.06; b.base.xf = Transform3D(Basis(Vector3.UP, atan2(a[1].x, a[1].z)), p); b.base.box("paint", Vector3(0, 0.22, 0), Vector3(0.30, 0.44, 1.2), Color(0.95, 0.72, 0.03) if i % 2 else Color(0.04, 0.04, 0.045), "fblrt"); b.solid(Vector3(0, 0.25, 0), Vector3(0.3, 0.5, 1.2))
+	if L > 60.0:      # and between them red and white posts that bend when somebody touches them
+		var s := 24.0
+		while s < L - 24.0:
+			var a := _at(b, e, s); s += 3.2; var p: Vector3 = a[0]; if not b._in(p) or b.P.on_road(b.O + p, 0.2, e): continue
+			p.y = b.H(p.x, p.z) + 0.05; b.detail.xf = Transform3D(Basis(), p); b.detail.lathe("paint", Vector3.ZERO, [Vector2(0.13, 0), Vector2(0.12, 0.04), Vector2(0.045, 0.06)], 9, Color(0.06, 0.06, 0.06)); for j in 4: b.detail.lathe("paint", Vector3(0, 0.06 + j * 0.17, 0), [Vector2(0.045, 0), Vector2(0.045, 0.17)], 9, Color(0.82, 0.06, 0.04) if j % 2 == 0 else Color(0.95, 0.95, 0.93))
+			b.detail.lathe("paint", Vector3(0, 0.74, 0), [Vector2(0.045, 0), Vector2(0.0, 0.03)], 9, Color(0.82, 0.06, 0.04)); b.detail.xf = Transform3D()
 	b.base.xf = Transform3D()
 static func _banner(b: ChunkBuilder, e: int, s: float, w: float, r: RandomNumberGenerator) -> void:
 	var a := _at(b, e, s); var n: Vector3 = a[2]; var P0: Vector3 = a[0] + n * (w / 2 + 0.7); var P1: Vector3 = a[0] - n * (w / 2 + 0.7); if not b._in(a[0]) or not _room(b, P0) or not _room(b, P1): return

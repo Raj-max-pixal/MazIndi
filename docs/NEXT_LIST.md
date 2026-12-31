@@ -959,9 +959,9 @@ The video shows the trailer of another Indian game, Mumbai Gullies. It is an exa
 **Street and traffic**
 - [ ] Dense traffic in lanes: painted milk van, red city bus, black-yellow autos and taxis, all close together
 - [ ] Traffic police stop vehicles in the shade of a bridge, seen from inside an auto
-- [ ] Green boards over the whole road; words painted on the rear window of a taxi
+- [x] Green boards over the whole road; words painted on the rear window of a taxi **One board for each way, in two languages; words also on autos, lorries, vans and pickups**
 - [ ] Chase: the police jeep with a blue light behind the red car; camera at the front wheel, from above through leaves, and low behind the car
-- [ ] Red and white posts and black-yellow kerbs in the middle of the road
+- [x] Red and white posts and black-yellow kerbs in the middle of the road **On wide roads, between the stones at both ends**
 
 **People**
 - [x] Young people walk while playing on the phone and do not look; sometimes one bumps into the player, stops and says sorry

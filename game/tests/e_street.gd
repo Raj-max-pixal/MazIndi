@@ -204,3 +204,12 @@ func v9_mundu() -> void:
 		for k in P.rig.mesh.mesh.get_surface_count(): if P.rig.mesh.mesh.surface_get_name(k) == "bottom": for v in P.rig.mesh.mesh.surface_get_arrays(k)[0]: lo = minf(lo, v.y)
 		ok(lo > 0.44 and lo < 0.62, "up to the knee", lo); await M.turn(); ok(not Mundu.up() and P.rig.skirt, "down again")
 	var a := CharacterRig.make("man_lungi"); main.add_child(a); ok(Mundu.street(a, "man_lungi") and not a.skirt, "people too"); var b := CharacterRig.make("man_tee"); main.add_child(b); ok(not Mundu.street(b, "man_tee"), "but not in trousers"); a.queue_free(); b.queue_free()
+func v9_boards() -> void:
+	var over := 0; var side_ := 0
+	for t in ["chennai", "bengaluru"]:
+		await town(t); Settings.v.npcs = 1; var P := World.P; var L := []; for e in P.elen.size(): if P.ecls(e) <= 2 and P.ewidth(e) >= 7.0 and P.elen[e] > 45.0 and not P.ebridge(e) and P.nodes[P.enode(e, 1)].size() >= 3: L.append(e)
+		for i in 4: if L.size() > 0: var e: int = L[(i * 37 + 5) % L.size()]; await to(P.roadside(P.along(e, P.elen[e] * 0.6)[0], 1.0, 0.8) + Vector3.UP * 0.3); await secs(5.0)
+		for n in main.signposts.find_children("*", "MeshInstance3D", true, false): over += int(n.has_meta("over")); side_ += int(n.has_meta("lines"))
+	ok(over > 0, "boards over the road", [over, side_])
+	for k in Plates.BACK: var m := Vehicle.model(k); var r := Plates.rear(k, m, Plates.BACK[k][0]); print("REAR ", k, r, Vehicle.SPECS[k].size); ok(r.size() == 2 and r[0] < -Vehicle.SPECS[k].size.z * 0.25, "a back to write on: " + k, r); m.free()
+	for l in Plates.SAY: for w in Plates.SAY[l]: for ch in w: if ch != "\n" and not Style.font(false, 700).has_char(ch.unicode_at(0)): ok(false, "a letter is missing in " + w); break

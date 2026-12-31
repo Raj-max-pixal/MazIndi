@@ -87,3 +87,19 @@ func p_mundu() -> void:
 func p_storm() -> void:
 	await _start("kochi", 11.0); await _w(4.0); var P: Player = main.player; var o := P.global_position + Vector3(0, 60, 0); main.hud.hide(); P.rig.hide(); for i in 3: var m := MeshInstance3D.new(); m.mesh = Props.mesh(["palm", "palm", "neem"][i]); main.add_child(m); m.global_position = o + Vector3(i * 6.5, 0, 0); m.rotation.y = i * 1.3
 	for i in 3: RenderingServer.global_shader_parameter_set("wind", [0.3, 0.7, 1.0][i]); Weather.wind = [0.3, 0.7, 1.0][i]; main.weather.set_process(false); _look(o + Vector3(6.5, 5.0, 17), o + Vector3(6.5, 4.6, 0), 60); await _w(0.8); await shot("e_storm%d" % (i + 1))
+func p_road() -> void:
+	await _start("chennai", 11.0); await _w(2.0); var P := World.P; var K: Player = main.player; var L := []; for e in P.elen.size(): if P.ecls(e) <= 2 and P.ewidth(e) >= 7.0 and P.elen[e] > 45.0 and not P.ebridge(e) and P.nodes[P.enode(e, 1)].size() >= 3: L.append(e)
+	var got := false
+	for i in 6:
+		var e: int = L[(i * 37 + 5) % L.size()]; K.teleport(P.roadside(P.along(e, P.elen[e] * 0.6)[0], 1.0, 0.8) + Vector3.UP * 0.3, 0.0); await _w(5.0)
+		for n in main.signposts.find_children("*", "MeshInstance3D", true, false): if n.has_meta("over") and not got: got = true; K.teleport(n.global_transform * Vector3(-1, 0.4, 14), 0.0); await _w(5.0); if is_instance_valid(n): var X: Transform3D = n.global_transform; _look(X * Vector3(-1.5, 1.9, 15), X * Vector3(0, 4.0, 0), 62); await _w(0.5); await shot("e_road1"); _look(X * Vector3(1.0, 2.6, 30), X * Vector3(0, 2.6, 0), 60); await _w(0.5); await shot("e_road2")
+		if got: break
+	var o := K.global_position; var i := 0
+	for k in Plates.BACK: var v: Vehicle = Vehicle.make(k, Transform3D(Basis.IDENTITY, o + Vector3((i % 3) * 3.0 - 3.0, 60.0, -(i / 3) * 7.0))); v.set_physics_process(false); main.add_child(v); Plates.put(v); i += 1
+	_look(o + Vector3(0, 62.6, -13.5) , o + Vector3(0, 61.0, -5), 62); await _w(0.5); await shot("e_road3"); _look(o + Vector3(0, 62.0, -6.0) , o + Vector3(0, 61.0, 0), 66); await _w(0.5); await shot("e_road4")
+func p_posts() -> void:
+	var done := 0
+	for t in ["chennai", "bengaluru", "hyderabad"]:
+		await _start(t, 11.0); await _w(1.0); var P := World.P; var L := []; for e in P.elen.size(): if P.ecls(e) <= 4 and P.ewidth(e) >= 9.0 and P.elen[e] > 75.0 and not P.ebridge(e) and not P.eoneway(e): L.append(e)
+		print("WIDE ", t, " ", L.size()); if L.is_empty(): continue
+		var e: int = L[L.size() / 2]; var a := P.along(e, 22.0); var d: Vector3 = a[1]; main.player.teleport(P.roadside(a[0], 1.0, 0.8) + Vector3.UP * 0.3, 0.0); await _w(8.0); _look(a[0] - d * 6.0 + Vector3(0, 2.4, 0) + d.cross(Vector3.UP) * 1.8, a[0] + d * 12.0 + Vector3.UP * 0.3, 62); await _w(0.5); done += 1; await shot("e_posts%d" % done); if done == 2: return

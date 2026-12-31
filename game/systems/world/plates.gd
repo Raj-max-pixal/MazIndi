@@ -32,12 +32,42 @@ static func put(o: Node3D) -> void:
 	var t := number(o); o.set_meta("np", t); var m: Node3D = o._model; if m == null: return
 	for old in m.find_children("np_*", "", false, false): old.free()
 	if o.has_meta("st") and o.get_meta("st").get("kit", {}).has("plate"): return      # one chosen in the garage
-	var q := colours(o.kind); var f := Style.font(false, 800); var n := 0
+	_paint(o, m); var q := colours(o.kind); var f := Style.font(false, 800); var n := 0
 	for s in spots(o.kind, m):
 		var w: float = s[1]; var h: float = s[2]; var p := MeshInstance3D.new(); var g := QuadMesh.new(); g.size = Vector2(w, h); p.mesh = g; p.name = "np_%d" % n; n += 1
 		if not _mats.has(q[0]): var a := StandardMaterial3D.new(); a.albedo_color = q[0]; a.roughness = 0.55; _mats[q[0]] = a
 		p.material_override = _mats[q[0]]; p.transform = s[0]; p.visibility_range_end = FAR; p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.add_child(p)
 		var l := Label3D.new(); l.text = t; l.font = f; l.font_size = 48; l.outline_size = 0; l.shaded = true; l.double_sided = false; l.modulate = q[1]; l.pixel_size = minf(w * 0.90 / maxf(1.0, f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 48).x), h * 0.92 / 48.0); l.position.z = 0.004; l.visibility_range_end = FAR; p.add_child(l)
+# --- words painted on the back, as every driver has his own ---------------------------------------
+## kind: [height of the words, width, height of the letters, colour]
+const BACK := {"taxi": [1.17, 0.95, 0.13, Color(0.96, 0.96, 0.92)], "auto": [1.33, 0.95, 0.14, Color(0.10, 0.10, 0.10)], "lorry": [1.75, 1.7, 0.22, Color(0.98, 0.94, 0.80)], "tipper": [1.55, 1.7, 0.22, Color(0.98, 0.94, 0.80)], "van": [1.50, 1.1, 0.14, Color(0.96, 0.96, 0.92)], "pickup": [0.78, 1.1, 0.14, Color(0.98, 0.94, 0.80)]}
+const SAY := {"ta": ["அம்மா துணை", "அன்பே கடவுள்", "மெதுவாக செல்", "யாதும் ஊரே", "நன்றி, மீண்டும் வருக"], "ml": ["അമ്മ", "സ്നേഹം", "സാവധാനം പോകൂ", "നന്ദി"], "kn": ["ತಾಯಿಯ ಆಶೀರ್ವಾದ", "ನಿಧಾನವಾಗಿ ಚಲಿಸಿ", "ಧನ್ಯವಾದ"], "te": ["అమ్మ ఆశీర్వాదం", "నెమ్మదిగా వెళ్ళు", "ధన్యవాదాలు"], "hi": ["माँ का आशीर्वाद", "फिर मिलेंगे", "धीरे चलो", "धन्यवाद"],
+	"en": ["Horn OK Please", "Keep distance", "Slow drive, long life", "No hurry, no worry", "My mother's gift", "Smile, please", "Mind it", "Wife waits at home. Drive slow", "Friend of the road", "If you can read this,\ngo back a little"]}
+static var _rear := {}
+## Where the back of a model is at this height: [z, how much it leans]. Asked once for each kind.
+static func rear(k: String, m: Node3D, y: float) -> Array:
+	if _rear.has(k): return _rear[k]
+	var z := [INF, INF]
+	for mi: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
+		if mi.name in ["lite", "pool"] or mi.mesh == null: continue
+		var T := Transform3D(); var q: Node = mi; while q != m and q is Node3D: T = q.transform * T; q = q.get_parent()
+		var F := mi.mesh.get_faces()
+		for i in range(0, F.size() - 2, 3):
+			var a := T * F[i]; var b := T * F[i + 1]; var c := T * F[i + 2]
+			for h in 2:
+				var g := Vector2(0.03, y + (0.07 if h else -0.07)); var A := Vector2(a.x, a.y); var B := Vector2(b.x, b.y); var C := Vector2(c.x, c.y); var d := (B - A).cross(C - A); if absf(d) < 1e-7: continue
+				var u := (g - A).cross(C - A) / d; var v := (B - A).cross(g - A) / d; if u < -0.001 or v < -0.001 or u + v > 1.001: continue
+				z[h] = minf(z[h], a.z + (b.z - a.z) * u + (c.z - a.z) * v)
+	_rear[k] = [] if z[0] == INF or z[1] == INF else [(z[0] + z[1]) / 2, atan2(z[1] - z[0], 0.14)]; return _rear[k]
+static func words(o: Node3D) -> String:
+	var h := absi(hash(number(o))); if h % 5 == 0: return ""
+	var lg: String = Local.LANG.get(World.P.head.get("state", ""), "hi") if World.P else "en"; var L: Array = SAY[lg if h % 2 else "en"]; return L[(h / 10) % L.size()]
+static func _paint(o: Node3D, m: Node3D) -> void:
+	if not BACK.has(o.kind): return
+	var t := words(o); if t == "": return
+	var q: Array = BACK[o.kind]; var r := rear(o.kind, m, q[0]); if r.is_empty() or absf(r[1]) > 1.2: return
+	var l := Label3D.new(); l.name = "np_say"; l.text = t; l.font = Style.font(false, 700); l.font_size = 64; l.outline_size = 0; l.shaded = true; l.double_sided = false; l.modulate = q[3]; var z := l.font.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_CENTER, -1, 64); l.pixel_size = minf(q[1] / maxf(1.0, z.x), q[2] * (1.6 if "\n" in t else 1.0) / maxf(1.0, z.y))
+	l.transform = Transform3D(Basis(Vector3.UP, PI) * Basis(Vector3.RIGHT, r[1]), Vector3(0, q[0], r[0] - 0.02)); l.visibility_range_end = 32; m.add_child(l)
 func _process(dt: float) -> void:
 	_t -= dt; if _t > 0 or main.state != main.PLAY: return
 	_t = 0.12; var c := get_viewport().get_camera_3d(); if c == null: return
