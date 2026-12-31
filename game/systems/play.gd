@@ -11,6 +11,8 @@ const GAMES := {
 	"dance": {"own": "body", "n": "Dancing", "act": "dance", "of": 8, "speed": 1.6, "fit": 0.015, "tired": 0.03, "good": "The floor makes space for you.", "bad": "Sorry, was that your foot?"},
 	"sing": {"n": "On the stage", "act": "mic", "hold": "mic", "of": 6, "speed": 1.3, "win": 200, "good": "They sing with you!", "bad": "Off the note."},
 	"air": {"n": "On air", "act": "talk", "of": 6, "speed": 1.0, "win": 420, "radio": true, "good": "Smooth link into the song.", "bad": "Dead air. One second feels like ten."},
+	"dj": {"n": "At the decks", "act": "hands", "of": 8, "speed": 1.5, "good": "Hands in the air!", "bad": "Two songs at once. Somebody laughs."},
+	"stones": {"own": "beat", "n": "Breaking stones", "act": "drum", "hold": "rod", "of": 8, "speed": 1.2, "fit": 0.03, "tired": 0.07, "good": "It splits like a coconut.", "bad": "Only dust."},
 	"fish": {"n": "Fishing", "act": "cast", "hold": "rodline", "of": 4, "speed": 0.8, "good": "A bite! Pull!", "bad": "It took the bait and went."},
 	"cricket": {"n": "Street cricket", "act": "batting", "hold": "bat", "of": 6, "speed": 1.9, "fit": 0.01, "tired": 0.03, "win": 120, "good": "SIX! Into the coconut trees!", "bad": "Bowled! They are all shouting."},
 	"football": {"n": "Penalty kicks", "act": "", "of": 5, "speed": 1.8, "fit": 0.01, "tired": 0.03, "win": 100, "good": "Goal!", "bad": "Over the bar, over the wall."},
@@ -108,6 +110,7 @@ func menu_card(f: Dictionary) -> void:
 	var L: Life = main.life; var o := []; var kinds: Array = WHEN.keys() if f.t in ["food", "hotel"] else (["street", "sweet", "drink"] if f.t != "mall" else ["street", "rice", "sweet", "drink"])
 	for k in kinds: o.append([WHEN[k][2] + ("" if GameState.hour >= WHEN[k][0] and GameState.hour < WHEN[k][1] else "  (from the morning)" if k == "tiffin" else ""), dishes.bind(f, k)])
 	if f.t == "hotel" and L.has_method("_hotel"): o.append(["A room for the night", L._hotel.bind(f)])
+	if f.t == "club": o.append_array(main.club_night.offers(f))
 	if L.job_here(f.t).size() > 0: o.append(["Ask for work", L._job_menu.bind(f)])
 	L._list(Life.title(f), "Come, sit! What will you have?" if f.t != "hotel" else "Welcome. A table, or a room?", o)
 func dishes(f: Dictionary, k: String) -> void:

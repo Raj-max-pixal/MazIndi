@@ -27,7 +27,7 @@ func bring(car: Vehicle) -> bool:
 		way = _left(w, P, car.size.x); way.append(end); break
 	if way.size() < 3: return false
 	_long = 0.0; for j in range(1, way.size()): _long += way[j].distance_to(way[j - 1])
-	v = car; v.set_meta("end", [end, yaw]); v.set_physics_process(false); v.collision_layer = 0; _s = 0.0; _v = 0.0; var g := RandomNumberGenerator.new(); g.seed = hash(GameState.day + int(end.x)); _rig = CharacterRig.make("man_work", {"skin": Npc.SKINS[g.randi() % 4], "top": Color(0.16, 0.30, 0.50)}); v.add_child(_rig); var seat: Vector3 = v.spec.seat; _rig.position = seat; _rig.sit = 1.0; _rig.act = "wheel" if v.size.x > 1.0 else "ride"; _rig.set_meta("valet", 1); _rig.animate(0.05)
+	v = car; v.set_meta("end", [end, yaw]); v.set_physics_process(false); v.collision_layer = 0; _s = 0.0; _v = 0.0; var g := RandomNumberGenerator.new(); g.seed = hash(GameState.day + int(end.x)); _rig = TrafficCar.driver(v.kind, g.randi() % 9999); v.add_child(_rig); _rig.set_meta("valet", 1)
 	_snd.stream = Sfx.stream(v.spec.engine); _snd.play(); _put(0.0); GameState.toast.emit("Your %s is on its way" % v.spec.name, "%d m. You will hear it." % int(_long)); return true
 static func _left(w: PackedVector3Array, _P, wide: float) -> PackedVector3Array:
 	var o := PackedVector3Array(); for i in w.size():

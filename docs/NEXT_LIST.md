@@ -1140,7 +1140,7 @@ Films of other people again, used only as ideas: no names, logos, figures or pic
 - [ ] In a village too: work as auto, cab and bus driver; steal them too
 - [x] Bike left without a lock can be stolen by somebody; a locked one mostly not; complaint at the police brings it back **The desk of the police station writes the report; with a tracker it is back the next day**
 - [x] Call your vehicle by phone (garage): it comes to you with its sound **A man from the garage drives it to you along the streets, you hear it first**
-- [ ] Stone quarry; people who cut the hill away without permission and carry it off by lorry; police warn and chase
+- [x] Stone quarry; people who cut the hill away without permission and carry it off by lorry; police warn and chase **Quarry by day with foreman, stone breaking and loads to drive; by night a hill is cut away without a permit: drive for them or call the police, and block the lorry**
 - [x] People with a gun ask the player for money and may shoot; the player can shoot back
 - [x] Bank robbery; shop robberies by others while you shop; you can rob too
 - [x] Stars: robbing a shop 1, hitting police 1, hitting ten people 1, then more by crimes
@@ -1150,12 +1150,12 @@ Films of other people again, used only as ideas: no names, logos, figures or pic
 **Things to do**
 - [x] U on foot: dance, sit (on the road too), folded arms and more **Arms folded, hands on the hips, in the pockets, on the ground, through the hair, collar, salute, thinking, dance**
 - [x] Without any key: stylish poses with hands and hair now and then
-- [ ] Club: dance floor with people dancing, DJ; work there, hire dancers
+- [x] Club: dance floor with people dancing, DJ; work there, hire dancers **Work as DJ or waiter there, hire a group of six, ask the DJ for a song of your state**
 - [ ] Study and laptop: sit at the table for it; own logo on the laptop
 - [x] Burnout with the rear tyre **Handbrake and full throttle; steer and the tail comes round; tyres squeal now**
 - [x] More than 150 species: 61 to hunt, 60 birds, 35 fish, 34 cats and dogs **190: 61 wild animals, 60 birds, 35 fish, 17 kinds of dog, 17 kinds of cat; each has its land and its hour. Four new pages in the collection. Many wild animals are protected by law: hunting those brings the police**
 - [x] Binoculars **In the bag from the start, key \, the wheel zooms, what you look at gets its name**
-- [ ] Open the car boot and put anything in
+- [x] Open the car boot and put anything in **E behind the car; what lies inside can be seen**
 - [ ] Ride the bullock cart, horse and other carts; more of Tamil culture
 - [x] Menu: premium, no weak buttons; the picture must fill the screen **Dark lacquer with gold rims, gold for the chosen board, chains instead of ropes, full-size picture**
 - [ ] Metro ride: look over it again
@@ -1173,9 +1173,9 @@ It is about a sample page with a car in a forest for the browser. The game does 
 - [x] Camera that follows softly, jump just after an edge, short stop at a hard hit
 - [~] Dark corners (ambient occlusion), light that bounces, light beams in mist, sharp near and soft far, mirror-like water **In Premium and High only: they are too heavy for a computer without a graphics card**
 - [~] Light that shines through leaves and skin; movement of cloth and hair after the body **Skin and cloth are there; hair and ear-rings are open**
-- [ ] A little blur at the edge of the picture at high speed, with a switch
-- [ ] Footprints in the sand and marks of blows and shots that fade
-- [ ] The body gives way softly when landing from a jump
+- [x] A little blur at the edge of the picture at high speed, with a switch **Settings, "Blur at speed"**
+- [x] Footprints in the sand and marks of blows and shots that fade **On the beach, in the dunes and on wet earth; they fade after 45 seconds**
+- [x] The body gives way softly when landing from a jump **Knees give way from 4.5 m/s on, a roll from higher up**
 
 **Measuring on the player's own computer**
 - [x] "Measure FPS.bat" (made on another branch): 18 runs of one minute and a text file with the result; bring it into the release

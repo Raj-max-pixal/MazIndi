@@ -17,16 +17,16 @@
   "roads": 1411,
   "road_km": 82.0,
   "joined_network": 0.979,
-  "buildings": 6864,
+  "buildings": 6717,
   "VERIFIED": {
    "street lines": 1411,
-   "building outlines": 6864,
+   "building outlines": 6717,
    "mapped facilities": 104,
    "mapped heights": 6,
    "rail km": 7.19
   },
   "INFERRED": {
-   "building heights": 6858,
+   "building heights": 6711,
    "street widths": "from the class of street, narrowed where houses stand closer",
    "facilities": 1
   },
@@ -66,7 +66,7 @@
    "access": 1,
    "flower": 1
   },
-  "bytes": 5102704,
+  "bytes": 5103825,
   "status": "PASSED",
   "problems": [],
   "notes": [],
@@ -90,16 +90,16 @@
   "roads": 1077,
   "road_km": 79.5,
   "joined_network": 0.996,
-  "buildings": 9797,
+  "buildings": 9692,
   "VERIFIED": {
    "street lines": 1077,
-   "building outlines": 9797,
+   "building outlines": 9692,
    "mapped facilities": 189,
    "mapped heights": 12,
    "rail km": 0.0
   },
   "INFERRED": {
-   "building heights": 9785,
+   "building heights": 9680,
    "street widths": "from the class of street, narrowed where houses stand closer",
    "facilities": 2
   },
@@ -142,7 +142,7 @@
    "police": 1,
    "flower": 1
   },
-  "bytes": 3287091,
+  "bytes": 3281104,
   "status": "PASSED",
   "problems": [],
   "notes": [],
@@ -166,16 +166,16 @@
   "roads": 8229,
   "road_km": 312.2,
   "joined_network": 0.995,
-  "buildings": 9451,
+  "buildings": 9223,
   "VERIFIED": {
    "street lines": 8229,
-   "building outlines": 9451,
+   "building outlines": 9223,
    "mapped facilities": 307,
    "mapped heights": 492,
    "rail km": 6.14
   },
   "INFERRED": {
-   "building heights": 8959,
+   "building heights": 8731,
    "street widths": "from the class of street, narrowed where houses stand closer",
    "facilities": 0
   },
@@ -195,9 +195,9 @@
    "school": 16,
    "govt": 10,
    "fuel": 7,
+   "bank": 10,
    "hotel": 12,
    "gift": 10,
-   "bank": 10,
    "food": 18,
    "mall": 8,
    "library": 7,
@@ -220,7 +220,7 @@
    "rail": 2,
    "market": 2
   },
-  "bytes": 10534086,
+  "bytes": 10427444,
   "status": "PASSED",
   "problems": [],
   "notes": [],
@@ -244,16 +244,16 @@
   "roads": 1955,
   "road_km": 112.9,
   "joined_network": 0.986,
-  "buildings": 8586,
+  "buildings": 8499,
   "VERIFIED": {
    "street lines": 1955,
-   "building outlines": 8586,
-   "mapped facilities": 256,
+   "building outlines": 8499,
+   "mapped facilities": 257,
    "mapped heights": 67,
    "rail km": 5.1
   },
   "INFERRED": {
-   "building heights": 8519,
+   "building heights": 8432,
    "street widths": "from the class of street, narrowed where houses stand closer",
    "facilities": 1
   },
@@ -282,7 +282,7 @@
    "mobile": 10,
    "gift": 6,
    "office": 10,
-   "access": 8,
+   "access": 9,
    "electric": 10,
    "salon": 10,
    "shoes": 6,
@@ -299,7 +299,7 @@
    "fire": 1,
    "flower": 1
   },
-  "bytes": 6118365,
+  "bytes": 6152114,
   "status": "PASSED",
   "problems": [],
   "notes": [],
@@ -323,16 +323,16 @@
   "roads": 4383,
   "road_km": 297.8,
   "joined_network": 0.786,
-  "buildings": 19616,
+  "buildings": 19388,
   "VERIFIED": {
    "street lines": 4383,
-   "building outlines": 19616,
+   "building outlines": 19388,
    "mapped facilities": 240,
    "mapped heights": 16,
    "rail km": 28.12
   },
   "INFERRED": {
-   "building heights": 19600,
+   "building heights": 19372,
    "street widths": "from the class of street, narrowed where houses stand closer",
    "facilities": 0
   },
@@ -378,7 +378,7 @@
    "library": 3,
    "flower": 3
   },
-  "bytes": 17885616,
+  "bytes": 17943484,
   "status": "PASSED",
   "problems": [],
   "notes": [],
@@ -402,16 +402,16 @@
   "roads": 2376,
   "road_km": 161.1,
   "joined_network": 0.984,
-  "buildings": 12554,
+  "buildings": 12422,
   "VERIFIED": {
    "street lines": 2376,
-   "building outlines": 12554,
+   "building outlines": 12422,
    "mapped facilities": 294,
    "mapped heights": 293,
    "rail km": 26.21
   },
   "INFERRED": {
-   "building heights": 12261,
+   "building heights": 12129,
    "street widths": "from the class of street, narrowed where houses stand closer",
    "facilities": 0
   },
@@ -455,7 +455,7 @@
    "police": 7,
    "mall": 8
   },
-  "bytes": 8517396,
+  "bytes": 8591124,
   "status": "PASSED",
   "problems": [],
   "notes": [],
@@ -479,16 +479,16 @@
   "roads": 817,
   "road_km": 65.9,
   "joined_network": 0.979,
-  "buildings": 6814,
+  "buildings": 6736,
   "VERIFIED": {
    "street lines": 817,
-   "building outlines": 6814,
+   "building outlines": 6736,
    "mapped facilities": 29,
    "mapped heights": 0,
    "rail km": 0.0
   },
   "INFERRED": {
-   "building heights": 6814,
+   "building heights": 6736,
    "street widths": "from the class of street, narrowed where houses stand closer",
    "facilities": 4
   },
@@ -523,7 +523,7 @@
    "flower": 1,
    "access": 1
   },
-  "bytes": 3769909,
+  "bytes": 3827366,
   "status": "PASSED",
   "problems": [],
   "notes": [],
@@ -547,16 +547,16 @@
   "roads": 7371,
   "road_km": 362.2,
   "joined_network": 0.963,
-  "buildings": 6889,
+  "buildings": 6830,
   "VERIFIED": {
    "street lines": 7371,
-   "building outlines": 6889,
+   "building outlines": 6830,
    "mapped facilities": 315,
    "mapped heights": 261,
    "rail km": 17.38
   },
   "INFERRED": {
-   "building heights": 6628,
+   "building heights": 6569,
    "street widths": "from the class of street, narrowed where houses stand closer",
    "facilities": 0
   },
@@ -602,7 +602,7 @@
    "cinema": 6,
    "market": 1
   },
-  "bytes": 14113932,
+  "bytes": 13947740,
   "status": "PASSED",
   "problems": [],
   "notes": [],
@@ -626,16 +626,16 @@
   "roads": 332,
   "road_km": 32.5,
   "joined_network": 0.813,
-  "buildings": 866,
+  "buildings": 865,
   "VERIFIED": {
    "street lines": 332,
-   "building outlines": 866,
+   "building outlines": 865,
    "mapped facilities": 27,
    "mapped heights": 2,
    "rail km": 0.0
   },
   "INFERRED": {
-   "building heights": 864,
+   "building heights": 863,
    "street widths": "from the class of street, narrowed where houses stand closer",
    "facilities": 10
   },
@@ -665,7 +665,7 @@
    "mobile": 1,
    "access": 1
   },
-  "bytes": 2167378,
+  "bytes": 2175087,
   "status": "PASSED",
   "problems": [],
   "notes": [],
@@ -689,16 +689,16 @@
   "roads": 1841,
   "road_km": 84.8,
   "joined_network": 0.992,
-  "buildings": 8882,
+  "buildings": 8750,
   "VERIFIED": {
    "street lines": 1841,
-   "building outlines": 8882,
+   "building outlines": 8750,
    "mapped facilities": 258,
    "mapped heights": 8,
    "rail km": 3.66
   },
   "INFERRED": {
-   "building heights": 8874,
+   "building heights": 8742,
    "street widths": "from the class of street, narrowed where houses stand closer",
    "facilities": 0
   },
@@ -741,7 +741,7 @@
    "fire": 1,
    "flower": 1
   },
-  "bytes": 4855396,
+  "bytes": 4887529,
   "status": "PASSED",
   "problems": [],
   "notes": [],
@@ -765,16 +765,16 @@
   "roads": 167,
   "road_km": 26.3,
   "joined_network": 0.946,
-  "buildings": 2137,
+  "buildings": 2125,
   "VERIFIED": {
    "street lines": 167,
-   "building outlines": 2137,
+   "building outlines": 2125,
    "mapped facilities": 14,
    "mapped heights": 1,
    "rail km": 0.0
   },
   "INFERRED": {
-   "building heights": 2136,
+   "building heights": 2124,
    "street widths": "from the class of street, narrowed where houses stand closer",
    "facilities": 7
   },
@@ -803,7 +803,7 @@
    "flower": 1,
    "access": 1
   },
-  "bytes": 2712695,
+  "bytes": 2732192,
   "status": "PASSED",
   "problems": [],
   "notes": [],
@@ -827,16 +827,16 @@
   "roads": 1846,
   "road_km": 114.6,
   "joined_network": 0.978,
-  "buildings": 7693,
+  "buildings": 7587,
   "VERIFIED": {
    "street lines": 1846,
-   "building outlines": 7693,
+   "building outlines": 7587,
    "mapped facilities": 76,
    "mapped heights": 34,
    "rail km": 7.07
   },
   "INFERRED": {
-   "building heights": 7659,
+   "building heights": 7553,
    "street widths": "from the class of street, narrowed where houses stand closer",
    "facilities": 6
   },
@@ -875,7 +875,7 @@
    "flower": 1,
    "mobile": 1
   },
-  "bytes": 5026850,
+  "bytes": 5119273,
   "status": "PASSED",
   "problems": [],
   "notes": [],
@@ -899,16 +899,16 @@
   "roads": 1934,
   "road_km": 111.9,
   "joined_network": 0.965,
-  "buildings": 12642,
+  "buildings": 12497,
   "VERIFIED": {
    "street lines": 1934,
-   "building outlines": 12642,
-   "mapped facilities": 175,
+   "building outlines": 12497,
+   "mapped facilities": 176,
    "mapped heights": 45,
    "rail km": 0.0
   },
   "INFERRED": {
-   "building heights": 12597,
+   "building heights": 12452,
    "street widths": "from the class of street, narrowed where houses stand closer",
    "facilities": 1
   },
@@ -941,7 +941,7 @@
    "office": 8,
    "shoes": 1,
    "police": 4,
-   "electric": 5,
+   "electric": 6,
    "mall": 1,
    "cinema": 2,
    "sports": 2,
@@ -952,7 +952,7 @@
    "fire": 1,
    "flower": 1
   },
-  "bytes": 5022408,
+  "bytes": 5078773,
   "status": "PASSED",
   "problems": [],
   "notes": [],
@@ -976,16 +976,16 @@
   "roads": 1628,
   "road_km": 110.9,
   "joined_network": 1.0,
-  "buildings": 10904,
+  "buildings": 10801,
   "VERIFIED": {
    "street lines": 1628,
-   "building outlines": 10904,
+   "building outlines": 10801,
    "mapped facilities": 270,
    "mapped heights": 22,
    "rail km": 16.24
   },
   "INFERRED": {
-   "building heights": 10882,
+   "building heights": 10779,
    "street widths": "from the class of street, narrowed where houses stand closer",
    "facilities": 0
   },
@@ -1029,7 +1029,7 @@
    "police": 3,
    "sports": 9
   },
-  "bytes": 6521520,
+  "bytes": 6604791,
   "status": "PASSED",
   "problems": [],
   "notes": [],
@@ -1053,16 +1053,16 @@
   "roads": 1870,
   "road_km": 110.7,
   "joined_network": 0.998,
-  "buildings": 8427,
+  "buildings": 8299,
   "VERIFIED": {
    "street lines": 1870,
-   "building outlines": 8427,
+   "building outlines": 8299,
    "mapped facilities": 267,
    "mapped heights": 16,
    "rail km": 7.74
   },
   "INFERRED": {
-   "building heights": 8411,
+   "building heights": 8283,
    "street widths": "from the class of street, narrowed where houses stand closer",
    "facilities": 0
   },
@@ -1078,8 +1078,8 @@
    "bus": 1,
    "school": 13,
    "hospital": 16,
-   "grocery": 10,
    "books": 10,
+   "grocery": 10,
    "bakery": 10,
    "bank": 10,
    "jewel": 10,
@@ -1088,12 +1088,12 @@
    "mall": 6,
    "mobile": 10,
    "hotel": 12,
-   "shoes": 10,
    "food": 18,
+   "shoes": 10,
    "sports": 10,
    "office": 10,
-   "gift": 9,
    "flower": 3,
+   "gift": 9,
    "college": 7,
    "access": 10,
    "cinema": 7,
@@ -1105,7 +1105,7 @@
    "library": 2,
    "rail": 1
   },
-  "bytes": 5456394,
+  "bytes": 5487805,
   "status": "PASSED",
   "problems": [],
   "notes": [],
@@ -1129,16 +1129,16 @@
   "roads": 519,
   "road_km": 38.8,
   "joined_network": 0.985,
-  "buildings": 2640,
+  "buildings": 2599,
   "VERIFIED": {
    "street lines": 519,
-   "building outlines": 2640,
+   "building outlines": 2599,
    "mapped facilities": 49,
    "mapped heights": 1,
    "rail km": 0.0
   },
   "INFERRED": {
-   "building heights": 2639,
+   "building heights": 2598,
    "street widths": "from the class of street, narrowed where houses stand closer",
    "facilities": 8
   },
@@ -1172,7 +1172,7 @@
    "mobile": 1,
    "access": 1
   },
-  "bytes": 2253142,
+  "bytes": 2262846,
   "status": "PASSED",
   "problems": [],
   "notes": [],
@@ -1196,16 +1196,16 @@
   "roads": 2027,
   "road_km": 139.7,
   "joined_network": 0.986,
-  "buildings": 10995,
+  "buildings": 10905,
   "VERIFIED": {
    "street lines": 2027,
-   "building outlines": 10995,
+   "building outlines": 10905,
    "mapped facilities": 272,
    "mapped heights": 30,
    "rail km": 10.82
   },
   "INFERRED": {
-   "building heights": 10965,
+   "building heights": 10875,
    "street widths": "from the class of street, narrowed where houses stand closer",
    "facilities": 0
   },
@@ -1251,7 +1251,7 @@
    "fire": 1,
    "market": 1
   },
-  "bytes": 9010572,
+  "bytes": 8995014,
   "status": "PASSED",
   "problems": [],
   "notes": [],
@@ -1275,16 +1275,16 @@
   "roads": 660,
   "road_km": 68.5,
   "joined_network": 0.971,
-  "buildings": 8510,
+  "buildings": 8423,
   "VERIFIED": {
    "street lines": 660,
-   "building outlines": 8510,
+   "building outlines": 8423,
    "mapped facilities": 95,
    "mapped heights": 1,
    "rail km": 4.04
   },
   "INFERRED": {
-   "building heights": 8509,
+   "building heights": 8422,
    "street widths": "from the class of street, narrowed where houses stand closer",
    "facilities": 2
   },
@@ -1307,15 +1307,15 @@
    "atm": 2,
    "electric": 5,
    "food": 3,
-   "mobile": 6,
+   "mobile": 5,
    "clothes": 8,
    "access": 1,
    "jewel": 7,
+   "bakery": 2,
    "hotel": 4,
    "sports": 1,
    "mall": 2,
    "govt": 2,
-   "bakery": 1,
    "office": 9,
    "shoes": 2,
    "grocery": 1,
@@ -1325,7 +1325,7 @@
    "police": 1,
    "flower": 1
   },
-  "bytes": 4218459,
+  "bytes": 4182339,
   "status": "PASSED",
   "problems": [],
   "notes": [],
@@ -1349,16 +1349,16 @@
   "roads": 3473,
   "road_km": 182.8,
   "joined_network": 0.971,
-  "buildings": 4538,
+  "buildings": 4501,
   "VERIFIED": {
    "street lines": 3473,
-   "building outlines": 4538,
+   "building outlines": 4501,
    "mapped facilities": 315,
    "mapped heights": 228,
    "rail km": 23.14
   },
   "INFERRED": {
-   "building heights": 4310,
+   "building heights": 4273,
    "street widths": "from the class of street, narrowed where houses stand closer",
    "facilities": 0
   },
@@ -1404,7 +1404,7 @@
    "fire": 4,
    "mobile": 10
   },
-  "bytes": 8079286,
+  "bytes": 8044444,
   "status": "PASSED",
   "problems": [],
   "notes": [],
@@ -1428,16 +1428,16 @@
   "roads": 728,
   "road_km": 101.0,
   "joined_network": 0.93,
-  "buildings": 1825,
+  "buildings": 1816,
   "VERIFIED": {
    "street lines": 728,
-   "building outlines": 1825,
+   "building outlines": 1816,
    "mapped facilities": 66,
    "mapped heights": 14,
    "rail km": 0.0
   },
   "INFERRED": {
-   "building heights": 1811,
+   "building heights": 1802,
    "street widths": "from the class of street, narrowed where houses stand closer",
    "facilities": 3
   },
@@ -1470,7 +1470,7 @@
    "flower": 1,
    "access": 1
   },
-  "bytes": 4780706,
+  "bytes": 4839513,
   "status": "PASSED",
   "problems": [],
   "notes": [],
@@ -1494,16 +1494,16 @@
   "roads": 2392,
   "road_km": 119.0,
   "joined_network": 0.997,
-  "buildings": 3098,
+  "buildings": 3056,
   "VERIFIED": {
    "street lines": 2392,
-   "building outlines": 3098,
+   "building outlines": 3056,
    "mapped facilities": 232,
    "mapped heights": 14,
    "rail km": 0.0
   },
   "INFERRED": {
-   "building heights": 3084,
+   "building heights": 3042,
    "street widths": "from the class of street, narrowed where houses stand closer",
    "facilities": 0
   },
@@ -1545,7 +1545,7 @@
    "flower": 1,
    "library": 1
   },
-  "bytes": 5230898,
+  "bytes": 5213442,
   "status": "PASSED",
   "problems": [],
   "notes": [],
@@ -1569,16 +1569,16 @@
   "roads": 3593,
   "road_km": 243.3,
   "joined_network": 0.997,
-  "buildings": 24958,
+  "buildings": 24588,
   "VERIFIED": {
    "street lines": 3593,
-   "building outlines": 24958,
+   "building outlines": 24588,
    "mapped facilities": 243,
    "mapped heights": 2,
    "rail km": 27.61
   },
   "INFERRED": {
-   "building heights": 24956,
+   "building heights": 24586,
    "street widths": "from the class of street, narrowed where houses stand closer",
    "facilities": 1
   },
@@ -1622,7 +1622,7 @@
    "market": 1,
    "police": 1
   },
-  "bytes": 15114132,
+  "bytes": 15252548,
   "status": "PASSED",
   "problems": [],
   "notes": [],
@@ -1646,16 +1646,16 @@
   "roads": 1343,
   "road_km": 117.4,
   "joined_network": 0.99,
-  "buildings": 7406,
+  "buildings": 7334,
   "VERIFIED": {
    "street lines": 1343,
-   "building outlines": 7406,
+   "building outlines": 7334,
    "mapped facilities": 182,
    "mapped heights": 4,
    "rail km": 1.48
   },
   "INFERRED": {
-   "building heights": 7402,
+   "building heights": 7330,
    "street widths": "from the class of street, narrowed where houses stand closer",
    "facilities": 0
   },
@@ -1699,7 +1699,7 @@
    "office": 1,
    "access": 3
   },
-  "bytes": 6024501,
+  "bytes": 6023969,
   "status": "PASSED",
   "problems": [],
   "notes": [],
@@ -1723,16 +1723,16 @@
   "roads": 2419,
   "road_km": 146.1,
   "joined_network": 0.994,
-  "buildings": 14478,
+  "buildings": 14199,
   "VERIFIED": {
    "street lines": 2419,
-   "building outlines": 14478,
+   "building outlines": 14199,
    "mapped facilities": 260,
    "mapped heights": 30,
    "rail km": 5.21
   },
   "INFERRED": {
-   "building heights": 14448,
+   "building heights": 14169,
    "street widths": "from the class of street, narrowed where houses stand closer",
    "facilities": 0
   },
@@ -1775,7 +1775,7 @@
    "police": 4,
    "flower": 1
   },
-  "bytes": 8209978,
+  "bytes": 8209100,
   "status": "PASSED",
   "problems": [],
   "notes": [],
@@ -1799,16 +1799,16 @@
   "roads": 586,
   "road_km": 61.5,
   "joined_network": 0.99,
-  "buildings": 12639,
+  "buildings": 12405,
   "VERIFIED": {
    "street lines": 586,
-   "building outlines": 12639,
+   "building outlines": 12405,
    "mapped facilities": 53,
    "mapped heights": 1,
    "rail km": 8.94
   },
   "INFERRED": {
-   "building heights": 12638,
+   "building heights": 12404,
    "street widths": "from the class of street, narrowed where houses stand closer",
    "facilities": 4
   },
@@ -1846,7 +1846,7 @@
    "flower": 1,
    "mobile": 1
   },
-  "bytes": 3738186,
+  "bytes": 3785345,
   "status": "PASSED",
   "problems": [],
   "notes": [],
@@ -1870,16 +1870,16 @@
   "roads": 1191,
   "road_km": 94.6,
   "joined_network": 0.999,
-  "buildings": 9365,
+  "buildings": 9253,
   "VERIFIED": {
    "street lines": 1191,
-   "building outlines": 9365,
-   "mapped facilities": 109,
+   "building outlines": 9253,
+   "mapped facilities": 110,
    "mapped heights": 0,
    "rail km": 8.56
   },
   "INFERRED": {
-   "building heights": 9365,
+   "building heights": 9253,
    "street widths": "from the class of street, narrowed where houses stand closer",
    "facilities": 1
   },
@@ -1900,7 +1900,7 @@
    "clothes": 6,
    "hotel": 12,
    "mobile": 3,
-   "food": 15,
+   "food": 16,
    "jewel": 5,
    "school": 5,
    "bakery": 8,
@@ -1921,7 +1921,7 @@
    "office": 1,
    "shoes": 1
   },
-  "bytes": 6565971,
+  "bytes": 6555585,
   "status": "PASSED",
   "problems": [],
   "notes": [],
@@ -1945,16 +1945,16 @@
   "roads": 635,
   "road_km": 46.8,
   "joined_network": 0.976,
-  "buildings": 3127,
+  "buildings": 3055,
   "VERIFIED": {
    "street lines": 635,
-   "building outlines": 3127,
+   "building outlines": 3055,
    "mapped facilities": 9,
    "mapped heights": 1,
    "rail km": 5.52
   },
   "INFERRED": {
-   "building heights": 3126,
+   "building heights": 3054,
    "street widths": "from the class of street, narrowed where houses stand closer",
    "facilities": 8
   },
@@ -1985,7 +1985,7 @@
    "mobile": 1,
    "access": 1
   },
-  "bytes": 2906102,
+  "bytes": 2935699,
   "status": "PASSED",
   "problems": [],
   "notes": [],
@@ -2009,16 +2009,16 @@
   "roads": 2146,
   "road_km": 148.4,
   "joined_network": 0.981,
-  "buildings": 16578,
+  "buildings": 16352,
   "VERIFIED": {
    "street lines": 2146,
-   "building outlines": 16578,
+   "building outlines": 16352,
    "mapped facilities": 216,
    "mapped heights": 10,
    "rail km": 13.44
   },
   "INFERRED": {
-   "building heights": 16568,
+   "building heights": 16342,
    "street widths": "from the class of street, narrowed where houses stand closer",
    "facilities": 1
   },
@@ -2061,7 +2061,7 @@
    "police": 2,
    "flower": 1
   },
-  "bytes": 8986511,
+  "bytes": 8877358,
   "status": "PASSED",
   "problems": [],
   "notes": [],
@@ -2085,16 +2085,16 @@
   "roads": 3111,
   "road_km": 183.1,
   "joined_network": 0.991,
-  "buildings": 17721,
+  "buildings": 17440,
   "VERIFIED": {
    "street lines": 3111,
-   "building outlines": 17721,
+   "building outlines": 17440,
    "mapped facilities": 272,
    "mapped heights": 127,
    "rail km": 21.16
   },
   "INFERRED": {
-   "building heights": 17594,
+   "building heights": 17313,
    "street widths": "from the class of street, narrowed where houses stand closer",
    "facilities": 0
   },
@@ -2139,7 +2139,7 @@
    "fire": 1,
    "library": 3
   },
-  "bytes": 10624686,
+  "bytes": 10712588,
   "status": "PASSED",
   "problems": [],
   "notes": [],
@@ -2163,16 +2163,16 @@
   "roads": 265,
   "road_km": 38.4,
   "joined_network": 0.977,
-  "buildings": 7336,
+  "buildings": 7292,
   "VERIFIED": {
    "street lines": 265,
-   "building outlines": 7336,
+   "building outlines": 7292,
    "mapped facilities": 49,
    "mapped heights": 0,
    "rail km": 0.0
   },
   "INFERRED": {
-   "building heights": 7336,
+   "building heights": 7292,
    "street widths": "from the class of street, narrowed where houses stand closer",
    "facilities": 1
   },
@@ -2207,7 +2207,7 @@
    "bakery": 1,
    "flower": 1
   },
-  "bytes": 3555929,
+  "bytes": 3593451,
   "status": "PASSED",
   "problems": [],
   "notes": [],
@@ -2231,16 +2231,16 @@
   "roads": 3706,
   "road_km": 219.9,
   "joined_network": 0.999,
-  "buildings": 9380,
+  "buildings": 9269,
   "VERIFIED": {
    "street lines": 3706,
-   "building outlines": 9380,
+   "building outlines": 9269,
    "mapped facilities": 260,
    "mapped heights": 2,
    "rail km": 15.8
   },
   "INFERRED": {
-   "building heights": 9378,
+   "building heights": 9267,
    "street widths": "from the class of street, narrowed where houses stand closer",
    "facilities": 0
   },
@@ -2284,7 +2284,7 @@
    "market": 1,
    "flower": 2
   },
-  "bytes": 10273434,
+  "bytes": 10330536,
   "status": "PASSED",
   "problems": [],
   "notes": [],
@@ -2308,16 +2308,16 @@
   "roads": 3820,
   "road_km": 273.2,
   "joined_network": 0.996,
-  "buildings": 25887,
+  "buildings": 25523,
   "VERIFIED": {
    "street lines": 3820,
-   "building outlines": 25887,
+   "building outlines": 25523,
    "mapped facilities": 210,
    "mapped heights": 25,
    "rail km": 8.75
   },
   "INFERRED": {
-   "building heights": 25862,
+   "building heights": 25498,
    "street widths": "from the class of street, narrowed where houses stand closer",
    "facilities": 2
   },
@@ -2352,8 +2352,8 @@
    "electric": 7,
    "govt": 10,
    "sports": 2,
-   "market": 3,
    "grocery": 10,
+   "market": 3,
    "gift": 1,
    "fuel": 2,
    "mobile": 3,
@@ -2363,7 +2363,7 @@
    "flower": 1,
    "access": 1
   },
-  "bytes": 11208540,
+  "bytes": 11292822,
   "status": "PASSED",
   "problems": [],
   "notes": [],
@@ -2387,16 +2387,16 @@
   "roads": 2155,
   "road_km": 135.9,
   "joined_network": 0.995,
-  "buildings": 11837,
+  "buildings": 11660,
   "VERIFIED": {
    "street lines": 2155,
-   "building outlines": 11837,
+   "building outlines": 11660,
    "mapped facilities": 241,
    "mapped heights": 28,
    "rail km": 35.14
   },
   "INFERRED": {
-   "building heights": 11809,
+   "building heights": 11632,
    "street widths": "from the class of street, narrowed where houses stand closer",
    "facilities": 0
   },
@@ -2424,8 +2424,8 @@
    "electric": 10,
    "gift": 6,
    "sports": 4,
-   "mall": 7,
    "shoes": 8,
+   "mall": 7,
    "bakery": 10,
    "fuel": 3,
    "access": 8,
@@ -2439,7 +2439,7 @@
    "cinema": 6,
    "library": 3
   },
-  "bytes": 8281042,
+  "bytes": 8041448,
   "status": "PASSED",
   "problems": [],
   "notes": [],
@@ -2463,16 +2463,16 @@
   "roads": 1467,
   "road_km": 70.1,
   "joined_network": 1.0,
-  "buildings": 2284,
+  "buildings": 2261,
   "VERIFIED": {
    "street lines": 1467,
-   "building outlines": 2284,
-   "mapped facilities": 128,
+   "building outlines": 2261,
+   "mapped facilities": 129,
    "mapped heights": 37,
    "rail km": 0.0
   },
   "INFERRED": {
-   "building heights": 2247,
+   "building heights": 2224,
    "street widths": "from the class of street, narrowed where houses stand closer",
    "facilities": 3
   },
@@ -2495,7 +2495,7 @@
    "bank": 10,
    "pharmacy": 7,
    "office": 3,
-   "grocery": 9,
+   "grocery": 10,
    "bakery": 10,
    "clothes": 7,
    "govt": 7,
@@ -2512,7 +2512,7 @@
    "flower": 1,
    "mobile": 1
   },
-  "bytes": 3251296,
+  "bytes": 3251541,
   "status": "PASSED",
   "problems": [],
   "notes": [],
@@ -2536,16 +2536,16 @@
   "roads": 2296,
   "road_km": 125.7,
   "joined_network": 0.989,
-  "buildings": 11145,
+  "buildings": 10889,
   "VERIFIED": {
    "street lines": 2296,
-   "building outlines": 11145,
+   "building outlines": 10889,
    "mapped facilities": 24,
    "mapped heights": 0,
    "rail km": 1.36
   },
   "INFERRED": {
-   "building heights": 11145,
+   "building heights": 10889,
    "street widths": "from the class of street, narrowed where houses stand closer",
    "facilities": 5
   },
@@ -2578,7 +2578,2091 @@
    "flower": 1,
    "access": 1
   },
-  "bytes": 5047039,
+  "bytes": 5034164,
+  "status": "PASSED",
+  "problems": [],
+  "notes": [],
+  "performance": "not measured on a real PC"
+ },
+ {
+  "region": "anjugramam",
+  "name": "Anjugramam",
+  "state": "Tamil Nadu",
+  "bounds": [
+   77.55891,
+   8.13855,
+   77.58069,
+   8.16025
+  ],
+  "size_m": 2400,
+  "datasets": {
+   "map": "Overture Maps 2026-12-16.0 (OpenStreetMap and open building data), ODbL",
+   "height": "Mapzen terrain tiles"
+  },
+  "roads": 547,
+  "road_km": 50.4,
+  "joined_network": 0.989,
+  "buildings": 3825,
+  "VERIFIED": {
+   "street lines": 547,
+   "building outlines": 3825,
+   "mapped facilities": 23,
+   "mapped heights": 2,
+   "rail km": 0.0
+  },
+  "INFERRED": {
+   "building heights": 3823,
+   "street widths": "from the class of street, narrowed where houses stand closer",
+   "facilities": 4
+  },
+  "PROCEDURAL": [
+   "wall colours, windows, roofs, shop names",
+   "people",
+   "trees inside parks and gardens",
+   "rooms"
+  ],
+  "MISSING": [],
+  "facilities": {
+   "bus": 1,
+   "atm": 3,
+   "school": 1,
+   "salon": 1,
+   "bank": 5,
+   "mobile": 1,
+   "office": 1,
+   "pharmacy": 2,
+   "shoes": 2,
+   "food": 2,
+   "jewel": 1,
+   "bakery": 1,
+   "clothes": 1,
+   "hospital": 1,
+   "grocery": 1,
+   "police": 1,
+   "flower": 1,
+   "access": 1
+  },
+  "bytes": 3082866,
+  "status": "PASSED",
+  "problems": [],
+  "notes": [],
+  "performance": "not measured on a real PC"
+ },
+ {
+  "region": "aralvaimozhi",
+  "name": "Aralvaimozhi",
+  "state": "Tamil Nadu",
+  "bounds": [
+   77.51101,
+   8.23975,
+   77.53279,
+   8.26145
+  ],
+  "size_m": 2400,
+  "datasets": {
+   "map": "Overture Maps 2026-12-16.0 (OpenStreetMap and open building data), ODbL",
+   "height": "Mapzen terrain tiles"
+  },
+  "roads": 329,
+  "road_km": 33.1,
+  "joined_network": 1.0,
+  "buildings": 4124,
+  "VERIFIED": {
+   "street lines": 329,
+   "building outlines": 4124,
+   "mapped facilities": 14,
+   "mapped heights": 1,
+   "rail km": 5.71
+  },
+  "INFERRED": {
+   "building heights": 4123,
+   "street widths": "from the class of street, narrowed where houses stand closer",
+   "facilities": 7
+  },
+  "PROCEDURAL": [
+   "wall colours, windows, roofs, shop names",
+   "people",
+   "trees inside parks and gardens",
+   "rooms"
+  ],
+  "MISSING": [
+   "bus"
+  ],
+  "facilities": {
+   "rail": 1,
+   "bank": 3,
+   "pharmacy": 1,
+   "jewel": 1,
+   "electric": 1,
+   "police": 1,
+   "hospital": 1,
+   "mobile": 1,
+   "college": 2,
+   "clothes": 1,
+   "govt": 1,
+   "school": 1,
+   "food": 1,
+   "grocery": 1,
+   "office": 1,
+   "shoes": 1,
+   "flower": 1,
+   "access": 1
+  },
+  "bytes": 2682343,
+  "status": "PASSED",
+  "problems": [],
+  "notes": [],
+  "performance": "not measured on a real PC"
+ },
+ {
+  "region": "arumanai",
+  "name": "Arumanai",
+  "state": "Tamil Nadu",
+  "bounds": [
+   77.2308,
+   8.35665,
+   77.2526,
+   8.37835
+  ],
+  "size_m": 2400,
+  "datasets": {
+   "map": "Overture Maps 2026-12-16.0 (OpenStreetMap and open building data), ODbL",
+   "height": "Mapzen terrain tiles"
+  },
+  "roads": 231,
+  "road_km": 32.2,
+  "joined_network": 0.996,
+  "buildings": 4381,
+  "VERIFIED": {
+   "street lines": 231,
+   "building outlines": 4381,
+   "mapped facilities": 12,
+   "mapped heights": 0,
+   "rail km": 0.0
+  },
+  "INFERRED": {
+   "building heights": 4381,
+   "street widths": "from the class of street, narrowed where houses stand closer",
+   "facilities": 6
+  },
+  "PROCEDURAL": [
+   "wall colours, windows, roofs, shop names",
+   "people",
+   "trees inside parks and gardens",
+   "rooms"
+  ],
+  "MISSING": [
+   "bus"
+  ],
+  "facilities": {
+   "bank": 3,
+   "fuel": 1,
+   "hospital": 1,
+   "pharmacy": 1,
+   "electric": 1,
+   "bakery": 1,
+   "office": 1,
+   "mobile": 1,
+   "shoes": 1,
+   "clothes": 1,
+   "school": 1,
+   "food": 1,
+   "grocery": 1,
+   "police": 1,
+   "flower": 1,
+   "access": 1
+  },
+  "bytes": 2856085,
+  "status": "PASSED",
+  "problems": [],
+  "notes": [],
+  "performance": "not measured on a real PC"
+ },
+ {
+  "region": "azhagiapandiapuram",
+  "name": "Azhagiapandiapuram",
+  "state": "Tamil Nadu",
+  "bounds": [
+   77.42831,
+   8.30035,
+   77.45009,
+   8.32205
+  ],
+  "size_m": 2400,
+  "datasets": {
+   "map": "Overture Maps 2026-12-16.0 (OpenStreetMap and open building data), ODbL",
+   "height": "Mapzen terrain tiles"
+  },
+  "roads": 108,
+  "road_km": 19.1,
+  "joined_network": 0.944,
+  "buildings": 2480,
+  "VERIFIED": {
+   "street lines": 108,
+   "building outlines": 2480,
+   "mapped facilities": 2,
+   "mapped heights": 0,
+   "rail km": 0.0
+  },
+  "INFERRED": {
+   "building heights": 2480,
+   "street widths": "from the class of street, narrowed where houses stand closer",
+   "facilities": 12
+  },
+  "PROCEDURAL": [
+   "wall colours, windows, roofs, shop names",
+   "people",
+   "trees inside parks and gardens",
+   "rooms"
+  ],
+  "MISSING": [
+   "bus"
+  ],
+  "facilities": {
+   "atm": 1,
+   "mall": 1,
+   "hospital": 1,
+   "school": 1,
+   "bank": 1,
+   "food": 1,
+   "grocery": 1,
+   "clothes": 1,
+   "office": 1,
+   "police": 1,
+   "shoes": 1,
+   "flower": 1,
+   "mobile": 1,
+   "access": 1
+  },
+  "bytes": 2258306,
+  "status": "PASSED",
+  "problems": [],
+  "notes": [],
+  "performance": "not measured on a real PC"
+ },
+ {
+  "region": "boothapandi",
+  "name": "Boothapandi",
+  "state": "Tamil Nadu",
+  "bounds": [
+   77.43481,
+   8.25295,
+   77.45659,
+   8.27465
+  ],
+  "size_m": 2400,
+  "datasets": {
+   "map": "Overture Maps 2026-12-16.0 (OpenStreetMap and open building data), ODbL",
+   "height": "Mapzen terrain tiles"
+  },
+  "roads": 227,
+  "road_km": 30.3,
+  "joined_network": 1.0,
+  "buildings": 4247,
+  "VERIFIED": {
+   "street lines": 227,
+   "building outlines": 4247,
+   "mapped facilities": 5,
+   "mapped heights": 0,
+   "rail km": 0.0
+  },
+  "INFERRED": {
+   "building heights": 4247,
+   "street widths": "from the class of street, narrowed where houses stand closer",
+   "facilities": 10
+  },
+  "PROCEDURAL": [
+   "wall colours, windows, roofs, shop names",
+   "people",
+   "trees inside parks and gardens",
+   "rooms"
+  ],
+  "MISSING": [
+   "bus"
+  ],
+  "facilities": {
+   "atm": 1,
+   "college": 1,
+   "bank": 1,
+   "pharmacy": 1,
+   "hospital": 1,
+   "school": 1,
+   "food": 1,
+   "grocery": 1,
+   "clothes": 1,
+   "office": 1,
+   "police": 1,
+   "shoes": 1,
+   "flower": 1,
+   "mobile": 1,
+   "access": 1
+  },
+  "bytes": 2887983,
+  "status": "PASSED",
+  "problems": [],
+  "notes": [],
+  "performance": "not measured on a real PC"
+ },
+ {
+  "region": "derisanamcope",
+  "name": "Derisanamcope",
+  "state": "Tamil Nadu",
+  "bounds": [
+   77.43181,
+   8.27615,
+   77.45359,
+   8.29785
+  ],
+  "size_m": 2400,
+  "datasets": {
+   "map": "Overture Maps 2026-12-16.0 (OpenStreetMap and open building data), ODbL",
+   "height": "Mapzen terrain tiles"
+  },
+  "roads": 80,
+  "road_km": 15.6,
+  "joined_network": 0.975,
+  "buildings": 2006,
+  "VERIFIED": {
+   "street lines": 80,
+   "building outlines": 2006,
+   "mapped facilities": 3,
+   "mapped heights": 0,
+   "rail km": 0.0
+  },
+  "INFERRED": {
+   "building heights": 2006,
+   "street widths": "from the class of street, narrowed where houses stand closer",
+   "facilities": 11
+  },
+  "PROCEDURAL": [
+   "wall colours, windows, roofs, shop names",
+   "people",
+   "trees inside parks and gardens",
+   "rooms"
+  ],
+  "MISSING": [
+   "bus"
+  ],
+  "facilities": {
+   "atm": 1,
+   "hospital": 1,
+   "fuel": 1,
+   "school": 1,
+   "bank": 1,
+   "food": 1,
+   "grocery": 1,
+   "clothes": 1,
+   "office": 1,
+   "police": 1,
+   "shoes": 1,
+   "flower": 1,
+   "mobile": 1,
+   "access": 1
+  },
+  "bytes": 2181600,
+  "status": "PASSED",
+  "problems": [],
+  "notes": [],
+  "performance": "not measured on a real PC"
+ },
+ {
+  "region": "erachakulam",
+  "name": "Erachakulam",
+  "state": "Tamil Nadu",
+  "bounds": [
+   77.41931,
+   8.21845,
+   77.44109,
+   8.24015
+  ],
+  "size_m": 2400,
+  "datasets": {
+   "map": "Overture Maps 2026-12-16.0 (OpenStreetMap and open building data), ODbL",
+   "height": "Mapzen terrain tiles"
+  },
+  "roads": 302,
+  "road_km": 32.4,
+  "joined_network": 0.97,
+  "buildings": 2175,
+  "VERIFIED": {
+   "street lines": 302,
+   "building outlines": 2175,
+   "mapped facilities": 7,
+   "mapped heights": 0,
+   "rail km": 0.0
+  },
+  "INFERRED": {
+   "building heights": 2175,
+   "street widths": "from the class of street, narrowed where houses stand closer",
+   "facilities": 8
+  },
+  "PROCEDURAL": [
+   "wall colours, windows, roofs, shop names",
+   "people",
+   "trees inside parks and gardens",
+   "rooms"
+  ],
+  "MISSING": [
+   "bus"
+  ],
+  "facilities": {
+   "pharmacy": 1,
+   "bank": 1,
+   "fuel": 1,
+   "grocery": 1,
+   "office": 1,
+   "school": 1,
+   "govt": 1,
+   "hospital": 1,
+   "food": 1,
+   "clothes": 1,
+   "police": 1,
+   "shoes": 1,
+   "flower": 1,
+   "mobile": 1,
+   "access": 1
+  },
+  "bytes": 2555132,
+  "status": "PASSED",
+  "problems": [],
+  "notes": [],
+  "performance": "not measured on a real PC"
+ },
+ {
+  "region": "ethamozhi",
+  "name": "Ethamozhi",
+  "state": "Tamil Nadu",
+  "bounds": [
+   77.37841,
+   8.10975,
+   77.40019,
+   8.13145
+  ],
+  "size_m": 2400,
+  "datasets": {
+   "map": "Overture Maps 2026-12-16.0 (OpenStreetMap and open building data), ODbL",
+   "height": "Mapzen terrain tiles"
+  },
+  "roads": 234,
+  "road_km": 30.8,
+  "joined_network": 1.0,
+  "buildings": 3417,
+  "VERIFIED": {
+   "street lines": 234,
+   "building outlines": 3417,
+   "mapped facilities": 5,
+   "mapped heights": 0,
+   "rail km": 0.0
+  },
+  "INFERRED": {
+   "building heights": 3417,
+   "street widths": "from the class of street, narrowed where houses stand closer",
+   "facilities": 10
+  },
+  "PROCEDURAL": [
+   "wall colours, windows, roofs, shop names",
+   "people",
+   "trees inside parks and gardens",
+   "rooms"
+  ],
+  "MISSING": [
+   "bus"
+  ],
+  "facilities": {
+   "hospital": 2,
+   "bank": 2,
+   "college": 1,
+   "school": 1,
+   "food": 1,
+   "grocery": 1,
+   "clothes": 1,
+   "office": 1,
+   "police": 1,
+   "shoes": 1,
+   "flower": 1,
+   "mobile": 1,
+   "access": 1
+  },
+  "bytes": 2546522,
+  "status": "PASSED",
+  "problems": [],
+  "notes": [],
+  "performance": "not measured on a real PC"
+ },
+ {
+  "region": "jaipur",
+  "name": "Jaipur",
+  "state": "Rajasthan",
+  "bounds": [
+   75.81341,
+   26.91165,
+   75.83759,
+   26.93335
+  ],
+  "size_m": 2400,
+  "datasets": {
+   "map": "Overture Maps 2026-12-16.0 (OpenStreetMap and open building data), ODbL",
+   "height": "Mapzen terrain tiles"
+  },
+  "roads": 2813,
+  "road_km": 145.9,
+  "joined_network": 0.995,
+  "buildings": 22167,
+  "VERIFIED": {
+   "street lines": 2813,
+   "building outlines": 22167,
+   "mapped facilities": 260,
+   "mapped heights": 15,
+   "rail km": 1.41
+  },
+  "INFERRED": {
+   "building heights": 22152,
+   "street widths": "from the class of street, narrowed where houses stand closer",
+   "facilities": 0
+  },
+  "PROCEDURAL": [
+   "wall colours, windows, roofs, shop names",
+   "people",
+   "trees inside parks and gardens",
+   "rooms"
+  ],
+  "MISSING": [
+   "bus"
+  ],
+  "facilities": {
+   "atm": 10,
+   "metro": 2,
+   "jewel": 10,
+   "clothes": 18,
+   "food": 18,
+   "access": 10,
+   "gift": 10,
+   "hotel": 12,
+   "bakery": 10,
+   "bank": 10,
+   "grocery": 10,
+   "police": 7,
+   "books": 10,
+   "shoes": 10,
+   "electric": 10,
+   "govt": 10,
+   "office": 10,
+   "mall": 8,
+   "college": 8,
+   "school": 11,
+   "mobile": 10,
+   "hospital": 16,
+   "fuel": 1,
+   "pharmacy": 10,
+   "sports": 4,
+   "library": 2,
+   "cinema": 2,
+   "salon": 8,
+   "market": 1,
+   "flower": 1,
+   "fire": 1
+  },
+  "bytes": 8167462,
+  "status": "PASSED",
+  "problems": [],
+  "notes": [],
+  "performance": "not measured on a real PC"
+ },
+ {
+  "region": "kaliyakkavilai",
+  "name": "Kaliyakkavilai",
+  "state": "Tamil Nadu",
+  "bounds": [
+   77.16081,
+   8.32405,
+   77.18259,
+   8.34575
+  ],
+  "size_m": 2400,
+  "datasets": {
+   "map": "Overture Maps 2026-12-16.0 (OpenStreetMap and open building data), ODbL",
+   "height": "Mapzen terrain tiles"
+  },
+  "roads": 410,
+  "road_km": 52.0,
+  "joined_network": 0.959,
+  "buildings": 7626,
+  "VERIFIED": {
+   "street lines": 410,
+   "building outlines": 7626,
+   "mapped facilities": 26,
+   "mapped heights": 0,
+   "rail km": 3.61
+  },
+  "INFERRED": {
+   "building heights": 7626,
+   "street widths": "from the class of street, narrowed where houses stand closer",
+   "facilities": 5
+  },
+  "PROCEDURAL": [
+   "wall colours, windows, roofs, shop names",
+   "people",
+   "trees inside parks and gardens",
+   "rooms"
+  ],
+  "MISSING": [],
+  "facilities": {
+   "atm": 2,
+   "bus": 1,
+   "rail": 1,
+   "mobile": 2,
+   "pharmacy": 1,
+   "jewel": 2,
+   "food": 1,
+   "bank": 3,
+   "hospital": 5,
+   "sports": 1,
+   "police": 1,
+   "cinema": 1,
+   "school": 1,
+   "college": 2,
+   "office": 1,
+   "govt": 1,
+   "grocery": 1,
+   "clothes": 1,
+   "shoes": 1,
+   "flower": 1,
+   "access": 1
+  },
+  "bytes": 3572826,
+  "status": "PASSED",
+  "problems": [],
+  "notes": [],
+  "performance": "not measured on a real PC"
+ },
+ {
+  "region": "karaikudi",
+  "name": "Karaikudi",
+  "state": "Tamil Nadu",
+  "bounds": [
+   78.76531,
+   10.05993,
+   78.79269,
+   10.08707
+  ],
+  "size_m": 3000,
+  "datasets": {
+   "map": "Overture Maps 2026-12-16.0 (OpenStreetMap and open building data), ODbL",
+   "height": "Mapzen terrain tiles"
+  },
+  "roads": 2120,
+  "road_km": 170.7,
+  "joined_network": 0.998,
+  "buildings": 20897,
+  "VERIFIED": {
+   "street lines": 2120,
+   "building outlines": 20897,
+   "mapped facilities": 186,
+   "mapped heights": 1,
+   "rail km": 3.56
+  },
+  "INFERRED": {
+   "building heights": 20896,
+   "street widths": "from the class of street, narrowed where houses stand closer",
+   "facilities": 1
+  },
+  "PROCEDURAL": [
+   "wall colours, windows, roofs, shop names",
+   "people",
+   "trees inside parks and gardens",
+   "rooms"
+  ],
+  "MISSING": [],
+  "facilities": {
+   "atm": 10,
+   "bus": 1,
+   "college": 4,
+   "school": 4,
+   "hospital": 14,
+   "bakery": 7,
+   "clothes": 18,
+   "electric": 7,
+   "grocery": 10,
+   "mobile": 9,
+   "office": 10,
+   "hotel": 12,
+   "food": 18,
+   "salon": 7,
+   "pharmacy": 10,
+   "bank": 10,
+   "access": 7,
+   "cinema": 4,
+   "jewel": 10,
+   "fuel": 3,
+   "govt": 3,
+   "police": 2,
+   "shoes": 4,
+   "gift": 2,
+   "flower": 1
+  },
+  "bytes": 7190357,
+  "status": "PASSED",
+  "problems": [],
+  "notes": [],
+  "performance": "not measured on a real PC"
+ },
+ {
+  "region": "karungal",
+  "name": "Karungal",
+  "state": "Tamil Nadu",
+  "bounds": [
+   77.23051,
+   8.22705,
+   77.25229,
+   8.24875
+  ],
+  "size_m": 2400,
+  "datasets": {
+   "map": "Overture Maps 2026-12-16.0 (OpenStreetMap and open building data), ODbL",
+   "height": "Mapzen terrain tiles"
+  },
+  "roads": 769,
+  "road_km": 65.1,
+  "joined_network": 0.995,
+  "buildings": 3973,
+  "VERIFIED": {
+   "street lines": 769,
+   "building outlines": 3973,
+   "mapped facilities": 26,
+   "mapped heights": 0,
+   "rail km": 0.0
+  },
+  "INFERRED": {
+   "building heights": 3973,
+   "street widths": "from the class of street, narrowed where houses stand closer",
+   "facilities": 8
+  },
+  "PROCEDURAL": [
+   "wall colours, windows, roofs, shop names",
+   "people",
+   "trees inside parks and gardens",
+   "rooms"
+  ],
+  "MISSING": [],
+  "facilities": {
+   "bus": 1,
+   "college": 2,
+   "bank": 3,
+   "electric": 1,
+   "pharmacy": 3,
+   "hospital": 4,
+   "office": 2,
+   "atm": 1,
+   "fuel": 2,
+   "jewel": 1,
+   "bakery": 1,
+   "access": 1,
+   "hotel": 2,
+   "sports": 1,
+   "govt": 1,
+   "school": 1,
+   "food": 1,
+   "grocery": 1,
+   "clothes": 1,
+   "police": 1,
+   "shoes": 1,
+   "flower": 1,
+   "mobile": 1
+  },
+  "bytes": 3566093,
+  "status": "PASSED",
+  "problems": [],
+  "notes": [],
+  "performance": "not measured on a real PC"
+ },
+ {
+  "region": "kootapuli",
+  "name": "Kootapuli",
+  "state": "Tamil Nadu",
+  "bounds": [
+   77.58831,
+   8.13665,
+   77.61009,
+   8.15835
+  ],
+  "size_m": 2400,
+  "datasets": {
+   "map": "Overture Maps 2026-12-16.0 (OpenStreetMap and open building data), ODbL",
+   "height": "Mapzen terrain tiles"
+  },
+  "roads": 442,
+  "road_km": 32.5,
+  "joined_network": 0.986,
+  "buildings": 2494,
+  "VERIFIED": {
+   "street lines": 442,
+   "building outlines": 2494,
+   "mapped facilities": 2,
+   "mapped heights": 0,
+   "rail km": 0.0
+  },
+  "INFERRED": {
+   "building heights": 2494,
+   "street widths": "from the class of street, narrowed where houses stand closer",
+   "facilities": 11
+  },
+  "PROCEDURAL": [
+   "wall colours, windows, roofs, shop names",
+   "people",
+   "trees inside parks and gardens",
+   "rooms"
+  ],
+  "MISSING": [
+   "bus"
+  ],
+  "facilities": {
+   "bank": 1,
+   "hotel": 1,
+   "hospital": 1,
+   "school": 1,
+   "food": 1,
+   "grocery": 1,
+   "clothes": 1,
+   "office": 1,
+   "police": 1,
+   "shoes": 1,
+   "flower": 1,
+   "mobile": 1,
+   "access": 1
+  },
+  "bytes": 1949875,
+  "status": "PASSED",
+  "problems": [],
+  "notes": [],
+  "performance": "not measured on a real PC"
+ },
+ {
+  "region": "kottaram",
+  "name": "Kottaram",
+  "state": "Tamil Nadu",
+  "bounds": [
+   77.51381,
+   8.10735,
+   77.53559,
+   8.12905
+  ],
+  "size_m": 2400,
+  "datasets": {
+   "map": "Overture Maps 2026-12-16.0 (OpenStreetMap and open building data), ODbL",
+   "height": "Mapzen terrain tiles"
+  },
+  "roads": 611,
+  "road_km": 46.1,
+  "joined_network": 1.0,
+  "buildings": 3268,
+  "VERIFIED": {
+   "street lines": 611,
+   "building outlines": 3268,
+   "mapped facilities": 10,
+   "mapped heights": 0,
+   "rail km": 1.47
+  },
+  "INFERRED": {
+   "building heights": 3268,
+   "street widths": "from the class of street, narrowed where houses stand closer",
+   "facilities": 7
+  },
+  "PROCEDURAL": [
+   "wall colours, windows, roofs, shop names",
+   "people",
+   "trees inside parks and gardens",
+   "rooms"
+  ],
+  "MISSING": [
+   "bus"
+  ],
+  "facilities": {
+   "school": 1,
+   "hospital": 2,
+   "clothes": 1,
+   "hotel": 2,
+   "bank": 1,
+   "bakery": 1,
+   "grocery": 1,
+   "library": 1,
+   "food": 1,
+   "office": 1,
+   "police": 1,
+   "shoes": 1,
+   "flower": 1,
+   "mobile": 1,
+   "access": 1
+  },
+  "bytes": 2800645,
+  "status": "PASSED",
+  "problems": [],
+  "notes": [],
+  "performance": "not measured on a real PC"
+ },
+ {
+  "region": "kulasekharam",
+  "name": "Kulasekharam",
+  "state": "Tamil Nadu",
+  "bounds": [
+   77.2888,
+   8.35385,
+   77.3106,
+   8.37555
+  ],
+  "size_m": 2400,
+  "datasets": {
+   "map": "Overture Maps 2026-12-16.0 (OpenStreetMap and open building data), ODbL",
+   "height": "Mapzen terrain tiles"
+  },
+  "roads": 160,
+  "road_km": 26.0,
+  "joined_network": 0.963,
+  "buildings": 4925,
+  "VERIFIED": {
+   "street lines": 160,
+   "building outlines": 4925,
+   "mapped facilities": 28,
+   "mapped heights": 0,
+   "rail km": 0.0
+  },
+  "INFERRED": {
+   "building heights": 4925,
+   "street widths": "from the class of street, narrowed where houses stand closer",
+   "facilities": 3
+  },
+  "PROCEDURAL": [
+   "wall colours, windows, roofs, shop names",
+   "people",
+   "trees inside parks and gardens",
+   "rooms"
+  ],
+  "MISSING": [
+   "bus"
+  ],
+  "facilities": {
+   "grocery": 3,
+   "pharmacy": 2,
+   "hospital": 6,
+   "bank": 5,
+   "clothes": 2,
+   "office": 1,
+   "atm": 2,
+   "jewel": 1,
+   "mobile": 1,
+   "electric": 1,
+   "cinema": 1,
+   "access": 1,
+   "food": 1,
+   "shoes": 1,
+   "school": 1,
+   "police": 1,
+   "flower": 1
+  },
+  "bytes": 2684026,
+  "status": "PASSED",
+  "problems": [],
+  "notes": [],
+  "performance": "not measured on a real PC"
+ },
+ {
+  "region": "manakudi",
+  "name": "Manakudi",
+  "state": "Tamil Nadu",
+  "bounds": [
+   77.47941,
+   8.07815,
+   77.50119,
+   8.09985
+  ],
+  "size_m": 2400,
+  "datasets": {
+   "map": "Overture Maps 2026-12-16.0 (OpenStreetMap and open building data), ODbL",
+   "height": "Mapzen terrain tiles"
+  },
+  "roads": 333,
+  "road_km": 26.4,
+  "joined_network": 0.997,
+  "buildings": 2083,
+  "VERIFIED": {
+   "street lines": 333,
+   "building outlines": 2083,
+   "mapped facilities": 1,
+   "mapped heights": 0,
+   "rail km": 0.0
+  },
+  "INFERRED": {
+   "building heights": 2083,
+   "street widths": "from the class of street, narrowed where houses stand closer",
+   "facilities": 12
+  },
+  "PROCEDURAL": [
+   "wall colours, windows, roofs, shop names",
+   "people",
+   "trees inside parks and gardens",
+   "rooms"
+  ],
+  "MISSING": [
+   "bus"
+  ],
+  "facilities": {
+   "fuel": 1,
+   "hospital": 1,
+   "school": 1,
+   "bank": 1,
+   "food": 1,
+   "grocery": 1,
+   "clothes": 1,
+   "office": 1,
+   "police": 1,
+   "shoes": 1,
+   "flower": 1,
+   "mobile": 1,
+   "access": 1
+  },
+  "bytes": 1727682,
+  "status": "PASSED",
+  "problems": [],
+  "notes": [],
+  "performance": "not measured on a real PC"
+ },
+ {
+  "region": "mandaikadu",
+  "name": "Mandaikadu",
+  "state": "Tamil Nadu",
+  "bounds": [
+   77.26821,
+   8.15165,
+   77.28999,
+   8.17335
+  ],
+  "size_m": 2400,
+  "datasets": {
+   "map": "Overture Maps 2026-12-16.0 (OpenStreetMap and open building data), ODbL",
+   "height": "Mapzen terrain tiles"
+  },
+  "roads": 94,
+  "road_km": 19.0,
+  "joined_network": 0.915,
+  "buildings": 2195,
+  "VERIFIED": {
+   "street lines": 94,
+   "building outlines": 2195,
+   "mapped facilities": 2,
+   "mapped heights": 0,
+   "rail km": 0.0
+  },
+  "INFERRED": {
+   "building heights": 2195,
+   "street widths": "from the class of street, narrowed where houses stand closer",
+   "facilities": 10
+  },
+  "PROCEDURAL": [
+   "wall colours, windows, roofs, shop names",
+   "people",
+   "trees inside parks and gardens",
+   "rooms"
+  ],
+  "MISSING": [
+   "bus"
+  ],
+  "facilities": {
+   "hospital": 1,
+   "school": 1,
+   "bank": 1,
+   "food": 1,
+   "grocery": 1,
+   "clothes": 1,
+   "office": 1,
+   "police": 1,
+   "shoes": 1,
+   "flower": 1,
+   "mobile": 1,
+   "access": 1
+  },
+  "bytes": 1735112,
+  "status": "PASSED",
+  "problems": [],
+  "notes": [],
+  "performance": "not measured on a real PC"
+ },
+ {
+  "region": "melakrishnanputhur",
+  "name": "Melakrishnanputhur",
+  "state": "Tamil Nadu",
+  "bounds": [
+   77.41651,
+   8.09975,
+   77.43829,
+   8.12145
+  ],
+  "size_m": 2400,
+  "datasets": {
+   "map": "Overture Maps 2026-12-16.0 (OpenStreetMap and open building data), ODbL",
+   "height": "Mapzen terrain tiles"
+  },
+  "roads": 370,
+  "road_km": 43.7,
+  "joined_network": 0.957,
+  "buildings": 3200,
+  "VERIFIED": {
+   "street lines": 370,
+   "building outlines": 3200,
+   "mapped facilities": 2,
+   "mapped heights": 0,
+   "rail km": 0.0
+  },
+  "INFERRED": {
+   "building heights": 3200,
+   "street widths": "from the class of street, narrowed where houses stand closer",
+   "facilities": 11
+  },
+  "PROCEDURAL": [
+   "wall colours, windows, roofs, shop names",
+   "people",
+   "trees inside parks and gardens",
+   "rooms"
+  ],
+  "MISSING": [
+   "bus"
+  ],
+  "facilities": {
+   "bank": 2,
+   "hospital": 1,
+   "school": 1,
+   "food": 1,
+   "grocery": 1,
+   "clothes": 1,
+   "office": 1,
+   "police": 1,
+   "shoes": 1,
+   "flower": 1,
+   "mobile": 1,
+   "access": 1
+  },
+  "bytes": 2936717,
+  "status": "PASSED",
+  "problems": [],
+  "notes": [],
+  "performance": "not measured on a real PC"
+ },
+ {
+  "region": "monday_market",
+  "name": "Monday Market",
+  "state": "Tamil Nadu",
+  "bounds": [
+   77.29261,
+   8.19095,
+   77.31439,
+   8.21265
+  ],
+  "size_m": 2400,
+  "datasets": {
+   "map": "Overture Maps 2026-12-16.0 (OpenStreetMap and open building data), ODbL",
+   "height": "Mapzen terrain tiles"
+  },
+  "roads": 274,
+  "road_km": 38.5,
+  "joined_network": 0.985,
+  "buildings": 5522,
+  "VERIFIED": {
+   "street lines": 274,
+   "building outlines": 5522,
+   "mapped facilities": 35,
+   "mapped heights": 16,
+   "rail km": 1.12
+  },
+  "INFERRED": {
+   "building heights": 5506,
+   "street widths": "from the class of street, narrowed where houses stand closer",
+   "facilities": 4
+  },
+  "PROCEDURAL": [
+   "wall colours, windows, roofs, shop names",
+   "people",
+   "trees inside parks and gardens",
+   "rooms"
+  ],
+  "MISSING": [],
+  "facilities": {
+   "bus": 1,
+   "hospital": 2,
+   "school": 1,
+   "bakery": 1,
+   "atm": 2,
+   "jewel": 2,
+   "bank": 4,
+   "pharmacy": 3,
+   "clothes": 2,
+   "fuel": 2,
+   "electric": 2,
+   "govt": 1,
+   "access": 2,
+   "salon": 1,
+   "police": 1,
+   "hotel": 2,
+   "gift": 2,
+   "food": 2,
+   "grocery": 1,
+   "college": 1,
+   "office": 1,
+   "shoes": 1,
+   "flower": 1,
+   "mobile": 1
+  },
+  "bytes": 3194934,
+  "status": "PASSED",
+  "problems": [],
+  "notes": [],
+  "performance": "not measured on a real PC"
+ },
+ {
+  "region": "mulagumoodu",
+  "name": "Mulagumoodu",
+  "state": "Tamil Nadu",
+  "bounds": [
+   77.27781,
+   8.25625,
+   77.29959,
+   8.27795
+  ],
+  "size_m": 2400,
+  "datasets": {
+   "map": "Overture Maps 2026-12-16.0 (OpenStreetMap and open building data), ODbL",
+   "height": "Mapzen terrain tiles"
+  },
+  "roads": 199,
+  "road_km": 27.7,
+  "joined_network": 0.97,
+  "buildings": 5312,
+  "VERIFIED": {
+   "street lines": 199,
+   "building outlines": 5312,
+   "mapped facilities": 24,
+   "mapped heights": 0,
+   "rail km": 0.0
+  },
+  "INFERRED": {
+   "building heights": 5312,
+   "street widths": "from the class of street, narrowed where houses stand closer",
+   "facilities": 5
+  },
+  "PROCEDURAL": [
+   "wall colours, windows, roofs, shop names",
+   "people",
+   "trees inside parks and gardens",
+   "rooms"
+  ],
+  "MISSING": [
+   "bus"
+  ],
+  "facilities": {
+   "atm": 1,
+   "office": 3,
+   "school": 2,
+   "pharmacy": 3,
+   "hospital": 3,
+   "fuel": 1,
+   "bank": 3,
+   "sports": 1,
+   "college": 3,
+   "flower": 1,
+   "food": 2,
+   "grocery": 1,
+   "clothes": 1,
+   "police": 1,
+   "shoes": 1,
+   "mobile": 1,
+   "access": 1
+  },
+  "bytes": 2821898,
+  "status": "PASSED",
+  "problems": [],
+  "notes": [],
+  "performance": "not measured on a real PC"
+ },
+ {
+  "region": "muttom",
+  "name": "Muttom",
+  "state": "Tamil Nadu",
+  "bounds": [
+   77.30691,
+   8.11335,
+   77.32869,
+   8.13505
+  ],
+  "size_m": 2400,
+  "datasets": {
+   "map": "Overture Maps 2026-12-16.0 (OpenStreetMap and open building data), ODbL",
+   "height": "Mapzen terrain tiles"
+  },
+  "roads": 308,
+  "road_km": 30.6,
+  "joined_network": 1.0,
+  "buildings": 3118,
+  "VERIFIED": {
+   "street lines": 308,
+   "building outlines": 3118,
+   "mapped facilities": 4,
+   "mapped heights": 4,
+   "rail km": 0.0
+  },
+  "INFERRED": {
+   "building heights": 3114,
+   "street widths": "from the class of street, narrowed where houses stand closer",
+   "facilities": 11
+  },
+  "PROCEDURAL": [
+   "wall colours, windows, roofs, shop names",
+   "people",
+   "trees inside parks and gardens",
+   "rooms"
+  ],
+  "MISSING": [
+   "bus"
+  ],
+  "facilities": {
+   "hospital": 1,
+   "college": 2,
+   "bakery": 1,
+   "school": 1,
+   "bank": 1,
+   "food": 1,
+   "grocery": 1,
+   "clothes": 1,
+   "office": 1,
+   "police": 1,
+   "shoes": 1,
+   "flower": 1,
+   "mobile": 1,
+   "access": 1
+  },
+  "bytes": 1946441,
+  "status": "PASSED",
+  "problems": [],
+  "notes": [],
+  "performance": "not measured on a real PC"
+ },
+ {
+  "region": "neyyattinkara",
+  "name": "Neyyattinkara",
+  "state": "Kerala",
+  "bounds": [
+   77.0763,
+   8.38865,
+   77.0981,
+   8.41035
+  ],
+  "size_m": 2400,
+  "datasets": {
+   "map": "Overture Maps 2026-12-16.0 (OpenStreetMap and open building data), ODbL",
+   "height": "Mapzen terrain tiles"
+  },
+  "roads": 421,
+  "road_km": 49.8,
+  "joined_network": 0.993,
+  "buildings": 7413,
+  "VERIFIED": {
+   "street lines": 421,
+   "building outlines": 7413,
+   "mapped facilities": 93,
+   "mapped heights": 160,
+   "rail km": 2.87
+  },
+  "INFERRED": {
+   "building heights": 7253,
+   "street widths": "from the class of street, narrowed where houses stand closer",
+   "facilities": 0
+  },
+  "PROCEDURAL": [
+   "wall colours, windows, roofs, shop names",
+   "people",
+   "trees inside parks and gardens",
+   "rooms"
+  ],
+  "MISSING": [],
+  "facilities": {
+   "atm": 10,
+   "bus": 1,
+   "rail": 1,
+   "hospital": 2,
+   "school": 7,
+   "jewel": 1,
+   "food": 5,
+   "clothes": 8,
+   "bank": 10,
+   "hotel": 2,
+   "books": 3,
+   "access": 4,
+   "electric": 5,
+   "bakery": 4,
+   "fuel": 3,
+   "mobile": 6,
+   "salon": 2,
+   "govt": 4,
+   "college": 3,
+   "grocery": 4,
+   "office": 2,
+   "mall": 1,
+   "cinema": 1,
+   "shoes": 1,
+   "flower": 1,
+   "sports": 1,
+   "police": 1
+  },
+  "bytes": 3600407,
+  "status": "PASSED",
+  "problems": [],
+  "notes": [],
+  "performance": "not measured on a real PC"
+ },
+ {
+  "region": "pechiparai",
+  "name": "Pechiparai",
+  "state": "Tamil Nadu",
+  "bounds": [
+   77.2987,
+   8.43685,
+   77.3205,
+   8.45855
+  ],
+  "size_m": 2400,
+  "datasets": {
+   "map": "Overture Maps 2026-12-16.0 (OpenStreetMap and open building data), ODbL",
+   "height": "Mapzen terrain tiles"
+  },
+  "roads": 48,
+  "road_km": 12.3,
+  "joined_network": 1.0,
+  "buildings": 835,
+  "VERIFIED": {
+   "street lines": 48,
+   "building outlines": 835,
+   "mapped facilities": 1,
+   "mapped heights": 0,
+   "rail km": 0.0
+  },
+  "INFERRED": {
+   "building heights": 835,
+   "street widths": "from the class of street, narrowed where houses stand closer",
+   "facilities": 12
+  },
+  "PROCEDURAL": [
+   "wall colours, windows, roofs, shop names",
+   "people",
+   "trees inside parks and gardens",
+   "rooms"
+  ],
+  "MISSING": [
+   "bus"
+  ],
+  "facilities": {
+   "govt": 1,
+   "hospital": 1,
+   "school": 1,
+   "bank": 1,
+   "food": 1,
+   "grocery": 1,
+   "clothes": 1,
+   "office": 1,
+   "police": 1,
+   "shoes": 1,
+   "flower": 1,
+   "mobile": 1,
+   "access": 1
+  },
+  "bytes": 1857978,
+  "status": "PASSED",
+  "problems": [],
+  "notes": [],
+  "performance": "not measured on a real PC"
+ },
+ {
+  "region": "puthukkadai",
+  "name": "Puthukkadai",
+  "state": "Tamil Nadu",
+  "bounds": [
+   77.16921,
+   8.26355,
+   77.19099,
+   8.28525
+  ],
+  "size_m": 2400,
+  "datasets": {
+   "map": "Overture Maps 2026-12-16.0 (OpenStreetMap and open building data), ODbL",
+   "height": "Mapzen terrain tiles"
+  },
+  "roads": 279,
+  "road_km": 42.5,
+  "joined_network": 0.975,
+  "buildings": 5667,
+  "VERIFIED": {
+   "street lines": 279,
+   "building outlines": 5667,
+   "mapped facilities": 12,
+   "mapped heights": 0,
+   "rail km": 0.0
+  },
+  "INFERRED": {
+   "building heights": 5667,
+   "street widths": "from the class of street, narrowed where houses stand closer",
+   "facilities": 7
+  },
+  "PROCEDURAL": [
+   "wall colours, windows, roofs, shop names",
+   "people",
+   "trees inside parks and gardens",
+   "rooms"
+  ],
+  "MISSING": [
+   "bus"
+  ],
+  "facilities": {
+   "mall": 1,
+   "office": 1,
+   "hospital": 2,
+   "bank": 2,
+   "pharmacy": 2,
+   "jewel": 1,
+   "police": 1,
+   "govt": 1,
+   "grocery": 1,
+   "school": 1,
+   "food": 1,
+   "clothes": 1,
+   "shoes": 1,
+   "flower": 1,
+   "mobile": 1,
+   "access": 1
+  },
+  "bytes": 3225061,
+  "status": "PASSED",
+  "problems": [],
+  "notes": [],
+  "performance": "not measured on a real PC"
+ },
+ {
+  "region": "rajakkamangalam",
+  "name": "Rajakkamangalam",
+  "state": "Tamil Nadu",
+  "bounds": [
+   77.35251,
+   8.11965,
+   77.37429,
+   8.14135
+  ],
+  "size_m": 2400,
+  "datasets": {
+   "map": "Overture Maps 2026-12-16.0 (OpenStreetMap and open building data), ODbL",
+   "height": "Mapzen terrain tiles"
+  },
+  "roads": 336,
+  "road_km": 37.9,
+  "joined_network": 0.985,
+  "buildings": 3553,
+  "VERIFIED": {
+   "street lines": 336,
+   "building outlines": 3553,
+   "mapped facilities": 8,
+   "mapped heights": 0,
+   "rail km": 0.0
+  },
+  "INFERRED": {
+   "building heights": 3553,
+   "street widths": "from the class of street, narrowed where houses stand closer",
+   "facilities": 7
+  },
+  "PROCEDURAL": [
+   "wall colours, windows, roofs, shop names",
+   "people",
+   "trees inside parks and gardens",
+   "rooms"
+  ],
+  "MISSING": [
+   "bus"
+  ],
+  "facilities": {
+   "fuel": 1,
+   "bank": 2,
+   "school": 1,
+   "college": 1,
+   "clothes": 1,
+   "police": 1,
+   "hospital": 1,
+   "food": 1,
+   "grocery": 1,
+   "office": 1,
+   "shoes": 1,
+   "flower": 1,
+   "mobile": 1,
+   "access": 1
+  },
+  "bytes": 2729639,
+  "status": "PASSED",
+  "problems": [],
+  "notes": [],
+  "performance": "not measured on a real PC"
+ },
+ {
+  "region": "thengapattanam",
+  "name": "Thengapattanam",
+  "state": "Tamil Nadu",
+  "bounds": [
+   77.16221,
+   8.22785,
+   77.18399,
+   8.24955
+  ],
+  "size_m": 2400,
+  "datasets": {
+   "map": "Overture Maps 2026-12-16.0 (OpenStreetMap and open building data), ODbL",
+   "height": "Mapzen terrain tiles"
+  },
+  "roads": 150,
+  "road_km": 23.5,
+  "joined_network": 0.953,
+  "buildings": 3046,
+  "VERIFIED": {
+   "street lines": 150,
+   "building outlines": 3046,
+   "mapped facilities": 6,
+   "mapped heights": 0,
+   "rail km": 0.0
+  },
+  "INFERRED": {
+   "building heights": 3046,
+   "street widths": "from the class of street, narrowed where houses stand closer",
+   "facilities": 9
+  },
+  "PROCEDURAL": [
+   "wall colours, windows, roofs, shop names",
+   "people",
+   "trees inside parks and gardens",
+   "rooms"
+  ],
+  "MISSING": [
+   "bus"
+  ],
+  "facilities": {
+   "pharmacy": 1,
+   "bank": 1,
+   "clothes": 2,
+   "food": 1,
+   "fuel": 1,
+   "hospital": 1,
+   "school": 1,
+   "grocery": 1,
+   "office": 1,
+   "police": 1,
+   "shoes": 1,
+   "flower": 1,
+   "mobile": 1,
+   "access": 1
+  },
+  "bytes": 2072860,
+  "status": "PASSED",
+  "problems": [],
+  "notes": [],
+  "performance": "not measured on a real PC"
+ },
+ {
+  "region": "thirparappu",
+  "name": "Thirparappu",
+  "state": "Tamil Nadu",
+  "bounds": [
+   77.2522,
+   8.38415,
+   77.274,
+   8.40585
+  ],
+  "size_m": 2400,
+  "datasets": {
+   "map": "Overture Maps 2026-12-16.0 (OpenStreetMap and open building data), ODbL",
+   "height": "Mapzen terrain tiles"
+  },
+  "roads": 86,
+  "road_km": 16.4,
+  "joined_network": 0.942,
+  "buildings": 2243,
+  "VERIFIED": {
+   "street lines": 86,
+   "building outlines": 2243,
+   "mapped facilities": 2,
+   "mapped heights": 0,
+   "rail km": 0.0
+  },
+  "INFERRED": {
+   "building heights": 2243,
+   "street widths": "from the class of street, narrowed where houses stand closer",
+   "facilities": 12
+  },
+  "PROCEDURAL": [
+   "wall colours, windows, roofs, shop names",
+   "people",
+   "trees inside parks and gardens",
+   "rooms"
+  ],
+  "MISSING": [
+   "bus"
+  ],
+  "facilities": {
+   "hotel": 2,
+   "hospital": 1,
+   "school": 1,
+   "bank": 1,
+   "food": 1,
+   "grocery": 1,
+   "clothes": 1,
+   "office": 1,
+   "police": 1,
+   "shoes": 1,
+   "flower": 1,
+   "mobile": 1,
+   "access": 1
+  },
+  "bytes": 2387730,
+  "status": "PASSED",
+  "problems": [],
+  "notes": [],
+  "performance": "not measured on a real PC"
+ },
+ {
+  "region": "thiruvattar",
+  "name": "Thiruvattar",
+  "state": "Tamil Nadu",
+  "bounds": [
+   77.25461,
+   8.31975,
+   77.27639,
+   8.34145
+  ],
+  "size_m": 2400,
+  "datasets": {
+   "map": "Overture Maps 2026-12-16.0 (OpenStreetMap and open building data), ODbL",
+   "height": "Mapzen terrain tiles"
+  },
+  "roads": 165,
+  "road_km": 27.1,
+  "joined_network": 0.994,
+  "buildings": 4618,
+  "VERIFIED": {
+   "street lines": 165,
+   "building outlines": 4618,
+   "mapped facilities": 18,
+   "mapped heights": 0,
+   "rail km": 0.0
+  },
+  "INFERRED": {
+   "building heights": 4618,
+   "street widths": "from the class of street, narrowed where houses stand closer",
+   "facilities": 7
+  },
+  "PROCEDURAL": [
+   "wall colours, windows, roofs, shop names",
+   "people",
+   "trees inside parks and gardens",
+   "rooms"
+  ],
+  "MISSING": [],
+  "facilities": {
+   "bus": 2,
+   "college": 3,
+   "school": 3,
+   "hospital": 1,
+   "govt": 2,
+   "atm": 1,
+   "grocery": 1,
+   "jewel": 1,
+   "pharmacy": 1,
+   "hotel": 1,
+   "police": 1,
+   "bank": 1,
+   "food": 1,
+   "clothes": 1,
+   "office": 1,
+   "shoes": 1,
+   "flower": 1,
+   "mobile": 1,
+   "access": 1
+  },
+  "bytes": 2834326,
+  "status": "PASSED",
+  "problems": [],
+  "notes": [],
+  "performance": "not measured on a real PC"
+ },
+ {
+  "region": "valliyoor",
+  "name": "Valliyoor",
+  "state": "Tamil Nadu",
+  "bounds": [
+   77.598,
+   8.37345,
+   77.6198,
+   8.39515
+  ],
+  "size_m": 2400,
+  "datasets": {
+   "map": "Overture Maps 2026-12-16.0 (OpenStreetMap and open building data), ODbL",
+   "height": "Mapzen terrain tiles"
+  },
+  "roads": 444,
+  "road_km": 53.9,
+  "joined_network": 0.966,
+  "buildings": 5899,
+  "VERIFIED": {
+   "street lines": 444,
+   "building outlines": 5899,
+   "mapped facilities": 48,
+   "mapped heights": 16,
+   "rail km": 2.78
+  },
+  "INFERRED": {
+   "building heights": 5883,
+   "street widths": "from the class of street, narrowed where houses stand closer",
+   "facilities": 1
+  },
+  "PROCEDURAL": [
+   "wall colours, windows, roofs, shop names",
+   "people",
+   "trees inside parks and gardens",
+   "rooms"
+  ],
+  "MISSING": [],
+  "facilities": {
+   "atm": 8,
+   "bus": 1,
+   "rail": 1,
+   "pharmacy": 2,
+   "bank": 1,
+   "food": 4,
+   "jewel": 2,
+   "mobile": 3,
+   "college": 1,
+   "access": 2,
+   "govt": 3,
+   "police": 1,
+   "school": 1,
+   "books": 1,
+   "salon": 1,
+   "clothes": 3,
+   "fuel": 1,
+   "shoes": 1,
+   "grocery": 3,
+   "hospital": 1,
+   "bakery": 2,
+   "office": 2,
+   "electric": 2,
+   "cinema": 1,
+   "flower": 1
+  },
+  "bytes": 3056557,
+  "status": "PASSED",
+  "problems": [],
+  "notes": [],
+  "performance": "not measured on a real PC"
+ },
+ {
+  "region": "varanasi",
+  "name": "Varanasi",
+  "state": "Uttar Pradesh",
+  "bounds": [
+   82.99558,
+   25.29765,
+   83.01942,
+   25.31935
+  ],
+  "size_m": 2400,
+  "datasets": {
+   "map": "Overture Maps 2026-12-16.0 (OpenStreetMap and open building data), ODbL",
+   "height": "Mapzen terrain tiles"
+  },
+  "roads": 2004,
+  "road_km": 106.5,
+  "joined_network": 0.998,
+  "buildings": 16949,
+  "VERIFIED": {
+   "street lines": 2004,
+   "building outlines": 16949,
+   "mapped facilities": 215,
+   "mapped heights": 1,
+   "rail km": 4.26
+  },
+  "INFERRED": {
+   "building heights": 16948,
+   "street widths": "from the class of street, narrowed where houses stand closer",
+   "facilities": 0
+  },
+  "PROCEDURAL": [
+   "wall colours, windows, roofs, shop names",
+   "people",
+   "trees inside parks and gardens",
+   "rooms"
+  ],
+  "MISSING": [],
+  "facilities": {
+   "atm": 10,
+   "bus": 1,
+   "ferry": 1,
+   "clothes": 18,
+   "hotel": 12,
+   "shoes": 5,
+   "bank": 10,
+   "food": 18,
+   "jewel": 10,
+   "fuel": 1,
+   "college": 8,
+   "salon": 8,
+   "bakery": 10,
+   "cinema": 3,
+   "office": 8,
+   "grocery": 10,
+   "mall": 4,
+   "pharmacy": 9,
+   "gift": 6,
+   "books": 4,
+   "electric": 10,
+   "access": 7,
+   "school": 7,
+   "police": 7,
+   "flower": 3,
+   "market": 1,
+   "hospital": 8,
+   "sports": 3,
+   "mobile": 8,
+   "govt": 3,
+   "library": 1,
+   "rail": 1
+  },
+  "bytes": 6743481,
+  "status": "PASSED",
+  "problems": [],
+  "notes": [],
+  "performance": "not measured on a real PC"
+ },
+ {
+  "region": "varkala",
+  "name": "Varkala",
+  "state": "Kerala",
+  "bounds": [
+   76.69578,
+   8.72384,
+   76.72122,
+   8.74916
+  ],
+  "size_m": 2800,
+  "datasets": {
+   "map": "Overture Maps 2026-12-16.0 (OpenStreetMap and open building data), ODbL",
+   "height": "Mapzen terrain tiles"
+  },
+  "roads": 1105,
+  "road_km": 80.4,
+  "joined_network": 0.966,
+  "buildings": 7075,
+  "VERIFIED": {
+   "street lines": 1105,
+   "building outlines": 7075,
+   "mapped facilities": 58,
+   "mapped heights": 6,
+   "rail km": 2.04
+  },
+  "INFERRED": {
+   "building heights": 7069,
+   "street widths": "from the class of street, narrowed where houses stand closer",
+   "facilities": 4
+  },
+  "PROCEDURAL": [
+   "wall colours, windows, roofs, shop names",
+   "people",
+   "trees inside parks and gardens",
+   "rooms"
+  ],
+  "MISSING": [
+   "bus"
+  ],
+  "facilities": {
+   "atm": 4,
+   "hospital": 5,
+   "school": 4,
+   "food": 18,
+   "hotel": 12,
+   "office": 2,
+   "grocery": 4,
+   "salon": 1,
+   "clothes": 3,
+   "bank": 1,
+   "access": 1,
+   "cinema": 1,
+   "rail": 2,
+   "police": 1,
+   "shoes": 1,
+   "flower": 1,
+   "mobile": 1
+  },
+  "bytes": 4279249,
+  "status": "PASSED",
+  "problems": [],
+  "notes": [],
+  "performance": "not measured on a real PC"
+ },
+ {
+  "region": "villukuri",
+  "name": "Villukuri",
+  "state": "Tamil Nadu",
+  "bounds": [
+   77.33971,
+   8.21225,
+   77.36149,
+   8.23395
+  ],
+  "size_m": 2400,
+  "datasets": {
+   "map": "Overture Maps 2026-12-16.0 (OpenStreetMap and open building data), ODbL",
+   "height": "Mapzen terrain tiles"
+  },
+  "roads": 188,
+  "road_km": 29.3,
+  "joined_network": 0.931,
+  "buildings": 5408,
+  "VERIFIED": {
+   "street lines": 188,
+   "building outlines": 5408,
+   "mapped facilities": 9,
+   "mapped heights": 0,
+   "rail km": 0.82
+  },
+  "INFERRED": {
+   "building heights": 5408,
+   "street widths": "from the class of street, narrowed where houses stand closer",
+   "facilities": 8
+  },
+  "PROCEDURAL": [
+   "wall colours, windows, roofs, shop names",
+   "people",
+   "trees inside parks and gardens",
+   "rooms"
+  ],
+  "MISSING": [
+   "bus"
+  ],
+  "facilities": {
+   "school": 1,
+   "pharmacy": 1,
+   "bank": 1,
+   "college": 2,
+   "office": 1,
+   "bakery": 1,
+   "food": 1,
+   "fuel": 1,
+   "hospital": 1,
+   "grocery": 1,
+   "clothes": 1,
+   "police": 1,
+   "shoes": 1,
+   "flower": 1,
+   "mobile": 1,
+   "access": 1
+  },
+  "bytes": 2676317,
   "status": "PASSED",
   "problems": [],
   "notes": [],

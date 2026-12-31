@@ -166,6 +166,7 @@ func _work(dt: float) -> void:
 		"hunted": main.hunted.work(dt)
 		"couple": main.functions.work(dt)
 		"dare": main.dare_ride.work(dt)
+		"stone": main.quarry.work(dt)
 		"stowaway": main.stowaway.work(dt)
 		"teambus": main.team_bus.work(dt)
 		"pancook": main.pan_cook.work(dt)

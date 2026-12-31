@@ -19,7 +19,7 @@ var fast := 0.0
 func _process(dt: float) -> void:
 	if not visible: return
 	var m := _r.material as ShaderMaterial; m.set_shader_parameter("night", World.night); var rich: bool = Settings.v.shadows >= 2
-	var v: Vehicle = main.player.vehicle if main and main.state == main.PLAY else null; var want := clampf((absf(v.speed) - 13.0) / 22.0, 0.0, 1.0) if v and rich and not Settings.v.calm else 0.0; fast = move_toward(fast, want, dt * 0.8); m.set_shader_parameter("fast", fast)
+	var v: Vehicle = main.player.vehicle if main and main.state == main.PLAY else null; var want := clampf((absf(v.speed) - 13.0) / 22.0, 0.0, 1.0) if v and Settings.v.get("speed_blur", true) and not Settings.v.calm else 0.0; fast = move_toward(fast, want, dt * 0.8); m.set_shader_parameter("fast", fast)
 	var b := 0.0; var cam := get_viewport().get_camera_3d()
 	if rich and cam and main and World.night < 0.6 and Weather.rain < 0.3:
 		var d: Vector3 = main.sky.sun.global_basis.z; var f := -cam.global_basis.z.dot(d); if f > 0.25 and d.y > 0.02: var q := cam.unproject_position(cam.global_position + d * 100.0) / get_viewport().get_visible_rect().size; m.set_shader_parameter("sun", q); b = smoothstep(0.25, 0.75, f) * (1.0 - smoothstep(0.45, 0.8, d.y)) * (1.0 - World.night)

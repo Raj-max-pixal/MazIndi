@@ -167,7 +167,22 @@ func open_menu(v: Vehicle) -> void:
 	L._list(v.spec.name + "  " + s.plate, "%d km on the clock." % s.km, o)
 func report(v: Vehicle) -> String:
 	var s := state(v); var f: int = s.tyres.filter(func(t): return t <= 0).size(); return "Engine %d%%, body %d%%, %s, %d psi. Lamps %s, windscreen %s. %s%s" % [s.engine, s.body, "%d flat tyre%s" % [f, "" if f == 1 else "s"] if f > 0 else "tyres good", 32 * float(s.get("psi", 100.0)) / 100.0, "work" if s.lamps else "broken", "whole" if s.glass else "cracked", Cabin.papers(v) + "Service is due. " if s.km > s.service else "Next service in %d km. " % (s.service - s.km), "Insured until day %d." % (int(s.insured) + 1) if s.insured > GameState.day else "Not insured."]
+## Behind the vehicle E opens the boot, and what lies in it can be seen.
+func behind(v: Vehicle) -> Dictionary:
+	if part(v, "boot") == null or not size_big(v): return {}
+	var q := v.global_transform.affine_inverse() * player.global_position; if q.z > -v.size.z * 0.5 + 0.1 or absf(q.x) > v.size.x * 0.5: return {}
+	return {"label": "Look into the boot" if open_(v, "boot") else "Open the boot", "call": trunk.bind(v)}
+const PACK := [Color(0.60, 0.44, 0.28), Color(0.20, 0.34, 0.50), Color(0.62, 0.14, 0.12), Color(0.30, 0.42, 0.22), Color(0.78, 0.70, 0.52)]
+func _stow(v: Vehicle) -> void:
+	var old := v._model.find_child("stowed", true, false); if old: old.name = "old"; old.queue_free()
+	var bt := part(v, "boot"); var T: Dictionary = state(v).trunk; if bt == null or T.is_empty(): return
+	var b := MeshBuilder.new(); var w: float = v.size.x * 0.62; var i := 0
+	for id in T:
+		if i >= 6: break
+		var h := 0.16 + 0.05 * (hash(id) % 3); b.box("cloth" if hash(id) % 2 else "wood", Vector3(-w / 2 + w * ((i % 3) + 0.5) / 3.0, h / 2 + 0.24 * int(i / 3), 0.05), Vector3(w / 3.4, h, 0.34), PACK[hash(id) % 5], "fblrt"); i += 1
+	var m := MeshInstance3D.new(); m.name = "stowed"; m.mesh = b.commit(); m.visibility_range_end = 25; v._model.add_child(m); m.position = v._model.to_local(v.to_global(Vector3(0, v.size.y * 0.36, -v.size.z * 0.5 + 0.42)))
 func trunk(v: Vehicle) -> void:
+	_stow.call_deferred(v)
 	var s := state(v); if part(v, "boot") and not open_(v, "boot") and player.vehicle == null: toggle(v, "boot")
 	var o := []; for id in s.trunk: o.append(["Take out: %s × %d" % [Goods.info(id).n, s.trunk[id]], func(): GameState.bag[id] = Goods.count(id) + int(s.trunk[id]); s.trunk.erase(id); trunk(v)])
 	for id in GameState.bag: if Goods.count(id) > 0: o.append(["Put in: %s × %d" % [Goods.info(id).n, Goods.count(id)], func(): s.trunk[id] = int(s.trunk.get(id, 0)) + Goods.count(id); GameState.bag.erase(id); if main.arms.id == id: main.arms.take(""); trunk(v)])

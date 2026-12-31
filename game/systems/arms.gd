@@ -145,7 +145,7 @@ func _assist(o: Vector3, d: Vector3, L: float) -> Npc:
 func _hit(r: Dictionary, d: Vector3, dmg: float) -> void:
 	var c: Object = r.collider
 	if c is Npc: _hitmark = 0.2; puff(r.position, Color(0.55, 0.12, 0.10), 0.25); c.on_shot(player, dmg * (1.6 if r.position.y - c.global_position.y > 1.45 else 1.0), d); return
-	puff(r.position, Color(0.75, 0.70, 0.62), 0.5)
+	puff(r.position, Color(0.75, 0.70, 0.62), 0.5); if c is StaticBody3D and Marks.it: Marks.it.hit(r.position, r.normal)
 	if c.has_method("on_shot"): _hitmark = 0.2; c.on_shot(player, dmg, d)
 	elif c is TrafficCar: c.bumped(player, 1.0); main.traffic.crime("assault", player, c.global_position)
 	elif c is Vehicle: main.garage.dent(c, dmg * 0.25)

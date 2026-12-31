@@ -412,6 +412,7 @@ func start_job(k: String, f: Dictionary) -> void:
 		"counter": _task()
 		"route": _start_route(j, f)
 		"flight": _start_flight()
+		"gig": main.club_night.gig()
 func _task() -> void:      # one customer at the counter
 	if shift.n >= shift.of: _end_shift(true, ""); return
 	shift.n += 1; var j: Dictionary = jobs.jobs[shift.id]; var q := _question(j.tasks[randi() % j.tasks.size()]); var o := []; for a in q[2]: o.append([a, _judge.bind(a == q[1], q[1])])

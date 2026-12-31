@@ -215,6 +215,8 @@ func _ready_() -> void:
 	else: _spot(Vector3(0, tent.get_meta("stage") - 0.2, -2.9), "Come to the stage", begin)
 	_spot(Vector3(0, _g(0, 2.9), 2.9), "Dance with them", dance)
 func _music(n: String) -> void: _snd.stream = Sfx.stream(n); _snd.play()
+## A song in the language of this state, another one each time.
+func _ours(n := "") -> void: var L: Array = Tunes.LOCAL.get(World.P.head.state, ["radio_hi"]); _snd.stream = Tunes.load_(n if n != "" else L[_r.randi() % L.size()]); _snd.play()
 
 # --- what happens ----------------------------------------------------------------------------------------
 func _run(dt: float) -> void:
@@ -271,7 +273,7 @@ func _rite(dt: float) -> void:
 func _lead(n: Interior.Person, p: Vector3, to: Vector3, _dt: float) -> void: n.go = to; n.position = p; n.pace = 1.1
 func _party() -> void:
 	step = "party"; _t = 0.0; _dance_t = 0.0; main.hud.set_dialogue("", ""); if main.life.busy.size() > 0 and cur.k in ["mine", "myhouse"]: main.life._stop_busy(); main.player.global_position = tent.global_transform * Vector3(0, _g(0, -1.7) + 0.15, -1.7); main.player.reset_physics_interpolation()
-	_music("song_beat" if cur.k != "house" else "song_dawn"); _snd.volume_db = -7.0; var k := 0; for n in folk:
+	_ours("song_dawn" if cur.k == "house" else ""); _snd.volume_db = -7.0; var k := 0; for n in folk:
 		if not is_instance_valid(n) or not n.has_meta("seat"): continue
 		var s: Array = n.get_meta("seat"); if s[2] == "talk" and s[3] == 0.0 or k < _grand() and s[3] > 0.0 and s[2] in ["clap", "film", ""] and not n in couple: k += 1; n.sit = 0.0; n.act = "dance"; if s[3] > 0.0: var p := Vector3(-1.6 + k * 1.1, 0, 1.4); p.y = _g(p.x, p.z) + 0.05; n.go = p; n.pace = 1.2
 	if cur.k == "mine": _wed()
@@ -284,7 +286,7 @@ func _wed() -> void:
 func dance() -> void:
 	if step == "rites": GameState.toast.emit("Shhh!", "The aunt looks at you. First the priest."); return
 	main.player._emote = "dance" if main.player._emote != "dance" else ""; if step == "wait": GameState.toast.emit("You start early", "Two children join you at once.")
-func _wish() -> void: _music(["song_beat", "song_night", "song_flute", "song_chase", "song_dawn"][_r.randi() % 5]); GameState.toast.emit("DJ", "\"For you, boss!\" He turns it up.")
+func _wish() -> void: _ours(); GameState.toast.emit("DJ", "\"For you, boss!\" He turns it up.")
 func _gift() -> void:
 	var L: Life = main.life; if cur.k in ["mine", "myhouse"]: GameState.toast.emit("Your presents", "Eleven clocks, six dinner sets, one fish tank."); return
 	if cur.get("gift", false): GameState.toast.emit("You gave already", "Now eat."); return

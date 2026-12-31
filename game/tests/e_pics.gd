@@ -229,3 +229,7 @@ func p_species() -> void:
 		for i in L.size(): var a := Animal.make(L[i]); main.add_child(a); a.global_position = o + Vector3((i % per - per / 2.0 + 0.5) * gap, 0, -int(i / per) * gap * 1.5); a.rotation.y = 0.9; a.animate(0.1); A.append(a)
 		await _look(o + Vector3(0, gap * 2.4, gap * 3.4), o + Vector3(0, 0, -gap * 1.6), 58); await _w(0.4); await shot("e_sp%d" % k); k += 1
 		for a in A: a.queue_free()
+func p_quarry() -> void:
+	await _start("tenkasi" if Place.index().has("tenkasi") else "madurai", 11.0); var Q: Quarry = main.quarry; var o := Q.pit.global_position; main.player.teleport(o + Vector3(-1.5, 0.5, 9.0), PI); await _w(4.0); _look(o + Vector3(3.0, 3.4, 16.0), o + Vector3(0, 1.6, -4), 66); await _w(0.4); await shot("e_quarry1")
+	GameState.hour = 3.0; o = Q.cut.global_position; main.player.teleport(o + Vector3(-1.5, 0.5, 9.5), PI); await _w(4.0); _look(o + Vector3(2.0, 3.2, 15.0), o + Vector3(0, 1.4, -4), 66); await _w(0.4); await shot("e_quarry2")
+	var L: Life = main.life; L.go_in({"t": "club", "n": "", "p": [o.x, o.y, o.z], "yaw": 0.0}); await _w(0.6); GameState.coins += 2000; main.club_night.hire(); await _w(1.5); var r := L.room.global_position; _look(r + Vector3(4.6, 2.3, 4.2), r + Vector3(-0.5, 0.9, -1.5), 70); await _w(0.3); await shot("e_quarry3")

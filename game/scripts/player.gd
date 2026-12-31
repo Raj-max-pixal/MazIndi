@@ -54,7 +54,7 @@ func _ready() -> void:
 	_parcel = MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3(0.34, 0.24, 0.26); var m := StandardMaterial3D.new(); m.albedo_color = Color(0.72, 0.50, 0.28); b.material = m; _parcel.mesh = b; _parcel.position = Vector3(0, 1.12, 0.42); _parcel.hide(); Goods.dress(self)
 ## Another set of clothes is another model of the same person.
 func set_look(k: String, tint: Dictionary) -> void:
-	var old := rig; look = k; rig = CharacterRig.make(k, tint); rig.gait = [1.05, 1.15, 0.012, -0.055, 0.0]; add_child(rig); rig.footstep = func(): Sfx.play("step%d" % (randi() % 3), -14 if _crouch else -8, randf_range(0.9, 1.1))
+	var old := rig; look = k; rig = CharacterRig.make(k, tint); rig.gait = [1.05, 1.15, 0.012, -0.055, 0.0]; add_child(rig); rig.footstep = func(): Sfx.play("step%d" % (randi() % 3), -14 if _crouch else -8, randf_range(0.9, 1.1)); if Marks.it: Marks.it.foot(global_position, heading)
 	if old: rig.transform = old.transform; rig.visible = old.visible; rig.take_over(old); old.remove_child(_parcel); old.queue_free()
 	rig.add_child(_parcel)
 
