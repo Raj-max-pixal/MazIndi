@@ -68,3 +68,9 @@ func picture() -> void:      # the hero as in the player's own pictures: front, 
 	await _snap(3.5, 1.97, 0.93, "picture")
 	GameState.outfit = n; for i in 3: GameState.more["cut"] = ["", "short02", "short03"][i]; _hero(Vector3((i - 1) * 0.62, 0, 0), 0.15)
 	await _snap(1.9, 1.0, 1.42, "picture_face")
+
+func newest() -> void:      # one outfit by name: front, side, back
+	for k in Goods.OUTFITS.size(): if String(Goods.OUTFITS[k][0]).begins_with(arg("n", "Olive slant")): GameState.outfit = k
+	print("OUTFIT ", GameState.outfit); GameState.more["cut"] = "short02"
+	for i in 4: _hero(Vector3((i - 1.5) * 0.85, 0, 0), [0.0, -1.1, 2.7, 0.35][i])
+	await _snap(3.5, 1.97, 0.93, "newest")

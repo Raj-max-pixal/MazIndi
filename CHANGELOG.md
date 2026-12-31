@@ -36,6 +36,7 @@ New: picture level "Ultra Pro" for very strong computers. It was not measured on
 New: hens fly up from your feet and from your wheels, and come down a few metres further.
 New: stroke a cow or a buffalo. The animal stands still for it.
 New: the hero looks like the pictures of the player: hoodie with a woven border, cargo trousers with side pockets, a shoulder bag that swings, black watch, silver kada. A rust-red one hangs in the wardrobe. Old games get both as a present and keep what they wear.
+New: an olive hoodie with a slanting front, cream hood and cuffs, with washed maroon jeans, after two pictures of the player. In the dress shop.
 New: bus stops with a curved roof, most of them green.
 New: pull a timid driver out and he sits down on the road, shouts about his auto and then calls the police. A brave one still runs after you.
 Fixed: a car could hang fast between other vehicles for good. The wheels now show the true speed, and after a second and a half the others let it through.

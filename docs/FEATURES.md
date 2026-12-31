@@ -1,10 +1,10 @@
 # Everything in MAZINDI
 
-Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 429 points are done, 219 partly done and 132 open.
+Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 430 points are done, 219 partly done and 154 open.
 
 ## By version
 
-<details><summary><b>0.16.0</b>: 21 points</summary>
+<details><summary><b>0.16.0</b>: 22 points</summary>
 
 - a storm comes once a month, rain only on the third day after it, and water stands only in hollows. Sand drives like a road.
 - lighter shadows on graphics inside the processor (Vega, Iris, UHD). The gain is not measured yet.
@@ -25,6 +25,7 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 - hens fly up from your feet and from your wheels, and come down a few metres further.
 - stroke a cow or a buffalo. The animal stands still for it.
 - the hero looks like the pictures of the player: hoodie with a woven border, cargo trousers with side pockets, a shoulder bag that swings, black watch, silver kada. A rust-red one hangs in the wardrobe. Old games get both as a present and keep what they wear.
+- an olive hoodie with a slanting front, cream hood and cuffs, with washed maroon jeans, after two pictures of the player. In the dress shop.
 - bus stops with a curved roof, most of them green.
 - pull a timid driver out and he sits down on the road, shouts about his auto and then calls the police. A brave one still runs after you.
 
@@ -935,3 +936,7 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 - More girls and women in the streets with new dresses
 - The new logo everywhere
 - A big, attractive README with pictures and moving pictures, the full list of features, and the pictures sent in the chat (folder `assets 2`)
+
+**The player's uploads of 29 to 31 December 2026: Eleven videos and four pictures of the evening of 31 December**
+
+- Rayan's new clothes from the shop pictures: washed maroon jeans with wide legs, and an olive hooded sweatshirt with a slanting front, cream hood and cuffs

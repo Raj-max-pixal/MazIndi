@@ -1048,6 +1048,32 @@ Three videos and a text in the repository. They are other people's work and only
 - [ ] Banana grove and paddy fields to walk through
 - [ ] Take a fishing boat out through the surf
 
+**Eleven videos and four pictures of the evening of 31 December**
+They are fan films and adverts of other people. Nothing in them is copied: no names, no figures, no logos, no pictures.
+- [ ] A thief snatches your phone in the market: run after him through the lanes, fight, get it back
+- [ ] Block a blow at the right moment, with a short slow moment
+- [ ] Ride under a high lorry, lying flat on the bike; a buffalo herd fills the lane and you jump over it with a kite wing
+- [ ] Spice market: open sacks in all colours, powder on the ground, a goat between the people
+- [ ] Give money to an old person who sits at the side of the street
+- [ ] A real traffic jam: run over the car roofs and between lorries, people lean out of the windows
+- [ ] Narrow lanes with tin walls, water cans and hens, wide enough for a bike only
+- [ ] The festival of colours: a whole crowd with coloured powder, dancing round a decorated cart
+- [ ] Village office: the village head writes on the phone, you bring tea in two minutes, over dirt roads, before it is cold
+- [ ] Yes or no as an answer to a message on the phone, and the work follows from it
+- [ ] Traffic under the metro line, white taxi, inside view with a hand on the wheel
+- [ ] Dance club with coloured light and a crowd; a street with neon signs in the evening
+- [ ] Rainy day: people run, brown water splashes high from the wheels, warm light from the small shops
+- [ ] Get out of the car during a chase, run through a house, and ride away as the second on a friend's bike
+- [ ] Shop with shelves up to the ceiling, jars on the counter, and the owner behind them
+- [ ] Take a passenger in the auto; when you do not speak the language of the state, the passenger gets angry
+- [ ] Kerala: jeep on a dam between water, tea hills with a jeep, an office full of files, eating rice in a restaurant, driving a painted bus from the driver's seat
+- [ ] Karaikudi with its great merchant houses, town gate, flower seller with painted cart, steam engine, evening sky in pink and violet
+- [ ] Faces: a face that blinks, laughs and turns when talking; light that shines through ears and skin; better eyes
+- [ ] Hands: fingers that close round things without going into each other
+- [ ] Wide cloth in the wind: shawl and half sari move like cloth
+- [x] Rayan's new clothes from the shop pictures: washed maroon jeans with wide legs, and an olive hooded sweatshirt with a slanting front, cream hood and cuffs
+- [ ] The free tools in the two screenshots: look which of them help. The game uses Jolt for its physics already; the others are for engines that the player's computer would not run faster
+
 **The text for development**
 - [ ] Movement: a short moment for the jump after an edge (done), a tiny stop at a hard hit, softer camera
 - [ ] Picture: water that breaks at the edge of the beach, light patterns under water, colour of the picture by time of day

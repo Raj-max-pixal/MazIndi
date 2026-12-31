@@ -225,8 +225,8 @@ static func hero_mesh(model: String, R: Dictionary, shoes: String, hat := false)
 		var a := piece(R.bottom, "bottom", J); _flesh(a, J, m, f); _loose(a, J, R, "bottom")
 		for s in [1, -1]: _add(o, _solid(_cargo(a, J, s), 12 if s > 0 else 23), "bottom", null, {})
 	if R.has("push"):
-		for q in _ribs(o, J, R.push): _add(o, q, "top", null, {})
-		var a := _solid(_hood_up(), 2); _flesh(a, J, m, 0.0); _add(o, a, "top", null, {})
+		var ribs := _ribs(o, J, R.push); for i in ribs.size(): _add(o, ribs[i], R.get("trim", "top") if i > 0 else "top", null, {})      # cuffs and hood may have another colour
+		var a := _solid(_hood_up(), 2); _flesh(a, J, m, 0.0); _add(o, a, R.get("trim", "top"), null, {})
 	elif R.has("hood"): var a := _solid(_hood(Color.WHITE), 2); _flesh(a, J, m, 0.0); _add(o, a, "top", null, {})
 	var hs := hair_style(); if hs != "": var a := other_hair(hs, J); if not a.is_empty(): face(a, F, "hair"); _add(o, _press(a) if hat else a, "hair", null, {})
 	if _done.size() > 10: _done.erase(_done.keys()[0])
@@ -317,7 +317,8 @@ static func latest() -> Array:
 		["Peach sari with silver", Color(0.86, 0.86, 0.90), Color(0.96, 0.62, 0.50), 3200, "woman_sari", {"k": "Traditional", "w": 1, "ac": Color(0.52, 0.16, 0.30), "a": "dots", "ai": 2}], ["Black sari, thin gold border", g, Color(0.05, 0.05, 0.06), 3900, "woman_sari", {"k": "Traditional", "w": 1, "ac": Color(0.62, 0.06, 0.12), "a": "", "ai": 0}],
 		["Festival set: green silk shirt, gold veshti", Color(0.04, 0.34, 0.20), Color(0.97, 0.94, 0.82), 2600, "hero", _r(LU, {"grow": 0.006, "ac": g, "k": "Traditional"})], ["Festival set: plum silk shirt, white veshti", Color(0.32, 0.06, 0.26), Color(0.97, 0.96, 0.93), 2600, "hero", _r(LU, {"grow": 0.006, "ac": g, "k": "Traditional"})],
 		["Saffron kurta, white pyjama", Color(0.92, 0.48, 0.10), W, 1500, "hero", _r(KU, {"print": "buttons", "k": "Traditional"})], ["Emerald kurta with zari", Color(0.02, 0.34, 0.26), Color(0.94, 0.90, 0.78), 2500, "hero", _r(KU, {"print": "zari", "k": "Traditional"})],
-		["Teal check shirt, blue jeans", Color(0.10, 0.42, 0.44), Color(0.28, 0.36, 0.54), 1100, "hero", _r(J, {"top": "man_shirt", "accent": "man_shirt", "grow": 0.008, "pat": "check", "ink": Color(0.90, 0.88, 0.80), "k": "Everyday"})], ["Brick check shirt, dark jeans", Color(0.56, 0.18, 0.12), Color(0.14, 0.16, 0.24), 1100, "hero", _r(J, {"top": "man_shirt", "accent": "man_shirt", "grow": 0.008, "pat": "plaid", "ink": Color(0.12, 0.10, 0.10), "k": "Everyday"})]]
+		["Teal check shirt, blue jeans", Color(0.10, 0.42, 0.44), Color(0.28, 0.36, 0.54), 1100, "hero", _r(J, {"top": "man_shirt", "accent": "man_shirt", "grow": 0.008, "pat": "check", "ink": Color(0.90, 0.88, 0.80), "k": "Everyday"})], ["Brick check shirt, dark jeans", Color(0.56, 0.18, 0.12), Color(0.14, 0.16, 0.24), 1100, "hero", _r(J, {"top": "man_shirt", "accent": "man_shirt", "grow": 0.008, "pat": "plaid", "ink": Color(0.12, 0.10, 0.10), "k": "Everyday"})],
+		["Olive slant hoodie, washed maroon wide jeans", Color(0.255, 0.215, 0.155), Color(0.400, 0.180, 0.165), 1894, "hero_stripe", _r(HOOD, {"grow": 0.016, "len": 0.080, "push": 0.86, "bottom": "man_shirt", "patb": "denim", "baggy": 0.50, "cuff": 0.85, "trim": "accent", "ac": Color(0.86, 0.83, 0.74), "print": "hood_slant", "k": "Hoodies"})]]
 ## Gives the hero that look: at the start of a new game, and once as a present in an old one. Clothes somebody has chosen stay on.
 static func gift(fresh: bool) -> bool:
 	if GameState.more.get("look", 0) == 1: return false

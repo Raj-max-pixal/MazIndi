@@ -101,6 +101,11 @@ def tie(d, c):
     for s in (-1, 1): d.ellipse([P(s * .040 - .006, 1.506)[0], P(0, 1.506)[1], P(s * .040 + .006, 0)[0], P(0, 1.494)[1]], outline=(170, 170, 172, 255), width=2 * S); d.line([P(s * .040, 1.498), P(s * .045, 1.42), P(s * .042, 1.330)], fill=c, width=5 * S, joint="curve"); d.line([P(s * .042, 1.338), P(s * .042, 1.316)], fill=(170, 170, 172, 255), width=5 * S)
 for nm, c, t in (("hood_kovil", (186, 92, 80, 255), (30, 36, 62, 255)), ("hood_kovil2", (226, 140, 104, 255), (118, 44, 28, 255))):
     f, d = side(); pocket(d, (0, 0, 0, 34), (0, 0, 0, 110)); f.paste((0, 0, 0, 0), (0, 0, W, int(P(0, 1.18)[1]))); band(d, c); tie(d, t); b, e = side(); band(e, c); put(nm, f, b)
+# a front that closes at a slant, with two snaps
+f, d = side(); L_ = [P(.030, 1.520), P(-.028, 1.440), P(-.062, 1.300), P(-.074, 1.120), P(-.078, .970)]
+d.line(L_, fill=(0, 0, 0, 120), width=3 * S, joint="curve"); d.line([(x + 4 * S, y) for x, y in L_], fill=(0, 0, 0, 60), width=S, joint="curve"); d.line([(x - 6 * S, y) for x, y in L_], fill=(255, 255, 255, 26), width=2 * S, joint="curve")
+for q in (P(.012, 1.496), P(-.046, 1.378)): d.ellipse([q[0] - 6 * S, q[1] - 6 * S, q[0] + 6 * S, q[1] + 6 * S], fill=(196, 178, 132, 255), outline=(110, 96, 60, 255), width=S); d.ellipse([q[0] - 2 * S, q[1] - 3 * S, q[0] + S, q[1]], fill=(240, 230, 200, 255))
+put("hood_slant", f)
 # --- jackets and traditional wear
 f, d = side()
 for s in (-1, 1): d.line([P(s * .03, 1.56), P(s * .012, 1.48), P(s * .006, .96)], fill=(245, 240, 225, 255), width=5 * S)
