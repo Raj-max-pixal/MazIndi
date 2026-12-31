@@ -213,3 +213,16 @@ func v9_boards() -> void:
 	ok(over > 0, "boards over the road", [over, side_])
 	for k in Plates.BACK: var m := Vehicle.model(k); var r := Plates.rear(k, m, Plates.BACK[k][0]); print("REAR ", k, r, Vehicle.SPECS[k].size); ok(r.size() == 2 and r[0] < -Vehicle.SPECS[k].size.z * 0.25, "a back to write on: " + k, r); m.free()
 	for l in Plates.SAY: for w in Plates.SAY[l]: for ch in w: if ch != "\n" and not Style.font(false, 700).has_char(ch.unicode_at(0)): ok(false, "a letter is missing in " + w); break
+func v9_soak() -> void:
+	await town("chennai"); Settings.v.npcs = 14; await to(World.P.roadside(main.spawn_point(), 1.0, 0.8)); await secs(5.0); var K: Soak = main.soak; var P: Player = main.player; var n: Npc = main.traffic.people[0]; ok(n != null, "somebody is here"); var was := K.wetted; K.wall(n.global_position + Vector3(0.8, 0, 0), Vector3.BACK, 12.0, 1.6); ok(K.wetted > was and n.rig._flinch > 0.0, "whoever stands next to it gets wet"); K.wall(P.global_position + Vector3(1, 0, 0), Vector3.BACK, 12.0, 1.6); ok(int(GameState.more.get("muddy", -1)) == GameState.day, "you too")
+	main.weather.set_rain(true, true); await secs(6.0); var run: Array = main.traffic.people.filter(func(q): return q.has_meta("dry_speed")); print("RUN ", run.size(), " of ", main.traffic.people.size()); ok(run.size() > 0, "people without an umbrella run", run.size()); var w := K.walls; var t := 0.0
+	var c: TrafficCar = main.traffic.cars[0] if main.traffic.cars.size() > 0 else null; ok(c != null, "a car"); if c == null: return
+	while K.walls == w and t < 40.0: P.teleport(c.global_position + Vector3(6, 0.5, 6), 0.0); await secs(1.0); t += 1.0
+	ok(K.walls > w, "cars throw up puddles", [K.walls - w, t]); main.weather.set_rain(false, true); await secs(3.0); ok(main.traffic.people.all(func(q): return not q.has_meta("dry_speed")), "dry again: they walk")
+func v9_tongue() -> void:
+	await town("kochi"); await secs(1.0); var T: Tasks = main.tasks; var O: FareTalk = main.fare_talk; var b: Brain = main.traffic.residents[0]; var P: Player = main.player; ok(FareTalk.code() == "ml", "Malayalam here"); GameState.more.erase("words")
+	for k in FareTalk.SAY: for w in FareTalk.SAY[k]: for ch in w.split("|")[0]: if not Style.font(false, 700).has_char(ch.unicode_at(0)): ok(false, "a letter is missing in " + k + " " + ch)
+	var v: Vehicle = Vehicle.make("auto", Transform3D(Basis(), World.P.along(World.P.nearest(P.global_position, 6, 1)[0], 8.0)[0] + Vector3.UP * 0.4)); main.add_child(v); main.vehicles.append(v); await secs(1.0); P.enter_vehicle(v)
+	for k in 3:
+		b.kind = [0.1, 0.9, 0.1][k]; T._rider = CharacterRig.make(b.look, {}); main.add_child(T._rider); T.job = {"k": "fare", "title": "Passenger", "pay": 0, "who": b, "f": T._shop(30, 3000), "from": v, "to": P.global_position + Vector3(400, 0, 0), "left": 300.0, "full": 300.0, "d": 500.0, "bumps": 0}
+		await secs(8.0); ok(O.q >= 0 and main.life.asking(), "speaks", O.q); var q := O.q; main.life.close(); O.answer(-1 if k < 2 else q); var g: int = int(T.job.get("tongue", 0)); ok(g < 0 if k == 0 else g == 0 if k == 1 else g > 0, ["angry", "patient", "pleased"][k], g); ok(q in FareTalk.known("ml"), "learned"); T._rider.queue_free(); T._rider = null; T.job = {}; await secs(0.3)

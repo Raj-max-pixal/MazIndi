@@ -14,6 +14,8 @@ New: a card after each mission with time, damage and a bronze, silver or gold me
 New: a night food corner in every larger town: neon signs, wet ground with coloured light, plastic chairs, parotta, kebab, falooda. By day the shutters are down.
 New: the lunch-box run. Four steel boxes in red cloth to four doors, against the time and without bumps. Medal and pay at the end.
 Better: buckets and boxes hang straight down from the hand and swing with the step.
+New: in the rain cars throw brown water over the people beside them (and over you), and people without an umbrella run with a hand over the head.
+New: auto and taxi passengers speak the language of the state. Guess what they said or let them teach you; angry ones pay less.
 New: green boards over wide main roads, red and white posts in the middle, and words painted on the backs of taxis, autos and lorries in the language of the state.
 New: fold the mundu up and let it down with the key [ ; men in the south do it too.
 Better: palms and trees bend in the storm, trunk and crown together.

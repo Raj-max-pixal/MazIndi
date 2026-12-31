@@ -1065,7 +1065,7 @@ They are fan films and adverts of other people. Nothing in them is copied: no na
 - [ ] Rainy day: people run, brown water splashes high from the wheels, warm light from the small shops
 - [ ] Get out of the car during a chase, run through a house, and ride away as the second on a friend's bike
 - [ ] Shop with shelves up to the ceiling, jars on the counter, and the owner behind them
-- [ ] Take a passenger in the auto; when you do not speak the language of the state, the passenger gets angry
+- [x] Take a passenger in the auto; when you do not speak the language of the state, the passenger gets angry **Nine languages, three sentences each; guess or be taught, learned words stay; Bengali, Gujarati and Punjabi are written by sound only**
 - [ ] Kerala: jeep on a dam between water, tea hills with a jeep, an office full of files, eating rice in a restaurant, driving a painted bus from the driver's seat
 - [ ] Karaikudi with its great merchant houses, town gate, flower seller with painted cart, steam engine, evening sky in pink and violet
 - [ ] Faces: a face that blinks, laughs and turns when talking; light that shines through ears and skin; better eyes

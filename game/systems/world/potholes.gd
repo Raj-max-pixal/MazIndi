@@ -71,6 +71,7 @@ func hit(v: Vehicle, q: Array, o: Vector3) -> void:
 	if v.size.x < 1.0: v.spin_ += randf_range(-0.35, 0.35) * k
 	Sfx.at("hit", v.global_position, lerpf(-20.0, -6.0, minf(k, 1.0)), 0.55); if k > 1.0 and v.driver: main.garage.dent(v, k * 1.1)
 	if plants.has(q[0]) and not plants[q[0]].has_meta("bent"): plants[q[0]].set_meta("bent", true); bent += 1; Sfx.at("rustle", q[0], -6); GameState.toast.emit("The banana plant", "The street planted it so that nobody falls into the hole. Now they shake their fists.")
+	if q[3] and s > 6.0: main.soak.wall(q[0], v.global_basis.z, s, v.size.x)
 	if q[3]: _splash.global_position = q[0] + Vector3.UP * 0.05; _splash.restart(); Sfx.at("splash", q[0], -10, 1.2)
 func _car(c: Node3D) -> void:
 	for q in near(c.global_position):

@@ -158,6 +158,7 @@ func _gesture(n: String) -> Dictionary:
 		"clap": return {"r": [Vector3(-0.25, -0.72, 0.5), Vector3(0.22 + 0.2 * c, 0.35, 0.85), 0.0], "l": [Vector3(0.25, -0.72, 0.5), Vector3(-0.22 - 0.2 * c, 0.35, 0.85), 0.0]}
 		"load": return {"r": [Vector3(-0.72, 0.62, 0.05), Vector3(0.55, 0.85, 0.0), 0.3]}
 		"tie": return {"r": [Vector3(-0.34, -0.86, 0.20 + c * 0.05), Vector3(0.62, -0.10 + c * 0.06, 0.70), 0.8], "l": [Vector3(0.34, -0.86, 0.20 - c * 0.05), Vector3(-0.62, -0.10 - c * 0.06, 0.70), 0.8], "head": Vector2(0, 0.42), "bend": 0.14}      # the ends of the cloth are knotted before the belly
+		"roof": return {"r": [Vector3(-0.55, 0.55, 0.45), Vector3(0.75, 0.55, 0.20), 0.3], "head": Vector2(0, 0.22), "bend": 0.12}      # a hand over the head against the rain
 		"akimbo": return {"r": [Vector3(-0.60, -0.78, -0.18), Vector3(0.70, -0.55, 0.42), 0.6], "l": [Vector3(0.60, -0.78, -0.18), Vector3(-0.70, -0.55, 0.42), 0.6], "head": Vector2(a * 0.35, 0)}
 		"fold": return {"r": [Vector3(-0.18, -0.88, 0.38), Vector3(0.92, 0.12, 0.42), 0.4], "l": [Vector3(0.18, -0.88, 0.38), Vector3(-0.92, 0.02, 0.50), 0.4], "head": Vector2(a * 0.2, 0)}
 		"look": return {"head": Vector2(sin(_t * 0.9) * 0.75, sin(_t * 0.5) * 0.10 - 0.05)}

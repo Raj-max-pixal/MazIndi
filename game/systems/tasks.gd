@@ -185,7 +185,7 @@ func _lift(n: Npc) -> void:
 		v.bumped_ = false; job.bumps += 1; GameState.tally["clean"] = 0.0; if is_instance_valid(_rider): _rider.flinch()
 		if job.bumps == 3: GameState.toast.emit(job.who.name, "Aiyo! My back!")
 	if _gap(job.to) < 9 and absf(v.speed) < 0.8:
-		var quick: float = clampf(job.left / job.full, 0, 1); job.pay = maxi(25, int((35 + job.d * 0.11) * (1.0 + 0.5 * quick) - job.bumps * 12)); if job.k == "lift": job.pay += 50
+		var quick: float = clampf(job.left / job.full, 0, 1); job.pay = maxi(25, int((35 + job.d * 0.11) * (1.0 + 0.5 * quick) - job.bumps * 12)); job.pay = maxi(10, job.pay + int(job.get("tongue", 0))); if job.k == "lift": job.pay += 50
 		_let_out(v); _end(true, "Thank you. %s" % ("Smooth ride!" if job.bumps == 0 else "Next time, use the brakes."))
 ## The passenger steps out at the kerb side and walks on.
 func _let_out(v: Vehicle) -> void:
