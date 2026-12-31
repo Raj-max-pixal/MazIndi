@@ -1,10 +1,10 @@
 # Everything in MAZINDI
 
-Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 439 points are done, 219 partly done and 157 open.
+Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 441 points are done, 219 partly done and 155 open.
 
 ## By version
 
-<details><summary><b>0.17.0</b>: 6 points</summary>
+<details><summary><b>0.17.0</b>: 7 points</summary>
 
 - a thief can snatch your phone in a busy street. Run, catch, fight, get it back. If they get away you buy a simple phone.
 - messages that want a yes or a no. The village head asks for tea: two minutes, hot, without spilling, to a small tiled office.
@@ -12,6 +12,7 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 - the spice end of the market lane: open sacks in fourteen colours, prices, powder on the stones.
 - on the day of Holi a whole crowd dances round a decorated cart with drummers. Throw colours, dance, and nobody stays white.
 - a fish farm at the edge of town. Feed the carps, keep the paddle wheel running, take the net, or buy half of the farm. Ducks, a frog, a floating garden, banana plants.
+- block at the last moment (X when the ring closes). Time goes slow, three arrow keys lead three blows home.
 
 </details>
 
@@ -955,6 +956,7 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 **The player's uploads of 29 to 31 December 2026: Eleven videos and four pictures of the evening of 31 December**
 
 - A thief snatches your phone in the market: run after him through the lanes, fight, get it back
+- Block a blow at the right moment, with a short slow moment
 - Spice market: open sacks in all colours, powder on the ground, a goat between the people
 - Give money to an old person who sits at the side of the street
 - The festival of colours: a whole crowd with coloured powder, dancing round a decorated cart
@@ -966,3 +968,4 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 
 - Fish farm: a pond with fish, a floating garden on bamboo, a paddle wheel that brings air into the water, ducks, a frog on a lotus leaf, a farmer who feeds the fish; you can feed, harvest and earn
 - Beside the pond: paddy field, haystack, banana plants, a red tiled house with green shutters
+- Fight by keys at the right moment: arrows light up, a good hit in slow motion

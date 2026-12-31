@@ -8,6 +8,7 @@ New: somebody old sits at the side of the street. Give money or food, or listen 
 New: the spice end of the market lane: open sacks in fourteen colours, prices, powder on the stones.
 New: on the day of Holi a whole crowd dances round a decorated cart with drummers. Throw colours, dance, and nobody stays white.
 New: a fish farm at the edge of town. Feed the carps, keep the paddle wheel running, take the net, or buy half of the farm. Ducks, a frog, a floating garden, banana plants.
+New: block at the last moment (X when the ring closes). Time goes slow, three arrow keys lead three blows home.
 Better: old people walk like old people: slow, bent, one hand on the back.
 
 ## 0.16.0

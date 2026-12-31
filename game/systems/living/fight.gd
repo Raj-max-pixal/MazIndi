@@ -3,12 +3,18 @@ class_name Fight extends CanvasLayer
 ## thinks for whoever fights back, shows what hurts, counts the hits and teaches the keys in the first fight.
 const RANGE := 1.45
 const WORDS := ["DISHOOM!", "PATAAR!", "THUD!", "DHAMAAL!", "BAM!", "ADI!", "KRACK!", "POW!"]
-const LESSON := [["punch", "Left mouse: punch. Three quick ones and the last one floors him."], ["heavy", "Hold the left mouse and let go: a heavy punch."], ["kick", "Right mouse: kick."], ["block", "Hold X: arms up, most of the blow is gone."], ["dodge", "Q or R: step aside when he draws back."], ["grab", "E close to him: grab. Then E throws, X holds him down, left mouse is the knee."]]
+const LESSON := [["punch", "Left mouse: punch. Three quick ones and the last one floors him."], ["heavy", "Hold the left mouse and let go: a heavy punch."], ["kick", "Right mouse: kick."], ["block", "Hold X: arms up, most of the blow is gone."], ["perfect", "Press X in the last moment, when the ring closes: he stumbles and you strike back."], ["dodge", "Q or R: step aside when he draws back."], ["grab", "E close to him: grab. Then E throws, X holds him down, left mouse is the knee."]]
 var main: Node
 var foe: Npc = null                 # the one you look at
 var got := {}                       # somebody in your grip: {n, t, stage: "clinch" | "pin", knees}
 var hits := 0
-var stats := {"won": 0, "heavy": 0, "thrown": 0, "pinned": 0, "back": 0}
+var stats := {"won": 0, "heavy": 0, "thrown": 0, "pinned": 0, "back": 0, "perfect": 0, "chain": 0}
+const EARLY := 0.30                 # seconds before the blow in which raising the arms counts as the right moment
+const ARROWS := ["forward", "back", "left", "right"]
+var chain := {}                     # after a perfect block: {n, keys, i, end (seconds left)}
+var _x_t := 9.0                     # since the arms went up
+var _x_up := 9.0                    # how long they were down before
+var _x_was := false
 var _hit_t := 0.0
 var _red := 0.0
 var _hp := 100.0
@@ -29,7 +35,7 @@ func _ready() -> void:
 static func adult(n) -> bool: return not n.has_meta("child") and n.rig.scale.y > 0.85
 static func ready_(n) -> bool: return is_instance_valid(n) and not n.dead and n.state == "fight"
 func active() -> bool: return is_instance_valid(foe) or got.size() > 0
-func clear() -> void: _drop(false); foe = null; hits = 0; _pop.clear()
+func clear() -> void: _end_chain(); _drop(false); foe = null; hits = 0; _pop.clear()
 
 # --- the opponent you look at ------------------------------------------------------------------
 func _landed(t: Node3D) -> void:
@@ -54,6 +60,7 @@ func locks() -> bool: return is_instance_valid(foe) and foe.state in ["fight", "
 # --- your hands -----------------------------------------------------------------------------------
 ## The punch button. True when this class has dealt with it.
 func hand(P: Player, dt: float, free: bool) -> void:
+	if chain.size() > 0: _charge = -1.0; P.rig.wind = 0.0; return
 	if got.size() > 0: _charge = -1.0; P.rig.wind = 0.0; return
 	if free and GameInput.just("punch"): _charge = 0.0
 	if _charge < 0: P.rig.wind = move_toward(P.rig.wind, 0.0, dt * 6); return
@@ -111,9 +118,43 @@ func _grip(dt: float) -> void:
 		if GameInput.just("interact"): _drop(false); return
 		if got.t > 2.6: got = {}; P.rig.act = ""; n.bark(["Okay, okay! Enough!", "I give up!", "Sorry, brother! Let me go!"][randi() % 3]); n.state = "down"; n._t = 2.5; n.fi["quit"] = true; n.brain.opinion = maxf(-1.0, n.brain.opinion - 0.2); _won(n)
 
+# --- the right moment -----------------------------------------------------------------------------------
+## Arms up at the last moment: no damage, he stumbles, time goes slow, and three keys lead three blows home.
+func perfect(n: Npc) -> void:
+	stats.perfect += 1; learn("perfect"); foe = n; n.fi["stun"] = 1.6; n.fi.erase("blow"); n.rig.wind = 0.0; n.rig.play("stagger", 0.7); hits += 1; _hit_t = 2.6; Sfx.play("hit", -2, 1.6); GameState.count("perfect_block"); main.player.stamina = minf(1.0, main.player.stamina + 0.15); _say("PERFECT!")
+	if n.named != "" or not adult(n): return
+	var K := []; for i in 3: K.append(ARROWS[randi() % 4])
+	chain = {"n": n, "keys": K, "i": 0, "end": 3.0}; Engine.time_scale = 0.35
+func _end_chain() -> void:
+	if chain.is_empty() and _late <= 0.0: return
+	chain = {}; _late = 0.0; Engine.time_scale = 1.0
+func _exit_tree() -> void: _end_chain()
+func _process(dt: float) -> void:
+	if chain.is_empty() and _late <= 0.0: return
+	var real := dt / maxf(Engine.time_scale, 0.05); if _late > 0.0: _late -= real; if _late <= 0.0 or main.state != main.PLAY: _late = 0.0; Engine.time_scale = 1.0
+	if chain.is_empty(): return
+	chain.end -= real
+	var n = chain.n; var P: Player = main.player
+	if main.state != main.PLAY or not is_instance_valid(n) or n.dead or n.state != "fight" or P.vehicle or P.rig.rag or chain.end <= 0.0: _end_chain(); return
+	for k in ARROWS:
+		if not GameInput.just(k): continue
+		if k != chain.keys[chain.i]: _say("Missed!"); Sfx.play("swing", -4, 0.6); _end_chain(); return
+		_chain_hit(n); return
+func _chain_hit(n: Npc) -> void:
+	var P: Player = main.player; var i: int = chain.i; chain.i = i + 1; var away := (n.global_position - P.global_position) * Vector3(1, 0, 1); away = away.normalized() if away.length() > 0.05 else Vector3(sin(P.heading), 0, cos(P.heading))
+	P.heading = atan2(away.x, away.z); P._punch_hit = true; P._stance = 2.5; P.rig.punch("L" if i == 1 else "R", ["hook", "upper", "heavy"][i]); hits += 1; _hit_t = 2.6; n.fi["stun"] = 1.6; Sfx.at("hit", n.global_position, -1, [1.0, 0.9, 0.65][i])
+	if i < 2: n.rig.flinch(); n.brain.health = maxf(1.0, n.brain.health - 11.0); return
+	stats.chain += 1; n.brain.health -= 24.0; n.fi["down"] = int(n.fi.get("down", 0)) + 1; hard(n.global_position, 1.8); main.traffic.event("fight", n.global_position, P, n); _down(n, away * 3.6 + Vector3.UP * 1.8, 3.6, P)
+	chain = {}; _late = 0.45      # the fall is still seen slowly
+var _late := 0.0
+
 # --- every step ---------------------------------------------------------------------------------------
 func _physics_process(dt: float) -> void:
 	if main.state != main.PLAY or not World.P: return
+	var x := GameInput.held("stance"); if x and not _x_was: _x_t = 0.0 if _x_up > 0.45 else 9.0
+	if x: _x_t += dt; _x_up = 0.0
+	else: _x_up += dt
+	_x_was = x
 	var P: Player = main.player; _hit_t -= dt; if _hit_t <= 0: hits = 0
 	var h := GameState.health; if h < _hp - 0.6: _red = minf(1.0, _red + (_hp - h) * 0.035 + 0.18)
 	_hp = h; _red = maxf(0.0, _red - dt * 0.9)
@@ -174,6 +215,7 @@ static func _strike(n: Npc, t: Node3D, b: Dictionary, L: float) -> void:
 	var F: Fight = n.mgr.get_parent().fight; F.stats.back += 1
 	if P:
 		if P._dodge > 0: F.learn("dodge"); F._say("Dodged!"); return
+		if F._x_was and F._x_t <= EARLY and P.rig._punch < 0.0 and P.rig._kick < 0.0 and F.chain.is_empty(): F.perfect(n); return
 		n.mgr.get_parent().force.hit_by(n); var dmg: float = (float(b.dmg) + 5.0 * n.brain.brave) * (0.6 if n.brain.job == "goon" else 1.0); var up: bool = P.rig.guard > 0.6; P._hurt = minf(P._hurt, 4.3); P.damage_quick(dmg, n.global_position)
 		if up: F._say("Blocked!")
 		else: Sfx.at("hit", P.global_position, -3, 0.9); P.rig.play({"kick": "doubled", "heavy": "stagger"}.get(b.k, "reel"), 0.55 if b.k != "heavy" else 0.75); if b.k == "heavy": F.hard(P.global_position); P.velocity += d.normalized() * 2.5
@@ -197,6 +239,13 @@ func _paint() -> void:
 		var u: float = q.t / 0.95; var z := lerpf(1.7, 1.0, smoothstep(0.0, 0.14, u)); _word(f, cam.unproject_position(q.at) + Vector2(0, -34 * u), q.text, int(46 * z), Color(q.c, 1.0 - smoothstep(0.65, 1.0, u)), q.r)
 	if hits > 1: _word(f, Vector2(S.x * 0.82, S.y * 0.40), "%d hits" % hits, 40 + mini(hits, 10), Color(Style.MARI, clampf(_hit_t, 0, 1)), -0.06)
 	if _tip_t > 0: _word(f, Vector2(S.x * 0.5, S.y * 0.36), _tip, 30, Color(Style.CREAM, clampf(_tip_t * 3, 0, 1)))
+	if chain.size() > 0:      # three keys: gold is next, green is done; the line below is the time left
+		var c0 := Vector2(S.x * 0.5, S.y * 0.70); for i in 3:
+			var now: bool = i == chain.i; var c := c0 + Vector2((i - 1) * 104.0, 0); var h := 44.0 if now else 36.0; var col: Color = Style.MARI if now else (Color(0.30, 0.78, 0.42) if i < chain.i else Color(Style.INK, 0.80)); _draw.draw_circle(c, h, Color(Style.INK, 0.85)); _draw.draw_circle(c, h - 5.0, col)
+			var d: Vector2 = {"forward": Vector2.UP, "back": Vector2.DOWN, "left": Vector2.LEFT, "right": Vector2.RIGHT}[chain.keys[i]]; var e := d.orthogonal(); var ink: Color = Style.CREAM if i > chain.i else Style.INK; _draw.draw_colored_polygon(PackedVector2Array([c + d * h * 0.56, c + e * h * 0.44 - d * h * 0.02, c - e * h * 0.44 - d * h * 0.02]), ink); _draw.draw_line(c, c - d * h * 0.48, ink, h * 0.26)
+		var left := clampf(float(chain.end) / 3.0, 0.0, 1.0); _draw.draw_rect(Rect2(c0 + Vector2(-150, 62), Vector2(300, 8)), Color(0, 0, 0, 0.55)); _draw.draw_rect(Rect2(c0 + Vector2(-150, 62), Vector2(300 * left, 8)), Style.MARI)
+	if is_instance_valid(foe) and foe.state == "fight" and foe.fi.has("blow") and float(foe.fi.blow.get("wind", 0.0)) > 0.0:      # the ring closes until his heavy blow is there
+		var a3 := foe.global_position + Vector3.UP * 1.35; var u := float(foe.fi.blow.wind) / 0.55; if not cam.is_position_behind(a3): _draw.draw_arc(cam.unproject_position(a3), 22.0 + 70.0 * u, 0, TAU, 40, Style.MARI.lerp(Style.VERM, 1.0 - u), 5.0, true)
 	if is_instance_valid(foe) and foe.state in ["fight", "held", "down"]:
 		var at := foe.global_position + Vector3.UP * 2.05; if not cam.is_position_behind(at): var p := cam.unproject_position(at); var k := clampf(foe.brain.health / 100.0, 0, 1); _draw.draw_rect(Rect2(p + Vector2(-38, -4), Vector2(76, 8)), Color(0, 0, 0, 0.55)); _draw.draw_rect(Rect2(p + Vector2(-36, -2), Vector2(72 * k, 4)), Style.VERM.lerp(Style.MARI, k))
 		var t := lesson(); if t != "": var w := minf(S.x * 0.6, 760); var r := Rect2(S.x / 2 - w / 2, S.y - 168, w, 44); _draw.draw_rect(r, Color(Style.INK, 0.82)); var g := Style.font(false, 700); _draw.draw_string(g, r.position + Vector2(0, 29), t, HORIZONTAL_ALIGNMENT_CENTER, w, 19, Style.CREAM)
