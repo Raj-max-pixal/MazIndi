@@ -39,7 +39,7 @@ func _process(dt: float) -> void:
 	if running and not get_tree().paused: GameState.hour = fmod(GameState.hour + dt / 60.0, 24.0)
 	_acc += dt; if _acc > 0.2: _acc = 0; update()
 func update() -> void:
-	var h := GameState.hour; var a := sun_angle(h); var el := sin(a); var day := smoothstep(-0.12, 0.16, el); var warm := (1 - smoothstep(0.06, 0.46, absf(el))) * smoothstep(-0.22, 0.0, el); World.night = 1 - day; RenderingServer.global_shader_parameter_set("night", World.night)
+	var h := GameState.hour; var a := sun_angle(h); var el := sin(a); var day := smoothstep(-0.12, 0.16, el); var warm := (1 - smoothstep(0.06, 0.46, absf(el))) * smoothstep(-0.22, 0.0, el); World.night = 1 - day; RenderingServer.global_shader_parameter_set("night", maxf(World.night, 0.5 * smoothstep(0.35, 0.9, Weather.rain)))      # under black clouds the shops switch their lights on
 	var up := el > -0.03; var dir := Vector3(cos(a), maxf(el, 0.09), 0.42) if up else Vector3(-0.4, 0.62, 0.55); dir = dir.normalized(); sun.look_at_from_position(dir * 50, Vector3.ZERO); sun.light_energy = 2.05 * smoothstep(-0.03, 0.22, el) * (1.0 if rich() else 1.12) if up else 0.34; sun.light_color = Color(1, 0.945, 0.86).lerp(Color(1, 0.56, 0.27), warm) if up else Color(0.55, 0.66, 1.0)
 	var hor := Color(0.085, 0.092, 0.150).lerp(Color(0.66, 0.74, 0.82), day).lerp(Color(0.92, 0.62, 0.42), warm * 0.75)
 	var R := maxf(Weather.rain, Weather.gathering() * 0.75); hor = hor.lerp(Color(0.46, 0.50, 0.54).lerp(Color(0.235, 0.265, 0.31), smoothstep(0.6, 1.0, R)) * lerpf(0.16, 1.0, day), minf(1.0, R * 0.95)); sun.light_energy *= 1.0 - 0.72 * R * day; hor += Color(0.10, 0.075, 0.055) * R * (1.0 - day)

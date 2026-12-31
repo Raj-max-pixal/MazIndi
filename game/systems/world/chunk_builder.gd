@@ -38,6 +38,7 @@ var lights: Array = []
 var spots: Array = []                # places people can use: [kind, position, yaw]
 var r := RandomNumberGenerator.new()
 var _poly: Array = []
+var entries: Array[Vector3] = []     # shop fronts and house doors of this block: nothing is built before them
 
 func add(n: String, p: Vector3, yaw := 0.0, s := 1.0, c := Color.WHITE, solid_ := Vector3.ZERO) -> void:
 	if not inst.has(n): inst[n] = []; tint[n] = []
@@ -192,7 +193,7 @@ func _front(a: Vector3, b: Vector3, L: float, ref: float, top: float, flags: int
 		for i in k:
 			var mine: Dictionary = {}; for f in own: if f.front.k == i: mine = f
 			if not shop and mine.is_empty(): continue
-			base.xf = keep.translated_local(Vector3(-L / 2 + w * (i + 0.5), 0, 0)); detail.xf = base.xf; var t := _shop(w, sd + i * 5, col, minf(1.5, depth * 0.5), mine)
+			base.xf = keep.translated_local(Vector3(-L / 2 + w * (i + 0.5), 0, 0)); detail.xf = base.xf; entries.append(base.xf.origin); var t := _shop(w, sd + i * 5, col, minf(1.5, depth * 0.5), mine)
 			var main_: bool = i == 0 or not mine.is_empty() or r.randf() < 0.4; var p := base.xf * Vector3(0, 0, 1.0); spots.append(["shop" if main_ else "trade", O + Vector3(p.x, H(p.x, p.z) + 0.15, p.z), atan2(-n.x, -n.z), t, _said])
 		base.xf = keep; detail.xf = keep
 		if fl >= 2 and top - ref > FH * 1.7: for i in k: if i % 2 == 0 or w > 3.6: var o_ := Names.take(_names, O + keep * Vector3(-L / 2 + w * (i + 0.5), 0, 0), true); if o_.size() > 0: Names.flag(base, -L / 2 + w * i + 0.28, FH + 1.30, o_); named += 1
@@ -215,7 +216,7 @@ func _front(a: Vector3, b: Vector3, L: float, ref: float, top: float, flags: int
 ## What stands before a house door: a kolam drawn with rice flour in the south, slippers, flower pots, a tulsi stand, water pots. Small things cast no shadow and end early.
 const SOUTH := ["Tamil Nadu", "Puducherry", "Kerala", "Andhra Pradesh", "Telangana", "Karnataka"]
 func _doorstep(q: Vector3, sd: int, L: float, bays: int) -> void:
-	var at := base.xf * (q + Vector3(0, 0, 1.55)); if P.on_road(O + at, 0.25): return
+	entries.append(base.xf * q); var at := base.xf * (q + Vector3(0, 0, 1.55)); if P.on_road(O + at, 0.25): return
 	var o := base.xf; var y: float = H(at.x, at.z) - o.origin.y + (0.155 if P.on_road(O + at, 1.7) else 0.02); if absf(y) > 0.7: return
 	var g := q + Vector3(0, y, 0); var k := sd % 7
 	if P.head.state in SOUTH and k != 3: var z := 0.42 + 0.10 * (sd % 3); detail.quad("kolam", g + Vector3(-z, 0.012, 1.55 + z), g + Vector3(z, 0.012, 1.55 + z), g + Vector3(z, 0.012, 1.55 - z), g + Vector3(-z, 0.012, 1.55 - z), Color(1, 1, 1) if sd % 4 else Color(1.0, 0.72, 0.80))
@@ -303,6 +304,7 @@ func _streets() -> void:
 				if P.nodes[P.enode(e, end)].size() < 3 or L < 25: continue
 				var a := P.along(e, 7.0, 1 if end == 0 else -1); var p: Vector3 = a[0] - O; if not _in(p): continue
 				var n := int(w / 0.95); for k in n: _dash(e, (5.6 if end == 0 else L - 8.2), 2.6, -w / 2 + (k + 0.5) * w / n, 0.23, Color(0.80, 0.79, 0.74), detail)
+		if StreetMore.tin(P, e): StreetMore.tin_lane(self, e, L, w)
 		if P.ebridge(e) or cls > 6: continue
 		if city: Civic.drains(self, e, L, w, cls, paved)
 		StreetMore.dress(self, e, L, w, cls, paved, city)

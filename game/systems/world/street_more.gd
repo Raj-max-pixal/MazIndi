@@ -10,6 +10,26 @@ static func dress(b: ChunkBuilder, e: int, L: float, w: float, cls: int, paved: 
 	if cls >= 3 and cls <= 5 and L > 40.0 and w <= 9.0 and r.randf() < 0.13: _banner(b, e, L * r.randf_range(0.35, 0.65), w, r)
 	if cls >= 5 and cls <= 7 and w <= 5.2 and city and r.randf() < 0.30: _washing(b, e, L, w, r)
 	if cls >= 4 and cls <= 7 and w <= 6.5: _gate(b, e, L, w)
+## A narrow lane between tin sheets: more than half of the lanes that are only wide enough for a bike, where houses stand close (not in parks).
+static func tin(P: Place, e: int) -> bool: return P.head.kind in ["city", "town"] and P.ecls(e) in [7, 9, 10] and P.ewidth(e) <= 3.4 and P.elen[e] > 22.0 and not P.ebridge(e) and hash("%s/tin/%d" % [P.id, e]) % 5 < 3
+const SHEET := [Color(0.20, 0.42, 0.56), Color(0.56, 0.60, 0.62), Color(0.18, 0.46, 0.34), Color(0.50, 0.30, 0.20), Color(0.62, 0.62, 0.58)]
+static func _near_house(b: ChunkBuilder, a: Array) -> bool: return [-18.0, -14.0, -11.0, -8.0, -5.5, -3.0, 3.0, 5.5, 8.0, 11.0, 14.0, 18.0].any(func(k): var q: Vector3 = a[0] + (a[2] as Vector3) * k; return b._in(q) and b._poly.any(func(o): return Geometry2D.is_point_in_polygon(Vector2(q.x, q.z), o)))
+static func tin_lane(b: ChunkBuilder, e: int, L: float, w: float) -> void:
+	var r := RandomNumberGenerator.new(); r.seed = hash(b.P.id) + e * 1013
+	for sd in [1.0, -1.0]:
+		var s := 6.0; var run := r.randi_range(4, 8)
+		while s < L - 6.0:
+			if run <= 0: s += 3.4; run = r.randi_range(4, 8); continue      # an opening to walk through
+			run -= 1; var a := _at(b, e, s); s += 1.9; var p: Vector3 = a[0] + (a[2] as Vector3) * sd * (w / 2 + 1.15); if not b._in(p) or not _room(b, p + (a[1] as Vector3) * 1.0) or not _room(b, p - (a[1] as Vector3) * 1.0) or b.P.on_road(b.O + p, 0.6) or not _near_house(b, a) or b.entries.any(func(q): return Vector2(q.x - p.x, q.z - p.z).length() < 5.0): continue
+			p.y = b.H(p.x, p.z); var h := r.randf_range(1.9, 2.5); var c: Color = SHEET[r.randi() % 5].lerp(Color(0.46, 0.26, 0.14), r.randf_range(0.0, 0.45)); b.base.xf = Transform3D(Basis(Vector3.UP, atan2(a[2].x * -sd, a[2].z * -sd)) * Basis(Vector3.BACK, r.randf_range(-0.02, 0.02)), p)
+			b.base.box("tin", Vector3(0, h / 2, 0), Vector3(1.94, h, 0.04), c, "fblrt"); b.base.box("wood", Vector3(-0.96, h / 2 + 0.06, -0.07), Vector3(0.09, h + 0.12, 0.09), Color(0.40, 0.28, 0.17), "fblrt"); b.solid(Vector3(0, h / 2, 0), Vector3(1.94, h, 0.12))
+			if r.randf() < 0.4: b.base.box("tin", Vector3(r.randf_range(-0.4, 0.4), r.randf_range(0.6, h - 0.5), 0.03), Vector3(0.7, 0.6, 0.02), c.lerp(Color(0.42, 0.22, 0.12), 0.6), "f")      # a patch of rust
+			if r.randf() < 0.45:      # water cans and drums at the foot of the wall
+				for k in r.randi_range(1, 3):
+					var q := Vector3(-0.6 + k * 0.42, 0.02, 0.24); var u := r.randf(); if u < 0.6: b.detail.xf = b.base.xf; b.detail.lathe("gloss", q, [Vector2(0.135, 0), Vector2(0.14, 0.05), Vector2(0.14, 0.33), Vector2(0.06, 0.41), Vector2(0.032, 0.43), Vector2(0.032, 0.48), Vector2(0, 0.48)], 12, Color(0.42, 0.68, 0.86))
+					else: b.detail.xf = b.base.xf; b.detail.lathe("gloss", q, [Vector2(0.0, 0), Vector2(0.17, 0.01), Vector2(0.20, 0.30), Vector2(0.15, 0.40), Vector2(0.10, 0.44), Vector2(0.12, 0.48)], 12, [Color(0.86, 0.42, 0.05), Color(0.10, 0.45, 0.28), Color(0.78, 0.12, 0.14)][r.randi() % 3])
+				b.detail.xf = Transform3D()
+	b.base.xf = Transform3D()
 static func _at(b: ChunkBuilder, e: int, s: float) -> Array: var a := b.P.along(e, s); var t: Vector3 = (a[1] * Vector3(1, 0, 1)).normalized(); return [a[0] - b.O, t, t.cross(Vector3.UP).normalized()]
 ## Whether something standing beside the road has room there: no house, no other road.
 static func _room(b: ChunkBuilder, q: Vector3) -> bool: return b._in(q) and b._free(q.x, q.z) and not b.P.on_road(b.O + q, 0.1)

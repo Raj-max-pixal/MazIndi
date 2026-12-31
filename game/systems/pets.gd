@@ -74,6 +74,7 @@ func _add(p: Vector3) -> void:
 	var a := _rng.randf() * TAU; var r := _rng.randf_range(16, 60); var q := p + Vector3(cos(a), 0, sin(a)) * r; var P := World.P; var e := P.nearest(q, 10, 1); if e[0] < 0 or e[2] > 30 or P.ebridge(e[0]): return
 	var u := _rng.randf(); var hill: bool = P.head.kind in ["village", "hill", "ruins", "town"]; var k := "dog" if u < 0.42 else ("cow" if u < 0.62 else ("cat" if u < 0.80 else ("goat" if u < (0.95 if hill else 0.86) else "parrot")))
 	if _rng.randf() < 0.34: var v := _rng.randf(); k = "crow" if v < 0.36 else ("hen" if v < 0.62 else ("monkey" if v < 0.78 else ("pig" if v < 0.88 else ("buffalo" if v < 0.96 or not hill else "peacock"))))
+	if StreetMore.tin(P, e[0]): k = "hen" if _rng.randf() < 0.75 else "goat"      # hens between the tin walls
 	if hill and World.night > 0.6 and _rng.randf() < 0.05 and strays.all(func(b): return b.kind != "leopard"): k = "leopard"
 	if k == "cow" and strays.filter(func(b): return b.kind == "cow").size() >= 3: return
 	var at := Npc.lane(P, e[0], e[1], 1, 1.0 if _rng.randf() < 0.5 else -1.0); if at.distance_to(p) < 12: return

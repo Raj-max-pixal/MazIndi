@@ -111,3 +111,12 @@ func p_soak() -> void:
 func p_fare() -> void:
 	await _start("kochi", 11.0); var T: Tasks = main.tasks; var P: Player = main.player; var b: Brain = main.traffic.residents[0]; var v: Vehicle = Vehicle.make("auto", Transform3D(Basis(), World.P.along(World.P.nearest(P.global_position, 6, 1)[0], 8.0)[0] + Vector3.UP * 0.4)); main.add_child(v); main.vehicles.append(v); await _w(0.5); P.enter_vehicle(v)
 	T._rider = CharacterRig.make(b.look, {}); Seats.put(v, T._rider); T.job = {"k": "fare", "title": "Passenger", "pay": 0, "who": b, "f": T._shop(30, 3000), "from": v, "to": P.global_position + Vector3(400, 0, 0), "left": 300.0, "full": 300.0, "d": 500.0, "bumps": 0}; main.fare_talk._t = 7.0; await _w(0.6); await shot("e_fare")
+func p_tin() -> void:
+	var k := 0
+	for t in ["varanasi", "mumbai", "madurai"]:
+		await _start(t, 9.0); await _w(0.5); var P := World.P; var L := []; for e in P.elen.size(): if StreetMore.tin(P, e) and P.elen[e] > 40.0: var a := P.along(e, P.elen[e] / 2); L.append(e)
+		print("LANES ", t, " tin ", L.size()); var best := []; var me: Vector3 = main.player.global_position; L.sort_custom(func(x, y): return P.along(x, 5.0)[0].distance_to(me) < P.along(y, 5.0)[0].distance_to(me))
+		for e in L.slice(0, 5): var a := P.along(e, 10.0); var d: Vector3 = a[1]; main.player.teleport(a[0] + Vector3.UP * 0.3, 0.0); await _w(3.0); main.player.hide(); _look(a[0] + Vector3.UP * 1.7, a[0] + d * 12.0 + Vector3.UP * 1.0, 68); await _w(0.2); k += 1; await shot("e_tin%d" % k)
+		return
+func p_rainlight() -> void:
+	await _start("kozhikode", 17.0); main.weather.set_rain(true, true); await _w(7.0); var L: Array = World.P.head.facilities.filter(func(f): return f.t in ["super", "bakery", "cafe", "sweets", "phone", "clothes"]); L.sort_custom(func(a, b): return Life.at(a).distance_to(main.player.global_position) < Life.at(b).distance_to(main.player.global_position)); var f: Dictionary = L[0]; var o := Life.front(f, 5.0); main.player.teleport(o + Vector3.UP * 0.3, 0.0); await _w(6.0); main.player.hide(); _look(o + Vector3.UP * 1.7, Life.at(f) + Vector3.UP * 1.8, 70); await _w(0.4); await shot("e_rainlight")
