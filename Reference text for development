@@ -1,0 +1,29 @@
+Create a fully functional 3D animation using Three.js featuring a black Mercedes-AMG G63 driving along a winding forest road. Add a third-person follow camera, realistic suspension, rotating wheels, procedural terrain, trees, and puddles. Run the project locally in my browser."
+
+X
+
+Step 3. Add these 12 rendering techniques one at a time:
+
+01. Procedural Noise – realistic mud and terrain.
+
+02. Normal Maps — detailed surface textures.
+
+03. Roughness – physically accurate
+
+materials.
+
+04. Contact Shadows — realistic ground contact.
+
+05. HDRI Sky – natural environment lighting.
+
+06. Soft Shadows — dynamic shadows from trees.
+
+07. Planar Reflections — realistic water
+
+reflections.
+
+08. Particle Systems – water splashes and debris.
+
+09. Subsurface Scattering — realistic snow shading.
+
+10. Volumetric Lighting – cinematic sun rays. 11. Motion Blur – a realistic sense of speed. 12. Color Grading – a cinematic final look.
