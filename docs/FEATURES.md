@@ -1,10 +1,10 @@
 # Everything in MAZINDI
 
-Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 443 points are done, 219 partly done and 153 open.
+Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 444 points are done, 220 partly done and 151 open.
 
 ## By version
 
-<details><summary><b>0.17.0</b>: 9 points</summary>
+<details><summary><b>0.17.0</b>: 10 points</summary>
 
 - a thief can snatch your phone in a busy street. Run, catch, fight, get it back. If they get away you buy a simple phone.
 - messages that want a yes or a no. The village head asks for tea: two minutes, hot, without spilling, to a small tiled office.
@@ -15,6 +15,7 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 - block at the last moment (X when the ring closes). Time goes slow, three arrow keys lead three blows home.
 - one or two stars and a single officer? Offer a folded note. Some take it, the honest ones add a star. A haircut or a shave takes two stars.
 - a card after each mission with time, damage and a bronze, silver or gold medal. Play it again for a better one.
+- a night food corner in every larger town: neon signs, wet ground with coloured light, plastic chairs, parotta, kebab, falooda. By day the shutters are down.
 
 </details>
 
@@ -972,4 +973,5 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 - Beside the pond: paddy field, haystack, banana plants, a red tiled house with green shutters
 - Fight by keys at the right moment: arrows light up, a good hit in slow motion
 - Police officer takes a bribe and the stars go; a haircut makes you less wanted
+- Neon street at midnight with plastic chairs, food tables and wet road
 - Result card after a mission: time, damage, medal

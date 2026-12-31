@@ -11,6 +11,7 @@ New: a fish farm at the edge of town. Feed the carps, keep the paddle wheel runn
 New: block at the last moment (X when the ring closes). Time goes slow, three arrow keys lead three blows home.
 New: one or two stars and a single officer? Offer a folded note. Some take it, the honest ones add a star. A haircut or a shave takes two stars.
 New: a card after each mission with time, damage and a bronze, silver or gold medal. Play it again for a better one.
+New: a night food corner in every larger town: neon signs, wet ground with coloured light, plastic chairs, parotta, kebab, falooda. By day the shutters are down.
 Better: old people walk like old people: slow, bent, one hand on the back.
 
 ## 0.16.0

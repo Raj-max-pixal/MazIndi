@@ -86,3 +86,12 @@ func v9_palm() -> void:
 	# the card after a mission
 	var M: Missions = main.missions; GameState.done.clear(); GameState.step = 0; GameState.more.erase("run"); GameState.more.erase("medals"); M.begin(); M._arm = 9.0; await secs(1.0); var r := M.run(); ok(r.get("id", "") == M.mission().id and r.t > 0.5 and r.par > 40.0, "time is counted", r); GameState.health -= 30.0; await secs(0.2); var id: String = M.mission().id; for i in 40: if not id in GameState.done: M.finish_step(); M._arm = 9.0; await secs(0.1)
 	ok(int(GameState.more.get("medals", {}).get(id, 0)) == 2, "hurt: silver", GameState.more.get("medals")); await secs(0.3); ok(M.result.is_empty() and main.hud._banner.get_child_count() >= 3, "the card is shown", main.hud._banner.get_child_count())
+func v9_night() -> void:
+	var n := 0
+	for id in ["nagercoil", "chennai", "madurai", "varanasi", "mumbai"]:
+		await town(id); var s: Fair.Site = main.fair.site("nightfood"); print("NOTE ", id, " ", s != null, " ", s.position.distance_to(main.spawn_point()) if s else 0.0); if s == null: continue
+		n += 1; if n > 1: continue
+		var F: NightStreet = s.get_node("nightfood"); GameState.hour = 12.0; await to(F.to_global(Vector3(0, F._y0 + 0.4, 2.2))); await secs(1.5); ok(not F.on and F.folk.all(func(q): return not q.visible), "asleep at noon"); GameState.hour = 2.5; await secs(1.5); ok(F.on and F.folk.size() >= 8 and F.folk.all(func(q): return q.visible), "awake after sunset", F.folk.size())
+		ok(P.global_position.y > F.to_global(Vector3(0, F._y0, 0)).y - 0.2, "you stand on it", P.global_position.y); GameState.coins = 500; GameState.hunger = 0.8; F.order(1); ok(main.life.asking(), "the cook asks"); F.buy(1); await secs(4.5); ok(GameState.coins == 360 and GameState.hunger < 0.4, "eaten and paid", [GameState.coins, GameState.hunger]); F.sit_down(); await secs(5.0); ok(main.life.asking(), "somebody talks"); main.life.close()
+		P.teleport(F.to_global(Vector3(0.8, F._y0 + 0.2, 7.6)), F.rotation.y + PI); await secs(0.6); P.cam.yaw = F.rotation.y; GameInput.virtual = {"forward": 1.0}; await secs(1.6); GameInput.virtual = {}; ok(P.global_position.y > F.to_global(Vector3(0, F._y0, 0)).y - 0.2, "up the step on foot", [F.to_local(P.global_position), F._y0])
+	ok(n >= 3, "in the towns", n)

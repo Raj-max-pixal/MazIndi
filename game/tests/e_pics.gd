@@ -26,3 +26,6 @@ func p_block() -> void:
 	await _w(0.4); n.fi["blow"] = {"t": 9.0, "wind": 0.55, "dmg": 15.0, "k": "heavy"}; _look(X + Vector3(2.6, 1.9, -1.4), X + Vector3(0, 1.1, 0.5), 58); await shot("e_block1"); main.fight.perfect(n); main.fight.chain.end += 60.0; await get_tree().process_frame; if main.fight.chain.size() > 0: main.fight._chain_hit(n); await shot("e_block2"); Engine.time_scale = 1.0
 func p_card() -> void:
 	await _start("chennai", 16.0); await _w(2.0); main.missions.result = {"time": 214.0, "par": 260.0, "hurt": 8.0, "medal": 3, "better": true}; main.hud.mission_done("Tea first", 500); await _w(0.4); await shot("e_card")
+func p_night() -> void:
+	await _start("chennai", 2.6); var P: Player = main.player; var F: NightStreet = main.fair.site("nightfood").get_node("nightfood"); var X := F.global_transform; var y := F._y0; P.teleport(X * Vector3(-6.4, y + 0.3, 5.8), F.rotation.y + PI); await _w(5.0); _look(X * Vector3(2.6, y + 2.4, 9.4), X * Vector3(-0.4, y + 1.4, -2.0), 62); await shot("e_night"); _look(X * Vector3(-3.0, y + 1.6, 3.2), X * Vector3(-3.6, y + 1.7, -3.0), 66); await shot("e_night2"); _look(X * Vector3(6.6, y + 1.5, 4.4), X * Vector3(1.0, y + 0.8, 0.2), 62); await shot("e_night3")
+	GameState.hour = 15.0; await _w(3.0); _look(X * Vector3(2.6, y + 2.4, 9.4), X * Vector3(-0.4, y + 1.4, -2.0), 62); await shot("e_night4")

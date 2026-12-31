@@ -1061,7 +1061,7 @@ They are fan films and adverts of other people. Nothing in them is copied: no na
 - [x] Village office: the village head writes on the phone, you bring tea in two minutes, over dirt roads, before it is cold ****Done: a small tiled office; jumps and bumps spill the tea, hot tea pays best.****
 - [x] Yes or no as an answer to a message on the phone, and the work follows from it ****Done: a card at the side of the screen, Enter or Backspace, or the two buttons in Messages.****
 - [ ] Traffic under the metro line, white taxi, inside view with a hand on the wheel
-- [ ] Dance club with coloured light and a crowd; a street with neon signs in the evening
+- [~] Dance club with coloured light and a crowd; a street with neon signs in the evening **the neon street is there; the club on the street is open**
 - [ ] Rainy day: people run, brown water splashes high from the wheels, warm light from the small shops
 - [ ] Get out of the car during a chase, run through a house, and ride away as the second on a friend's bike
 - [ ] Shop with shelves up to the ceiling, jars on the counter, and the owner behind them
@@ -1086,7 +1086,7 @@ Films of other people again, used only as ideas: no names, logos, figures or pic
 - [x] Police officer takes a bribe and the stars go; a haircut makes you less wanted **One or two stars and one officer: offer a note; almost half are honest and it gets worse. Haircut or shave takes two stars**
 - [ ] Large garden wedding with flowers, gifts and a buffet you can run over
 - [ ] Kites over the roofs in the evening; hang on a large kite and glide
-- [ ] Neon street at midnight with plastic chairs, food tables and wet road
+- [x] Neon street at midnight with plastic chairs, food tables and wet road **Night food corner: three neon stalls, tables, wet ground; awake from sunset to 6**
 - [x] Result card after a mission: time, damage, medal **Time against a fair time, damage, bronze to gold; replay for a better medal**
 
 **The text for development**
