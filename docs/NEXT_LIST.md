@@ -1117,7 +1117,7 @@ Films of other people again, used only as ideas: no names, logos, figures or pic
 - [x] Mother calls all the time **Once a day at most, never with the same story until all were told**
 - [x] The calls to the temple and the talks with the girlfriend are always the same text: new stories each time
 - [x] U inside the car: the player cleans the car while sitting in it
-- [ ] Legs go into things in some homes
+- [x] Legs go into things in some homes **every chair and sofa of every room looked through by a test; table edges are thinner, only the foot rest of the barber chair touches**
 - [x] After the boat ride the girlfriend walks into the sea and does not come when called
 - [x] The girlfriend runs behind the car and does not get in
 - [x] The girlfriend does not come into the house; invite her in, she can stay and sleep there **"Stay here tonight": she is there in the evening and at breakfast**
@@ -1134,10 +1134,10 @@ Films of other people again, used only as ideas: no names, logos, figures or pic
 - [x] Function for a death, and the coming-of-age function (as a family feast with guests and gifts only) **The last walk was there since 0.16; the feast is new**
 
 **Songs**
-- [ ] Songs by place: Tamil in Tamil Nadu, Hindi in Delhi; at weddings, near temples, in the bike, auto and car by radio
+- [x] Songs by place: Tamil in Tamil Nadu, Hindi in Delhi; at weddings, near temples, in the bike, auto and car by radio **radio, weddings, club and temples play the songs of the state**
 
 **Work, crime and people**
-- [ ] In a village too: work as auto, cab and bus driver; steal them too
+- [x] In a village too: work as auto, cab and bus driver; steal them too **tried in Villukuri and Muttom**
 - [x] Bike left without a lock can be stolen by somebody; a locked one mostly not; complaint at the police brings it back **The desk of the police station writes the report; with a tracker it is back the next day**
 - [x] Call your vehicle by phone (garage): it comes to you with its sound **A man from the garage drives it to you along the streets, you hear it first**
 - [x] Stone quarry; people who cut the hill away without permission and carry it off by lorry; police warn and chase **Quarry by day with foreman, stone breaking and loads to drive; by night a hill is cut away without a permit: drive for them or call the police, and block the lorry**
@@ -1151,18 +1151,18 @@ Films of other people again, used only as ideas: no names, logos, figures or pic
 - [x] U on foot: dance, sit (on the road too), folded arms and more **Arms folded, hands on the hips, in the pockets, on the ground, through the hair, collar, salute, thinking, dance**
 - [x] Without any key: stylish poses with hands and hair now and then
 - [x] Club: dance floor with people dancing, DJ; work there, hire dancers **Work as DJ or waiter there, hire a group of six, ask the DJ for a song of your state**
-- [ ] Study and laptop: sit at the table for it; own logo on the laptop
+- [x] Study and laptop: sit at the table for it; own logo on the laptop **the laptop you own stands on your desk with our logo, and you sit there without the shoulder bag**
 - [x] Burnout with the rear tyre **Handbrake and full throttle; steer and the tail comes round; tyres squeal now**
 - [x] More than 150 species: 61 to hunt, 60 birds, 35 fish, 34 cats and dogs **190: 61 wild animals, 60 birds, 35 fish, 17 kinds of dog, 17 kinds of cat; each has its land and its hour. Four new pages in the collection. Many wild animals are protected by law: hunting those brings the police**
 - [x] Binoculars **In the bag from the start, key \, the wheel zooms, what you look at gets its name**
 - [x] Open the car boot and put anything in **E behind the car; what lies inside can be seen**
 - [x] Ride the bullock cart, horse and other carts; more of Tamil culture **Bullock cart with two bullocks at the farm (₹80), horse at the stable, camel in Jaipur; quarry, functions and songs of the state are new**
 - [x] Menu: premium, no weak buttons; the picture must fill the screen **Dark lacquer with gold rims, gold for the chosen board, chains instead of ropes, full-size picture**
-- [ ] Metro ride: look over it again
+- [x] Metro ride: look over it again **looked over with pictures; the board now names the metro's own stations**
 
 **Two videos and two pictures**
-- [ ] Friends walk side by side along the beach, a ship behind them, and message bubbles stand beside the player ("trip cancelled"); then a ride along the palm road
-- [~] A town in Kerala by night: tea poured from high up, inside view of the car, washing at the basin, bus with driver and conductor, parcels, college **Tea, bus, prayer house, parcels and inside view are there; look over basin and conductor**
+- [x] Friends walk side by side along the beach, a ship behind them, and message bubbles stand beside the player ("trip cancelled"); then a ride along the palm road **two friends wait at the sea once a day; bubbles beside you, a ship far out, then the ride along the sea road**
+- [x] A town in Kerala by night: tea poured from high up, inside view of the car, washing at the basin, bus with driver and conductor, parcels, college **Tea, bus, prayer house, parcels and inside view are there; look over basin and conductor** **basin in every eating house now too; conductor sells tickets in the bus**
 - [ ] The free tools in the pictures (Jolt, Terrain3D, Effekseer, Voxel Tools, Recast, Wicked Engine, Material Maker, ozz-animation, meshoptimizer, FastNoise Lite): use what makes the game faster or nicer. Jolt is in use, and Godot has Recast, meshoptimizer and FastNoise built in
 
 **"Reference text for development" in the repository: the picture techniques in it, compared with the game**
@@ -1172,7 +1172,7 @@ It is about a sample page with a car in a forest for the browser. The game does 
 - [x] Water: waves with foam, light patterns on the sea floor, splashes; thousands of grass blades in one go; wind in grass, leaves and palms; fireflies
 - [x] Camera that follows softly, jump just after an edge, short stop at a hard hit
 - [~] Dark corners (ambient occlusion), light that bounces, light beams in mist, sharp near and soft far, mirror-like water **In Premium and High only: they are too heavy for a computer without a graphics card**
-- [~] Light that shines through leaves and skin; movement of cloth and hair after the body **Skin and cloth are there; hair and ear-rings are open**
+- [~] Light that shines through leaves and skin; movement of cloth and hair after the body **Skin and cloth are there; hair and ear-rings are open** **ear-rings swing after the head; long hair does not swing by itself yet**
 - [x] A little blur at the edge of the picture at high speed, with a switch **Settings, "Blur at speed"**
 - [x] Footprints in the sand and marks of blows and shots that fade **On the beach, in the dunes and on wet earth; they fade after 45 seconds**
 - [x] The body gives way softly when landing from a jump **Knees give way from 4.5 m/s on, a roll from higher up**

@@ -26,7 +26,7 @@ func _physics_process(dt: float) -> void:
 	dt *= 2.0; var ps: Vehicle = main.player.vehicle
 	for q: Variant in _mine:
 		if not is_instance_valid(q): continue
-		var r: CharacterRig = q; if not r.is_visible_in_tree() or not r.body.visible: continue
+		var r: CharacterRig = q; if not r.is_visible_in_tree() or not r.body.visible or r.has_meta("seat"): continue
 		var off: Vector3 = r.aside; var home := r.global_position; var at := home + off; var want := Vector3.ZERO; var haste := 1.3; var k := kid(r)
 		for c: Array in _cars:
 			if not is_instance_valid(c[0]): continue

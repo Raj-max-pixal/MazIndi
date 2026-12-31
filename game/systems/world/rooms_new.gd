@@ -63,7 +63,7 @@ func _lounge(w: float, c: float, big: bool, dist := 3.3) -> void:
 	_b.box("paint", Vector3(w + 0.06, 1.25, c), Vector3(0.06, ts.y + 0.05, ts.x + 0.05), Color(0.02, 0.02, 0.02), "rtdfb"); _box("wood", Vector3(w + 0.24, 0.24, c), Vector3(0.42, 0.40, maxf(1.6, ts.x)), WOOD, true)
 	var col := _look("sofa", Color(0.30, 0.36, 0.42)); _sofa(Vector3(w + dist, 0, c), -PI / 2, 2.15, col); sofa = _at * Vector3(w + dist - 0.16, 0, c); _spot(Vector3(w + dist - 0.95, 0, c), "tv", "Sit down and watch TV")
 	_b.box("linen", Vector3(w + dist * 0.55, 0.012, c), Vector3(1.9, 0.014, 2.4), col * 0.7, "tfblr"); _b.box("linen", Vector3(w + dist * 0.55, 0.021, c), Vector3(1.7, 0.003, 2.2), Color(0.86, 0.80, 0.68), "t")
-func _desk(c: Vector3) -> void: _table(c + Vector3(0, 0, 0.42), Vector3(1.4, 0.75, 0.62), WOOD, "wood"); _desk_pc(c + Vector3(0, 0.76, 0.35)); _chair(c + Vector3(0, 0, 1.0), PI, Color(0.12, 0.12, 0.14)); _spot(c + Vector3(0.8, 0, 1.2), "study", "Sit at the desk")
+func _desk(c: Vector3) -> void: _table(c + Vector3(0, 0, 0.42), Vector3(1.4, 0.75, 0.62), WOOD, "wood"); _desk_own(c + Vector3(0, 0.76, 0.35)); _chair(c + Vector3(0, 0, 1.0), PI, Color(0.12, 0.12, 0.14)); _spot(c + Vector3(0.8, 0, 1.2), "study", "Sit at the desk")
 func _cup(c: Vector3) -> void: _b.lathe("gold", c, [Vector2(0.05, 0), Vector2(0.05, 0.02), Vector2(0.012, 0.04), Vector2(0.015, 0.09), Vector2(0.055, 0.13), Vector2(0.06, 0.20), Vector2(0.05, 0.20), Vector2(0, 0.12)], 14, Color.WHITE)
 ## Cups, medals and certificates that were really won stand on this shelf.
 func _trophies(c: Vector3, yaw: float) -> void:
@@ -157,6 +157,10 @@ func _menu_(t: String, c: Vector3, w: float) -> void:
 func _laptop(c: Vector3, yaw: float, col: Color, on := true) -> void:
 	_b.xf = _at * Transform3D(Basis(Vector3.UP, yaw), c); _b.box("rail", Vector3(0, 0.010, 0), Vector3(0.34, 0.018, 0.24), col, "fblrtd"); _b.box("paint", Vector3(0, 0.0195, -0.02), Vector3(0.29, 0.001, 0.12), Color(0.06, 0.06, 0.07), "t"); _b.xf = _b.xf * Transform3D(Basis(Vector3.RIGHT, -0.30), Vector3(0, 0.02, -0.12)); _b.box("rail", Vector3(0, 0.11, 0), Vector3(0.34, 0.23, 0.010), col, "fblrtd"); _b.box("screen" if on else "paint", Vector3(0, 0.115, 0.006), Vector3(0.315, 0.20, 0.001), Color(0.22, 0.46, 0.72) if on else Color(0.03, 0.03, 0.03), "f"); if on: _start_picture(_b.xf * Transform3D(Basis.IDENTITY, Vector3(0, 0.115, 0.0085)))
 	_b.xf = _at
+## The basin at the wall of an eating house: you wash your hands before and after.
+func _food(S: Vector3) -> void:
+	super(S); var w := Vector3(-S.x / 2 + 0.34, 0, S.z / 2 - 1.1); _b.box("tile", Vector3(-S.x / 2 + 0.02, 1.0, w.z), Vector3(0.03, 1.4, 1.5), Color(0.84, 0.90, 0.92), "r"); _b.lathe("gloss", w, [Vector2(0.09, 0), Vector2(0.06, 0.60), Vector2(0.10, 0.70)], 16, Color(0.96, 0.96, 0.96)); _b.lathe("gloss", w + Vector3(0, 0.68, 0), [Vector2(0.10, 0), Vector2(0.24, 0.12), Vector2(0.25, 0.16), Vector2(0.20, 0.16), Vector2(0.10, 0.06), Vector2(0, 0.05)], 22, Color(0.97, 0.97, 0.97))
+	_b.lathe("rail", w + Vector3(-0.17, 0.83, 0), [Vector2(0.015, 0), Vector2(0.013, 0.15)], 8, STEEL); _b.box("rail", w + Vector3(-0.10, 0.98, 0), Vector3(0.14, 0.02, 0.02), STEEL, "fblrtd"); _b.box("mirror", Vector3(-S.x / 2 + 0.04, 1.55, w.z), Vector3(0.01, 0.50, 0.44), Color(0.80, 0.86, 0.88), "r"); _b.box("paint", w + Vector3(-0.22, 0.90, 0.36), Vector3(0.09, 0.05, 0.12), Color(0.45, 0.80, 0.55), "fblrt"); _solid(w + Vector3(0, 0.4, 0), Vector3(0.45, 0.8, 0.45)); _tap = _at * (w + Vector3(-0.035, 0.97, 0)); _spot(w + Vector3(0.62, 0, 0), "wash", "Wash your hands")
 static var _pict: QuadMesh
 ## Our logo on the screen, one mesh for all laptops, seen from near only.
 func _start_picture(x: Transform3D) -> void:

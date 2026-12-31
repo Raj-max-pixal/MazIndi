@@ -123,4 +123,4 @@ static func _attach(rig: CharacterRig, what: String, c: Color) -> void:
 		"pack":
 			bone = "chest"; var C := Vector3(0, 0.02, -0.215); for q in [[0.0, 0.0, 0.29, 0.40, 0.15], [0.0, -0.07, 0.23, 0.18, 0.21]]: b.box("cloth", C + Vector3(q[0], q[1], -q[4] / 2 + 0.07), Vector3(q[2], q[3], q[4]), c if q[4] < 0.2 else c.lightened(0.10), "fblrtd", true)
 			b.box("rail", C + Vector3(0, 0.06, -0.085), Vector3(0.20, 0.006, 0.006), Color(0.8, 0.8, 0.8)); for s in [-1, 1]: b.box("cloth", Vector3(s * 0.115, 0.205, -0.03), Vector3(0.045, 0.012, 0.30), c.darkened(0.3)); b.box("cloth", Vector3(s * 0.125, 0.10, 0.140), Vector3(0.045, 0.22, 0.012), c.darkened(0.3))
-	var a := BoneAttachment3D.new(); a.bone_name = bone; a.set_meta("worn", true); sk.add_child(a); var mi := MeshInstance3D.new(); mi.mesh = b.commit(); a.add_child(mi); if what == "messenger": a.add_child(SwingBag.make(c))
+	var a := BoneAttachment3D.new(); a.bone_name = bone; a.set_meta("worn", what); sk.add_child(a); var mi := MeshInstance3D.new(); mi.mesh = b.commit(); a.add_child(mi); if what == "messenger": a.add_child(SwingBag.make(c))

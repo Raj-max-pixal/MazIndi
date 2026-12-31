@@ -296,7 +296,11 @@ func _sleep() -> void:
 func _lie(b: Vector3, f: Callable) -> void:
 	var back := player.global_position; var yaw := player.heading; busy = {"lie": true, "act": "", "left": 4.2, "at": room.position + b + Vector3(0, 0, 0.90), "yaw": 0.0, "back": back, "back_yaw": yaw, "line": "Good night"}; _hold_player(); player.cam.yaw = 0.75; player.cam.pitch = -0.42; player.cam._want = 2.6; player.cam.snap()
 	var t := create_tween(); t.tween_interval(1.4); t.tween_property(_fade, "color:a", 1.0, 0.9); t.tween_callback(f); t.tween_interval(0.5); t.tween_property(_fade, "color:a", 0.0, 0.9)
-func _hold_player() -> void: player.set_physics_process(false); player.velocity = Vector3.ZERO; player.global_position = busy.at; player.heading = busy.yaw; player.rig.rotation = Vector3(0, busy.yaw, 0); player.reset_physics_interpolation()
+## The shoulder bag would hang through the chair: it is put aside as long as you sit.
+func _bag(on_: bool) -> void:
+	for a in player.rig.skel.get_children(): if a.has_meta("worn") and a.get_meta("worn") is String and a.get_meta("worn") in ["messenger", "sling"]: a.visible = on_
+func _hold_player() -> void:
+	_bag(float(busy.get("sit", 0.0)) < 0.5); player.set_physics_process(false); player.velocity = Vector3.ZERO; player.global_position = busy.at; player.heading = busy.yaw; player.rig.rotation = Vector3(0, busy.yaw, 0); player.reset_physics_interpolation()
 ## Does something for a few seconds at a spot (given inside the room), facing yaw, and then f.
 func _do(act: String, secs: float, f: Callable, at_ := Vector3.INF, yaw := INF, line := "") -> void:
 	busy = {"act": act, "left": secs, "done": f, "at": player.global_position if at_ == Vector3.INF else room.position + at_ + Vector3.UP * 0.02, "yaw": player.heading if yaw == INF else yaw, "line": line}; _hold_player()
@@ -319,7 +323,7 @@ func _busy_line() -> void:
 func _busy(dt: float) -> void:
 	var r := player.rig; busy.left -= dt; r.act = busy.act; r.speed = busy.get("pace", 0.0); r.sit = busy.get("sit", 0.0); r.cross = r.sit if busy.has("cross") else 0.0; r.position = Vector3(0, (-0.80 if busy.has("cross") else -0.36) * r.sit + float(busy.get("up", 0.0)), 0); r.rotation = Vector3(0, busy.yaw, 0); if busy.has("lie"): r.position = Vector3(0, 0.02, 0); r.down = 1.0; r.rotation.x = -PI / 2
 	r.animate(dt); if busy.left > 0: return
-	var b := busy; busy = {}; r.act = ""; r.sit = 0.0; r.cross = 0.0; r.down = 0; r.position = Vector3.ZERO; r.rotation = Vector3(0, player.heading, 0); player.set_physics_process(true); player.cam.follow_player(); main.hud.say_prompt(""); if room: player.cam._want = _reach()
+	var b := busy; busy = {}; _bag(true); r.act = ""; r.sit = 0.0; r.cross = 0.0; r.down = 0; r.position = Vector3.ZERO; r.rotation = Vector3(0, player.heading, 0); player.set_physics_process(true); player.cam.follow_player(); main.hud.say_prompt(""); if room: player.cam._want = _reach()
 	if b.has("back"): player.teleport(b.back, b.back_yaw)
 	if is_instance_valid(b.get("away")): b.away.show()
 	if b.has("done"): b.done.call()

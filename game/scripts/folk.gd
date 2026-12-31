@@ -165,7 +165,7 @@ static func finish(r: CharacterRig, kind: String) -> void:
 	var X: Array = r.tints.who.get("x", []); if X.is_empty(): return
 	var key := "x " + kind + str(X)
 	if not _made.has(key):
-		var P := profile(kind); var J: Dictionary = P.J; var b := MeshBuilder.new(); var h := MeshBuilder.new(); var c: Vector3 = J.chest; var some := false
+		var P := profile(kind); var J: Dictionary = P.J; var b := MeshBuilder.new(); var h := MeshBuilder.new(); var ring := MeshBuilder.new(); var rings := []; var c: Vector3 = J.chest; var some := false
 		var at := func(x: float, y: float, d := 0.008) -> Vector3: return _front(P, x, y, d) - c
 		var ribbon := func(L: Array, w: float, col: Color, mat := "cloth") -> void:      # a band lying on the clothes; L: [x, y] from top to bottom
 			for i in L.size() - 1:
@@ -197,16 +197,16 @@ static func finish(r: CharacterRig, kind: String) -> void:
 					if x == "nath": h.box("metal", e + Vector3(0.0125, -0.0335, 0.0125), Vector3(0.0035, 0.0035, 0.003), gold, "fblrtd")
 					elif x == "tikka": h.lathe("metal", e + Vector3(0, 0.056, 0.010), [Vector2(0, -0.007), Vector2(0.0065, 0.0), Vector2(0, 0.007)], 8, gold); for i in 6: h.box("metal", e + Vector3(0, 0.066 + i * 0.0065, 0.008 - i * i * 0.0011), Vector3(0.0028, 0.0045, 0.0028), gold, "fblrtd")
 					else:
-						for s in [-1, 1]:
-							var q := Vector3(s * (ex + 0.001), e.y - 0.047, e.z - 0.100); h.box("metal", q, Vector3(0.005, 0.006, 0.006), gold, "fblrtd")
-							if x == "jhumka": h.lathe("metal", q + Vector3(s * 0.001, -0.028, 0), [Vector2(0.0115, 0.0), Vector2(0.0105, 0.007), Vector2(0.006, 0.013), Vector2(0.0015, 0.016), Vector2(0.0015, 0.024)], 12, gold); for k in 6: h.box("metal", q + Vector3(s * 0.001 + cos(k * TAU / 6) * 0.0095, -0.031, sin(k * TAU / 6) * 0.0095), Vector3(0.0025, 0.005, 0.0025), gold.lightened(0.2), "fblrtd")
-							else: for k in 14: var a := TAU * k / 14.0; h.box("metal", q + Vector3(0, -0.017 + cos(a) * 0.016, sin(a) * 0.016), Vector3(0.0028, 0.006, 0.006), gold, "fblrtd")
+						for s in [-1, 1]: var q := Vector3(s * (ex + 0.001), e.y - 0.047, e.z - 0.100); rings.append(q); h.box("metal", q, Vector3(0.005, 0.006, 0.006), gold, "fblrtd")
+						if x == "jhumka": ring.lathe("metal", Vector3(0, -0.028, 0), [Vector2(0.0115, 0.0), Vector2(0.0105, 0.007), Vector2(0.006, 0.013), Vector2(0.0015, 0.016), Vector2(0.0015, 0.024)], 12, gold); for k in 6: ring.box("metal", Vector3(cos(k * TAU / 6) * 0.0095, -0.031, sin(k * TAU / 6) * 0.0095), Vector3(0.0025, 0.005, 0.0025), gold.lightened(0.2), "fblrtd")
+						else: for k in 14: var a := TAU * k / 14.0; ring.box("metal", Vector3(0, -0.017 + cos(a) * 0.016, sin(a) * 0.016), Vector3(0.0028, 0.006, 0.006), gold, "fblrtd")
 				"beadrow":      # three rows of beads, as in the hills of the north-east
 					for k in 3: for s in [-1, 1]: ribbon.call([[s * 0.068, ny + 0.004 - k * 0.010], [s * 0.060, ny - 0.03 - k * 0.016], [s * 0.036, ny - 0.066 - k * 0.022], [s * 0.002, ny - 0.085 - k * 0.028]], 0.0085, [Color(0.88, 0.16, 0.10), Color(0.95, 0.90, 0.78), Color(0.10, 0.34, 0.52)][k])
-		_made[key] = [b.commit(), h.commit() if some else null]
+		_made[key] = [b.commit(), h.commit() if some else null, ring.commit() if rings.size() > 0 else null, rings]
 	for i in 2:
 		var m: Mesh = _made[key][i]; if m == null or m.get_surface_count() == 0: continue
 		var a := BoneAttachment3D.new(); a.bone_name = ["chest", "head"][i]; r.skel.add_child(a); var o := MeshInstance3D.new(); o.mesh = m; o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; o.visibility_range_end = Lite.near(true); a.add_child(o)
+		if i == 1: for q in _made[key][3]: EarSwing.hang(a, q, _made[key][2])
 
 # --- what they carry ----------------------------------------------------------------------------------
 const POSE := {"sack": "onshoulder", "gas": "onshoulder", "basket": "onhead", "pots": "onhead2", "case": "pull", "bags": ""}

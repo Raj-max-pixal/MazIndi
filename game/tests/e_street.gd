@@ -505,3 +505,48 @@ func v9_porch() -> void:
 		for f in main.traffic.people: if is_instance_valid(f) and f.visible and not f.dead: var g: float = World.surface(f.global_position + Vector3.UP * 0.2, 1.0, 2.0); if g != INF and g > f.global_position.y + 0.2: w += 1; bad.append(f.state)
 		await secs(0.1)
 	ok(w < 25, "nobody wades through a platform", [w, bad.slice(0, 6)])
+## Sitting people in every room: does a shin, a thigh or the chest go through a table, a seat or a wall?
+func v9_legs() -> void:
+	await town("chennai"); Settings.v.npcs = 0; RoomsHomes.fresh({}); var bad := {}; var n := 0; var K: Array = Interior.SIZE.keys()
+	for k in K:
+		var R: Interior = Interior.make({"t": k, "rk": k, "n": "", "p": [P.global_position.x + 60, P.global_position.y, P.global_position.z], "yaw": 0.0}); main.add_child(R); if "sofa" in R and R.sofa != Vector3.ZERO and not R.tvs.is_empty(): R._who(R.sofa, PI if k == "cinema" else -PI / 2, "man_tee", "SOFA", 1.0)
+		var C: Array = R.chairs.duplicate(); for c in C: if not R.staff.any(func(w): return is_instance_valid(w) and Vector2(w.position.x - c[0].x, w.position.z - c[0].z).length() < 0.5): R._who(c[0], c[1], "man_tee", "SEAT", 1.0)
+		for q in R.staff: if is_instance_valid(q): q.player = P
+		await secs(0.12); var T := []; for m in R.find_children("*", "MeshInstance3D", true, false):
+			if m.mesh == null or m.skin != null or m.get_parent() is Skeleton3D: continue
+			var t = m.mesh.generate_triangle_mesh(); if t: T.append([t, m.global_transform.affine_inverse(), m])
+		for q in R.staff:
+			if not is_instance_valid(q) or q.sit < 0.5 or q.lie: continue
+			var sk: Skeleton3D = q.rig.skel; sk.force_update_all_bone_transforms(); n += 1
+			for sd in ["L", "R"]:
+				var th: Vector3 = sk.global_transform * sk.get_bone_global_pose(q.rig._b["thigh_" + sd]).origin; var kn: Vector3 = sk.global_transform * sk.get_bone_global_pose(q.rig._b["shin_" + sd]).origin; var fo: Vector3 = sk.global_transform * sk.get_bone_global_pose(q.rig._b["foot_" + sd]).origin
+				for w in [["shin", kn.lerp(fo, 0.12), kn.lerp(fo, 0.9)], ["thigh", th.lerp(kn, 0.5) + Vector3.UP * 0.05, kn + Vector3.UP * 0.05]]:
+					for t in T:
+						if q.is_ancestor_of(t[2]): continue
+						var h: Dictionary = t[0].intersect_segment(t[1] * (w[1] as Vector3), t[1] * (w[2] as Vector3)); if h.size() > 0: var id := "%s %s" % [k, w[0]]; bad[id] = bad.get(id, []) + ["%.2f,%.2f,%.2f %s hit %s by %s" % [q.position.x, q.position.y, q.position.z, q.act, R.to_local(t[2].to_global(h.position)), t[2].name]]; break
+		R.queue_free()
+	for k in bad: print("LEG ", k, " ", bad[k].size(), " ", bad[k].slice(0, 5))
+	ok(n > 40, "sitting people looked at", n); ok(bad.keys().all(func(k): return k.begins_with("mall") or k.begins_with("coach")) and bad.values().all(func(v): return v.size() < 5), "no leg goes through anything (foot rest of the barber chair and one centimetre on the train aside)", bad.size())
+func v9_villagework() -> void:
+	for id in ["villukuri", "muttom"]:
+		await town(id); Settings.v.npcs = 10; main.functions.auto = false; main.crime_wave.auto = false; var e: Array = World.P.nearest(P.global_position, 8, 4); var a: Array = World.P.along(e[0], e[1]); var v := Vehicle.make("auto", Transform3D(Basis(Vector3.UP, atan2(a[1].x, a[1].z)), a[0] + Vector3.UP * 0.4)); main.add_child(v); main.vehicles.append(v); await secs(0.4); P.enter_vehicle(v); await secs(0.3); main.tasks.duty = false; main.tasks.toggle(); await secs(9.0)
+		ok(main.tasks.job.get("k", "") == "fare", id + ": a passenger waves", main.tasks.job.get("title", "nobody")); var kinds := {}; for c in main.traffic.cars: if is_instance_valid(c): kinds[c.kind] = 1
+		print("CARS ", id, " ", kinds.keys(), " homes ", main.life.homes().size()); if main.tasks.busy(): main.tasks._end(false, "")
+		P.leave_vehicle(); await secs(0.3)
+func v9_shorewalk() -> void:
+	await town("kanyakumari"); Settings.v.npcs = 0; main.functions.auto = false; main.crime_wave.auto = false; GameState.hour = 11.0; var W: ShoreWalk = main.shore_walk; var q := SeaLife.beach(P.global_position); ok(q != Vector3.INF, "a beach"); if q == Vector3.INF: return
+	await to(q + Vector3.UP * 0.4); W._free(); W.open(P.global_position); await secs(0.3); ok(W.two.size() == 2, "two friends wait"); W.walk(); var d := 99.0; P.heading = atan2(W._sea.cross(Vector3.UP).x, W._sea.cross(Vector3.UP).z); main.cam.yaw = P.heading + PI; GameInput.virtual = {"forward": 1.0}; await secs(4.0); d = maxf(W.two[0][0].global_position.distance_to(P.global_position), W.two[1][0].global_position.distance_to(P.global_position)); GameInput.virtual = {}
+	ok(d < 2.2, "they walk beside you", d); ok(W._box.get_child_count() > 0 and W._layer.visible, "bubbles stand beside you", W._box.get_child_count()); ok(is_instance_valid(W._ship), "a ship passes"); W._n = 99; W.walked = 60.0; W._t = 0.0; await secs(0.3); ok(W.st == "offer", "and offer a ride", W.st); W.ride(); await secs(0.4); var J: Dictionary = main.tasks.job; ok(J.get("k", "") == "shore", "the scooter waits", W.st); if J.is_empty(): return
+	P.enter_vehicle(J.v); await secs(0.5); var gr: CharacterRig = J.g; var kn: Vector3 = gr.skel.global_transform * gr.skel.get_bone_global_pose(gr._b.shin_L).origin; var hp: Vector3 = gr.skel.global_transform * gr.skel.get_bone_global_pose(gr._b.thigh_L).origin; ok(J["in"] and hp.y - kn.y < 0.15, "both sit", [gr.sit, gr.position, hp - kn, hp.y - J.v.global_position.y, gr.skirt, gr.get_parent().name]); J.v.global_position = J.goal + Vector3.UP * 0.4; J.v.velocity = Vector3.ZERO; await secs(1.0); ok(not main.tasks.busy() and W.st == "", "arrived", W.st)
+func v9_earsong() -> void:
+	await town("madurai"); Settings.v.npcs = 0; var w := People.who("woman_sari", 7, -1, {}); w.x = ["jhumka"]; var g := CharacterRig.make("woman_sari", {"who": w}); main.add_child(g); g.global_position = P.global_position + Vector3(0, 0, 1.2); await secs(0.2); var cc := g.get_viewport().get_camera_3d(); print("CAM ", cc, " ", cc.global_position.distance_to(g.global_position) if cc else -1.0); var E: Array = g.find_children("*", "EarSwing", true, false); print("EAR ", E.size(), " ", g.tints.get("who", {}).get("x", [])); ok(E.size() == 2, "two ear-rings hang free", E.size()); var most := 0.0
+	for i in 90: g.global_position.x += sin(i * 0.25) * 0.05; g.rotation.y = sin(i * 0.2) * 0.8; g.animate(1.0 / 60); await get_tree().process_frame; for q in E: most = maxf(most, q.a.length());
+	ok(most > 0.08 and most < 0.95, "and swing", most); g.queue_free()
+	var got := {}; for id in ["mumbai", "kochi"]: await town(id); var v := Vehicle.make("car", Transform3D(Basis(), World.P.roadside(P.global_position, 1.0, 1.0) + Vector3(0, 0.4, 0))); main.add_child(v); main.vehicles.append(v); P.enter_vehicle(v); await secs(0.6); GameInput.virtual = {"radio!": 1.0}; await secs(0.8); GameInput.virtual = {}; got[id] = str(Tunes.LOCAL.get(World.P.head.state, "?")); P.leave_vehicle(); await secs(0.2)
+	print("SONGS ", got); ok(got.values().size() == 2 and got.kochi != got.mumbai, "every state has its own songs", got)
+func v9_basin() -> void:
+	await town("chennai"); Settings.v.npcs = 0; var L: Life = main.life; var o := P.global_position; L.go_in({"t": "food", "n": "", "p": [o.x, o.y, o.z], "yaw": 0.0}); await secs(0.6); var q: Array = L.room.spots.filter(func(x): return x[1] == "wash"); ok(q.size() == 1, "a basin in the eating house", q.size()); if q.is_empty(): return
+	Body.book().dirt = 0.5; P.teleport(L.room.global_position + q[0][0] + Vector3.UP * 0.05, -PI / 2); await secs(0.4); await tap("interact"); await secs(0.5); ok(L.room.has_node("tap"), "the water runs"); await secs(3.2); ok(Body.book().dirt < 0.47 and L.busy.is_empty(), "clean hands", Body.book().dirt); L.go_out(o); await secs(0.4)
+	var F: Array = L.facilities("metro").filter(func(f): return f.n != ""); L.go_in(F[0]); await secs(0.5); var h: Array = L.room._halts(); ok(h.size() > 0 and not F[0].n in h, "the board of the metro names its own stations", h)
+	var room := {}; for k in ["study"]: room[k] = 1
+	Goods.give("laptop_b"); L.go_out(o); await secs(0.4); L.go_in({"t": "home", "n": "", "p": [o.x, o.y, o.z], "yaw": 0.0}); await secs(0.6); var d = L.room.desk_seat(Vector3.ZERO); ok(d.size() > 0, "a place at the desk"); L.busy = {"act": "type", "left": 99.0, "line": ""}; L.at_desk("type"); await secs(0.5); var bags := P.rig.skel.get_children().filter(func(a): return a.has_meta("worn") and str(a.get_meta("worn")) in ["messenger", "sling"]); ok(bags.all(func(a): return not a.visible), "the bag is put aside while you sit", bags.size()); L._stop_busy(); ok(bags.all(func(a): return a.visible), "and on again afterwards")

@@ -100,6 +100,7 @@ func brush() -> String:
 	var id := paste(); if id == "": return "No toothpaste. The small one costs ₹20."
 	Goods.take(id); main.player.rig.hold("brush"); (func(): if main.life.room and main.life.room.has_method("run_tap"): main.life.room.run_tap(1.2)).call(); main.life._do("brush", 4.0, func(): main.player.rig.hold(""); Body.book().teeth = 1.0; GameState.count("brush"); did("teeth"); GameState.toast.emit("Fresh", "%s: %d times left." % [Goods.info(id).n.get_slice(",", 0), Goods.count(id)])); return ""
 func _basin(q: Array) -> void:
+	if str(q[2]) == "Wash your hands": main.life.room.run_tap(2.6); main.life._do("splash", 2.6, func(): Body.book().dirt = maxf(0.0, Body.book().dirt - 0.06); GameState.count("hands"); GameState.toast.emit("Clean hands", "Now the food tastes twice as good."), q[0], -PI / 2); return
 	var L: Life = main.life; var o := [["Brush your teeth", func(): var t := brush(); if t != "": GameState.toast.emit("Teeth", t)], ["Wash your face", func(): L.room.run_tap(2.2); L._do("splash", 2.2, _faced, q[0], -PI / 2)]]
 	if Body.book().beard > 0.05: o.append(["Shave", func(): L.room.run_tap(3.0); L._do("splash", 3.0, func(): main.body.shave(); GameState.toast.emit("Smooth", "Only one small cut."), q[0], -PI / 2)])
 	o.append(["Done", L.close]); L.ask("Wash basin", "Teeth: %s. %s" % ["clean" if Body.book().teeth > 0.6 else ("could be better" if Body.book().teeth > 0.2 else "not brushed"), "Toothpaste: " + (str(Goods.info(paste()).n) if paste() != "" else "none in the house")], o)

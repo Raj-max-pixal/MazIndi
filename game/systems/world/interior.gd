@@ -52,7 +52,7 @@ func _shade(c: Vector3, s: Vector2, grow := 0.55) -> void: var h := (s + Vector2
 func _box(m: String, c: Vector3, s: Vector3, col: Color, solid := false, faces := "fblrtd") -> void: _b.box(m, c, s, col, faces, true); if solid: _solid(c, s); _shade(c, Vector2(s.x, s.z))
 func _table(c: Vector3, s: Vector3, col: Color, m := "gloss") -> void:
 	tables.append([_at * c, s])
-	_b.box(m, c + Vector3(0, s.y - 0.02, 0), Vector3(s.x, 0.045, s.z), col, "fblrtd"); _b.box(m, c + Vector3(0, s.y - 0.09, 0), Vector3(s.x - 0.1, 0.09, s.z - 0.1), col.darkened(0.25), "fblrd")
+	_b.box(m, c + Vector3(0, s.y - 0.02, 0), Vector3(s.x, 0.045, s.z), col, "fblrtd"); _b.box(m, c + Vector3(0, s.y - 0.065, 0), Vector3(s.x - 0.1, 0.045, s.z - 0.16), col.darkened(0.25), "fblrd")
 	for x in [-1, 1]: for z in [-1, 1]: _b.box("paint", c + Vector3(x * (s.x / 2 - 0.05), s.y / 2 - 0.02, z * (s.z / 2 - 0.05)), Vector3(0.045, s.y - 0.04, 0.045), col.darkened(0.45), "fblr", true)
 	_solid(c + Vector3(0, s.y / 2, 0), s); _shade(c, Vector2(s.x, s.z), 0.4)
 func _chair(c: Vector3, yaw: float, col: Color) -> void:       # moulded plastic chair
@@ -108,6 +108,10 @@ func _counter(c: Vector3, w: float, col: Color, label: String, glass := false) -
 func _desk_pc(c: Vector3, yaw := 0.0) -> void:
 	pcs.append(_at * c)
 	_b.xf = _at * Transform3D(Basis(Vector3.UP, yaw), c); _b.box("paint", Vector3(0, 0.30, 0), Vector3(0.52, 0.32, 0.03), Color(0.06, 0.06, 0.07), "fblrtd"); _b.box("screen", Vector3(0, 0.30, 0.017), Vector3(0.48, 0.28, 0.004), Color(0.35, 0.55, 0.75), "f"); _b.box("paint", Vector3(0, 0.08, 0), Vector3(0.05, 0.16, 0.05), Color(0.1, 0.1, 0.1), "fblr"); _b.box("paint", Vector3(0, 0.01, 0.22), Vector3(0.42, 0.02, 0.14), Color(0.12, 0.12, 0.13), "fblrt"); _b.xf = _at
+## The desk of a home: your own laptop stands on it when you have one, else the old computer.
+func _desk_own(c: Vector3) -> void:
+	if Learn.best_laptop() > 0 and has_method("_laptop"): pcs.append(_at * c); call("_laptop", c + Vector3(0, 0, 0.10), 0.0, Color(0.66, 0.67, 0.70))
+	else: _desk_pc(c)
 ## The nearest chair before a computer: {at, yaw, who}. An empty one if there is one, else that of a colleague, who gets up.
 func desk_seat(p: Vector3) -> Dictionary:
 	var best := {}; var bd := INF
@@ -165,6 +169,11 @@ func _class(S: Vector3) -> void:
 			var c := Vector3(-3.0 + q * 2.6, 0, -0.6 + r * 1.45); if r == 2 and q == 1: continue
 			_table(c, Vector3(1.5, 0.70, 0.40), Color(0.60, 0.42, 0.26), "wood"); _b.box("wood", c + Vector3(0, 0.42, 0.55), Vector3(1.5, 0.05, 0.28), Color(0.55, 0.38, 0.23), "fblrtd"); for sx in [-0.6, 0.6]: _b.box("wood", c + Vector3(sx, 0.2, 0.55), Vector3(0.05, 0.4, 0.24), Color(0.45, 0.30, 0.18), "fblr"); _b.box("cloth", c + Vector3(0.25, 0.72, 0), Vector3(0.22, 0.02, 0.28), Color(0.9, 0.9, 0.85), "fblrt"); if _r.randf() < 0.6: _who(c + Vector3(_r.randf_range(-0.35, 0.35), 0.0, 0.58), PI, ["man_shirt", "woman_kurta"][_r.randi() % 2], "read" if _r.randf() < 0.4 else "", 1.0, {"top": Color(0.88, 0.92, 0.97), "bottom": Color(0.14, 0.20, 0.38)})
 	for i in 2: _window(Vector3(-S.x / 2, 1.8, -1.6 + i * 3.0), 1.6, 1.15, PI / 2); _window(Vector3(S.x / 2, 1.8, -1.6 + i * 3.0), 1.6, 1.15, -PI / 2)
+## The other stations of this town, nearest first: that is what the board of a metro shows.
+func _halts() -> Array:
+	var o := []; var L: Array = Life.current.facilities("metro") if Life.current else []; for q in L: if q.n != "" and q.n != f.n: o.append([Vector2(q.p[0] - f.p[0], q.p[2] - f.p[2]).length(), q.n])
+	o.sort_custom(func(a, b): return a[0] < b[0]); var out := []; for q in o: if not q[1] in out: out.append(q[1])
+	return out
 func _food(S: Vector3) -> void:
 	var z := S.z / 2; for i in 4:
 		var c := Vector3(-3.0 + (i % 2) * 2.5, 0, -0.9 + int(i / 2) * 2.5); _table(c, Vector3(1.1, 0.75, 0.8), Color(0.86, 0.84, 0.80))
@@ -177,7 +186,8 @@ func _food(S: Vector3) -> void:
 func _hall(S: Vector3) -> void:
 	var z := S.z / 2; var air: bool = f.t == "airport"; var c: Color = Hubs.SIGN.get(f.t, Color(0.2, 0.2, 0.3)); _counter(Vector3(-2.0, 0, -z + 2.1), 7.5, Color(0.40, 0.34, 0.30) if not air else Color(0.75, 0.77, 0.80), "Check-in and tickets" if air else "Ticket counter", not air); for i in 3: _desk_pc(Vector3(-4.6 + i * 2.6, 1.05, -z + 1.95), PI); _who(Vector3(-4.2 + i * 2.6, 0, -z + 1.1), 0, ["man_shirt", "woman_kurta", "man_shirt"][i], "", 0, {"top": Color(0.90, 0.92, 0.96), "bottom": Color(0.12, 0.16, 0.30)})
 	_b.box("signpaint", Vector3(-2.0, 3.35, -z + 0.04), Vector3(8.0, 0.8, 0.05), c, "f"); _text(f.n if f.n != "" else Life.shop_name(f), Vector3(-2.0, 3.35, -z + 0.08), 0, 7.2, 0.5, Color(0.08, 0.06, 0.05) if f.t == "rail" else Color.WHITE)
-	_b.box("paint", Vector3(4.9, 2.8, -z + 0.05), Vector3(4.2, 1.7, 0.08), Color(0.03, 0.03, 0.035), "fblrtd"); var rows := ""; var ds: Array = Life.current.routes(f.t) if Life.current else []; for i in mini(5, ds.size()): rows += "%02d:%02d   %s\n" % [(int(GameState.hour) + 1 + i) % 24, (i * 17 + 10) % 60, ds[i][1]]
+	_b.box("paint", Vector3(4.9, 2.8, -z + 0.05), Vector3(4.2, 1.7, 0.08), Color(0.03, 0.03, 0.035), "fblrtd"); var rows := ""; var ds: Array = Life.current.routes(f.t) if Life.current else []; if f.t == "metro": ds = _halts()
+	for i in mini(5, ds.size()): rows += "%02d:%02d   %s\n" % ([(int(GameState.hour) + 1 + i) % 24, (i * 17 + 10) % 60, ds[i][1]] if f.t != "metro" else [int(GameState.hour) % 24, (int(fmod(GameState.hour, 1.0) * 60) + 4 + i * 6) % 60, ds[i]])
 	_text(rows.strip_edges() if rows != "" else "WELCOME", Vector3(4.9, 2.8, -z + 0.10), 0, 3.7, 1.4, Color(1.0, 0.66, 0.14)); _work(Vector3(3.0, 0, -z + 2.2))
 	for r in 2:
 		for k in 2:

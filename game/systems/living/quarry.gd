@@ -60,7 +60,7 @@ func _car(k: String, s: Node3D, o: Vector3, yaw: float) -> Vehicle:
 	var at := s.global_position + o; at.y = World.ground(at) + 0.35; var v := Vehicle.make(k, Transform3D(Basis(Vector3.UP, yaw), at)); main.add_child(v); v.process_mode = Node.PROCESS_MODE_PAUSABLE; main.vehicles.append(v); v.stolen = true; return v
 func _hill(s: Fair.Site) -> void: rock(s, main.fair, true, 77); _heap(s, 6.8, -1.0, Color(0.58, 0.34, 0.20)); _heap(s, -5.4, 1.4, Color(0.62, 0.36, 0.22))
 func foreman() -> void: main.life.ask("Foreman", "Honest dust, honest money. What will it be?", [["Drive a load of stone · ₹%d" % PAY, func(): main.life.close(); drive(false)], ["Break stones · ₹%d" % (PAY / 3), func(): main.life.close(); break_()], ["Not today", main.life.close]])
-func break_() -> void: main.play.begin("stones", [], func(share: float): var p := int(PAY / 3 * share); GameState.coins += p; stats.broke += 1; main.life.note("Quarry", p); main.living.restore("work"); GameState.toast.emit("Stones broken", "₹%d in your hand, dust in your hair." % p))
+func break_() -> void: main.play.begin("stones", [], func(share: float): var p := int(PAY / 3 * share); GameState.coins += p; stats.broke += 1; main.life.note("Quarry", p); GameState.toast.emit("Stones broken", "₹%d in your hand, dust in your hair." % p))
 ## A load on the road: honest stone by day, stolen hill by night.
 func drive(dark: bool) -> void:
 	var T: Tasks = main.tasks; if T.busy(): GameState.toast.emit("First finish your job", "One wheel after the other."); return

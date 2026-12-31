@@ -285,13 +285,15 @@ func _knuckles(s: String, F: Vector3, T: Vector3) -> Vector3:
 	for p in P: var d := p - c; var u := d.dot(x); var w := d.dot(y); xx += u * u; yy += w * w; xy += u * w
 	var g := 0.5 * atan2(2.0 * xy, xx - yy); var k := x * cos(g) + y * sin(g); if k.dot(T) < 0: k = -k
 	_kn[key] = k * 0.03; return _kn[key]
-func _enter_tree() -> void: Crowd.figs[self] = true
+func _enter_tree() -> void:
+	Crowd.figs[self] = true; if body and body.visible and has_meta("loose"): remove_meta("loose"); aside = Vector3.ZERO; _asp = 0.0; _asw = 0.0; body.position = Vector3.ZERO      # a new place, perhaps the seat of a scooter: who steps aside is asked anew
 func _exit_tree() -> void: Crowd.figs.erase(self)
 ## Moves the figure off its place by o; v is how fast the feet go.
 func step_to(o: Vector3, v: float, dt: float) -> void:
 	aside = o; _asp = v; _asw = move_toward(_asw, 1.0 if o != Vector3.ZERO else 0.0, dt * 3.0); var b := global_basis; body.position = b.inverse() * (o + Vector3(0, 0.36 * sit * _asw, 0)) if o != Vector3.ZERO or _asw > 0.0 else Vector3.ZERO
 func animate(dt: float) -> void:
 	if rag: return
+	if aside == Vector3.ZERO and _asw > 0.0: _asw = 0.0 if has_meta("seat") else move_toward(_asw, 0.0, dt * 3.0); body.position = global_basis.inverse() * Vector3(0, 0.36 * sit * _asw, 0)      # back in the place: sits down again
 	var speed := maxf(speed, _asp) if aside != Vector3.ZERO else speed; var sit := sit * (1.0 - _asw)
 	_t += dt; var run := smoothstep(2.4, 4.6, speed); var mv := smoothstep(0.05, 0.9, speed); var spr := smoothstep(4.5, 6.5, speed)
 	var amp := lerpf(0.40, 0.72, run) + spr * 0.16
