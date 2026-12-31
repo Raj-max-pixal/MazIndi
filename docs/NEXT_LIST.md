@@ -1074,6 +1074,21 @@ They are fan films and adverts of other people. Nothing in them is copied: no na
 - [x] Rayan's new clothes from the shop pictures: washed maroon jeans with wide legs, and an olive hooded sweatshirt with a slanting front, cream hood and cuffs
 - [ ] The free tools in the two screenshots: look which of them help. The game uses Jolt for its physics already; the others are for engines that the player's computer would not run faster
 
+**Three videos of the night of 31 December**
+Films of other people again, used only as ideas: no names, logos, figures or pictures are taken over.
+- [ ] Fish farm: a pond with fish, a floating garden on bamboo, a paddle wheel that brings air into the water, ducks, a frog on a lotus leaf, a farmer who feeds the fish; you can feed, harvest and earn
+- [ ] Beside the pond: paddy field, haystack, banana plants, a red tiled house with green shutters
+- [ ] Fight by keys at the right moment: arrows light up, a good hit in slow motion
+- [ ] Rider in the holy city: speed boat to the river steps, a stowaway on the boat, dive into the dirty river and swim across
+- [ ] A cook fights with a pan as a shield; bad food makes you see green
+- [ ] Lunch-box run: carry a steel lunch box through the city, four checkpoints, a result card with time and damage
+- [ ] Pink auto with a flower garland, through a cheering crowd beside an open team bus
+- [ ] Police officer takes a bribe and the stars go; a haircut makes you less wanted
+- [ ] Large garden wedding with flowers, gifts and a buffet you can run over
+- [ ] Kites over the roofs in the evening; hang on a large kite and glide
+- [ ] Neon street at midnight with plastic chairs, food tables and wet road
+- [ ] Result card after a mission: time, damage, medal
+
 **The text for development**
 - [ ] Movement: a short moment for the jump after an edge (done), a tiny stop at a hard hit, softer camera
 - [ ] Picture: water that breaks at the edge of the beach, light patterns under water, colour of the picture by time of day

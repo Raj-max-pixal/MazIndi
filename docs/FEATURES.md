@@ -1,8 +1,18 @@
 # Everything in MAZINDI
 
-Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 437 points are done, 219 partly done and 147 open.
+Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 437 points are done, 219 partly done and 159 open.
 
 ## By version
+
+<details><summary><b>0.17.0</b>: 5 points</summary>
+
+- a thief can snatch your phone in a busy street. Run, catch, fight, get it back. If they get away you buy a simple phone.
+- messages that want a yes or a no. The village head asks for tea: two minutes, hot, without spilling, to a small tiled office.
+- somebody old sits at the side of the street. Give money or food, or listen to a story. After some days they sell peanuts.
+- the spice end of the market lane: open sacks in fourteen colours, prices, powder on the stones.
+- on the day of Holi a whole crowd dances round a decorated cart with drummers. Throw colours, dance, and nobody stays white.
+
+</details>
 
 <details><summary><b>0.16.0</b>: 22 points</summary>
 
