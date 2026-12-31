@@ -73,7 +73,7 @@ func _make_cart() -> void:
 	b.xf = Transform3D(); for x in [-0.8, 0.8]: b.box("wood", Vector3(x, 1.5, -0.36), Vector3(0.04, 1.4, 0.04), Color(0.4, 0.3, 0.2), "fblr"); b.box("wood", Vector3(x, 1.4, 0.38), Vector3(0.04, 1.2, 0.04), Color(0.4, 0.3, 0.2), "fblr")
 	b.box("cloth", Vector3(0, 2.12, 0), Vector3(2.0, 0.03, 1.3), Color(0.15, 0.32, 0.62), "fblrtd"); b.lathe("metal", Vector3(-0.42, 0.86, 0), [Vector2(0.10, 0), Vector2(0.27, 0.12), Vector2(0.25, 0.12), Vector2(0.0, 0.06)], 18, Color(0.10, 0.10, 0.10)); for i in 9: b.lathe("flat", Vector3(0.18 + (i % 3) * 0.17, 0.86, -0.22 + (i / 3) * 0.18), [Vector2(0.065, 0), Vector2(0.075, 0.03), Vector2(0.0, 0.07)], 8, Color(0.86, 0.62, 0.26))
 	b.lathe("gloss", Vector3(0.72, 0.86, 0.15), [Vector2(0.09, 0), Vector2(0.10, 0.16), Vector2(0.0, 0.15)], 12, Color(0.32, 0.42, 0.14)); for i in 3: b.lathe("flat", Vector3(-0.1 + i * 0.3, 0.02, 0.75 - i * 0.1), [Vector2(0.09, 0), Vector2(0.10, 0.01), Vector2(0, 0.012)], 8, Color(0.75, 0.70, 0.55))
-	Tales.mesh(cart, b, 160); Tales.smoke(cart, Vector3(-0.42, 1.0, 0), Color(0.8, 0.8, 0.8, 0.35), 0.4, 8, 0.7); var st := Tales.body(cart, 17); Tales.solid(st, Vector3(0, 0.7, 0), Vector3(1.8, 1.4, 0.9))
+	Tales.mesh(cart, b, 160); var st := Tales.body(cart, 17); Tales.solid(st, Vector3(0, 0.7, 0), Vector3(1.8, 1.4, 0.9))
 	var m := Tales.who(cart, main.player, Vector3(0, 0, -0.95), 0.0, "man_kurta", "stir"); _bub = Bubble.on(m, 2.0); _bub.put("Special price for the gentleman from the south!", 6.0); Tales.use(cart, Vector3(0.2, 0.1, 1.0), "Eat a plate · ₹60", _eat)
 func _eat() -> void:
 	if sick != 0 or main.player.vehicle: return
@@ -127,7 +127,7 @@ func _make_party() -> void:
 	var gy := func(x: float, z: float) -> float: return World.P.height(yard.x + x, yard.z + z) - yard.y
 	b.lathe("concrete", Vector3(0, 0.02, 0), [Vector2(3.5, -0.3), Vector2(3.5, 0.03), Vector2(0, 0.035)], 36, Color(0.52, 0.42, 0.36))
 	var C := [Color(0.95, 0.25, 0.45), Color(1.0, 0.72, 0.10), Color(0.15, 0.65, 0.60), Color(0.55, 0.25, 0.75), Color(0.98, 0.98, 0.95)]      # the floor pattern in coloured powder
-	for q in [[3.1, 16, 0, 0.34], [2.45, 12, 1, 0.36], [1.75, 12, 2, 0.28], [1.1, 8, 3, 0.26], [0.45, 6, 1, 0.16]]:
+	for q in [[3.05, 24, 0, 0.42], [2.62, 24, 2, 0.26], [2.15, 16, 1, 0.42], [1.62, 16, 3, 0.30], [1.15, 10, 0, 0.36], [0.70, 8, 1, 0.26], [0.30, 6, 2, 0.17]]:
 		for i in int(q[1]):
 			var a: float = TAU * i / q[1]; var o := Vector3(cos(a), 0, sin(a)); var sd := Vector3(-o.z, 0, o.x); var R: float = q[0]; var w: float = q[3]; var y := Vector3(0, 0.062, 0); b.quad("flat", o * (R - w) + y, o * R - sd * w * 0.6 + y, o * (R + w) + y, o * R + sd * w * 0.6 + y, C[q[2]]); b.quad("flat", o * R + sd * w * 0.6 + y, o * (R + w) + y, o * R - sd * w * 0.6 + y, o * (R - w) + y, C[q[2]]); b.lathe("flat", o * R + Vector3(0, 0.063, 0), [Vector2(w * 0.22, 0), Vector2(0, 0.006)], 8, C[4])
 	for i in 8:      # poles with chains of lamps and marigold

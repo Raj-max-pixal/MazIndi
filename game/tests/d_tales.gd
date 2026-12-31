@@ -7,10 +7,10 @@ func p_red() -> void:
 	GameInput.virtual = {"forward": 1.0}; await _w(1.2); var f := C.car.global_basis.z; var r := C.car.global_basis.x; var c := C.car.global_position; _look(c + f * 7.0 + r * 2.4 + Vector3.UP * 1.4, c + Vector3.UP * 0.8, 55); await _w(0.4); await shot("d_red_start"); GameInput.virtual = {}
 	var a := C.at(95.0); _look(a[0] - a[1] * 12.0 + Vector3.UP * 2.2, a[0] + a[1] * 25.0 + Vector3.UP * 0.6, 60); await _w(3.0); await shot("d_red_market")
 func p_delhi() -> void:
-	await _start("delhi", 20.0); var D: DelhiDays = main.tales.days; var P: Player = main.player; var y := D.spot("yard"); P.teleport(y + Vector3(0, 0.3, 3), 0.0); await _w(5.0); GameState.hour = 20.0; main.sky.update(); D.begin({"scene": "delhi_lights"}); await _w(1.0); for i in 6: D._light_(i)
+	await _start("delhi", 20.0); var D: DelhiDays = main.tales.days; var P: Player = main.player; var y := D.spot("yard"); P.teleport(y + Vector3(0, 0.3, 3), 0.0); await _w(5.0); GameState.hour = 20.0; main.sky.update(); D.begin({"scene": "delhi_lights"}); await _w(7.0); for i in 6: D._light_(i)
 	for i in 4: main.fair.fireworks(y + Vector3(-20 + i * 12, 0, -30)); await _w(0.25)
 	for c in D._dancers: c.animate(0.5)
-	_look(y + Vector3(7.5, 4.2, 9.5), y + Vector3(0, 1.4, -1), 62); await _w(0.4); await shot("d_lights"); D.stop()
+	_look(y + Vector3(-3.0, 3.6, 8.5), y + Vector3(0, 1.2, -1), 64); await _w(0.4); await shot("d_lights"); D.stop()
 	var p := D.spot("cart"); GameState.hour = 13.0; main.sky.update(); P.teleport(p + Vector3(0, 0.3, 3), 0.0); await _w(4.0); D.begin({"scene": "delhi_food"}); await _w(1.0); var X: Transform3D = D.cart.global_transform; _look(X * Vector3(1.6, 1.8, 3.6), X * Vector3(0, 1.0, 0), 50); await shot("d_cart")
 	main.life.go_in({"t": "rented", "rk": "rented", "n": "", "p": [p.x, p.y, p.z], "yaw": 0.0}); await _w(1.0); var o: Vector3 = main.life.room.position; P.rig.hide(); _look(o + Vector3(1.9, 1.75, 2.1), o + Vector3(-0.6, 0.7, -1.2), 72); await _w(0.3); await shot("d_room")
 func p_box() -> void:
