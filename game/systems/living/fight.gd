@@ -226,6 +226,7 @@ func learn(k: String) -> void:
 	var L: Array = GameState.more.get("fight_known", []); if k in L or not active() and k != "punch": return
 	L.append(k); GameState.more["fight_known"] = L
 func lesson() -> String:
+	if is_instance_valid(foe) and foe.fi.get("pan", false): return "Right mouse: kick. Or hold the left mouse for a heavy punch. The pan stops the rest."
 	var L: Array = GameState.more.get("fight_known", []); for q in LESSON: if not q[0] in L: return q[1]
 	return ""
 func _say(t: String) -> void: _tip = t; _tip_t = 0.8

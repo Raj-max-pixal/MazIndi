@@ -13,7 +13,7 @@ class Spot extends Node3D:
 class Site extends Node3D:
 	var kind := ""; var folk: Array = []; var beasts: Array = []; var r := 10.0; var name_ := ""; var call_ := ""; var _t := randf_range(3, 9); var bub: Bubble; var fair: Fair; var _awake := -1
 	func _process(dt: float) -> void:
-		var d: float = fair.main.player.global_position.distance_to(global_position); visible = d < ({"palace": 700, "terminus": 320, "bazaar": 190, "fishfarm": 190, "grove": 200, "tilehouse": 230, "nightfood": 190}.get(kind, 150)) and not fair.main.life.room
+		var d: float = fair.main.player.global_position.distance_to(global_position); visible = d < ({"palace": 700, "terminus": 320, "bazaar": 190, "fishfarm": 190, "grove": 200, "garden": 210, "tilehouse": 230, "nightfood": 190}.get(kind, 150)) and not fair.main.life.room
 		if not visible:      # nobody can see them: they rest, and so do those of a place that was built far away
 			if _awake != 0: _awake = 0; for q in folk: q.visible = false; q.set_process(false)
 			return

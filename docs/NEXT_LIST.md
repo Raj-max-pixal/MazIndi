@@ -1080,11 +1080,11 @@ Films of other people again, used only as ideas: no names, logos, figures or pic
 - [x] Beside the pond: paddy field, haystack, banana plants, a red tiled house with green shutters
 - [x] Fight by keys at the right moment: arrows light up, a good hit in slow motion **Three arrows after a perfect block, the third blow floors him**
 - [ ] Rider in the holy city: speed boat to the river steps, a stowaway on the boat, dive into the dirty river and swim across
-- [ ] A cook fights with a pan as a shield; bad food makes you see green
+- [x] A cook fights with a pan as a shield; bad food makes you see green **Bad food from a stall: the world turns green and sways. Go back to complain and the cook holds an iron pan before the face; only kicks and heavy punches get through**
 - [x] Lunch-box run: carry a steel lunch box through the city, four checkpoints, a result card with time and damage **Four doors, hot and without bumps, a medal at the end; by message or in the phone under Jobs**
 - [ ] Pink auto with a flower garland, through a cheering crowd beside an open team bus
 - [x] Police officer takes a bribe and the stars go; a haircut makes you less wanted **One or two stars and one officer: offer a note; almost half are honest and it gets worse. Haircut or shave takes two stars**
-- [ ] Large garden wedding with flowers, gifts and a buffet you can run over
+- [x] Large garden wedding with flowers, gifts and a buffet you can run over **A lawn with an aisle of petals, a ring of flowers, light strings, a gift table and two buffets of eleven metres; jump up and run, and every bowl flies and lands on the bill**
 - [x] Kites over the roofs in the evening; hang on a large kite and glide **Kites with tails stand over every town until the sun is gone; at the beach a big one carries you up and you glide over the roofs**
 - [x] Neon street at midnight with plastic chairs, food tables and wet road **Night food corner: three neon stalls, tables, wet ground; awake from sunset to 6**
 - [x] Result card after a mission: time, damage, medal **Time against a fair time, damage, bronze to gold; replay for a better medal**

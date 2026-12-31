@@ -1,6 +1,8 @@
 # Changelog
 
 ## 0.18.0 (in work)
+New: a large garden wedding with a buffet you can run over.
+New: bad food turns the world green, and the cook defends the kitchen with an iron pan.
 New: a way out of a car chase: through a house and away behind a friend on the motorbike.
 New: hard blows and crashes are felt: a tiny stop of the picture and a push of the camera (off with Quiet camera).
 Better: each time of day has its own colours, golden in the evening, pale in the rain.

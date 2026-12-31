@@ -19,7 +19,7 @@ func _tell(t: String, keep: float) -> void:
 	var p: Node3D = Hud.me.main.player; if p.global_position.distance_squared_to(global_position) > 210.0: return
 	Hud.me.caption(speaker(get_parent()), t, keep)
 static func speaker(n: Node) -> String:
-	if n is Npc: var b: Brain = n.brain; return n.named if n.named != "" else "%s, %s" % [b.name, b.job]
+	if n is Npc: var b: Brain = n.brain; return n.named if n.named != "" else "%s, %s" % [b.name, n.get_meta("trade", b.job)]
 	if n is TrafficCar: return "The driver of the " + String(n.prompt_name()).trim_prefix("the ")
 	if n is Interior.Person: return n.who if n.who != "" else ("A woman" if String(n.rig.tints.get("who", {}).get("p", "m")).begins_with("f") else "A man")
 	return String(n.get_meta("who_says", "Somebody near you"))

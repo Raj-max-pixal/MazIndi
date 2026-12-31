@@ -55,7 +55,7 @@ func _belly(dt: float) -> void:
 	if _bad < 0: return
 	_bad -= dt; if _bad > 0 or main.player.vehicle or main.player.air or main.missions.talking() or main.missions.time_left > 0.0: return
 	_bad = -1.0; if "stomach" in book().wounds: return
-	GameState.health = minf(GameState.health, maxf(35.0, GameState.health - 25.0)); add_wound("stomach"); main.player.play_act("wounded", 4.0); GameState.toast.emit("Your stomach turns", "That stall was not clean. A tablet or a doctor helps, and look for a busy stall next time.")
+	GameState.health = minf(GameState.health, maxf(35.0, GameState.health - 25.0)); add_wound("stomach"); main.player.play_act("wounded", 4.0); main.pan_cook.sick(); GameState.toast.emit("Your stomach turns", "That stall was not clean. A tablet or a doctor helps, and look for a busy stall next time.")
 
 # --- wounds -----------------------------------------------------------------------------------------
 ## Called for every blow that hurts. fell: a fall or a crash, not a fist or a bullet.

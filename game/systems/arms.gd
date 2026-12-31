@@ -183,6 +183,7 @@ func _draw_hud() -> void:
 static func shape(b: MeshBuilder, n: String) -> void:
 	var K := Color(0.07, 0.07, 0.08); var W := Color(0.36, 0.20, 0.10); var S := Color(0.45, 0.46, 0.48)
 	match n:
+		"pan": b.box("metal", Vector3(0, 0.10, 0), Vector3(0.026, 0.26, 0.016), K, "fblrtd"); b.box("metal", Vector3(0, 0.375, 0), Vector3(0.30, 0.19, 0.022), K, "fblrtd"); b.box("metal", Vector3(0, 0.375, 0), Vector3(0.21, 0.30, 0.024), K, "fblrtd"); b.box("metal", Vector3(0, 0.375, 0.016), Vector3(0.22, 0.20, 0.012), Color(0.17, 0.17, 0.18), "fblrtd")
 		"pistol": b.box("metal", Vector3(0, 0.045, -0.075), Vector3(0.028, 0.036, 0.19), K); b.box("flat", Vector3(0, -0.005, -0.005), Vector3(0.027, 0.105, 0.045), K.lightened(0.06)); b.box("metal", Vector3(0, 0.018, -0.055), Vector3(0.008, 0.022, 0.05), K)
 		"revolver": b.box("metal", Vector3(0, 0.055, -0.12), Vector3(0.018, 0.020, 0.17), S); b.lathe("metal", Vector3(0, 0.025, -0.03), [Vector2(0, 0), Vector2(0.021, 0), Vector2(0.021, 0.045), Vector2(0, 0.045)], 8, S); b.box("flat", Vector3(0, -0.005, 0.02), Vector3(0.027, 0.095, 0.042), W)
 		"country": b.box("metal", Vector3(0, 0.05, -0.13), Vector3(0.026, 0.026, 0.24), S.darkened(0.4)); b.box("flat", Vector3(0, 0.0, 0.01), Vector3(0.032, 0.09, 0.05), W)
