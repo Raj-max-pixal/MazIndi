@@ -50,3 +50,9 @@ func p_gamer() -> void:
 	await _start("chennai", 16.0); var P: Player = main.player; var o := World.P.roadside(P.global_position, 1.0, 1.2); o.y = World.surface(o, 2, 5); P.teleport(o + Vector3.UP * 0.1, 0.0); await _w(2.0); var n: Npc = main.force.step_out(Brain.make(77, World.P.head.state, "student"), o + Vector3(0, 0.1, 2.4)); n.set_meta("keep", true); n._do("phone_game"); n._t = 60.0; n.e = -1; n.goal = o + Vector3(0, 0, -3); n._heading = PI; await _w(0.5)
 	_look(o + Vector3(-2.0, 1.5, 2.6), o + Vector3(0, 1.2, 1.2), 45); await shot("e_gamer1"); for i in 60: await _w(0.1); if n._sorry > 1.0: break
 	await _w(0.5); await shot("e_gamer2")
+func p_cal() -> void:
+	await _start("chennai", 11.0); GameState.day = 5; main.phone.open(); await _w(5.0); main.phone.show_app("cal"); await _w(1.5); await shot("e_cal1"); Almanac._tab(main.phone, true); await _w(0.5); await shot("e_cal2"); main.phone.close(); main.phone.open(); await _w(0.6); await shot("e_cal3"); main.phone.close()
+	GameState.day = 21; for d in range(3, 60, 3): if Fair.festival(d) == "Christmas": GameState.day = d; break
+	GameState.hour = 5.0; await _w(7.0); var s: Node3D = null; for q in main.season._deco.get_children(): if q is Interior.Person and q.who == "santa": s = q
+	if s: _look(s.global_position + Vector3(0.6, 1.6, 3.4), s.global_position + Vector3(0, 1.2, 0), 60)
+	await _w(0.5); await shot("e_cal4")

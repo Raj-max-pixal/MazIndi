@@ -14,6 +14,7 @@ New: a card after each mission with time, damage and a bronze, silver or gold me
 New: a night food corner in every larger town: neon signs, wet ground with coloured light, plastic chairs, parotta, kebab, falooda. By day the shutters are down.
 New: the lunch-box run. Four steel boxes in red cloth to four doors, against the time and without bumps. Medal and pay at the end.
 Better: buckets and boxes hang straight down from the hand and swing with the step.
+New: a calendar in the phone with festivals, birthdays, payments and the real festival year of India.
 New: beat the drum with your own keys, dance with eight moves on eight keys, aim and shoot at the balloons yourself. Oars, ropes, gym, milking, field and cooking also have real keys now.
 New: money glitters on the ground, a lost purse can be given back, boxes at the side of the street can be searched.
 New: young people play on the phone while walking, run into you and say sorry.

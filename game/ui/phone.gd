@@ -3,7 +3,7 @@ class_name Phone extends CanvasLayer
 const W := 330.0
 const H := 660.0
 const APPS := [["map", "Maps", Color(0.16, 0.55, 0.30)], ["shop", "Shop", Color(0.89, 0.26, 0.18)], ["food", "Food", Color(0.92, 0.45, 0.10)], ["cab", "Cab", Color(0.95, 0.72, 0.12)], ["bank", "Bank", Color(0.10, 0.35, 0.62)], ["mail", "Messages", Color(0.20, 0.62, 0.85)], ["call", "Phone", Color(0.18, 0.66, 0.32)], ["cam", "Camera", Color(0.28, 0.28, 0.32)], ["pics", "Photos", Color(0.72, 0.30, 0.62)],
-	["music", "Music", Color(0.85, 0.18, 0.42)], ["sky", "Weather", Color(0.28, 0.52, 0.86)], ["things", "My things", Color(0.55, 0.36, 0.20)], ["jobs", "Jobs", Color(0.36, 0.30, 0.68)], ["tasks", "Tasks", Color(0.85, 0.55, 0.08)], ["biz", "Business", Color(0.10, 0.42, 0.30)], ["garage", "Garage", Color(0.32, 0.34, 0.40)], ["home", "Homes", Color(0.12, 0.56, 0.54)], ["trip", "Travel", Color(0.20, 0.42, 0.72)], ["race", "Events", Color(0.14, 0.14, 0.17)], ["snake", "Snake", Color(0.40, 0.62, 0.14)], ["set", "Settings", Color(0.45, 0.46, 0.50)], ["folk", "People", Color(0.70, 0.28, 0.46)], ["kin", "Family", Color(0.78, 0.22, 0.36)], ["wall", "Wall", Color(0.90, 0.36, 0.30)], ["news", "News", Color(0.62, 0.10, 0.12)], ["feed", "Paaru", Color(0.52, 0.16, 0.62)], ["times", "Timetable", Color(0.08, 0.38, 0.50)], ["seen", "Collection", Color(0.58, 0.44, 0.10)], ["me", "Me", Color(0.16, 0.50, 0.60)], ["inai", "Inai", Color(0.80, 0.16, 0.36)], ["help", "Help", Color(0.80, 0.55, 0.05)], ["out", "Bring me out", Color(0.12, 0.50, 0.22)]]
+	["music", "Music", Color(0.85, 0.18, 0.42)], ["sky", "Weather", Color(0.28, 0.52, 0.86)], ["cal", "Calendar", Color(0.80, 0.24, 0.20)], ["things", "My things", Color(0.55, 0.36, 0.20)], ["jobs", "Jobs", Color(0.36, 0.30, 0.68)], ["tasks", "Tasks", Color(0.85, 0.55, 0.08)], ["biz", "Business", Color(0.10, 0.42, 0.30)], ["garage", "Garage", Color(0.32, 0.34, 0.40)], ["home", "Homes", Color(0.12, 0.56, 0.54)], ["trip", "Travel", Color(0.20, 0.42, 0.72)], ["race", "Events", Color(0.14, 0.14, 0.17)], ["snake", "Snake", Color(0.40, 0.62, 0.14)], ["set", "Settings", Color(0.45, 0.46, 0.50)], ["folk", "People", Color(0.70, 0.28, 0.46)], ["kin", "Family", Color(0.78, 0.22, 0.36)], ["wall", "Wall", Color(0.90, 0.36, 0.30)], ["news", "News", Color(0.62, 0.10, 0.12)], ["feed", "Paaru", Color(0.52, 0.16, 0.62)], ["times", "Timetable", Color(0.08, 0.38, 0.50)], ["seen", "Collection", Color(0.58, 0.44, 0.10)], ["me", "Me", Color(0.16, 0.50, 0.60)], ["inai", "Inai", Color(0.80, 0.16, 0.36)], ["help", "Help", Color(0.80, 0.55, 0.05)], ["out", "Bring me out", Color(0.12, 0.50, 0.22)]]
 const PHOTOS := "user://photos/"
 var main: Node
 var on := false
@@ -95,8 +95,8 @@ func _home() -> void:
 	var t := Style.label("%02d:%02d" % [int(GameState.hour), int(fmod(GameState.hour, 1) * 60)], 38, Color.WHITE, true, 700); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; _page.add_child(t); t.custom_minimum_size.y = 44; var d := Style.label("Day %d   ·   ₹%s" % [GameState.day + 1, Store.money(main.life.have())], 15, Color(1, 1, 1, 0.8)); d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; _page.add_child(d)
 	var g := GridContainer.new(); g.columns = 5; g.add_theme_constant_override("h_separation", 4); g.add_theme_constant_override("v_separation", 0); _page.add_child(g)
 	for q in APPS:
-		var b := Button.new(); b.custom_minimum_size = Vector2(54, 67); b.flat = true; b.add_theme_stylebox_override("focus", Style.box(Color(1, 1, 1, 0.10), 12, 0, Style.MARI, 2)); b.add_theme_stylebox_override("hover", Style.box(Color(1, 1, 1, 0.16), 12, 0)); b.pressed.connect(func(): Sfx.play("click", -12, 1.2); show_app(q[0])); g.add_child(b)
-		var i := Control.new(); i.position = Vector2(2, 4); i.size = Vector2(50, 50); i.mouse_filter = Control.MOUSE_FILTER_IGNORE; i.draw.connect(_icon.bind(i, q[0], q[2])); b.add_child(i); var l := Style.label(q[1], 11, Color.WHITE, false, 600); l.position = Vector2(-4, 57); l.size = Vector2(62, 18); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(l)
+		var b := Button.new(); b.custom_minimum_size = Vector2(54, 64); b.flat = true; b.add_theme_stylebox_override("focus", Style.box(Color(1, 1, 1, 0.10), 12, 0, Style.MARI, 2)); b.add_theme_stylebox_override("hover", Style.box(Color(1, 1, 1, 0.16), 12, 0)); b.pressed.connect(func(): Sfx.play("click", -12, 1.2); show_app(q[0])); g.add_child(b)
+		var i := Control.new(); i.position = Vector2(6, 3); i.scale = Vector2.ONE * 0.84; i.size = Vector2(50, 50); i.mouse_filter = Control.MOUSE_FILTER_IGNORE; i.draw.connect(_icon.bind(i, q[0], q[2])); b.add_child(i); var l := Style.label(q[1], 11, Color.WHITE, false, 600); l.position = Vector2(-4, 45); l.size = Vector2(62, 18); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(l)
 		if q[0] == "mail" and GameState.mail.size() > 0 and GameState.mail[0][0] != "": var n := ColorRect.new(); n.color = Style.VERM; n.size = Vector2(10, 10); n.position = Vector2(45, 2); b.add_child(n)
 		if q[0] == "feed" and int(Feed.book().unseen) > 0: var n := ColorRect.new(); n.color = Style.VERM; n.size = Vector2(10, 10); n.position = Vector2(45, 2); b.add_child(n)
 func _icon(c: Control, k: String, col: Color) -> void:
@@ -117,6 +117,7 @@ func _icon(c: Control, k: String, col: Color) -> void:
 		"sky": c.draw_circle(Vector2(20, 20), 8, Style.MARI); for q in [[20, 31, 7], [28, 27, 9], [35, 31, 6]]: c.draw_circle(Vector2(q[0], q[1]), q[2], w)
 		"things": c.draw_rect(Rect2(13, 18, 24, 22), w); c.draw_arc(Vector2(25, 18), 6, PI, TAU, 10, w, 3); c.draw_rect(Rect2(18, 28, 14, 8), col)
 		"jobs": c.draw_rect(Rect2(9, 19, 32, 19), w); c.draw_rect(Rect2(19, 13, 12, 7), w, false, 3); c.draw_line(Vector2(9, 28), Vector2(41, 28), col, 2)
+		"cal": c.draw_rect(Rect2(11, 13, 28, 26), w, false, 3.5); c.draw_rect(Rect2(11, 13, 28, 7), w); for y in 2: for x in 3: c.draw_rect(Rect2(16 + x * 7, 25 + y * 6, 4, 3), w)
 		"tasks": for y in [16, 25, 34]: c.draw_circle(Vector2(14, y), 3, w); c.draw_line(Vector2(21, y), Vector2(39, y), w, 3.5)
 		"biz": c.draw_rect(Rect2(12, 22, 26, 17), w); c.draw_rect(Rect2(21, 28, 8, 11), col); for i in 4: c.draw_rect(Rect2(10 + i * 7.5, 12, 7.5, 10), w if i % 2 else Style.MARI)
 		"garage": c.draw_colored_polygon(PackedVector2Array([Vector2(8, 20), Vector2(25, 10), Vector2(42, 20), Vector2(42, 40), Vector2(8, 40)]), w); for y in [24, 29, 34]: c.draw_line(Vector2(14, y), Vector2(36, y), col, 2.5)
@@ -231,6 +232,7 @@ const POSTS := ["First rain! Whole street smells like childhood.", "Whoever park
 func _app_feed() -> void: main.feed.app(self)
 func _app_inai() -> void: main.culture.dating.app(self)
 func _app_times() -> void: main.times.app(self)
+func _app_cal() -> void: Almanac.app(self)
 func _app_seen() -> void: main.seen.app(self)
 func _app_wall() -> void:
 	var v := _title("Wall", "People of %s. Everything here is made up." % World.P.head.name); var W: Array = GameState.more.get("wall", [])

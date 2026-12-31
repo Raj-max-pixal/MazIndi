@@ -1,10 +1,10 @@
 # Everything in MAZINDI
 
-Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 455 points are done, 221 partly done and 139 open.
+Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 458 points are done, 221 partly done and 136 open.
 
 ## By version
 
-<details><summary><b>0.17.0</b>: 14 points</summary>
+<details><summary><b>0.17.0</b>: 15 points</summary>
 
 - a thief can snatch your phone in a busy street. Run, catch, fight, get it back. If they get away you buy a simple phone.
 - messages that want a yes or a no. The village head asks for tea: two minutes, hot, without spilling, to a small tiled office.
@@ -17,6 +17,7 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 - a card after each mission with time, damage and a bronze, silver or gold medal. Play it again for a better one.
 - a night food corner in every larger town: neon signs, wet ground with coloured light, plastic chairs, parotta, kebab, falooda. By day the shutters are down.
 - the lunch-box run. Four steel boxes in red cloth to four doors, against the time and without bumps. Medal and pay at the end.
+- a calendar in the phone with festivals, birthdays, payments and the real festival year of India.
 - beat the drum with your own keys, dance with eight moves on eight keys, aim and shoot at the balloons yourself. Oars, ropes, gym, milking, field and cooking also have real keys now.
 - money glitters on the ground, a lost purse can be given back, boxes at the side of the street can be searched.
 - young people play on the phone while walking, run into you and say sorry.
@@ -906,6 +907,7 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 **Wishes of 27 December 2026: Small games: do it yourself instead of hitting the green field**
 
 - Balloon shooting: aim and shoot yourself
+- Balloon shooting stalls and other beach games at every beach, not only at the Marina
 
 **Wishes of 27 December 2026: Money, things and shops**
 
@@ -916,6 +918,8 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 
 **Wishes of 27 December 2026: World and picture**
 
+- Christmas: Santa comes, stars and lights
+- A calendar with all festivals and dates
 - Better jump of the hero
 
 **Wishes of 27 December 2026: Characters and story**

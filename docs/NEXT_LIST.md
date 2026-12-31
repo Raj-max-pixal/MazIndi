@@ -912,7 +912,7 @@ Written down as told. The work on it starts when the player says so. A video fol
 **Small games: do it yourself instead of hitting the green field**
 - [~] The green field stays only for a few difficult tasks **12 of 27 games now have real keys: drum, dance, balloons, oars, rope, gym, milking, field, cooking, clapping**
 - [x] Balloon shooting: aim and shoot yourself
-- [ ] Balloon shooting stalls and other beach games at every beach, not only at the Marina
+- [x] Balloon shooting stalls and other beach games at every beach, not only at the Marina **Looked at in all 9 towns by the sea**
 
 **Money, things and shops**
 - [x] Money lies on the ground and glitters; walking near it is enough to take it **Coins, notes, now and then a purse to give back; a limit for the day**
@@ -927,8 +927,8 @@ Written down as told. The work on it starts when the player says so. A video fol
 - [ ] Small potholes on the roads like in reality
 - [ ] More rivers, more flowers
 - [ ] Temples with a river: people bathe, leave their shoes, go in, pray, give money, receive pottu, food and blessings
-- [ ] Christmas: Santa comes, stars and lights
-- [ ] A calendar with all festivals and dates
+- [x] Christmas: Santa comes, stars and lights **Santa with presents, paper stars and lights over the street, every Christmas of the game**
+- [x] A calendar with all festivals and dates **In the phone: festivals, birthdays, payments, days without water, and the real year of India**
 - [ ] Apartments: go inside, and rent a flat there
 - [x] Better jump of the hero **0.16**
 - [ ] Shooting made better
