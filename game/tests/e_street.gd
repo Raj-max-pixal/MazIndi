@@ -309,3 +309,9 @@ func v9_faces() -> void:
 	await secs(4.0); ok(main.faces.live.size() == 3, "three living faces", [main.faces.live.size(), L.map(func(q): return q.global_position.distance_to(main.cam.cam.global_position))]); var n: Npc = null; for q in L: if Face.of(q.rig): n = q
 	if n: n.bark("Haha, welcome, friend!"); await secs(0.25); ok(Face.of(n.rig).talking() and Face.of(n.rig)._v[0] > 0.02, "lips move with the call", Face.of(n.rig)._v)
 	P.teleport(P.global_position + Vector3(40, 1, 0), 0.0); await secs(3.0); ok(main.faces.live.filter(func(f): return is_instance_valid(f) and f.rig in L.filter(func(x): return is_instance_valid(x)).map(func(x): return x.rig)).is_empty(), "plain again far away")
+func v9_impact() -> void:
+	await town("chennai"); var I: Impact = main.impact; Settings.v.calm = false; I.live = true; I.hit(Vector3.FORWARD, 0.4); ok(Engine.time_scale == 1.0, "a light blow does not stop time"); await secs(0.05); ok(I.off.length() > 0.005, "the camera gives way", I.off); await secs(1.2); ok(I.off.length() < 0.01, "and comes back", I.off)
+	I.hit(Vector3.FORWARD, 1.2); ok(Engine.time_scale < 0.1, "a hard one stops the picture"); for i in 30: await get_tree().process_frame
+	ok(Engine.time_scale == 1.0, "for a moment only", Engine.time_scale); I._last = -999999; Settings.v.calm = true; I.hit(Vector3.FORWARD, 2.0); ok(Engine.time_scale == 1.0, "quiet camera: nothing"); Settings.v.calm = false; I.live = false
+	GameState.hour = 18.0; Weather.rain = 0.0; Settings.v.glow = true; main.sky.update(); var e: Environment = main.sky.env; var noon := e.adjustment_saturation; var best := 0.0; for h in 48: GameState.hour = h * 0.5; main.sky.update(); best = maxf(best, e.adjustment_saturation)
+	ok(best > 1.08, "one hour of the day is golden", [noon, best]); Weather.rain = 1.0; GameState.hour = 12.0; main.sky.update(); ok(e.adjustment_saturation < 0.95, "pale in the rain", e.adjustment_saturation); Weather.rain = 0.0

@@ -259,6 +259,7 @@ func die(by: Node3D, dir: Vector3) -> void:
 func on_punched(p: Node3D, power := 1.0, down_ := false) -> void:
 	if dead or state == "carried": return
 	if not Fight.adult(self): return
+	if p is Player and mgr: mgr.get_parent().impact.hit((global_position - p.global_position) * Vector3(1, 0, 1), 1.1 if down_ or power > 1.4 else 0.4)
 	if state == "down" and brain.health <= 0 and p is Player and named == "": brain.health -= 25 * power; if brain.health < -70: die(p, (global_position - p.global_position).normalized()); return
 	rig.flinch(); Sfx.at("hit", global_position, -4, 1.0); if p is Player: player = p
 	if named != "": GameState.toast.emit(named, "Aiyo! What was that for?"); return

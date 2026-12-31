@@ -279,6 +279,7 @@ func _strike(o: Object, p: Vector3, n: Vector3, come: Vector3, f: Vector3) -> bo
 	_topple(push); if _hit_cd > 0 or closing < 2.5: return true
 	_hit_cd = 0.5; bumped_ = true; Sfx.at("hit", p, clampf(-8 + closing * 0.6, -8, 5), clampf(1.0 - closing * 0.02, 0.45, 1.0)); if closing > 5 and get_parent().get("arms"): for i in 3: get_parent().arms.puff(p + Vector3.UP * (0.4 + 0.2 * i), Color(1, 0.8, 0.4), 0.35)
 	if not frozen and get_parent().get("garage"): get_parent().garage.dent(self, dv * 0.95)
+	if closing > 6 and driver and get_parent().get("impact"): get_parent().impact.hit(come.normalized(), clampf(closing / 11.0, 0.5, 2.0))
 	if closing > 6 and driver and get_parent().get("traffic"): get_parent().traffic.event("crash", global_position, driver)
 	if driver and not racing and GameState.health > 0: _hurt_by(dv, come)
 	return true

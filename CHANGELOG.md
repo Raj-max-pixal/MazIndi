@@ -1,6 +1,8 @@
 # Changelog
 
 ## 0.18.0 (in work)
+New: hard blows and crashes are felt: a tiny stop of the picture and a push of the camera (off with Quiet camera).
+Better: each time of day has its own colours, golden in the evening, pale in the rain.
 Fixed: after a hard knock a spinning car could now and then put its nose through a house wall.
 
 ## 0.17.0

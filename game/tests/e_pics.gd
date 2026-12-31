@@ -173,3 +173,7 @@ func p_faces() -> void:
 	await _w(0.6); var at: Vector3 = L[1].global_position + Vector3.UP * 1.55; _look(at - sun * 1.15 + sd * 0.25, at, 50); await _w(2.5); print("NOTE faces ", main.faces.live.size()); await shot("e_face1"); for q in L: Face.on(q.rig).say("Haha aa aa aa aa aa aa aa aa aa aa aa, welcome aa aa aa aa aa aa aa aa aa aa", "laugh")
 	await _w(0.6); await shot("e_face2"); for q in L: var f := Face.of(q.rig); f._wink = -0.08; f.set_process(false); q.rig.head.set_blend_shape_value(4, 1.0)
 	await _w(0.1); await shot("e_face3")
+func p_grade() -> void:
+	await _start("chennai", 10.0); main.player.teleport(World.P.roadside(main.spawn_point(), 1.0, 0.8), 0.0); await _w(3.0); main.player.hide(); var P: Vector3 = main.player.global_position; var e := World.P.nearest(P, 6, 3); var c: Vector3 = World.P.along(e[0], e[1])[0]; var d: Vector3 = World.P.along(e[0], e[1])[1]; _look(c + Vector3.UP * 2.0, c + Vector3.UP * 2.4 + d * 14.0, 66); var i := 0
+	for h in [12.0, 0.9]: for on in [false, true]:
+		GameState.hour = h; main.sky.update(); Settings.v.glow = on; main.sky.update(); main.sky.env.glow_enabled = true; await _w(0.5); await shot("e_grade%d" % i); i += 1

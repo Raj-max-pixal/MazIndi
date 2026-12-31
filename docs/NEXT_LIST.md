@@ -1090,5 +1090,5 @@ Films of other people again, used only as ideas: no names, logos, figures or pic
 - [x] Result card after a mission: time, damage, medal **Time against a fair time, damage, bronze to gold; replay for a better medal**
 
 **The text for development**
-- [ ] Movement: a short moment for the jump after an edge (done), a tiny stop at a hard hit, softer camera
-- [ ] Picture: water that breaks at the edge of the beach, light patterns under water, colour of the picture by time of day
+- [x] Movement: a short moment for the jump after an edge (done), a tiny stop at a hard hit, softer camera **The picture stops for some hundredths of a second at a hard blow or crash and the camera gives way; quiet camera switches it off**
+- [x] Picture: water that breaks at the edge of the beach, light patterns under water, colour of the picture by time of day **Breakers and light patterns were there; now every time of day has its own colour, golden in the evening and pale in the rain**

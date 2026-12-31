@@ -228,6 +228,7 @@ func pace() -> float: return absf(vehicle.speed) if vehicle else Vector2(velocit
 func damage_quick(n: float, from := Vector3.INF) -> void:     # punches in a fight land one after another
 	if vehicle or rig.rag: return
 	if rig.guard > 0.6: Sfx.play("hit", -10, 1.3); stamina = maxf(0, stamina - 0.12); n *= 0.2      # taken on the raised arms
+	if from != Vector3.INF and get_parent().get("impact"): get_parent().impact.hit((global_position - from) * Vector3(1, 0, 1), clampf(n / 12.0, 0.3, 1.2))
 	_hurt = minf(_hurt, 4.0); damage(n); if n > 9 and from != Vector3.INF and randf() < 0.22: tumble(Vector3.ZERO, (global_position - from).normalized() * 3.2)
 var living: Living
 var riding: Node3D = null          # something else moves the player for a while: a train, a scripted scene. It looks after the pose too
