@@ -39,8 +39,8 @@ static func _banner(b: ChunkBuilder, e: int, s: float, w: float, r: RandomNumber
 		var A := P0 if sd == 0 else P1; var B := P1 if sd == 0 else P0; var off := (a[1] as Vector3) * (0.012 if sd == 0 else -0.012)
 		for i in N:
 			var u := float(i) / N; var v := float(i + 1) / N; var f := func(k: float, h: float) -> Vector3: var p: Vector3 = A.lerp(B, k); p.y = y + 6.45 - 1.4 * k * (1.0 - k) - h + sin(k * 21.0) * 0.03; return p + off + (a[1] as Vector3) * sin(k * 9.0) * 0.06
-			b.detail.quad("cloth", f.call(u, 1.15), f.call(v, 1.15), f.call(v, 0.0), f.call(u, 0.0), c)
-			if i >= 1 and i < N - 1: b.detail.quad("signs", f.call(u, 0.98) + off, f.call(v, 0.98) + off, f.call(v, 0.17) + off, f.call(u, 0.17) + off, Color.WHITE, Color(0, 0, 0, 0), Rect2(uv.position.x + uv.size.x * (i - 1) / (N - 2), uv.position.y, uv.size.x / (N - 2), uv.size.y))
+			b.detail.quad("fabric", f.call(u, 1.15), f.call(v, 1.15), f.call(v, 0.0), f.call(u, 0.0), c)
+			if i >= 1 and i < N - 1: b.detail.quad("signcloth", f.call(u, 0.98) + off, f.call(v, 0.98) + off, f.call(v, 0.17) + off, f.call(u, 0.17) + off, Color.WHITE, Color(0, 0, 0, 0), Rect2(uv.position.x + uv.size.x * (i - 1) / (N - 2), uv.position.y, uv.size.x / (N - 2), uv.size.y))
 ## Clothes on a line over a narrow lane, high enough to ride below.
 static func _washing(b: ChunkBuilder, e: int, L: float, w: float, r: RandomNumberGenerator) -> void:
 	for k in clampi(int(L / 26.0), 1, 4):
@@ -52,7 +52,7 @@ static func _washing(b: ChunkBuilder, e: int, L: float, w: float, r: RandomNumbe
 		var x := 0.5
 		while x < D - 0.9:
 			var ww := r.randf_range(0.45, 1.1); var h := r.randf_range(0.6, 1.15); var c: Color = CLOTH[r.randi() % CLOTH.size()].darkened(r.randf() * 0.2); var p0: Vector3 = f.call(x / D); var p1: Vector3 = f.call(minf(1.0, (x + ww) / D)); var sw := (a[1] as Vector3) * r.randf_range(-0.12, 0.12)
-			b.detail.quad("cloth", p0 - Vector3.UP * h + sw, p1 - Vector3.UP * h + sw, p1, p0, c); b.detail.quad("cloth", p1 - Vector3.UP * h + sw, p0 - Vector3.UP * h + sw, p0, p1, c.darkened(0.12)); x += ww + r.randf_range(0.08, 0.5)
+			b.detail.quad("fabric", p0 - Vector3.UP * h + sw, p1 - Vector3.UP * h + sw, p1, p0, c, Color(c, 0.35)); b.detail.quad("fabric", p1 - Vector3.UP * h + sw, p0 - Vector3.UP * h + sw, p0, p1, c.darkened(0.12), Color(c.darkened(0.12), 0.35)); x += ww + r.randf_range(0.08, 0.5)
 ## The gate of a temple street: two carved pillars in green, pink and blue, a guardian on each, and an arch with a seated figure between two lions.
 static func _gate(b: ChunkBuilder, e: int, L: float, w: float) -> void:
 	if L < 22.0: return

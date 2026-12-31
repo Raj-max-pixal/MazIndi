@@ -29,7 +29,7 @@ static func with(m: ShaderMaterial, p: Dictionary) -> ShaderMaterial:
 static func tex(n: String) -> Texture2D: return load(B + n)
 ## Materials that depend on the place: they read its height map, land classes and loaded-chunk mask.
 static func use_place(p: Place) -> void:
-	for n in ["terrain", "far_terrain", "road", "walk", "path", "water", "sea", "sea_far", "wall", "far_wall", "roof", "far_roof", "apron", "far_leaf_a", "far_leaf_b", "far_leaf_c", "far_palm", "far_palmbark", "signs", "signs2"]: _m.erase(n)
+	for n in ["terrain", "far_terrain", "road", "walk", "path", "water", "sea", "sea_far", "wall", "far_wall", "roof", "far_roof", "apron", "far_leaf_a", "far_leaf_b", "far_leaf_c", "far_palm", "far_palmbark", "signs", "signs2", "signcloth"]: _m.erase(n)
 	var hm := ImageTexture.create_from_image(Image.create_from_data(p.N, p.N, false, Image.FORMAT_RF, p.h.to_byte_array())); var lm := ImageTexture.create_from_image(Image.create_from_data(p.N, p.N, false, Image.FORMAT_R8, p.land))
 	mask_img = Image.create(p.nc, p.nc, false, Image.FORMAT_R8); mask = ImageTexture.create_from_image(mask_img); var pl := Vector3(p.R, p.G, p.N); var noise := tex("noise.png"); var oi := Image.new(); var of := FileAccess.get_file_as_bytes(Place.path_of(p.id, ".occ")); if of.is_empty() or oi.load_webp_from_buffer(of) != OK: oi = Image.create(4, 4, false, Image.FORMAT_RGB8)
 	oi.convert(Image.FORMAT_RG8); oi.generate_mipmaps(); var oc := ImageTexture.create_from_image(oi); var ct := {"occ": oc, "hmap": hm, "place": pl, "noise": noise}; var far := {"is_far": true, "mask": mask, "half_size": p.R, "chunks": float(p.nc)}
@@ -46,6 +46,7 @@ static func use_place(p: Place) -> void:
 	for q in [["far_leaf_a", B + "tree_a.png"], ["far_leaf_b", B + "tree_b.png"], ["far_leaf_c", B + "tree_c.png"], ["far_palm", T + "leaf_palm.png"], ["far_palmbark", ""]]: _m[q[0]] = with(shader(Shaders.LEAF, {"cut": 0.33, "sway": 0.02, "bloom": 1.0 if q[0] == "far_leaf_b" else 0.0, "tint": Color(0.62, 0.66, 0.50) if q[0] == "far_palm" else Color(0.85, 0.88, 0.76)}), far.merged({"tex": load(q[1])} if q[1] != "" else {"tex": tex("palmbark.jpg")}))
 	var tongue: String = {"Tamil Nadu": "ta", "Puducherry": "ta", "Kerala": "ml", "Karnataka": "kn", "Telangana": "te", "Andhra Pradesh": "te"}.get(p.head.state, "hi")
 	for n in ["signs", "signs2"]: _m[n] = shader(SIGN, {"tex": load(T + "%s_%s.jpg" % [n, tongue])})
+	_m["signcloth"] = shader(Fabric.code("signcloth"), {"tex": load(T + "signs_%s.jpg" % tongue), "weave": load(T + "linen_n.jpg")})
 static func set_loaded(c: Vector2i, on: bool) -> void: mask_img.set_pixel(c.x, c.y, Color(1, 0, 0) if on else Color(0, 0, 0)); mask.update(mask_img)
 
 ## Car body paint with a clear lacquer coat, and dark window glass you can see through.
@@ -71,7 +72,8 @@ static func get_mat(n: String) -> Material:
 		"carglass": r = shader("shader_type spatial; void fragment(){ ALBEDO=vec3(0.02,0.026,0.03); ROUGHNESS=0.06; SPECULAR=0.8; }")
 		"signpaint": r = shader("shader_type spatial; global uniform float night; varying vec3 c; void vertex(){ c=COLOR.rgb; } void fragment(){ vec3 k=c*c*0.7+c*0.3; ALBEDO=k; ROUGHNESS=0.5; EMISSION=k*night*0.45; }")
 		"letters": r = shader("shader_type spatial; global uniform float night; uniform sampler2D tex : filter_linear_mipmap_anisotropic; varying vec4 c; void vertex(){ c=COLOR; } void fragment(){ vec3 p=c.rgb*c.rgb*0.7+c.rgb*0.3; vec3 k=mix(p,mix(vec3(0.03,0.025,0.03),vec3(0.93,0.88,0.74),step(0.5,c.a)),texture(tex,UV).r); ALBEDO=k; ROUGHNESS=0.5; EMISSION=k*night*0.45; }", {"tex": load("res://assets/letters.png")})
-		"banner": r = shader(SIGN.replace("void fragment(){ vec3 t=texture(tex,UV).rgb;", "void vertex(){ VERTEX+=NORMAL*COLOR.r*(sin(TIME*1.7+MODEL_MATRIX[3].x+VERTEX.x*1.1+VERTEX.z*1.1)*0.10); } void fragment(){ vec3 t=texture(tex,UV).rgb;"), {"tex": load(T + "banners.jpg")})
+		"banner": r = shader(Fabric.code("banner"), {"tex": load(T + "banners.jpg"), "weave": load(T + "linen_n.jpg")})
+		"fabric": r = shader(Fabric.code("fabric"), {"weave": load(T + "linen_n.jpg")})
 		"beacon": r = shader("shader_type spatial; render_mode unshaded; global uniform float night; varying vec3 c; void vertex(){ c=COLOR.rgb; float d=length((MODELVIEW_MATRIX*vec4(0.0,0.0,0.0,1.0)).xyz); VERTEX*=1.0+night*clamp(d/160.0,0.0,6.0); } void fragment(){ ALBEDO=c*mix(0.55,2.2,night); }")
 		"lampw": r = shader(GLOW, {"power": 3.0, "day": 0.25})
 		"lampr": r = shader(GLOW, {"col": Color(1, 0.06, 0.04), "power": 1.6, "day": 0.05})

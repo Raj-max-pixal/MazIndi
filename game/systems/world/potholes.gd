@@ -32,7 +32,20 @@ static func draw(B: ChunkBuilder, e: int) -> void:
 		for i in range(0, N, 2): var j := (i + 1) % N; var h := (i + 2) % N if i + 1 < N else 0; M.quad("glass" if q[3] else "flat", c, bowl[h], bowl[j], bowl[i], Color(0.20, 0.16, 0.12, 0.93) if q[3] else dark)
 func _ready() -> void:
 	_splash.emitting = false; _splash.one_shot = true; _splash.explosiveness = 0.95; _splash.amount = 26; _splash.lifetime = 0.6; _splash.direction = Vector3.UP; _splash.spread = 55; _splash.initial_velocity_min = 1.6; _splash.initial_velocity_max = 4.2; _splash.gravity = Vector3(0, -9.8, 0); var m := QuadMesh.new(); m.size = Vector2(0.06, 0.10); var t := StandardMaterial3D.new(); t.albedo_color = Color(0.50, 0.42, 0.32, 0.85); t.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; t.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES; m.material = t; _splash.mesh = m; add_child(_splash)
-func arrive() -> void: _of.clear(); _in.clear()
+func arrive() -> void: _of.clear(); _in.clear(); plants.clear()
+var plants := {}                    # place of the hole -> its sign, and whether somebody drove over it
+var bent := 0
+## Signs are written only close by; drive over the plant and it breaks for this day, and the street is angry.
+func _plants() -> void:
+	var me: Vector3 = main.player.global_position; var c := Vector2i(floori(me.x / 50), floori(me.z / 50))
+	for x in [-1, 0, 1]: for y in [-1, 0, 1]: for e: int in World.P.grid.get(c + Vector2i(x, y), []):
+		if not _of.has(e): _of[e] = of(World.P, e)
+		for h in _of[e]:
+			if plants.has(h[0]) or not Holes.planted(World.P, e, h): continue
+			var l := Label3D.new(); l.text = Holes.SAY[absi(hash(h[0])) % Holes.SAY.size()]; l.font = Style.font(false, 700); l.font_size = 64; l.outline_size = 0; l.pixel_size = 0.0014; l.modulate = Color(0.55, 0.05, 0.05); l.double_sided = false; l.shaded = true; l.visibility_range_end = 40; add_child(l); l.global_position = h[0] + Vector3(0.38, 0.965, 0.167); plants[h[0]] = l
+	for p in plants.keys():
+		if p.distance_squared_to(me) > 22500: plants[p].queue_free(); plants.erase(p)
+
 func near(p: Vector3) -> Array:
 	var P := World.P; var o := []; var c := Vector2i(floori(p.x / 50), floori(p.z / 50))
 	for e: int in P.grid.get(c, []): if not _of.has(e): _of[e] = of(P, e)
@@ -41,6 +54,7 @@ func near(p: Vector3) -> Array:
 func _physics_process(_dt: float) -> void:
 	if World.P == null or main.state != main.PLAY or main.life.room: return
 	var v: Vehicle = main.player.vehicle; if v and v.is_on_street(): _wheels(v)
+	if _n % 60 == 0: _plants()
 	_n += 1; if _n % 3 == 0: for c in main.traffic.cars: if c.speed > 1.0 and c.global_position.distance_squared_to(main.player.global_position) < 3600: _car(c)
 func _wheels(v: Vehicle) -> void:
 	if absf(v.speed) < 0.8: return
@@ -56,6 +70,7 @@ func hit(v: Vehicle, q: Array, o: Vector3) -> void:
 	var s := absf(v.speed); var k: float = clampf(s / 12.0, 0.15, 1.5) * (float(q[2]) / 0.10); hits += 1; last = k; v._lean_v += Vector2(0.9 if o.z > 0 else -0.7, -signf(o.x) * 0.8) * k; v._jolt(k); v.speed *= 1.0 - clampf(0.10 + 0.13 * k, 0.05, 0.32)
 	if v.size.x < 1.0: v.spin_ += randf_range(-0.35, 0.35) * k
 	Sfx.at("hit", v.global_position, lerpf(-20.0, -6.0, minf(k, 1.0)), 0.55); if k > 1.0 and v.driver: main.garage.dent(v, k * 1.1)
+	if plants.has(q[0]) and not plants[q[0]].has_meta("bent"): plants[q[0]].set_meta("bent", true); bent += 1; Sfx.at("rustle", q[0], -6); GameState.toast.emit("The banana plant", "The street planted it so that nobody falls into the hole. Now they shake their fists.")
 	if q[3]: _splash.global_position = q[0] + Vector3.UP * 0.05; _splash.restart(); Sfx.at("splash", q[0], -10, 1.2)
 func _car(c: Node3D) -> void:
 	for q in near(c.global_position):

@@ -183,3 +183,16 @@ func v9_calendar() -> void:
 	Almanac._tab(F, true); await secs(0.2); ok(F.find_children("*", "Button", true, false).filter(func(b): return b.custom_minimum_size == Vector2(36, 42)).size() == 0, "the real year"); Almanac.real = false; F.close()
 func v9_stalls() -> void:      # the balloons at another beach than the Marina
 	await town("kozhikode"); Settings.v.npcs = 1; GameState.hour = 16.0; var B: Seaside = main.culture.beach; B.find_now(); await to(B.spot(0, 13.0, 0.3)); await secs(5.0); for w in ["Shoot at", "Throw rings"]: ok(B.s.get_children().any(func(q): return q is Fair.Spot and q.label.begins_with(w)), w)
+func v9_shoplook() -> void:
+	await town("chennai"); Settings.v.npcs = 1; GameState.coins = 200000; var L: ShopLook = main.look; var fs: Array = World.P.head.facilities.filter(func(f): return Tasks.TRADE.has(f.t) and not GameState.owned.has(Tasks.key(f)) and f.has("front")); var f: Dictionary = fs[0]; var k := Tasks.key(f); var old := Life.title(f)
+	ok(main.tasks.buy(f), "bought " + old); ok(ShopLook.of(f).is_empty() and L._root.get_child_count() == 0, "nothing changed at first"); main.trade.manage(k); L.open(k); ok(main.board.on, "a page to rebuild"); main.board.close(); var c: int = GameState.coins + int(GameState.bank.balance)
+	ok(L.choose(k, "board", 3) and L.choose(k, "roof", 2) and L.choose(k, "wall", 2) and L.choose(k, "shelf", 5), "four things built"); ok(c - GameState.coins - GameState.bank.balance == 1500 + 2200 + 2400 + 3800, "paid once each"); ok(not L.choose(k, "board", 3), "the same colour again costs nothing"); L.rename("Anbu Stores", k); ok(Life.title(f) == "Anbu Stores" and GameState.owned[k].name == "Anbu Stores", "its name"); await secs(0.3); ok(L._root.get_children().filter(func(q): return not q.is_queued_for_deletion()).size() == 1, "one new front"); ok(ShopLook.colour(f, "wall", Color.BLACK) == ShopLook.WALLS[2][1], "the room asks for it"); ok(ShopLook.colour(fs[1], "wall", Color.BLACK) == Color.BLACK, "the others stay")
+	var d := JSON.stringify(GameState.more); ok("Anbu Stores" in d, "saved with the game"); main.board.close(); GameState.owned.erase(k); L.dress(); ok(Life.title(f) == old, "sold: the old name again")
+func v9_banana() -> void:
+	var all := 0
+	for t in ["nagercoil", "madurai"]:
+		await town(t); Settings.v.npcs = 1; var n := 0; var at := Vector3.INF; var P := World.P; for e in P.elen.size(): for h in Potholes.of(P, e): if Holes.planted(P, e, h): n += 1; if at == Vector3.INF: at = h[0]
+		print("%s: %d plants" % [t, n]); all += n; if at == Vector3.INF: continue
+		await to(at + Vector3(3, 0, 3)); await secs(2.5); ok(main.holes.plants.has(at), "its sign"); var v: Vehicle = Vehicle.make("bike", Transform3D(Basis.IDENTITY, at + Vector3(6, 0.3, 0))); main.add_child(v); main.vehicles.append(v); await secs(0.3)
+		main.holes.hit(v, [at, 0.5, 0.1, false], Vector3.ZERO); ok(main.holes.bent > 0, "driven over")
+	ok(all > 0 and all < 400, "a few in the town", all)

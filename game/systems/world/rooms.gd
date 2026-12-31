@@ -110,11 +110,11 @@ func _pair(c: Vector3, yaw: float, col: Color) -> void:       # a pair of shoes
 		_b.xf = _at * Transform3D(Basis(Vector3.UP, yaw), c + Basis(Vector3.UP, yaw) * Vector3(s * 0.055, 0, 0)); _b.box("gloss", Vector3(0, 0.012, 0), Vector3(0.088, 0.024, 0.27), Color(0.90, 0.89, 0.86) if col.v > 0.4 else Color(0.08, 0.07, 0.06), "fblrt"); _b.xf = _b.xf * Transform3D(Basis().scaled(Vector3(0.42, 1, 1.28)), Vector3(0, 0.022, 0)); _b.lathe("hide", Vector3.ZERO, [Vector2(0.100, 0), Vector2(0.098, 0.030), Vector2(0.070, 0.052), Vector2(0, 0.060)], 12, col); _b.lathe("hide", Vector3(0, 0, -0.055), [Vector2(0.052, 0.03), Vector2(0.055, 0.085), Vector2(0.040, 0.088), Vector2(0.036, 0.05)], 12, col * 0.85)
 	_b.xf = _at
 func _shelves(o: Vector3, w: float, rows: int, fill: Callable, back := Color(0.86, 0.83, 0.77), h := 2.2) -> void:      # against the wall behind o, facing +z
-	_b.box("wood", o + Vector3(0, h / 2, -0.19), Vector3(w, h, 0.02), back, "f"); var st := (h - 0.12) / rows; for s in [-1, 1]: _b.box("wood", o + Vector3(s * w / 2, h / 2, 0), Vector3(0.04, h, 0.40), WOOD, "fblrt")
-	for y in rows + 1: _b.box("wood", o + Vector3(0, 0.08 + y * st, 0), Vector3(w, 0.03, 0.40), WOOD, "ftd"); if y < rows: fill.call(o + Vector3(0, 0.095 + y * st, 0.0), w - 0.10, st)
+	_b.box("wood", o + Vector3(0, h / 2, -0.19), Vector3(w, h, 0.02), back, "f"); var st := (h - 0.12) / rows; for s in [-1, 1]: _b.box("wood", o + Vector3(s * w / 2, h / 2, 0), Vector3(0.04, h, 0.40), ShopLook.colour(f, "shelf", WOOD), "fblrt")
+	for y in rows + 1: _b.box("wood", o + Vector3(0, 0.08 + y * st, 0), Vector3(w, 0.03, 0.40), ShopLook.colour(f, "shelf", WOOD), "ftd"); if y < rows: fill.call(o + Vector3(0, 0.095 + y * st, 0.0), w - 0.10, st)
 	_b.box("room_light", o + Vector3(0, h + 0.03, 0.12), Vector3(w * 0.96, 0.02, 0.05), Color(1, 0.96, 0.86), "fd"); _solid(o + Vector3(0, h / 2, 0), Vector3(w, h, 0.42)); _shade(o, Vector2(w, 0.42))
 func _case(c: Vector3, w: float, fill: Callable) -> void:      # a low glass case, lit from inside
-	_box("wood", c + Vector3(0, 0.30, 0), Vector3(w, 0.60, 0.55), WOOD, false); _b.box("linen", c + Vector3(0, 0.63, 0), Vector3(w - 0.04, 0.02, 0.50), Color(0.16, 0.05, 0.09), "t"); fill.call(c + Vector3(0, 0.645, 0), w - 0.10); _b.box("pane", c + Vector3(0, 0.82, 0.275), Vector3(w, 0.40, 0.006), Color(0.8, 0.95, 1.0, 0.10), "f"); _b.box("pane", c + Vector3(0, 1.025, 0), Vector3(w, 0.008, 0.55), Color(0.7, 0.85, 0.9, 0.14), "t")
+	_box("wood", c + Vector3(0, 0.30, 0), Vector3(w, 0.60, 0.55), ShopLook.colour(f, "shelf", WOOD), false); _b.box("linen", c + Vector3(0, 0.63, 0), Vector3(w - 0.04, 0.02, 0.50), Color(0.16, 0.05, 0.09), "t"); fill.call(c + Vector3(0, 0.645, 0), w - 0.10); _b.box("pane", c + Vector3(0, 0.82, 0.275), Vector3(w, 0.40, 0.006), Color(0.8, 0.95, 1.0, 0.10), "f"); _b.box("pane", c + Vector3(0, 1.025, 0), Vector3(w, 0.008, 0.55), Color(0.7, 0.85, 0.9, 0.14), "t")
 	for s in [-1, 1]: for zz in [-1, 1]: _b.box("rail", c + Vector3(s * (w / 2 - 0.01), 0.82, zz * 0.265), Vector3(0.022, 0.42, 0.022), Color(0.78, 0.66, 0.42), "fblr")
 	for zz in [-1, 1]: _b.box("rail", c + Vector3(0, 1.03, zz * 0.265), Vector3(w, 0.022, 0.022), Color(0.78, 0.66, 0.42), "fblrtd")
 	_solid(c + Vector3(0, 0.52, 0), Vector3(w, 1.04, 0.55))
@@ -239,7 +239,7 @@ func _toycar(c: Vector3, col: Color) -> void: _b.box("gloss", c + Vector3(0, 0.0
 
 func _store(S: Vector3) -> void:
 	for q in [Vector3(-2.2, S.y, -1.6), Vector3(2.2, S.y, -1.6), Vector3(0, S.y, 2.4)]: _lamp(q, 1.25, 7.5, 0.55)
-	_b.box("signpaint", Vector3(0, S.y - 0.42, -S.z / 2 + 0.03), Vector3(5.6, 0.52, 0.03), Hubs.SIGN.get(f.t, Color(0.30, 0.10, 0.20)), "f"); _text(Life.title(f), Vector3(0, S.y - 0.42, -S.z / 2 + 0.06), 0, 5.2, 0.34, Color(1, 0.96, 0.88)); _fan(Vector3(0, S.y, 0.3)); _unit(f.t, S.x, S.z); _spot(Vector3(S.x / 2 - 2.9, 0, -0.3), "work", "Work here"); _window(Vector3(-2.5, 1.7, S.z / 2), 1.8, 1.5, PI); _window(Vector3(2.5, 1.7, S.z / 2), 1.8, 1.5, PI)
+	_b.box("signpaint", Vector3(0, S.y - 0.42, -S.z / 2 + 0.03), Vector3(5.6, 0.52, 0.03), ShopLook.colour(f, "board", Hubs.SIGN.get(f.t, Color(0.30, 0.10, 0.20))), "f"); _text(Life.title(f), Vector3(0, S.y - 0.42, -S.z / 2 + 0.06), 0, 5.2, 0.34, Color(1, 0.96, 0.88)); _fan(Vector3(0, S.y, 0.3)); _unit(f.t, S.x, S.z); _spot(Vector3(S.x / 2 - 2.9, 0, -0.3), "work", "Work here"); _window(Vector3(-2.5, 1.7, S.z / 2), 1.8, 1.5, PI); _window(Vector3(2.5, 1.7, S.z / 2), 1.8, 1.5, PI)
 	_plant(Vector3(-S.x / 2 + 0.45, 0, S.z / 2 - 0.45), 1.1); if _r.randf() < 0.7: _who(Vector3(-1.4, 0, 1.6), PI, ["woman_kurta", "man_tee", "woman_tee", "man_shirt"][_r.randi() % 4], "look")
 
 # --- the mall: a lit walk with shops on both sides --------------------------------------------------

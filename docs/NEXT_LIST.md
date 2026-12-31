@@ -918,8 +918,8 @@ Written down as told. The work on it starts when the player says so. A video fol
 - [x] Money lies on the ground and glitters; walking near it is enough to take it **Coins, notes, now and then a purse to give back; a limit for the day**
 - [x] Search places: sometimes a football, a gift, gold or ammunition is hidden there **Boxes at the side of the street**
 - [x] Buy costly things on loan with monthly payments, for example the 65 inch television **0.16**
-- [ ] Shops can be changed and rebuilt: colours, shelves, board
-- [ ] Real cloth banners at the shops: folds, texture and normal map on every cloth, keeping the shape
+- [x] Shops can be changed and rebuilt: colours, shelves, board **Name, board, sun roof, walls, shelves, plants and lamps, for every shop you own**
+- [x] Real cloth banners at the shops: folds, texture and normal map on every cloth, keeping the shape **Folds, weave and light through the cloth on banners, sun roofs and washing lines**
 - [x] Helmet: buy it, put it on and take it off; many riders wear one, and it comes along when their bike is stolen **0.16**
 
 **World and picture**
@@ -929,7 +929,7 @@ Written down as told. The work on it starts when the player says so. A video fol
 - [ ] Temples with a river: people bathe, leave their shoes, go in, pray, give money, receive pottu, food and blessings
 - [x] Christmas: Santa comes, stars and lights **Santa with presents, paper stars and lights over the street, every Christmas of the game**
 - [x] A calendar with all festivals and dates **In the phone: festivals, birthdays, payments, days without water, and the real year of India**
-- [ ] Apartments: go inside, and rent a flat there
+- [x] Apartments: go inside, and rent a flat there **One-bedroom flats and flats on the roof, with stairs and neighbours**
 - [x] Better jump of the hero **0.16**
 - [ ] Shooting made better
 
@@ -1037,7 +1037,7 @@ Three videos and a text in the repository. They are other people's work and only
 - [ ] The mason builds the wall again brick by brick; you can do that work yourself for money
 - [ ] A bus hits a tiled house: tiles fall, dust rises, later it is repaired
 - [ ] Wind in the rain bends the palms
-- [ ] Banana plant with a sign in a pothole that nobody repairs
+- [x] Banana plant with a sign in a pothole that nobody repairs **In small streets, with stones round it and a sign; drive over it and the street is angry**
 - [ ] Cliff beach as at Varkala, large fishing nets as at Fort Kochi
 
 **Video 2: cloth**

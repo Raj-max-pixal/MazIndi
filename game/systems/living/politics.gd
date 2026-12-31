@@ -92,7 +92,7 @@ func banners(p: Vector3, slow := false) -> void:
 		var ck := P.chunk_of(at); if P.has_chunk(ck) and P.corners_near(ck, Vector2(at.x, at.z), 1.3) > 0: continue
 		done.append(at); var k: Array = C[done.size() % 3]; var col: Color = PARTIES[k[2]][1]; var yaw := atan2(-n.x, -n.z); b.xf = Transform3D(Basis(Vector3.UP, yaw), at)
 		for s in [-1, 1]: b.box("wood", Vector3(s * 0.98, 1.65, -0.03), Vector3(0.06, 3.3, 0.06), Color(0.56, 0.44, 0.24), "fblr")
-		b.box("cloth", Vector3(0, 2.2, 0), Vector3(1.9, 1.9, 0.02), col, "f"); b.box("cloth", Vector3(0, 2.2, -0.012), Vector3(1.9, 1.9, 0.01), col.darkened(0.35), "b"); b.box("cloth", Vector3(0, 3.08, 0.012), Vector3(1.9, 0.14, 0.01), Color(0.96, 0.78, 0.20), "f"); symbol(b, PARTIES[k[2]][2], Vector3(0.52, 2.45, 0.02), 0.72); _bust(b, k, Vector3(-0.45, 2.15, 0.018))
+		b.box("fabric", Vector3(0, 2.2, 0), Vector3(1.9, 1.9, 0.02), col, "f"); b.box("fabric", Vector3(0, 2.2, -0.012), Vector3(1.9, 1.9, 0.01), col.darkened(0.35), "b"); b.box("fabric", Vector3(0, 3.08, 0.012), Vector3(1.9, 0.14, 0.01), Color(0.96, 0.78, 0.20), "f"); symbol(b, PARTIES[k[2]][2], Vector3(0.52, 2.45, 0.02), 0.72); _bust(b, k, Vector3(-0.45, 2.15, 0.018))
 		var T := Transform3D(Basis(Vector3.UP, yaw), at); _word(_deco, k[0], T * Vector3(0, 1.62, 0.03), yaw, 1.75, 0.20); _word(_deco, PARTIES[k[2]][0], T * Vector3(0, 1.38, 0.03), yaw, 1.6, 0.13, Color(1.0, 0.86, 0.35)); b.xf = Transform3D()
 		if done.size() % 3 == 0: _flags(b, c[0], n, P.ewidth(e[0]) / 2 + 1.4, col)
 	var m := MeshInstance3D.new(); m.mesh = b.commit(); m.visibility_range_end = 170; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _deco.add_child(m); _deco.set_meta("n", done.size())

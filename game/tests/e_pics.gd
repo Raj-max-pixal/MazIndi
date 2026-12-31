@@ -56,3 +56,24 @@ func p_cal() -> void:
 	GameState.hour = 5.0; await _w(7.0); var s: Node3D = null; for q in main.season._deco.get_children(): if q is Interior.Person and q.who == "santa": s = q
 	if s: _look(s.global_position + Vector3(0.6, 1.6, 3.4), s.global_position + Vector3(0, 1.2, 0), 60)
 	await _w(0.5); await shot("e_cal4")
+func p_look() -> void:
+	await _start("chennai", 11.0); GameState.coins = 200000; var P := World.P; var at := Vector3.INF; var best := INF
+	for e in P.elen.size(): for h in Potholes.of(P, e): if Holes.planted(P, e, h) and h[0].distance_to(main.player.global_position) < best: best = h[0].distance_to(main.player.global_position); at = h[0]
+	var fs: Array = P.head.facilities.filter(func(f): return f.t in ["clothes", "gift", "books", "shoes"] and f.has("front")); var f: Dictionary = fs[0]; var o: Vector3 = f.front.mid + f.front.out * 7.0; main.player.teleport(o + Vector3(1, 0.4, 1), 0.0); await _w(7.0); _look(o + Vector3.UP * 1.9, f.front.mid + Vector3.UP * 2.0, 62); await _w(0.4); await shot("e_look1")
+	main.tasks.buy(f); var k := Tasks.key(f); for q in [["board", 0], ["roof", 1], ["wall", 2], ["shelf", 1]]: main.look.choose(k, q[0], q[1])
+	main.look._keep(k, "green", 1); main.look.rename("Anbu Stores", k); main.board.close(); await _w(0.8); await shot("e_look2"); var rm := Interior.make(f); main.add_child(rm); await _w(1.0); _look(rm.global_position + Vector3(2.6, 2.0, 3.6), rm.global_position + Vector3(-0.8, 1.0, -2.0), 74); await _w(0.5); await shot("e_look3"); rm.queue_free()
+	if at != Vector3.INF: main.player.teleport(at + Vector3(3, 0.4, 4), 0.0); await _w(9.0); _look(at + Vector3(1.0, 1.5, 3.2), at + Vector3(0, 0.7, 0), 60); await _w(0.4); await shot("e_look4")
+func p_cloth() -> void:
+	await _start("madurai", 11.0); var P := World.P; var n := 0; await _w(5.0); var me: Vector3 = main.player.global_position; var B := []; var f: Dictionary = P.head.facilities.filter(func(q): return q.has("front") and q.t in ["clothes", "shoes", "gift", "books"])[0]
+	main.player.teleport(f.front.mid + f.front.out * 4.0 + Vector3.UP * 0.4, 0.0); await _w(6.0); main.player.rig.hide(); _look(f.front.mid + f.front.out * 4.0 + Vector3(1.6, 2.2, 0.6), f.front.mid + Vector3.UP * 2.4, 60); await _w(0.4); await shot("e_cloth1")
+	var c := World.P.chunk_of(main.player.global_position); var found := []
+	for m in main.world.find_children("*", "MeshInstance3D", true, false):
+		if m.mesh == null: continue
+		for i in m.mesh.get_surface_count():
+			var mt: Material = m.mesh.surface_get_material(i); for k in ["signcloth", "banner", "fabric"]:
+				if mt != Mats.get_mat(k): continue
+				var A: Array = m.mesh.surface_get_arrays(i); var v: PackedVector3Array = A[Mesh.ARRAY_VERTEX]; var cl: PackedColorArray = A[Mesh.ARRAY_COLOR]; var j := v.size() / 2 / 4 * 4
+				if mt == Mats.get_mat(k) and k == "fabric": for x in range(0, v.size(), 4): if cl[x].a < 0.5: j = x; break
+				if mt == Mats.get_mat(k): found.append([k if k != "fabric" or cl[j].a < 0.5 else "x", m.global_transform * v[j], v.size()])
+	print("CLOTH ", found.slice(0, 12)); for k in ["signcloth", "banner", "fabric"]:
+		for q in found: if q[0] == k: n += 1; var p: Vector3 = q[1]; var e := P.nearest(p, 6, 2); var t: Vector3 = P.along(e[0], e[1])[1]; _look(p + t * 4.6 - Vector3.UP * 1.4, p + Vector3.UP * 0.4, 52); await _w(0.5); await shot("e_cloth%d" % (n + 1)); break
