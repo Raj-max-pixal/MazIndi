@@ -48,6 +48,8 @@ func _begin(k: String, nm: String, fare_: int, secs: float, c: String, paid_: bo
 	main.end_talk(); kind = k; to_name = nm; fare = fare_; length = secs; cls = c; paid = paid_; checked = false; t = 0; speed = 0; sat = false; _stage = 0; _call = 9.0; _fin = fin; _tun = 0.0; _halt = 0.0; _halted = false; _shouted = false; log_.clear(); var p: Vector3 = main.player.global_position
 	L.go_in({"t": "ride_" + {"bus": "bus", "coach": "train", "plane": "plane", "metro": "metro"}[k], "n": "", "p": [p.x, p.y, p.z], "yaw": main.player.heading, "cls": c, "ride": true}); on = true; _snd.stream = Sfx.stream({"bus": "engine_bus", "coach": "train", "plane": "engine_jet", "metro": "train"}[k]); _snd.play()
 	var S: Vector3 = Interior.SIZE[L.room.kind]; main.player.teleport(L.room.position + Vector3(0.0 if k != "coach" else 0.95, 0.05, S.z / 2 - 1.2), PI); GameState.toast.emit("On the way to " + nm, "Walk inside. Sit where there is place, or stand and hold on.")
+	if k == "coach" and c != "GEN" and paid_:      # a sleeper ticket is a berth: you lie on it from the start
+		var B: Array = L.room.spots.filter(func(q): return q[1] == "berth"); if B.size() > 0: use(B[0]); GameState.toast.emit("Your berth", "Sheet, pillow, window. F to get up and walk about.")
 	staff_ = L.room._who(Vector3(0.0 if k != "coach" else 0.95, 0, -S.z / 2 + (2.2 if k == "bus" else 0.9)), 0, "man_shirt" if k != "plane" else "woman_kurta", "", 0, {"bus": {"top": Color(0.62, 0.52, 0.34), "bottom": Color(0.5, 0.42, 0.28)}, "coach": {"top": Color(0.92, 0.92, 0.92), "bottom": Color(0.08, 0.08, 0.10)}, "plane": {"top": Color(0.55, 0.06, 0.16), "bottom": Color(0.10, 0.10, 0.16)}, "metro": {"top": Color(0.10, 0.36, 0.52), "bottom": Color(0.10, 0.10, 0.14)}}[k]); staff_.player = main.player; staff_.pace = 1.1; _bub = Bubble.on(staff_, 1.95)
 func stop() -> void:
 	if not on: return
@@ -133,7 +135,11 @@ func neighbour() -> void: var L: Life = main.life; var q: String = FELLOW[randi(
 func seated() -> void:
 	if kind == "metro": metro.seated(); return
 	var L: Life = main.life; var left := length - t
-	if L.busy.has("berth"): main.hud.say_prompt("[E]  Sleep until %s        [F]  Get up" % to_name); if GameInput.just("interact"): GameState.energy = minf(1, GameState.energy + 0.6); GameState.health = minf(100, GameState.health + 30); log_.append("slept"); L._blink(); t = maxf(t, length - 3.0)
-	else: main.hud.say_prompt("%s in %d s        [E]  Talk to the neighbour   [Q]  Skip to the end   [F]  Stand up" % [to_name, maxi(0, int(left))]); if GameInput.just("interact"): neighbour()
+	if L.busy.has("berth"):
+		main.hud.say_prompt("[E]  Sleep until %s        [F]  Get up" % to_name)
+		if GameInput.just("interact"): GameState.energy = minf(1, GameState.energy + 0.6); GameState.health = minf(100, GameState.health + 30); log_.append("slept"); L._blink(); t = maxf(t, length - 3.0)
+	else:
+		main.hud.say_prompt("%s in %d s        [E]  Talk to the neighbour   [Q]  Skip to the end   [F]  Stand up" % [to_name, maxi(0, int(left))])
+		if GameInput.just("interact"): neighbour()
 	if GameInput.just("dodge_left") and checked: t = maxf(t, length - 3.0)
 	if GameInput.just("vehicle") or GameInput.just("jump"): sat = false; L.busy.left = 0.0

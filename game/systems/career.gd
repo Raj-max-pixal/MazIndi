@@ -45,7 +45,7 @@ func work(f: Dictionary) -> void:
 	L.close(); if _role(P.k)[2] == "cyber": _case(f); return
 	day_(f)
 func day_(f: Dictionary) -> void:
-	if _role(post().k)[2] == "desk": main.learn.ask_quiz("Today at work", {"uiux": "design", "analyst": "data"}.get(post().k, "office"), 2, func(ok: bool): _paid(f, 1.0 if ok else 0.4)); return
+	if _role(post().k)[2] == "desk": var L: Life = main.life; L._do("type", 4.0, func(): main.learn.ask_quiz("Today at work", {"uiux": "design", "analyst": "data"}.get(post().k, "office"), 2, func(ok: bool): _paid(f, 1.0 if ok else 0.4)), Vector3.INF, INF, "You sit down and start the computer"); L.at_desk("type"); return
 	main.play.begin("code", [], func(s: float): _paid(f, s))
 func _case(f: Dictionary) -> void:
 	var q: Array = CASES[(GameState.day + int(post().days)) % CASES.size()]; var o := [[q[1], _paid.bind(f, 1.0)]]; for w in q[2]: o.append([w, _paid.bind(f, 0.35)])

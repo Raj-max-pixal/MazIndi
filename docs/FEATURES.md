@@ -1,6 +1,6 @@
 # Everything in MAZINDI
 
-Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 445 points are done, 220 partly done and 150 open.
+Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 448 points are done, 220 partly done and 147 open.
 
 ## By version
 
@@ -886,6 +886,9 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 - Sand slows the vehicles down. Take that away: driving on sand like on the road
 - People who do something (exercise, Republic Day, dance, stalls) are not hit: the vehicle drives through them. They must fall, be injured or die like everybody else; children stay protected
 - The IT company stands in the air: green grass, white ground below it, looks like a fountain. Put it on the ground, with a real small fountain in front
+- Train: with a sleeper ticket the player sits, and the head is inside the seat above. With a sleeper ticket he lies on his berth; seated, nothing touches the head
+- Studying: sit down on a chair at a table with the book, not standing
+- Office work: go to the chair, sit down in front of the computer, then work
 
 **Wishes of 27 December 2026: Voices and subtitles**
 

@@ -112,12 +112,13 @@ func _coach(S: Vector3) -> void:      # bays of berths on the left, two side ber
 	for b in 5:
 		var c0 := -z + 1.7 + b * 2.6; for e in [-1, 1]:
 			var c := Vector3(-x + 0.98, 0, c0 + e * 0.98); _b.box("paint", c + Vector3(0, 1.2, e * 0.32), Vector3(1.96, 2.4, 0.04), Color(0.78, 0.82, 0.83), "fblr"); _solid(c + Vector3(0, 1.0, e * 0.32), Vector3(1.96, 2.0, 0.05))
-			for y in tiers: _b.box("hide", c + Vector3(0, y, 0), Vector3(1.90, 0.11, 0.62), col, "fblrtd"); _b.box("rail", c + Vector3(0.95, y + 0.10, e * -0.30), Vector3(0.03, 0.16, 0.03), Color(0.8, 0.8, 0.8), "fblr")
-			_solid(c + Vector3(0, 0.25, 0), Vector3(1.9, 0.5, 0.6)); var who := 3 if general else 1
-			for k in who: if _r.randf() < (0.85 if general else 0.55): _who(c + Vector3(-0.62 + k * 0.56, 0, 0.02 * -e), PI if e > 0 else 0.0, ["man_shirt", "woman_sari", "woman_kurta", "man_veshti", "man_tee", "woman_elder"][_r.randi() % 6], ["", "scroll", "eat", "read", "look"][_r.randi() % 5], 1.0)
+			for y in tiers: if y == 1.12: _b.box("hide", c + Vector3(0, 1.40, e * 0.255), Vector3(1.90, 0.60, 0.07), col, "fblrtd")      # the middle berth hangs down folded by day: nobody knocks the head
+			for y in tiers: if y != 1.12: _b.box("hide", c + Vector3(0, y, 0), Vector3(1.90, 0.11, 0.62), col, "fblrtd"); _b.box("rail", c + Vector3(0.95, y + 0.10, e * -0.30), Vector3(0.03, 0.16, 0.03), Color(0.8, 0.8, 0.8), "fblr")
+			_solid(c + Vector3(0, 0.25, 0), Vector3(1.9, 0.5, 0.6)); var who := 3 if general else 1; var sits := false; var up := not general and _r.randf() < 0.5
+			for k in who: if _r.randf() < (0.85 if general else 0.55): sits = true; _who(c + Vector3(-0.62 + k * 0.56, 0, 0.02 * -e), PI if e > 0 else 0.0, ["man_shirt", "woman_sari", "woman_kurta", "man_veshti", "man_tee", "woman_elder"][_r.randi() % 6], ["", "scroll", "eat", "read", "look"][_r.randi() % 5], 1.0)
 			_spot(c + Vector3(1.25, 0, -e * 0.45), "ride_seat", "Sit by the aisle", [c + Vector3(0.62, 0, -e * 0.02), PI if e > 0 else 0.0])
-			if not general and n < 6: _spot(c + Vector3(1.25, 0, e * 0.15), "berth", "Lie down on your berth", [c + Vector3(0, 0.52, 0), PI / 2]); n += 1
-			if not general and _r.randf() < 0.5: var p := _who(c + Vector3(-0.9, tiers[-1] + 0.10, 0), PI / 2, "man_shirt"); p.lie = true; p.rig.down = 1.0; p.rig.rotation.x = -PI / 2
+			if not general and n < 6 and not (sits and up): _spot(c + Vector3(1.25, 0, e * 0.15), "berth", "Climb up to your berth" if sits else "Lie down on your berth", [c + Vector3(0, (tiers[-1] if sits else 0.44) + 0.08, 0), PI / 2]); n += 1
+			if up: var p := _who(c + Vector3(-0.9, tiers[-1] + 0.10, 0), PI / 2, "man_shirt"); p.lie = true; p.rig.down = 1.0; p.rig.rotation.x = -PI / 2
 		if ac: _curtain(Vector3(-x + 2.0, 1.2, c0 - 0.9), 0.5, 1.9, PI / 2, col.lightened(0.25))
 		var sd := Vector3(x - 0.36, 0, c0); for e in [-1, 1]: _b.box("hide", sd + Vector3(0, 0.44, e * 0.62), Vector3(0.60, 0.11, 0.66), col, "fblrtd"); _b.box("hide", sd + Vector3(0, 0.80, e * 0.98), Vector3(0.60, 0.66, 0.09), col, "fblrtd"); _solid(sd + Vector3(0, 0.25, e * 0.62), Vector3(0.6, 0.5, 0.66)); if not general: _b.box("hide", sd + Vector3(0, 1.70, e * 0.5), Vector3(0.60, 0.10, 0.98), col, "fblrtd")
 		if _r.randf() < 0.6: _who(sd + Vector3(0, 0, 0.62), PI, ["man_shirt", "woman_kurta"][_r.randi() % 2], "look", 1.0)

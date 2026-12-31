@@ -894,9 +894,9 @@ Written down as told. The work on it starts when the player says so. A video fol
 - [x] Sand slows the vehicles down. Take that away: driving on sand like on the road **0.16**
 - [x] People who do something (exercise, Republic Day, dance, stalls) are not hit: the vehicle drives through them. They must fall, be injured or die like everybody else; children stay protected **0.16**
 - [x] The IT company stands in the air: green grass, white ground below it, looks like a fountain. Put it on the ground, with a real small fountain in front **0.16**
-- [ ] Train: with a sleeper ticket the player sits, and the head is inside the seat above. With a sleeper ticket he lies on his berth; seated, nothing touches the head
-- [ ] Studying: sit down on a chair at a table with the book, not standing
-- [ ] Office work: go to the chair, sit down in front of the computer, then work
+- [x] Train: with a sleeper ticket the player sits, and the head is inside the seat above. With a sleeper ticket he lies on his berth; seated, nothing touches the head **A sleeper ticket: you lie on your berth from the start; the middle berths are folded away, no head touches them**
+- [x] Studying: sit down on a chair at a table with the book, not standing
+- [x] Office work: go to the chair, sit down in front of the computer, then work **Sit at a free desk, computer on, then the work**
 
 **Voices and subtitles**
 - [ ] Real Tamil voices everywhere. Amma speaks Tamil well, many others still do not

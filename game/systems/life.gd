@@ -172,8 +172,8 @@ func _inside() -> bool:
 		"gym_run", "gym_lift", "gym_push", "golf", "dance", "sing", "air": main.play.begin(best[1], best)
 		"boss": main.shade.dealer() if room.f.t == "dealer" else main.heist.boss()
 		"study":
-			if main.learn.at_desk(): return true
-			_do("read", 3.0, func(): player.rig.hold(""); skip(1.0); GameState.skill += 1; GameState.toast.emit("One hour of study", "Study level %d. Each level adds 2%% to every salary, up to 20%%." % GameState.skill), best[0], PI); player.rig.hold("paper")
+			if main.learn.best_laptop() > 0: _do("type", 1.4, func(): main.learn.at_desk(), Vector3.INF, INF, "The laptop starts"); at_desk("type"); return true
+			_do("read", 3.0, func(): player.rig.hold(""); skip(1.0); GameState.skill += 1; GameState.toast.emit("One hour of study", "Study level %d. Each level adds 2%% to every salary, up to 20%%." % GameState.skill), best[0], PI); at_desk("read"); player.rig.hold("paper")
 		_: Neighbours.at_spot(main, best) or Villa.at_spot(main, best) or main.culture.dining.at_spot(best) or main.petcare.at_spot(best) or main.civic.at_spot(best) or main.living.at_spot(best) or main.dwell.at_spot(best) or main.trade.at_spot(best) or main.shows.at_spot(best) or main.motors.at_spot(best) or main.learn.at_spot(best) or main.kin.at_spot(best) or main.vault.use(best)
 	return true
 func _barber() -> void:
@@ -299,6 +299,12 @@ func _hold_player() -> void: player.set_physics_process(false); player.velocity 
 ## Does something for a few seconds at a spot (given inside the room), facing yaw, and then f.
 func _do(act: String, secs: float, f: Callable, at_ := Vector3.INF, yaw := INF, line := "") -> void:
 	busy = {"act": act, "left": secs, "done": f, "at": player.global_position if at_ == Vector3.INF else room.position + at_ + Vector3.UP * 0.02, "yaw": player.heading if yaw == INF else yaw, "line": line}; _hold_player()
+## Whatever is being done now is done on a chair at a desk, if the room has one; afterwards you stand where you stood.
+func at_desk(act: String) -> bool:
+	if room == null or busy.is_empty(): return false
+	var q := room.desk_seat(player.global_position - room.position); if q.is_empty(): return false
+	busy.merge({"act": act, "sit": 1.0, "at": room.position + q.at + Vector3.UP * 0.02, "yaw": q.yaw, "back": player.global_position, "back_yaw": player.heading}, true); if q.who: q.who.hide(); busy["away"] = q.who
+	_hold_player(); player.cam.yaw = q.yaw + PI + 0.55; player.cam.pitch = -0.16; player.cam._want = 1.7; player.cam.snap(); return true
 func _busy_line() -> void:
 	main.hud.set_prompt(""); if busy.has("tv"):
 		var t: TvSet = busy.tv; var film: bool = busy.film; main.hud.say_prompt("[E]  To the end of the film        [F]  Leave the seat" if film else "[E]  Next channel  (%s)        [F]  Stand up" % (TvSet.CHANNELS[t.channel] if t.channel >= 0 else "off"))
@@ -314,6 +320,7 @@ func _busy(dt: float) -> void:
 	r.animate(dt); if busy.left > 0: return
 	var b := busy; busy = {}; r.act = ""; r.sit = 0.0; r.cross = 0.0; r.down = 0; r.position = Vector3.ZERO; r.rotation = Vector3(0, player.heading, 0); player.set_physics_process(true); player.cam.follow_player(); main.hud.say_prompt(""); if room: player.cam._want = _reach()
 	if b.has("back"): player.teleport(b.back, b.back_yaw)
+	if is_instance_valid(b.get("away")): b.away.show()
 	if b.has("done"): b.done.call()
 func _reach() -> float: return 2.5 if room and room.kind in ["home", "store", "flat", "hotelroom"] else 3.2       # the camera stands closer in small rooms
 func _stop_busy() -> void: if busy.size() > 0: busy.erase("done"); busy.left = 0.0; _busy(0.0)

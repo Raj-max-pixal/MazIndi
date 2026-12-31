@@ -108,7 +108,8 @@ func _steam(p: Vector3, hot: bool) -> void:
 	var q := CPUParticles3D.new(); q.amount = 12; q.lifetime = 2.4; q.direction = Vector3.UP; q.spread = 14; q.initial_velocity_min = 0.35; q.initial_velocity_max = 0.7; q.gravity = Vector3(0.05, 0.12, 0); q.scale_amount_min = 0.5; q.scale_amount_max = 1.5; q.position = p; q.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE; q.emission_sphere_radius = 0.18; var g := Gradient.new(); g.set_color(0, Color(0.85, 0.85, 0.88, 0.22)); g.set_color(1, Color(0.85, 0.85, 0.88, 0.0)); q.color_ramp = g
 	var m := QuadMesh.new(); m.size = Vector2(0.5, 0.5); var t := StandardMaterial3D.new(); t.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES; t.billboard_keep_scale = true; t.vertex_color_use_as_albedo = true; t.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; t.albedo_texture = ColourCrowd._soft(); m.material = t; q.mesh = m; q.visibility_range_end = 45; _night.add_child(q)
 func _switch() -> void:
-	on = not on; _night.visible = on; _glow.set_shader_parameter("open", 1.0 if on else 0.0); for q in folk: q.visible = on; q.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+	on = not on; _night.visible = on; _glow.set_shader_parameter("open", 1.0 if on else 0.0); s.folk = folk.duplicate() if on else []      # the site lets them rest when nobody is near
+	for q in folk: q.visible = on; q.set_process(on); q.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
 	for m in get_children(): if m.is_in_group("night_shutter"): m.visible = not on
 	for q in _night.get_children(): if q is Fair.Spot: q.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
 	if on: _radio.play()

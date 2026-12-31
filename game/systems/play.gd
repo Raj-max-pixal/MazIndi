@@ -55,7 +55,8 @@ func begin(k: String, q := [], done := Callable()) -> void:
 	if k == "air" and GameState.more.get("aired", -1) == GameState.day: GameState.toast.emit("Your show is over", "Come back tomorrow at the same time."); return
 	on = true; id = k; got = 0; turn = 0; _done = done; _wait = 0.6; needle = 0.0; _next(); var P: Player = main.player
 	if q.size() > 4 and L.room: P.global_position = L.room.position + q[0] + Vector3.UP * 0.02; P.heading = q[4]
-	L.busy = {"act": G.act if G.act != "run" else "", "left": INF, "at": P.global_position, "yaw": P.heading, "line": " ", "play": true}; L._hold_player(); P.rig.hold(G.get("hold", "")); _c.show(); main.hud.set_prompt("")
+	L.busy = {"act": G.act if G.act != "run" else "", "left": INF, "at": P.global_position, "yaw": P.heading, "line": " ", "play": true}; L._hold_player(); P.rig.hold(G.get("hold", "")); if k == "code": L.at_desk("type")
+	_c.show(); main.hud.set_prompt("")
 	if G.get("radio", false): GameState.more["aired"] = GameState.day; main.hud.set_dialogue("You, on air", "Vanakkam %s! You are listening to %s, and it is %s." % [World.P.head.name, Life.title(L.room.f) if L.room else "the radio", Brain.clock_word(floorf(GameState.hour))])
 func _next() -> void: var w := maxf(0.10, 0.24 - 0.012 * turn); var a := randf_range(0.12, 0.88 - w); zone = Vector2(a, a + w)
 func stop() -> void:

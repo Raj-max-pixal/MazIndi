@@ -24,6 +24,8 @@ var staff: Array[Person] = []
 var _body := StaticBody3D.new()
 var _b := MeshBuilder.new()
 var _fans: Array[Node3D] = []
+var chairs: Array = []                # [where, yaw] of every chair
+var pcs: Array = []                   # where the computers stand: a chair before one is a place to work
 var _r := RandomNumberGenerator.new()
 var _at := Transform3D()              # where the part being built stands in the room
 var tvs: Array[TvSet] = []
@@ -51,6 +53,7 @@ func _table(c: Vector3, s: Vector3, col: Color, m := "gloss") -> void:
 	for x in [-1, 1]: for z in [-1, 1]: _b.box("paint", c + Vector3(x * (s.x / 2 - 0.05), s.y / 2 - 0.02, z * (s.z / 2 - 0.05)), Vector3(0.045, s.y - 0.04, 0.045), col.darkened(0.45), "fblr", true)
 	_solid(c + Vector3(0, s.y / 2, 0), s); _shade(c, Vector2(s.x, s.z), 0.4)
 func _chair(c: Vector3, yaw: float, col: Color) -> void:       # moulded plastic chair
+	chairs.append([_at * c, yaw + _at.basis.get_euler().y])
 	_b.xf = _at * Transform3D(Basis(Vector3.UP, yaw), c); _b.box("gloss", Vector3(0, 0.44, 0), Vector3(0.44, 0.035, 0.42), col, "fblrtd"); for i in 4: _b.box("gloss", Vector3(-0.165 + i * 0.11, 0.68, -0.205 - 0.02), Vector3(0.075, 0.42, 0.022), col, "fblr"); _b.box("gloss", Vector3(0, 0.90, -0.228), Vector3(0.46, 0.07, 0.03), col, "fblrtd")
 	for x in [-0.195, 0.195]:
 		for z in [-0.185, 0.185]: _b.box("gloss", Vector3(x, 0.215, z), Vector3(0.04, 0.43, 0.04), col.darkened(0.15), "fblr", true)
@@ -100,7 +103,15 @@ func _counter(c: Vector3, w: float, col: Color, label: String, glass := false) -
 		for i in int(w / 1.5) + 1: _b.box("rail", c + Vector3(-w / 2 + i * w / int(w / 1.5), 1.55, 0.1), Vector3(0.04, 1.0, 0.04), Color(0.7, 0.7, 0.7), "fblr")
 		_b.box("rail", c + Vector3(0, 2.05, 0.1), Vector3(w, 0.05, 0.05), Color(0.7, 0.7, 0.7), "fblrtd"); _b.box("glass", c + Vector3(0, 1.62, 0.1), Vector3(w, 0.80, 0.01), Color(0.6, 0.75, 0.75, 0.15), "f")
 func _desk_pc(c: Vector3, yaw := 0.0) -> void:
+	pcs.append(_at * c)
 	_b.xf = _at * Transform3D(Basis(Vector3.UP, yaw), c); _b.box("paint", Vector3(0, 0.30, 0), Vector3(0.52, 0.32, 0.03), Color(0.06, 0.06, 0.07), "fblrtd"); _b.box("screen", Vector3(0, 0.30, 0.017), Vector3(0.48, 0.28, 0.004), Color(0.35, 0.55, 0.75), "f"); _b.box("paint", Vector3(0, 0.08, 0), Vector3(0.05, 0.16, 0.05), Color(0.1, 0.1, 0.1), "fblr"); _b.box("paint", Vector3(0, 0.01, 0.22), Vector3(0.42, 0.02, 0.14), Color(0.12, 0.12, 0.13), "fblrt"); _b.xf = _at
+## The nearest chair before a computer: {at, yaw, who}. An empty one if there is one, else that of a colleague, who gets up.
+func desk_seat(p: Vector3) -> Dictionary:
+	var best := {}; var bd := INF
+	for q in chairs:
+		var c: Vector3 = q[0]; var f := Vector3(sin(q[1]), 0, cos(q[1])); if not pcs.any(func(w): var d: Vector3 = (w - c) * Vector3(1, 0, 1); return d.length() < 1.15 and d.normalized().dot(f) > 0.6): continue
+		var on_ := staff.filter(func(w): return is_instance_valid(w) and w.visible and Vector2(w.position.x - c.x, w.position.z - c.z).length() < 0.5); var d := c.distance_to(p) + 50.0 * on_.size(); if d < bd: bd = d; best = {"at": c, "yaw": q[1], "who": on_[0] if on_.size() > 0 else null}
+	return best
 func _work(p: Vector3) -> void: spots.append([p, "work", "Work here"])
 func _files(c: Vector3, yaw: float) -> void:
 	_b.xf = _at * Transform3D(Basis(Vector3.UP, yaw), c); _b.box("paint", Vector3(0, 0.95, 0), Vector3(0.95, 1.9, 0.42), Color(0.46, 0.50, 0.50), "fblrt", true); for i in 4: _b.box("paint", Vector3(0, 0.28 + i * 0.45, 0.215), Vector3(0.88, 0.40, 0.02), Color(0.55, 0.59, 0.58), "fblrtd"); _b.box("rail", Vector3(0, 0.36 + i * 0.45, 0.24), Vector3(0.16, 0.025, 0.03), Color(0.8, 0.8, 0.8), "ftd")

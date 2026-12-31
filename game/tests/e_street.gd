@@ -104,3 +104,30 @@ func v9_lunch() -> void:
 	await secs(0.5); ok(not main.tasks.busy() and P.rig._held_n == "", "travelling ends it", [main.tasks.job, P.rig._held_n]); L.message(); await secs(0.4); ok(main.street_life.asking.up(), "the kitchen asks"); main.street_life.asking.drop()
 	var n := 0; for id in ["chennai", "kochi", "varanasi", "nagercoil"]: await town(id); if L.begin(): n += 1; main.tasks._end(false, "")
 	ok(n == 4, "everywhere there are four doors", n)
+func v9_stuck() -> void:      # walks and drives along many streets and writes down every place where it does not go on
+	Settings.v.traffic = 0; Settings.v.npcs = 1; var bad := 0; var total := 0.0
+	var T := ["nagercoil", "madurai", "chennai", "kochi", "varanasi"]; for a in OS.get_cmdline_user_args(): if a.begins_with("--at="): T = [a.substr(5)]
+	for id in T:
+		await town(id); GameState.hour = 9.0; main.life.close(); var W: Place = World.P; var r := RandomNumberGenerator.new(); r.seed = 5
+		for k in 5:
+			var a: Vector3 = main.spawn_point() if k == 0 else W.roadside(main.spawn_point() + Vector3(r.randf_range(-900, 900), 0, r.randf_range(-900, 900)), 1.0, 0.0); var b: Vector3 = W.roadside(a + Vector3(r.randf_range(-1, 1), 0, r.randf_range(-1, 1)).normalized() * 380.0, 1.0, 0.0); var way: PackedVector3Array = W.route(a, b); if way.size() < 3: continue
+			for side in [0.0, 2.6]:      # in the middle and near the kerb
+				P.leave_vehicle(); await to(way[0]); await secs(0.2); var i := 1; var still := 0.0; var last := P.global_position; GameInput.virtual = {"forward": 1.0, "sprint": 1.0}; var t := 0.0; var skips := 0
+				while i < way.size() and t < 90.0 and skips < 6:
+					var d: Vector3 = (way[i] - way[i - 1]) * Vector3(1, 0, 1); var n: Vector3 = Vector3(-d.z, 0, d.x).normalized() * side; var q: Vector3 = (way[i] + n - P.global_position) * Vector3(1, 0, 1); if q.length() < 2.2: i += 1; continue
+					P.cam.yaw = atan2(-q.x, -q.z); GameState.energy = 1.0; GameState.hunger = 0.0; GameState.health = 100.0; await secs(0.25); t += 0.25; var m := Vector2(P.global_position.x - last.x, P.global_position.z - last.z).length(); total += m; last = P.global_position; still = still + 0.25 if m < 0.25 else 0.0
+					if P.rig.rag: still = 0.0
+					if still >= 1.0:
+						bad += 1; skips += 1; var hit := []; for z in P.get_slide_collision_count(): var c := P.get_slide_collision(z); var o: Object = c.get_collider(); hit.append([o.name if o is Node else o, o.get_parent().name if o is Node else "", c.get_normal().snapped(Vector3.ONE * 0.01)])
+						print("STUCK ", id, " walk side ", side, " at ", P.global_position.snapped(Vector3.ONE * 0.1), " road ", W.on_road(P.global_position, 0.0), " state ", [main.state, main.life.busy.size(), main.life.asking(), P.rig.act], " ", hit); still = 0.0; i += 1; if i < way.size(): await to(way[i - 1]); last = P.global_position
+				GameInput.virtual = {}
+	print("NOTE metres ", total); ok(total > 1500.0 * T.size(), "far enough", total); ok(bad == 0, "nowhere stuck", bad)
+func v9_sit() -> void:
+	await town("chennai"); Settings.v.npcs = 1; var L: Life = main.life; var J: Journey = main.journey; J._begin("coach", "Test", 100, 80.0, "SL", true, func(): pass); await secs(1.0); ok(L.busy.has("lie") and P.rig.down > 0.9, "a sleeper ticket: you lie on your berth", L.busy.keys()); var me: Vector3 = P.global_position - L.room.position
+	ok(not L.room.staff.any(func(q): return absf(q.position.x - me.x) < 0.9 and absf(q.position.z - me.z) < 0.3 and absf((q.position.y + (0.45 if q.sit > 0 else 0.0)) - me.y) < 0.4), "nobody else on it", me); L.busy.left = 0.0; await secs(0.5); ok(L.busy.is_empty(), "up again"); J.stop(); L.go_out()
+	for t in ["home", "flat"]:
+		var f := {"t": t, "n": "", "p": [P.global_position.x, P.global_position.y, P.global_position.z], "yaw": 0.0}; L.go_in(f); await secs(0.5); var q: Array = L.room.spots.filter(func(w): return w[1] == "study"); if q.is_empty(): print("NOTE no desk in ", t); L.go_out(); continue
+		P.global_position = L.room.position + q[0][0]; await secs(0.2); var was := P.global_position; L._do("read", 1.5, func(): pass, q[0][0], PI); ok(L.at_desk("read"), "a chair at the desk in the " + t); await secs(0.4); ok(P.rig.sit > 0.9 and P.global_position.distance_to(was) > 0.3, "sitting", [P.rig.sit, P.global_position - was]); await secs(1.6); ok(L.busy.is_empty() and P.global_position.distance_to(was) < 0.5, "stands where he stood", P.global_position.distance_to(was)); L.go_out()
+	for t in ["office", "itcompany", "bank", "govt"]:
+		var f := {"t": t, "n": "", "p": [P.global_position.x, P.global_position.y, P.global_position.z], "yaw": 0.0}; L.go_in(f); await secs(0.5); var q: Dictionary = L.room.desk_seat(P.global_position - L.room.position); print("NOTE ", t, " ", L.room.kind, " ", q); if q.size() > 0: main.play.begin("code", [], func(_s: float): pass); await secs(0.4); ok(P.rig.sit > 0.9 and P.rig.act == "type", "at the computer: " + t, [P.rig.sit, P.rig.act]); ok(q.who == null or not q.who.visible, "the colleague made room"); main.play.stop(); await secs(0.3); ok(P.rig.sit == 0.0 and (q.who == null or q.who.visible), "and is back")
+		L.go_out(); await secs(0.2)
