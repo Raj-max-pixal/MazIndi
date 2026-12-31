@@ -30,3 +30,13 @@ func p_cpalm() -> void:
 	await _start("", 9.5); var p: Vector3 = main.player.global_position; var g := Node3D.new(); add_child(g); var o := p + Vector3(0, 60, 0)
 	for i in 2: var m := MeshInstance3D.new(); m.mesh = Props.mesh(["palm", "far_palm"][i]); m.position = o + Vector3(i * 11 - 5.5, 0, 0); g.add_child(m); print("PALM ", i, " ", m.mesh.get_faces().size() / 3)
 	_look(o + Vector3(0, 3, 17), o + Vector3(0, 5.5, 0)); await shot("cpalm_a"); _look(o + Vector3(-7.5, 5.8, 4.4), o + Vector3(-4.8, 8.3, 0)); await shot("cpalm_b")
+func p_cmenus() -> void:
+	for id in ["kanyakumari", "muttom", "rameswaram", "colachel", "alappuzha", "kochi"]:
+		GameState.place = id; GameState.position = Vector3.ZERO; main._load_then(main.to_menu); await get_tree().create_timer(1.0).timeout; while main.state != 0: await get_tree().process_frame
+		await get_tree().create_timer(7.0).timeout; main.menu.root.hide(); GameState.hour = 9.0; main._t = 0.0; main.sky.update(); await shot("cmenus_" + id)
+func _menu_at(id: String) -> void:
+	GameState.place = id; GameState.position = Vector3.ZERO; main._load_then(main.open_menu); await get_tree().create_timer(1.0).timeout; while main.state != 0: await get_tree().process_frame
+	await get_tree().create_timer(7.0).timeout; main.menu.root.hide(); GameState.hour = 9.0; main._t = 0.0; main.sky.update(); await shot("cm_" + id); var e: Vector3 = main._eye; var f := Vector3(sin(main._look + PI), 0, cos(main._look + PI)); _look(e + Vector3.UP * 26 - f * 6, e + f * 12 + Vector3.DOWN * 2.6); await shot("cm_%s_top" % id)
+func p_cmkk() -> void: await _menu_at("kanyakumari")
+func p_cmmu() -> void: await _menu_at("muttom")
+func p_cmra() -> void: await _menu_at("rameswaram")
