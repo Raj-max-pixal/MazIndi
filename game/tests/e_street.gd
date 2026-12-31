@@ -269,3 +269,11 @@ func v9_tiles() -> void:
 		var c := GameState.coins; H.lay(); await secs(9.0); ok(GameState.coins - c == TileHouse.PAY and int(H.book().n) >= n + 13, "you lay twelve", H.book().n); GameState.day += 4; await secs(1.6); ok(H.book().phase == "new", "it stands again", H.book()); ok(not H._walls[0][0].disabled, "walls are walls")
 		if H._road.is_empty(): H._road = PackedVector3Array([H.to_global(Vector3(-20, 0, 30)), H.to_global(Vector3(0, 0, 20)), H.to_global(Vector3(1.7, 0, 5.8))])
 		ok(H.miss_bend(), "a bus misses the bend"); await secs(9.0); ok(H._u >= 1.0 and H.gone.size() > 60, "tiles and bricks fall", H.gone.size()); GameState.day += 1; await secs(1.6); ok(H.gone.is_empty() and H.bus == null, "repaired")
+func v9_wraps() -> void:
+	var bad := []; for k in ["man_shirt", "man_tee", "man_kurta", "man_veshti", "man_lungi", "man_formal", "man_work", "woman_sari", "woman_elder", "woman_kurta", "woman_salwar", "woman_tee"]: for h in Folk.WRAPS: var m := Folk.wrap(k, h); if m == null or m.get_surface_count() == 0: bad.append([k, h])
+	ok(bad.is_empty(), "every head cover fits every body", bad)
+func v9_sway() -> void:
+	var r := CharacterRig.make("woman_sari"); add_child(r); var keep := []; for i in r.mesh.mesh.get_surface_count(): keep.append(r.mesh.get_surface_override_material(i))
+	Sway.put(r); ok(Sway.whole(r) and r.get_meta("sway").size() >= 2, "the sari swings", r.get_meta("sway").keys()); var same := 0; for i in r.get_meta("sway"): var q: ShaderMaterial = r.get_meta("sway")[i][1]; same += int(q.get_shader_parameter("tex") == keep[i].albedo_texture and q.get_shader_parameter("albedo") == keep[i].albedo_color)
+	ok(same == r.get_meta("sway").size(), "same picture and colour"); Sway.off(r); var back := true; for i in keep.size(): back = back and r.mesh.get_surface_override_material(i) == keep[i]
+	ok(back and not r.has_meta("sway"), "and back again"); r.queue_free(); var h := CharacterRig.make("man_shirt"); add_child(h); Sway.put(h); ok(h.get_meta("sway").size() == 1, "of trousers only the shirt moves", h.get_meta("sway").keys()); h.queue_free()

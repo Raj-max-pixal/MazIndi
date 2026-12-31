@@ -141,3 +141,19 @@ func p_tiles() -> void:
 	H.book().phase = "tear"; H.book()["cut"] = 5; await _w(1.5); H._k = 1; H._t = 0.95; Engine.time_scale = 0.4; await _w(0.25); await shot("e_tile2"); Engine.time_scale = 1.0; H._clear_digger(); H.book().phase = "build"; H.book().n = 150; await _w(1.5); await shot("e_tile3"); H.book().phase = "new"; H._show(); H.miss_bend() if not H._road.is_empty() else print("NO ROAD"); H._u = 0.93; await _w(1.0); await shot("e_tile4")
 func p_tilebus() -> void:
 	await _start("kochi", 9.5); var H: TileHouse = main.fair.site("tilehouse").get_node("tilehouse"); H.book().phase = "new"; H._day = GameState.day; H._show(); main.player.teleport(H.to_global(Vector3(-8, 1.0, 9)), 0.0); await _w(4.0); main.player.hide(); _look(H.to_global(Vector3(-6.0, 3.4, 9.5)), H.to_global(Vector3(0.6, 1.5, 0.5)), 66); await _w(0.4); await shot("e_tile5"); H.miss_bend(); H._u = 0.95; await _w(0.9); Engine.time_scale = 0.3; await _w(0.1); await shot("e_tile6")
+func p_sway() -> void:
+	await _start("chennai", 10.0); main.player.teleport(World.P.roadside(main.spawn_point(), 1.0, 0.8), 0.0); await _w(2.0); main.player.hide(); var P: Vector3 = main.player.global_position; var R := []; var i := 0
+	for k in ["man_shirt", "man_veshti", "woman_sari", "woman_kurta", "man_lungi"]: var b := Brain.make(50 + i, "Tamil Nadu", "clerk"); b.look = k; var n: Npc = main.force.step_out(b, P + Vector3(-1.8 + i * 0.9, 0, 3.0)); n.set_meta("keep", true); n.process_mode = Node.PROCESS_MODE_DISABLED; n.rotation.y = 0.7; n.rig.speed = 1.6; R.append(n); i += 1
+	_look(P + Vector3(0, 1.1, 6.6), P + Vector3(0, 0.85, 3.0), 50); for f in 50: for n in R: n.rig.speed = 1.6; n.rig.animate(1.0 / 30.0)
+	main.sway.set_process(false); await shot("e_sway0"); main.sway.set_process(true); main.sway._pick(); print("SWAY ", main.sway.on_.size()); for q in main.sway.on_: q[2] = 1.0
+	await _w(0.3); for n in R: n.rig.speed = 1.6; n.rig.animate(0.2)
+	await shot("e_sway1"); for n in R: n.rig.animate(0.35)
+	await _w(0.1); await shot("e_sway2")
+func p_sway2() -> void:
+	await _start("chennai", 10.0); main.player.teleport(World.P.roadside(main.spawn_point(), 1.0, 0.8), 0.0); await _w(2.0); main.player.hide(); var P: Vector3 = main.player.global_position; var R := []; var i := 0
+	for k in ["man_shirt", "man_veshti", "woman_sari"]: var b := Brain.make(50 + i, "Tamil Nadu", "clerk"); b.look = k; var n: Npc = main.force.step_out(b, P + Vector3(-0.8 + i * 0.8, 0, 3.0)); n.set_meta("keep", true); n.process_mode = Node.PROCESS_MODE_DISABLED; n.rotation.y = 0.5; n.rig.speed = 1.6; R.append(n); i += 1
+	_look(P + Vector3(0, 0.9, 5.2), P + Vector3(0, 0.62, 3.0), 45); for f in 57: for n in R: n.rig.speed = 1.6; n.rig.animate(1.0 / 30.0)
+	main.sway._pick(); await _w(0.2); main.sway.set_process(false); print("SWX ", Sway.can(), " ", main.state, " ", Settings.v.shadows, " ", main.sway.on_.size(), " ", main.sway.is_inside_tree()); for n in R: print("SW ", Sway.whole(n.rig), " ", n.rig.get_meta("sway", {}).keys(), " ", n.rig.mesh.get_instance_shader_parameter("sway"), " ", n.rig.mesh.is_visible_in_tree(), " ", n.rig.mesh.visibility_range_end, " ", n.rig.lite.visible)
+	for v in 3:
+		for n in R: n.rig.mesh.set_instance_shader_parameter("sway", Vector4([0.0, 1.6, 4.7][v], [0.0, 1.0, 1.0][v], 1.0, 0.0 if v == 0 else 1.0))
+		await _w(0.05); await shot("e_swc%d" % v)

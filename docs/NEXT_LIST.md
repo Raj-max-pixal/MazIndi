@@ -1041,7 +1041,7 @@ Three videos and a text in the repository. They are other people's work and only
 - [~] Cliff beach as at Varkala, large fishing nets as at Fort Kochi **The nets stand in the water at Kochi and go down and up, you can pull with the men; the cliff beach is still to do**
 
 **Video 2: cloth**
-- [ ] Shirts and skirts swing a little with the body, not stiff
+- [x] Shirts and skirts swing a little with the body, not stiff **The hem of shirts, dhotis, saris and skirts follows the step and the wind, for the six to ten people nearest to the camera**
 
 **Video 3: walking and clothes of an old man, all places in one game**
 - [x] Old people walk in their own way: slow, bent, one hand on the back ****Done: slower, bent, short steps, the left hand on the back.****
@@ -1070,7 +1070,7 @@ They are fan films and adverts of other people. Nothing in them is copied: no na
 - [ ] Karaikudi with its great merchant houses, town gate, flower seller with painted cart, steam engine, evening sky in pink and violet
 - [ ] Faces: a face that blinks, laughs and turns when talking; light that shines through ears and skin; better eyes
 - [ ] Hands: fingers that close round things without going into each other
-- [ ] Wide cloth in the wind: shawl and half sari move like cloth
+- [~] Wide cloth in the wind: shawl and half sari move like cloth **The shawl of sari and dhoti wearers moves with step and wind; no free cloth yet**
 - [x] Rayan's new clothes from the shop pictures: washed maroon jeans with wide legs, and an olive hooded sweatshirt with a slanting front, cream hood and cuffs
 - [ ] The free tools in the two screenshots: look which of them help. The game uses Jolt for its physics already; the others are for engines that the player's computer would not run faster
 

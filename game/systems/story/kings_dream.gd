@@ -82,7 +82,7 @@ func open() -> void:
 	var P: Player = main.player; if P.arms and P.arms.id != "": P.arms.take("")
 	area = Arena.open(main, h, Color(0.52, 0.42, 0.24), Color(0.68, 0.56, 0.34), 0.0); area.enter(0, 46, PI); _hour = GameState.hour; GameState.hour = 6.9; _hp = 100.0; beaten = 0; called = 0; _t = 0.0; _next = 5.0; _end = -1.0; foes.clear(); friends.clear(); elephants.clear()
 	armour(P.rig, Color(0.08, 0.20, 0.48), true); P.rig.hold("sword"); P.shield = true
-	for i in P.rig.mesh.mesh.get_surface_count():
+	Sway.off(P.rig); for i in P.rig.mesh.mesh.get_surface_count():
 		var n: String = P.rig.mesh.mesh.surface_get_material(i).resource_name; var m := P.rig.mesh.get_surface_override_material(i) as StandardMaterial3D; if m == null or not n in ["top", "bottom"]: continue
 		m = m.duplicate(); m.albedo_texture = null; m.albedo_color = Color(0.10, 0.20, 0.52) if n == "top" else Color(0.92, 0.86, 0.70); P.rig.mesh.set_surface_override_material(i, m)
 	_fort(); _host()

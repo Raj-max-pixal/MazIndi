@@ -66,7 +66,7 @@ static func dress(P: Player) -> void:
 	var sig := str(t); var rig := P.rig
 	if P.look != o[4] or not rig.has_meta("her") or rig.get_meta("her") != sig:
 		var held := rig._held_n; P.set_look(o[4], t); rig = P.rig; rig.set_meta("her", sig); if held != "": rig.hold(held)
-	var sh: Dictionary = Goods.ITEMS.get(GameState.worn.get("shoes", "sneaker"), Goods.ITEMS.sneaker)
+	Sway.off(rig); var sh: Dictionary = Goods.ITEMS.get(GameState.worn.get("shoes", "sneaker"), Goods.ITEMS.sneaker)
 	for i in rig.mesh.mesh.get_surface_count():
 		var n: String = rig.mesh.mesh.surface_get_material(i).resource_name; var m := rig.mesh.get_surface_override_material(i) as StandardMaterial3D; if m == null: continue
 		if not m.has_meta("own"): m = m.duplicate(); m.set_meta("own", true); rig.mesh.set_surface_override_material(i, m)

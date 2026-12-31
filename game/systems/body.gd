@@ -69,7 +69,7 @@ const DIRT := "shader_type spatial; render_mode blend_mix, depth_draw_never; uni
 static var _mask: Texture2D
 func _show() -> void:
 	var B := book(); var rig := player.rig; var key := "%s %d %d %d %d %d %d %s" % [player.look, int(B.beard * 12), int(B.hair * 10), int(B.dirt * 8), int(B.mud * 8), int(wet * 6), int((B.fit * 1.0 + B.fat) * 20), str(rig.get_instance_id()) + str(rig.mesh.get_surface_override_material(0))]; if key == _seen: return
-	_seen = key; if _mask == null: _mask = load("res://assets/characters/beard_mask.png")
+	_seen = key; Sway.off(rig); if _mask == null: _mask = load("res://assets/characters/beard_mask.png")
 	rig.skel.scale = Vector3(1.0 + 0.10 * B.fat + 0.035 * B.fit, 1, 1.0 + 0.14 * B.fat + 0.02 * B.fit)
 	for i in rig.mesh.mesh.get_surface_count():
 		var m := rig.mesh.get_surface_override_material(i) as StandardMaterial3D; if m == null: continue

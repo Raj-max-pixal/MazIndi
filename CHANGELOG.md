@@ -15,6 +15,8 @@ New: a night food corner in every larger town: neon signs, wet ground with colou
 New: the lunch-box run. Four steel boxes in red cloth to four doors, against the time and without bumps. Medal and pay at the end.
 Better: buckets and boxes hang straight down from the hand and swing with the step.
 New: in the rain cars throw brown water over the people beside them (and over you), and people without an umbrella run with a hand over the head.
+New: clothes move with the step and the wind.
+Fixed: some people with a cap or sun hat came without hair and with an error.
 New: an old tiled house that is torn down by the digger, rebuilt brick by brick (work with the mason), and hit by a bus that missed the bend.
 New: out with the fishermen, through the surf, net and home again; a wave from the side fills the boat.
 New: "The bag", a run on foot with people behind you and the camera close at your back.

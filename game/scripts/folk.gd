@@ -115,6 +115,7 @@ static func wrap(kind: String, h: String) -> ArrayMesh:
 	var key := kind + h; if _made.has(key): return _made[key]
 	var P := profile(kind); var J: Dictionary = P.J; var S := Drape.new(); S.J = J; var o := ArrayMesh.new(); var base: String = WRAPS[h]; var eye: Vector3 = P.eye; var top: float = P.top
 	if base != "" and not People.fem(kind) and base in ["ponytail01", "long01"]: base = "short04"
+	if base != "" and People.hair(kind, base) == null: for q in People._hair[kind]: if People._hair[kind][q] and People.hair(kind, base) == null: base = q      # this body has no such hair: one of its own
 	if base != "":
 		var src := People.hair(kind, base); o.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, src.surface_get_arrays(0), [], Props.simpler(src, 0)); o.surface_set_material(0, src.surface_get_material(0))
 	var white := func(_i, _j) -> Color: return Color.WHITE

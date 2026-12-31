@@ -38,7 +38,7 @@ static func street(rig: CharacterRig, kind: String) -> bool:
 			if nm in ["bottom", "accent"]: fold(a, J)
 			Wardrobe._add(o, a, nm, src.surface_get_material(i), {})
 		var s := Wardrobe.piece("man_kurta", "bottom", J); Wardrobe._thin(s, J); Wardrobe._add(o, s, "shin", null, {}); _done[key] = o
-	var keep := []; for i in n: keep.append(rig.mesh.get_surface_override_material(i))
+	Sway.off(rig); var keep := []; for i in n: keep.append(rig.mesh.get_surface_override_material(i))
 	rig.mesh.mesh = _done[key]; for i in n: rig.mesh.set_surface_override_material(i, keep[i])
 	var c: Color = rig.tints.get("skin", Color.WHITE); var k := "shin" + c.to_html()
 	if not _done.has(k): var m := StandardMaterial3D.new(); m.roughness = 0.62; m.albedo_color = c * Lite.FLESH; _done[k] = m
