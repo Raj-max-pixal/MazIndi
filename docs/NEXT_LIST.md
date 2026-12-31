@@ -1153,11 +1153,11 @@ Films of other people again, used only as ideas: no names, logos, figures or pic
 - [ ] Club: dance floor with people dancing, DJ; work there, hire dancers
 - [ ] Study and laptop: sit at the table for it; own logo on the laptop
 - [x] Burnout with the rear tyre **Handbrake and full throttle; steer and the tail comes round; tyres squeal now**
-- [ ] More than 150 species: 61 to hunt, 60 birds, 35 fish, 34 cats and dogs
-- [ ] Binoculars
+- [x] More than 150 species: 61 to hunt, 60 birds, 35 fish, 34 cats and dogs **190: 61 wild animals, 60 birds, 35 fish, 17 kinds of dog, 17 kinds of cat; each has its land and its hour. Four new pages in the collection. Many wild animals are protected by law: hunting those brings the police**
+- [x] Binoculars **In the bag from the start, key \, the wheel zooms, what you look at gets its name**
 - [ ] Open the car boot and put anything in
 - [ ] Ride the bullock cart, horse and other carts; more of Tamil culture
-- [ ] Menu: premium, no weak buttons; the picture must fill the screen
+- [x] Menu: premium, no weak buttons; the picture must fill the screen **Dark lacquer with gold rims, gold for the chosen board, chains instead of ropes, full-size picture**
 - [ ] Metro ride: look over it again
 
 **Two videos and two pictures**
@@ -1178,4 +1178,4 @@ It is about a sample page with a car in a forest for the browser. The game does 
 - [ ] The body gives way softly when landing from a jump
 
 **Measuring on the player's own computer**
-- [ ] "Measure FPS.bat" (made on another branch): 18 runs of one minute and a text file with the result; bring it into the release
+- [x] "Measure FPS.bat" (made on another branch): 18 runs of one minute and a text file with the result; bring it into the release

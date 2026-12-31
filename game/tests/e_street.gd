@@ -459,3 +459,22 @@ func v9_wheels() -> void:
 	# poses
 	P.teleport(P.global_position + Vector3(0, 0.2, 0), 0.0); await secs(0.4); P._emote = ""; for i in 4: P.next_pose()
 	await secs(1.0); ok(P._emote == "ground" and P.rig.sit > 0.9, "sits on the ground", [P._emote, P.rig.sit]); P._emote = ""; P._idle = 100.0; await secs(0.4); ok(P._emote in Player.IDLE, "does not stand like a post", P._emote)
+func v9_species() -> void:
+	ok(Species.names("wild").size() == 61 and Species.names("bird").size() == 60 and Species.names("fish").size() == 35 and Species.names("pet").size() == 34, "61 wild, 60 birds, 35 fish, 34 dogs and cats", Species.all().size())
+	var bad := []
+	for n in Species.names("wild") + Species.names("bird") + Species.names("pet"):
+		var a := Animal.make(n); main.add_child(a); for act in ["", "graze", "fly", "sit"]: a.act = act; a.speed = 1.0; a.animate(0.3)
+		if a._b.size() < 5: bad.append(n)
+		a.queue_free()
+	ok(bad.is_empty(), "every body can be built and moves", bad)
+	bad = SeaLife.KINDS.filter(func(q): return Goods.info(SeaLife.IDS[q[0]]).is_empty()); ok(bad.is_empty(), "every fish can lie in the bag", bad)
+	await town("chennai"); var at0: Vector3 = main.player.global_position; var b: Pets.Beast = main.pets.add_stray("deer", at0 + Vector3(6, 0, 0), "Nilgai"); b.wild = true; await secs(0.5); ok(b.title() == "Nilgai" and b.meat().size() == 2, "a nilgai stands there", b.title())
+	b.hurt(main.player, 900.0); await secs(0.3); ok(b.prompt() == "Take the meat", "hunted, it can be used", b.prompt()); main.pets._meat(b); ok(Goods.count("m_deer") > 0, "meat in the bag", Goods.count("m_deer"))
+	var c: Pets.Beast = main.pets.add_stray("dog", at0 + Vector3(2, 0, 2), "Rajapalayam"); c.trust = 1.0; main.pets.adopt(c); ok(GameState.pets[-1].sp == "Rajapalayam", "the breed is kept with the pet", GameState.pets[-1]); main.pets.take(GameState.pet); ok(main.pets.mine.sp == "Rajapalayam", "and comes back after loading", main.pets.mine.sp)
+	main.birds.toggle(); await secs(0.8); ok(main.birds.on and main.cam.cam.fov < 25, "binoculars bring it closer", main.cam.cam.fov); var d: Pets.Beast = main.pets.add_stray("deer", at0 + Vector3(0, 0, 45), "Sambar"); d.set_physics_process(false); d.wild = true; await secs(0.2)
+	for i in 20: var to: Vector3 = d.global_position + Vector3.UP * 0.8 - main.cam.cam.global_position; main.cam.yaw = atan2(-to.x, -to.z); main.cam.pitch = atan2(to.y, Vector2(to.x, to.z).length()); await secs(0.1)
+	ok(Seen.book().wild.has("Sambar"), "what you look at goes into the collection", [main.birds.seen_now, Seen.book().wild.keys()]); main.birds.toggle(); await secs(0.8); ok(main.cam.cam.fov > 40, "and down again", main.cam.cam.fov)
+func v9_waterbirds() -> void:
+	var t := "alappuzha" if Place.index().has("alappuzha") else "chennai"; await town(t); var q := SeaLife.beach(main.player.global_position); if q != Vector3.INF: main.player.teleport(q + Vector3.UP)
+	Settings.v.npcs = 8; GameState.hour = 10.0; await secs(9.0); var H: Array = main.birds.flock.map(func(b): return b.how + " " + b.sp); ok(H.any(func(x): return x.begins_with("sky")), "a kite circles", H); ok(H.any(func(x): return x.begins_with("float") or x.begins_with("wade")), "birds on the water or at its edge", H)
+	ok(main.sealife.fish.all(func(f): return ("s" if Sea.kind == 1 else "r") in SeaLife.KINDS[f[1]][6] or not f[0].visible), "only fish of this water", main.sealife.fish.map(func(f): return SeaLife.KINDS[f[1]][0]))

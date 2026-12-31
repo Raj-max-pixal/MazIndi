@@ -7,7 +7,10 @@ const FIRST := [
 	["Sky blue shirt, grey trousers", Color(0.52, 0.66, 0.86), Color(0.34, 0.35, 0.38), 950, "hero_formal"], ["Silk shirt and cream veshti", Color(0.74, 0.12, 0.28), Color(0.95, 0.90, 0.78), 1800, "hero_veshti"], ["Striped shirt, washed jeans", Color(1, 1, 1), Color(1, 1, 1), 1250, "hero_stripe"], ["Field jacket, striped shirt", Color(1, 1, 1), Color(1, 1, 1), 2900, "hero_jacket"],
 	["Grey suit and tie", Color(1, 1, 1), Color(1, 1, 1), 8500, "hero_suit"], ["White shirt and white veshti", Color(0.96, 0.96, 0.93), Color(0.96, 0.95, 0.91), 750, "hero_veshti"], ["Black T-shirt, grey jeans", Color(0.07, 0.07, 0.08), Color(0.40, 0.41, 0.44), 480, "hero"], ["Red T-shirt, black jeans", Color(0.66, 0.08, 0.07), Color(0.13, 0.13, 0.16), 480, "hero"], ["Midnight suit and tie", Color(0.42, 0.50, 0.78), Color(0.42, 0.50, 0.78), 11000, "hero_suit"], ["Olive shirt, brown trousers", Color(0.36, 0.40, 0.24), Color(0.30, 0.22, 0.16), 900, "hero_formal"]]
 ## id: n name, p price, slot where it is worn, m model, c colour, eat / heal / skill, d description
-static var ITEMS: Dictionary = GoodsMore.items(BASE).merged(Wardrobe.GEAR)
+static var ITEMS: Dictionary = GoodsMore.items(BASE).merged(Wardrobe.GEAR).merged(_catch())
+static func _catch() -> Dictionary:
+	var o := {"binoculars": {"n": "Binoculars", "p": 850, "slot": "tool", "d": "Bring birds and far things close. Key \\, the wheel zooms"}}; for q in Species.FISH: if not SeaLife.OLD.has(q[0]): o["fs_" + String(q[0]).to_lower().replace(" ", "_")] = {"n": q[0] + ", your catch", "p": q[1], "slot": "catch"}
+	return o
 static var SOLD: Dictionary = GoodsMore.sold(SELLS, Wardrobe.SHELVES)
 const BASE := {
 	"sandal": {"n": "Leather sandals", "p": 250, "slot": "shoes", "m": "sandals", "c": Color(0.95, 0.80, 0.65)}, "sneaker": {"n": "Running shoes", "p": 0, "slot": "shoes", "m": "shoes02", "c": Color.WHITE}, "sneaker_red": {"n": "Red sports shoes", "p": 1900, "slot": "shoes", "m": "shoes02", "c": Color(1.0, 0.30, 0.25)}, "sneaker_blue": {"n": "Blue sports shoes", "p": 1900, "slot": "shoes", "m": "shoes02", "c": Color(0.35, 0.55, 1.0)},

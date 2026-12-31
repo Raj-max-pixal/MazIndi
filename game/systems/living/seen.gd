@@ -1,7 +1,7 @@
 class_name Seen extends Node
 ## The collection: every town, dish, festival and animal you have met. It fills by itself while you play and remembers the day and the place.
-const KIND := {"city": "Towns", "food": "Food", "feast": "Festivals", "animal": "Animals"}
-const GOAL := {"city": [3, 8, 15, 30, 60], "food": [5, 12, 25, 45], "feast": [2, 5, 10], "animal": [3, 7, 12, 16]}
+const KIND := {"city": "Towns", "food": "Food", "feast": "Festivals", "animal": "Animals", "wild": "Wild animals", "bird": "Birds", "fish": "Fish", "pet": "Dogs and cats"}
+const GOAL := {"city": [3, 8, 15, 30, 60], "food": [5, 12, 25, 45], "feast": [2, 5, 10], "animal": [3, 7, 12, 16], "wild": [5, 15, 30, 61], "bird": [5, 15, 30, 60], "fish": [5, 15, 35], "pet": [4, 12, 34]}
 const GIFT := 150                       # rupees for the first step of a page, more for each further one
 var main: Node
 var _t := 0.0
@@ -26,6 +26,7 @@ static func all(kind: String) -> Array:
 		"city": return Place.index().keys()
 		"feast": return Fair.FESTIVALS.duplicate()
 		"animal": return Animal.KINDS.keys()
+		"wild", "bird", "fish", "pet": return Species.names(kind)
 	var o := []; for f in GoodsMore.FOOD: if not f[1] in o: o.append(f[1])
 	for k in book().food: if not k in o: o.append(k)
 	return o
@@ -39,6 +40,7 @@ func look() -> void:
 	if F.today() != "" and (F.parade.size() > 0 and F.parade.car.global_position.distance_to(p) < 45.0 or main.house.bell.get("kind", "") == "festival"): add_quiet("feast", F.today())
 	var e: Vector3 = main.cam.cam.global_position; var f: Vector3 = -main.cam.cam.global_transform.basis.z
 	for q in _beasts(p): if (q[0] - e).normalized().dot(f) > 0.55: add_quiet("animal", q[1])
+	for q in main.birds.around(p, 22.0): if q[3] != "animal" and (q[0] - e).normalized().dot(f) > 0.55: add_quiet(q[3], q[2])
 	for v in main.vehicles: if is_instance_valid(v) and v is Horse and v.global_position.distance_to(p) < 14: add_quiet("animal", "horse")
 func _beasts(p: Vector3) -> Array:
 	var o := []; if main.life.room != null: return o
@@ -55,7 +57,7 @@ func app(F: Phone) -> void:
 	var ks := S.keys(); ks.reverse(); for k in ks.slice(0, 40):
 		var p := F._card_(v); var pic := _pic(k); if pic != "": main.feed._photo(p, pic)
 		p.add_child(Style.label(name_(_tab, k), 17, Style.MARI, false, 700)); F._text(p, "First on day %d%s%s" % [int(S[k][0]) + 1, ", " + str(S[k][1]) if _tab != "city" else "", ". %d times" % int(S[k][2]) if _tab == "food" and int(S[k][2]) > 1 else ""], 14)
-	if S.is_empty(): F._text(v, "Nothing yet. %s" % {"food": "Eat something!", "feast": "Watch a procession on a festival evening.", "animal": "Look at a street dog, or go to the zoo."}.get(_tab, ""))
+	if S.is_empty(): F._text(v, "Nothing yet. %s" % {"food": "Eat something!", "feast": "Watch a procession on a festival evening.", "animal": "Look at a street dog, or go to the zoo.", "wild": "Go into the woods and the hills, by day and by night.", "bird": "Take your binoculars: key \\.", "fish": "Throw a net or a line.", "pet": "Look at dogs and cats on the street."}.get(_tab, ""))
 	var L := all(_tab).filter(func(k): return not S.has(k)); if L.size() > 0: F._text(v, "Not yet: %s%s" % [", ".join(PackedStringArray(L.slice(0, 8).map(func(k): return name_(_tab, k)))), " and %d more." % (L.size() - 8) if L.size() > 8 else "."], 14, Style.DIM)
 	if _tab == "feast": for i in range(0, 40): if Fair.festival(GameState.day + i) != "" and not S.has(Fair.festival(GameState.day + i)): F._text(v, "Next new one: %s, %s." % [Fair.festival(GameState.day + i), "today" if i == 0 else "in %d days" % i], 15); break
 ## Your own photo of it, if you took one.

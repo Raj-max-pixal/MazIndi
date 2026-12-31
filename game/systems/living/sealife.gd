@@ -1,7 +1,7 @@
 class_name SeaLife extends Node3D
 ## Fish near you in the sea, in rivers and lakes. Catch them by hand while you swim, with a net from a boat or the shore, or with the rod.
 ## On the sand you can grill your catch, or spread a cloth: people walk up, look into the eyes of the fish, and buy.
-const KINDS := [["Sardines", 60, 0.16, Color(0.62, 0.70, 0.76)], ["Mackerel", 110, 0.26, Color(0.28, 0.46, 0.50)], ["Pomfret", 380, 0.30, Color(0.74, 0.76, 0.80)], ["Red snapper", 450, 0.36, Color(0.78, 0.30, 0.24)], ["Seer fish", 620, 0.62, Color(0.46, 0.54, 0.62)], ["Tilapia", 90, 0.24, Color(0.40, 0.42, 0.36)]]
+static var KINDS: Array = Species.FISH.map(func(q): return [q[0], q[1], q[2], Color(q[3]), q[4], q[5], q[6]])      # name, price, length, colour, height, pattern, water
 const N := 21
 var main: Node
 var fish: Array = []             # [node, kind, heading, speed, depth under the surface, jump 0..1 or -1]
@@ -10,7 +10,11 @@ var _miss := 0.0
 var _show := false
 var stall := {}                  # {at, node, folk, next, sold}
 ## The catch lies in the bag, one thing for each kind. As a list: [name, price, id], one row for each fish.
-const IDS := {"Sardines": "f_sard", "Mackerel": "f_mack", "Pomfret": "f_pomf", "Red snapper": "f_snap", "Seer fish": "f_seer", "Tilapia": "f_tila", "Squid": "f_squid", "Tiger prawns": "f_prawn"}
+static var IDS: Dictionary = _ids()
+static func _ids() -> Dictionary:
+	var o := OLD.duplicate(); for q in Species.FISH: if not o.has(q[0]): o[q[0]] = "fs_" + String(q[0]).to_lower().replace(" ", "_")
+	return o
+const OLD := {"Sardines": "f_sard", "Mackerel": "f_mack", "Pomfret": "f_pomf", "Red snapper": "f_snap", "Seer fish": "f_seer", "Tilapia": "f_tila", "Squid": "f_squid", "Tiger prawns": "f_prawn"}
 static func stow() -> void:      # games saved before 0.14 kept the fish outside the bag
 	if GameState.more.has("fish"): for q in GameState.more.fish: Goods.give(IDS.get(q[0], "f_sard"))
 	GameState.more.erase("fish")
@@ -18,17 +22,28 @@ static func catch_() -> Array:
 	stow(); var o := []; for n in IDS: for i in Goods.count(IDS[n]): o.append([n, int(Goods.info(IDS[n]).p), IDS[n]])
 	return o
 static func _mesh(k: int, dark := 0.0) -> ArrayMesh:
-	var q: Array = KINDS[k]; var l: float = q[2]; var c: Color = (q[3] as Color).darkened(dark); var b := MeshBuilder.new(); var tall := 0.62 if q[0] in ["Pomfret", "Tilapia", "Red snapper"] else 0.34
+	var q: Array = KINDS[k]; var l: float = q[2]; var c: Color = (q[3] as Color).darkened(dark); var b := MeshBuilder.new(); var tall: float = q[4]
 	b.xf = Transform3D(Basis(Vector3(0.42, 0, 0), Vector3(0, 0, 1), Vector3(0, -1, 0)), Vector3.ZERO)      # the lathe's axis lies along z
 	b.xf = Transform3D(Basis(Vector3(0.45, 0, 0), Vector3(0, 0, 1), Vector3(0, tall / 0.34, 0)), Vector3(0, 0, -l / 2)); b.lathe("gloss", Vector3.ZERO, [Vector2(0.02 * l, 0), Vector2(0.10 * l, 0.18 * l), Vector2(0.17 * l, 0.5 * l), Vector2(0.14 * l, 0.78 * l), Vector2(0.0, l)], 12, c); b.xf = Transform3D()
 	var d := c.darkened(0.35); for s in [1.0, -1.0]: b.quad("gloss", Vector3(0.002 * s, 0, -l * 0.46), Vector3(0.002 * s, l * 0.17, -l * 0.72), Vector3(0.002 * s, 0, -l * 0.60), Vector3(0.002 * s, -l * 0.17, -l * 0.72), d); b.quad("gloss", Vector3(-0.002 * s, -l * 0.17, -l * 0.72), Vector3(-0.002 * s, 0, -l * 0.60), Vector3(-0.002 * s, l * 0.17, -l * 0.72), Vector3(-0.002 * s, 0, -l * 0.46), d)
 	b.box("gloss", Vector3(0, l * tall * 0.27, l * 0.02), Vector3(l * 0.07, l * 0.05, l * 0.62), Color(0.07, 0.12, 0.16), "fblrt")      # the dark back that you see from above
 	for s in [1.0, -1.0]: b.box("gloss", Vector3(s * l * 0.062, l * 0.03, l * 0.36), Vector3(0.008, l * 0.05, l * 0.05), Color(0.05, 0.05, 0.05), "lr")
+	for i: int in range(int([0, 5, 1, 9][int(q[5])])):      # bars, a line along the side, or spots
+		var u: float = -0.26 + 0.10 * i; var hy: float = l * tall * 0.36 * (1.0 - absf(u) * 1.1)
+		for s in [1.0, -1.0]:
+			if int(q[5]) == 1: b.box("gloss", Vector3(s * l * 0.062 * (1.0 - absf(u) * 0.7), -hy * 0.1, l * (u + 0.10)), Vector3(l * 0.012, hy * 1.3, l * 0.035), d, "lr")
+			elif int(q[5]) == 2: b.box("gloss", Vector3(s * l * 0.070, 0, 0), Vector3(l * 0.012, l * 0.022, l * 0.62), Color(0.92, 0.80, 0.24) if c.b < c.r + 0.1 else Color(0.12, 0.18, 0.26), "lr")
+			else: b.box("gloss", Vector3(s * l * 0.066, hy * [0.3, -0.35, 0.05][i % 3], l * (-0.28 + 0.065 * i)), Vector3(l * 0.012, l * 0.03, l * 0.03), d, "lr")
 	return b.commit()
+static var _dark := {}
+static func dark(k: int) -> ArrayMesh:
+	if not _dark.has(k): _dark[k] = _mesh(k, 0.72)      # the water makes everything pale
+	return _dark[k]
+## Kinds that swim here: sea fish in the sea, river fish in rivers and lakes.
+static func here() -> Array: return range(KINDS.size()).filter(func(k): return ("s" if Sea.kind == 1 else "r") in String(KINDS[k][6]))
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	var M := []; for k in KINDS.size(): M.append(_mesh(k, 0.72))      # the water makes everything pale
-	for i in N: var k := [0, 1, 2, 5, 3, 4, 0][i / 3] as int; var m := MeshInstance3D.new(); m.mesh = M[k]; m.scale = Vector3.ONE * 1.8; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.visibility_range_end = 60; m.hide(); add_child(m); fish.append([m, k, randf() * TAU, 0.5, 0.25, -1.0])
+	for i in N: var k := [0, 1, 2, 5, 3, 4, 0][i / 3] as int; var m := MeshInstance3D.new(); m.mesh = dark(k); m.scale = Vector3.ONE * 1.8; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.visibility_range_end = 60; m.hide(); add_child(m); fish.append([m, k, randf() * TAU, 0.5, 0.25, -1.0])
 func wet(p: Vector3) -> float: return Sea.height(p) - World.ground(p)
 ## Metres from p to water that is deep enough to stand in, up to far; INF when there is none. (Sea.shore knows distances only out at sea.)
 static func edge(p: Vector3, far := 40.0) -> float:
@@ -38,8 +53,10 @@ static func edge(p: Vector3, far := 40.0) -> float:
 		for i in 1 if r == 0.0 else 12: if Sea.depth(p + Vector3(cos(i * TAU / 12), 0, sin(i * TAU / 12)) * r) > 0.3: return r
 		r += 4.0
 	return INF
+func _school(at: int) -> void:
+	var H := here(); var k: int = H.pick_random() if H.size() > 0 else 0; for j in 3: if at + j < fish.size(): fish[at + j][1] = k; fish[at + j][0].mesh = dark(k)
 func _put(f: Array) -> bool:
-	var p: Vector3 = main.player.global_position; var at := fish.find(f); var mate: Array = fish[at - at % 3]
+	var p: Vector3 = main.player.global_position; var at := fish.find(f); var mate: Array = fish[at - at % 3]; if at % 3 == 0: _school(at)
 	if at % 3 > 0 and mate[0].visible:      # three of a kind keep together
 		var q: Vector3 = mate[0].global_position + Vector3(randf_range(-0.9, 0.9), 0, randf_range(-0.9, 0.9)); if wet(q) > 0.45: f[0].global_position = Vector3(q.x, Sea.height(q) - 0.3, q.z); f[2] = mate[2]; f[4] = randf_range(0.05, 0.16); f[5] = -1.0; f[0].show(); return true
 	for i in 6:
@@ -104,7 +121,7 @@ func _ahead(d: float) -> Vector3: var h: float = main.player.heading; return Vec
 static func first() -> String:
 	stow(); for id in GameState.bag: if Goods.info(id).get("slot", "") == "catch": return id
 	return ""
-func add(k: int) -> void: Goods.give(IDS[KINDS[k][0]]); GameState.count("fish")
+func add(k: int) -> void: Goods.give(IDS[KINDS[k][0]]); GameState.count("fish"); Seen.add("fish", KINDS[k][0])
 func grab(f: Array) -> void:
 	_miss = 1.4; main.player.rig.act = "splash"; Sfx.play("splash", -8, 1.3); get_tree().create_timer(0.6).timeout.connect(func(): if main.player.rig.act == "splash": main.player.rig.act = "")
 	if randf() < 0.55 - 0.12 * float(KINDS[f[1]][2] > 0.35): add(f[1]); f[0].hide(); GameState.toast.emit("Got it! " + KINDS[f[1]][0], "In your bag. ₹%d at the market, or grill it on the sand." % KINDS[f[1]][1])
@@ -113,7 +130,7 @@ func net() -> void:
 	var P: Player = main.player; if wet(P.global_position + _ahead(5)) < 0.4 and wet(P.global_position) < 0.4: GameState.toast.emit("No water there", "Face the sea."); return
 	main.life._do("cast", 3.5, _netted, Vector3.INF, INF, "Throwing the net")
 func _netted() -> void:
-		var n := randi_range(0, 4); for i in n: add(randi() % KINDS.size())
+		var n := randi_range(0, 4); for i in n: add(here().pick_random())
 		GameState.energy = maxf(0, GameState.energy - 0.02); GameState.toast.emit("The net comes in", "Only seaweed this time." if n == 0 else "%d fish! You carry %d now." % [n, catch_().size()])
 func menu() -> void:
 	var L := catch_(); var v := 0; for q in L: v += int(q[1])

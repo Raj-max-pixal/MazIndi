@@ -221,3 +221,11 @@ func p_func() -> void:
 func p_menunew() -> void:
 	await get_tree().create_timer(5.0).timeout; main.menu.root.show(); await shot("e_menu1"); GameState.hour = 9.0; main.sky.update(); await get_tree().create_timer(0.5).timeout; await shot("e_menu2")
 	await _start("chennai", 11.0); main.pause(); await get_tree().create_timer(0.6).timeout; await shot("e_menu3"); main.menu.open("map"); await get_tree().create_timer(2.5).timeout; await shot("e_menu4"); main.menu._fold(); await get_tree().create_timer(0.6).timeout; await shot("e_menu5")
+func p_species() -> void:
+	await _start("chennai", 10.0); var o := Vector3(0, 600, 0); var fl := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(60, 60); fl.mesh = pm; var m := StandardMaterial3D.new(); m.albedo_color = Color(0.42, 0.46, 0.34); fl.material_override = m; main.add_child(fl); fl.global_position = o; main.hud.hide()
+	var S := [["wild", 31, 0], ["wild", 30, 31], ["bird", 60, 0], ["pet", 34, 0]]; var k := 0
+	for q in S:
+		var L := Species.names(q[0]).slice(q[2], q[2] + q[1]); var A := []; var bird: bool = q[0] == "bird"; var gap := 0.62 if bird else (1.3 if q[0] == "pet" else 2.5); var per := 12 if bird else (9 if q[0] == "pet" else 8)
+		for i in L.size(): var a := Animal.make(L[i]); main.add_child(a); a.global_position = o + Vector3((i % per - per / 2.0 + 0.5) * gap, 0, -int(i / per) * gap * 1.5); a.rotation.y = 0.9; a.animate(0.1); A.append(a)
+		await _look(o + Vector3(0, gap * 2.4, gap * 3.4), o + Vector3(0, 0, -gap * 1.6), 58); await _w(0.4); await shot("e_sp%d" % k); k += 1
+		for a in A: a.queue_free()

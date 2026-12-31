@@ -38,24 +38,25 @@ var _h0 := Vector3.ZERO
 static var _mats := {}
 
 static func make(kind_: String, coat := 0) -> Animal:
-	var a := Animal.new(); a.kind = kind_; a.k = KINDS[kind_]; var m: Node3D = load("res://assets/animals/%s.glb" % kind_).instantiate(); a.add_child(m); a.skel = m.find_children("*", "Skeleton3D", true, false)[0]
+	var a := Animal.new(); var own := Species.has(kind_); a.kind = kind_; a.k = Species.info(kind_) if own else KINDS[kind_]; var m: Node3D = load("res://assets/animals/%s.glb" % (a.k.body if own else kind_)).instantiate(); a.add_child(m); a.skel = m.find_children("*", "Skeleton3D", true, false)[0]
 	var mi: MeshInstance3D = m.find_children("*", "MeshInstance3D", true, false)[0]; var c: Color = a.k.coats[coat % a.k.coats.size()]
 	for i in mi.mesh.get_surface_count():
 		var src: StandardMaterial3D = mi.mesh.surface_get_material(i)
 		if src.resource_name == "eye":
 			if not _mats.has("eye"): var e: StandardMaterial3D = src.duplicate(); e.vertex_color_use_as_albedo = true; e.vertex_color_is_srgb = false; e.roughness = 0.06; e.metallic_specular = 0.8; _mats.eye = e
 			mi.set_surface_override_material(i, _mats.eye)
-		else:
+		elif not own:
 			var key := kind_ + c.to_html(); if not _mats.has(key): _mats[key] = Mats.shader(COAT, {"coat": Vector4(c.r, c.g, c.b, 1), "fur": src.albedo_texture, "smooth_": 1.0 if kind_ in ["horse", "cow", "buffalo"] else 0.0})
 			mi.set_surface_override_material(i, _mats[key])
 	for i in a.skel.get_bone_count(): a._b[a.skel.get_bone_name(i)] = i
+	if own: Species.dress(a, kind_, mi, (mi.mesh.surface_get_material(0) as StandardMaterial3D).albedo_texture)
 	a._h0 = a.skel.get_bone_rest(a._b.body).origin; mi.extra_cull_margin = 0.5; return a
 
 func _rot(b: String, x: float, y := 0.0, z := 0.0) -> void: skel.set_bone_pose_rotation(_b[b], Quaternion.from_euler(Vector3(x, y, z)))
 func animate(dt: float) -> void:
 	_t += dt; for q in _w: _w[q] = move_toward(_w[q], 1.0 if act == q else 0.0, dt * (2.2 if q != "fly" else 4.0))
 	if kind == "parrot": _bird(dt); return
-	if kind in ["hen", "crow", "peacock"]: _fowl(dt); return
+	if k.get("fowl", false) or kind in ["hen", "crow", "peacock"]: _fowl(dt); return
 	var v := absf(speed); var fast := smoothstep(k.trot * 0.75, k.trot * 1.4, v); var st: float = k.step * (1.0 + 0.9 * fast) * clampf(0.55 + 0.45 * v / k.trot, 0.55, 1.3); _p = fmod(_p + speed * dt / st * PI, TAU * 8)
 	var go := clampf(v / 0.35, 0, 1); var walk := 1.0 - smoothstep(k.trot * 0.35, k.trot * 0.6, v); var amp: float = asin(clampf(st * 0.36 / k.leg, 0, 0.8)) * go
 	var s := smoothstep(0.0, 1.0, _w.sit); var l := smoothstep(0.0, 1.0, _w.lie); var g := smoothstep(0.0, 1.0, maxf(_w.graze, _w.eat)); var L: float = k.leg; var up := (absf(sin(_p)) - 0.5) * 0.035 * L * go * (1.0 + 2.5 * fast)
@@ -74,7 +75,7 @@ func animate(dt: float) -> void:
 func _fowl(dt: float) -> void:
 	var v := absf(speed); _p += dt * (v / k.step * 2.2 if v > 0.02 else 0.0); var g := smoothstep(0.0, 1.0, maxf(_w.graze, _w.eat)); var f: float = _w.fly; var peck := g * (0.75 + 0.35 * maxf(0, sin(_t * 9.0))); var jerk := signf(sin(_t * 0.9)) * 0.45 * float(sin(_t * 2.3) > 0.4) if v < 0.05 and g < 0.1 else 0.0
 	skel.set_bone_pose_position(_b.body, _h0 + Vector3(0, absf(sin(_p)) * 0.06 * k.leg * float(v > 0.02) - k.leg * 0.6 * _w.sit, 0)); _rot("body", peck * 0.75 + 0.25 * f, 0, sin(_p) * 0.05 * float(v > 0.02)); _rot("head", peck * 0.7 + nod + 0.10 * sin(_p * 2), turn * 0.8 + jerk, 0); _rot("tail1", -0.25 * f + 0.03 * sin(_t))
-	var fl := sin(_t * 26.0); for q in [["wingL", 1.0], ["wingR", -1.0]]: skel.set_bone_pose_rotation(_b[q[0]], Quaternion.IDENTITY.slerp(Quaternion(Vector3.BACK, q[1] * (1.3 + fl * 0.8)), f)); skel.set_bone_pose_scale(_b[q[0]], Vector3.ONE.lerp(Vector3(1.7, 1.5, 1.6), f))
+	var fl := sin(_t * float(k.get("flap", 26.0))); for q in [["wingL", 1.0], ["wingR", -1.0]]: skel.set_bone_pose_rotation(_b[q[0]], Quaternion.IDENTITY.slerp(Quaternion(Vector3.BACK, q[1] * (1.3 + fl * 0.8)), f)); skel.set_bone_pose_scale(_b[q[0]], Vector3.ONE.lerp(Vector3(1.7, 1.5, 1.6), f))
 func _bird(dt: float) -> void:
 	var f: float = _w.fly; _p += dt * (9.0 if speed > 1 else 13.0) * TAU * 0.55; var fl := sin(_p); skel.set_bone_pose_position(_b.body, _h0 + Vector3(0, -fl * 0.006 * f, 0)); _rot("body", lerpf(0.02 * sin(_t), 1.05, f)); _rot("head", lerpf(0.0, -0.95, f) + nod + 0.06 * sin(_t * 3.1), turn + 0.3 * signf(sin(_t * 0.7)) * float(sin(_t * 1.9) > 0.6), 0.25 * signf(sin(_t * 0.5)) * float(sin(_t * 1.3) > 0.7)); _rot("tail1", 0.1 * fl * f)
 	for q in [["wingL", 1.0], ["wingR", -1.0]]: skel.set_bone_pose_rotation(_b[q[0]], Quaternion.IDENTITY.slerp(Quaternion(Vector3.BACK, q[1] * (1.45 + fl * 0.75)) * Quaternion(Vector3.RIGHT, 0.2 * cos(_p)), f)); skel.set_bone_pose_scale(_b[q[0]], Vector3.ONE.lerp(Vector3(1.7, 1.75, 1.7), f))

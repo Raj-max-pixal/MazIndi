@@ -139,6 +139,7 @@ func use_tool(what: String) -> String:
 	var P: Player = main.player; var p := P.global_position; var L: Life = main.life
 	match what:
 		"rodline": return fish()
+		"binoculars": return main.birds.toggle()
 		"tent": return main.outdoors.pitch()
 		"brush":
 			return main.living.brush()
@@ -163,5 +164,6 @@ func fish() -> String:
 	begin("fish", [], func(s: float): _landed(s)); return ""
 func _landed(s: float) -> void:
 	if s < 0.5: GameState.toast.emit("Nothing today", "The fish have a meeting somewhere else."); return
-	var q: Array = CATCH[randi() % CATCH.size()]; if q[1] == 0: GameState.toast.emit(q[0], "Somebody lost it in 1998."); return
-	var id: String = SeaLife.IDS.get(q[0], "f_sard"); Goods.give(id); GameState.count("fish"); GameState.toast.emit("You caught: " + q[0], "In your bag. The fish market pays about ₹%d." % Goods.info(id).p)
+	var q: Array = CATCH[randi() % CATCH.size()]; if q[1] > 0 and randf() < 0.85: var H := SeaLife.here(); if H.size() > 0: q = SeaLife.KINDS[H.pick_random()]
+	if q[1] == 0: GameState.toast.emit(q[0], "Somebody lost it in 1998."); return
+	var id: String = SeaLife.IDS.get(q[0], "f_sard"); Goods.give(id); Seen.add("fish", q[0]); GameState.count("fish"); GameState.toast.emit("You caught: " + q[0], "In your bag. The fish market pays about ₹%d." % Goods.info(id).p)

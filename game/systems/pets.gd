@@ -7,6 +7,7 @@ var main: Node
 var player: Player
 var strays: Array[Beast] = []
 var mine: Beast = null
+const LIKE := {"deer": "m_deer", "buffalo": "m_deer", "leopard": "m_deer", "dog": "m_deer", "cat": "m_hen", "monkey": "m_hen", "pig": "m_boar", "hen": "m_hen", "crow": "m_hen"}
 var _t := 1.0
 var _rng := RandomNumberGenerator.new()
 
@@ -17,7 +18,7 @@ func arrive() -> void: _rng.seed = hash(World.P.id) + GameState.day; take(GameSt
 func take(i: int) -> void:
 	if mine: mine.queue_free(); mine = null
 	GameState.pet = i if i < GameState.pets.size() else -1; if GameState.pet < 0: return
-	var d: Dictionary = GameState.pets[GameState.pet]; mine = Beast.make(self, d.kind, d.coat); mine.own = d; add_child(mine); mine.beside()
+	var d: Dictionary = GameState.pets[GameState.pet]; mine = Beast.make(self, d.kind, d.coat, str(d.get("sp", ""))); mine.own = d; add_child(mine); mine.beside()
 func whistle() -> void:
 	if not mine: GameState.toast.emit("No pet yet", "Feed a street dog, a cat or a goat until it trusts you."); return
 	Sfx.play("chirp", -6, 0.55); mine.stay = false; mine.act = ""; mine.wait = 0; mine.happy = 3.0; if mine.global_position.distance_to(player.global_position) > 30: mine.beside()
@@ -39,6 +40,11 @@ func _wild(p: Vector3) -> void:
 	var P := World.P; var a := _rng.randf() * TAU; var q := p + Vector3(cos(a), 0, sin(a)) * _rng.randf_range(32, 72); if absf(q.x) > P.R - 20 or absf(q.z) > P.R - 20: return
 	var w := woods(q); if w == 0 or _rng.randf() < 0.2 and not w == 2: _on_roof(q); return
 	if P.on_road(q, 2.0) or Arrive.inside(P, q) or Sea.wade(Vector3(q.x, P.height(q.x, q.z), q.z)) > 0.1: return
+	if _rng.randf() < 0.72:      # one of the many species that live on this land at this hour
+		var set_ := "wild" if _rng.randf() < 0.55 else "bird"; var sp := Species.pick(set_, Birds.land(q) + ("l" if SeaLife.edge(q, 30.0) < INF else ""), _rng, World.night > 0.5); if sp == "" or Species.row(sp)[2] in ["duck", "kite"]: return
+		var row := Species.row(sp); if float(row[6]) <= 2 and strays.any(func(b): return b.sp == sp): return
+		for i in (3 if row[2] in ["deer", "hen", "crow"] and float(row[6]) > 2 else 1): var at := q + Vector3(_rng.randf_range(-4, 4), 0, _rng.randf_range(-4, 4)) * float(i > 0); if not (Arrive.inside(P, at) or P.on_road(at, 1.0)): add_stray(row[2], at, sp).wild = true
+		return
 	var T := WOODS if w == 2 else FIELDS; var u := _rng.randf(); var k := ""; for n in T: u -= T[n]; if u <= 0.0 and k == "": k = n
 	if k == "" or k == "elephant" and strays.any(func(b): return b.kind == "elephant"): return
 	var n := {"deer": 3, "elephant": 2, "cow": 2, "hen": 3, "monkey": 3, "goat": 3}.get(k, 1) as int
@@ -69,7 +75,7 @@ func in_line(o: Vector3, d: Vector3, L: float) -> Beast:
 func _skin(b: Beast) -> void: main.life._do("kneel", 3.5, _meat.bind(b), Vector3.INF, INF, "You take what you need, nothing is wasted")
 func _meat(b: Beast) -> void:
 	if not is_instance_valid(b): return
-	var q: Array = MEAT[b.kind]; Goods.give(q[0], q[1]); GameState.count("hunt"); GameState.toast.emit("%s, %d %s" % [Goods.info(q[0]).n, q[1], "kilo" if q[1] > 1 else "piece"], "In your bag. Grill it over a fire, or sell it at a meat shop."); strays.erase(b); b.queue_free()
+	var q: Array = b.meat(); Goods.give(q[0], q[1]); GameState.count("hunt"); GameState.toast.emit("%s, %d %s" % [Goods.info(q[0]).n, q[1], "kilo" if q[1] > 1 else "piece"], "In your bag. Grill it over a fire, or sell it at a meat shop."); strays.erase(b); b.queue_free()
 func _add(p: Vector3) -> void:
 	var a := _rng.randf() * TAU; var r := _rng.randf_range(16, 60); var q := p + Vector3(cos(a), 0, sin(a)) * r; var P := World.P; var e := P.nearest(q, 10, 1); if e[0] < 0 or e[2] > 30 or P.ebridge(e[0]): return
 	var u := _rng.randf(); var hill: bool = P.head.kind in ["village", "hill", "ruins", "town"]; var k := "dog" if u < 0.42 else ("cow" if u < 0.62 else ("cat" if u < 0.80 else ("goat" if u < (0.95 if hill else 0.86) else "parrot")))
@@ -79,12 +85,15 @@ func _add(p: Vector3) -> void:
 	if k == "cow" and strays.filter(func(b): return b.kind == "cow").size() >= 3: return
 	var at := Npc.lane(P, e[0], e[1], 1, 1.0 if _rng.randf() < 0.5 else -1.0); if at.distance_to(p) < 12: return
 	add_stray(k, at)
-func add_stray(k: String, at: Vector3) -> Beast: var b := Beast.make(self, k, _rng.randi() % 5); add_child(b); b.put(at); b.home = at; b.rotation.y = _rng.randf() * TAU; strays.append(b); return b
+func add_stray(k: String, at: Vector3, sp := "") -> Beast:
+	if sp == "" and k in ["dog", "cat"]: sp = Species.pick(k, "th" if World.P.head.kind == "hill" else "t", _rng)
+	if sp == "" and k == "crow" and _rng.randf() < 0.7: sp = Species.pick("bird", "t", _rng, World.night > 0.5); if sp != "" and Species.row(sp)[2] != "crow": sp = ""
+	var b := Beast.make(self, k, _rng.randi() % 5, sp); add_child(b); b.put(at); b.home = at; b.rotation.y = _rng.randf() * TAU; strays.append(b); return b
 
 # --- what you can do ---------------------------------------------------------------
 func menu(b: Beast) -> void:
 	if b.hp <= 0:
-		if b.kind in MEAT and (b.wild or b.kind != "goat"): _skin(b)
+		if not b.meat().is_empty(): _skin(b)
 		return
 	var n: String = b.title(); var f: Array = FOOD.get(b.kind, ["A banana", 5]); var o := [["Stroke it", _stroke.bind(b)], (["Give pet food · %d meals left" % Goods.count("petfood"), _feed_bag.bind(b)] if Goods.count("petfood") > 0 and b.kind in ["dog", "cat", "goat"] else ["%s · ₹%d" % f, _feed.bind(b)])]
 	if b.own.size() > 0: o.append(["Stay here" if not b.stay else "Come along", func(): b.stay = not b.stay; b.act = "sit" if b.stay else ""])
@@ -102,7 +111,7 @@ func adopt(b: Beast) -> void:
 	if GameState.pets.size() >= 8: GameState.toast.emit("Full house", "Eight pets are enough."); return
 	var used := GameState.pets.map(func(q): return q.name); var n := ""; for q in NAMES[b.kind]: if not q in used: n = q; break
 	if n == "": n = NAMES[b.kind][0] + " II"
-	var d := {"kind": b.kind, "coat": b.coat, "name": n, "love": b.trust, "fed": 1.0}; GameState.pets.append(d); strays.erase(b); if mine: mine.queue_free()
+	var d := {"kind": b.kind, "coat": b.coat, "name": n, "love": b.trust, "fed": 1.0, "sp": b.sp}; GameState.pets.append(d); strays.erase(b); if mine: mine.queue_free()
 	mine = b; b.own = d; b.stay = false; b.happy = 8.0; GameState.pet = GameState.pets.size() - 1; Sfx.play("complete", -6); GameState.toast.emit("%s is yours" % n, "Press N to talk to it, L to whistle. Change the name under Pets in the menu." if b.kind != "parrot" else "A wild bird: it flies free and comes because it likes you.")
 
 class Beast extends Node3D:
@@ -131,15 +140,17 @@ class Beast extends Node3D:
 	var _ball := Vector3.INF
 	var _n := 0
 	var _side := 1.0
-	static func make(m: Pets, k: String, c: int) -> Beast:
-		var b := Beast.new(); b.mgr = m; b.kind = k; b.coat = c; b.rig = Animal.make(k, c); b.add_child(b.rig); b.half = {"cow": 1.05, "goat": 0.45, "buffalo": 1.1, "horse": 1.2, "elephant": 1.7, "deer": 0.6, "tiger": 0.9, "leopard": 0.7}.get(k, 0.35); if k == "cow": b.trust = 0.3
-		b.hp = LIFE.get(k, 60.0)
+	var sp := ""                     # the species, when it is one of the many
+	func meat() -> Array: return ([Pets.LIKE.get(kind, "m_deer"), clampi(int(half * 5.0), 1, 6)] if Species.all()[sp].set != "pet" else []) if sp != "" else (MEAT[kind] if kind in MEAT and (wild or kind != "goat") else [])
+	static func make(m: Pets, k: String, c: int, species := "") -> Beast:
+		var b := Beast.new(); b.mgr = m; b.kind = k; b.coat = c; b.sp = species if Species.has(species) else ""; b.rig = Animal.make(b.sp if b.sp != "" else k, c); b.add_child(b.rig); b.half = {"cow": 1.05, "goat": 0.45, "buffalo": 1.1, "horse": 1.2, "elephant": 1.7, "deer": 0.6, "tiger": 0.9, "leopard": 0.7}.get(k, 0.35); if k == "cow": b.trust = 0.3
+		b.hp = LIFE.get(k, 60.0); if b.sp != "": var z: float = Species.row(b.sp)[3]; b.hp = maxf(5.0, b.hp * z * (1.0 if not String(b.rig.k.body) in ["q_long", "q_hare", "q_squir"] else 0.15)); b.half = maxf(0.18, b.half * z)
 		return b
 	func _ready() -> void:
 		physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; add_to_group("interactable"); if kind != "parrot": add_to_group("animals")
 		if kind == "cow": var s := AnimatableBody3D.new(); s.sync_to_physics = false; s.collision_layer = 4; s.collision_mask = 0; var c := CollisionShape3D.new(); var x := BoxShape3D.new(); x.size = Vector3(0.55, 1.2, 1.9); c.shape = x; c.position = Vector3(0, 0.75, 0); s.add_child(c); add_child(s)
-	func title() -> String: return own.name if own.size() > 0 else {"dog": "Street dog", "cat": "Street cat", "goat": "Goat", "cow": "Cow", "parrot": "Wild parakeet"}.get(kind, String(rig.k.name).capitalize())
-	func prompt() -> String: return ("" if mgr.player.vehicle or not (kind in MEAT and (wild or kind != "goat")) else "Take the meat") if hp <= 0 else ("" if perch or kind in ["deer", "leopard"] else _greet())
+	func title() -> String: return own.name if own.size() > 0 else sp if sp != "" else {"dog": "Street dog", "cat": "Street cat", "goat": "Goat", "cow": "Cow", "parrot": "Wild parakeet"}.get(kind, String(rig.k.name).capitalize())
+	func prompt() -> String: return ("" if mgr.player.vehicle or meat().is_empty() else "Take the meat") if hp <= 0 else ("" if perch or kind in ["deer", "leopard"] or sp != "" and wild else _greet())
 	func _greet() -> String: return "" if not visible or own.size() > 0 or mgr.player.vehicle or act == "fly" and own.is_empty() else title()
 	func interact(_p: Player) -> void: mgr.menu(self)
 	func flee(from: Vector3, t := 3.0) -> void: var o := (global_position - from) * Vector3(1, 0, 1); goal = global_position + o.normalized().rotated(Vector3.UP, randf_range(-0.5, 0.5)) * 34.0; act = "fly" if kind == "crow" else ""; wait = 0.1; _scared = t; perch = false
@@ -159,7 +170,7 @@ class Beast extends Node3D:
 		if own.size() > 0:
 			if p.vehicle and not stay and not ride and Seats.open(p.vehicle) and (visible and d < 25.0): _aboard(p.vehicle)
 			if ride:
-				if not is_instance_valid(rig): rig = Animal.make(kind, coat); add_child(rig); ride = null; beside(); return
+				if not is_instance_valid(rig): rig = Animal.make(sp if sp != "" else kind, coat); add_child(rig); ride = null; beside(); return
 				if not is_instance_valid(ride) or p.vehicle != ride: _down(); return
 				global_position = ride.global_position; visible = true; rig.act = "sit"; rig.speed = 0.0; rig.wag = 1.0; rig.turn = sin(_n * 0.011) * 0.7; rig.mouth = maxf(rig.mouth, 0.25 if kind == "dog" and absf(ride.speed) > 4 else 0.0); rig.animate(dt); return
 			var away: bool = p.vehicle != null or p.air != null or mgr.main.fly.on or Sea.wade(pp) > 0.9 or mgr.main.life.room and mgr.main.life.room.f.t != "home" or mgr.main.race.active()
@@ -224,7 +235,7 @@ class Beast extends Node3D:
 	func hurt(p: Player, dmg: float) -> void:
 		hp -= dmg; voice(); trust = 0.0; if own.size() > 0: own.love = maxf(0, own.love - 0.3)
 		if hp <= 0:
-			act = "lie"; angry = 0; _scared = 0; wait = 90.0; stay = true; perch = false; if wild and not kind in HUNTED: GameState.toast.emit("Protected", "The %s may not be hunted. People who see it call the forest office." % String(rig.k.name)); mgr.main.traffic.crime("assault", p, global_position)
+			act = "lie"; angry = 0; _scared = 0; wait = 90.0; stay = true; perch = false; if wild and (not kind in HUNTED if sp == "" else Species.law(sp)): GameState.toast.emit("Protected", "The %s may not be hunted. People who see it call the forest office." % String(rig.k.name)); mgr.main.traffic.crime("assault", p, global_position)
 			return
 		if kind in ["buffalo", "leopard", "elephant"] or kind == "cow" and not wild or kind == "dog" and randf() < 0.4: angry = 9.0
 		else: goal = global_position + (global_position - p.global_position).normalized() * 20; _scared = 5.0
