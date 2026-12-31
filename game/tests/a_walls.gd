@@ -94,3 +94,11 @@ func v9_street_in() -> void:
 			var d := inside(c.global_transform, c.size); n += 1; if d > 0.15: deep += 1; var k := [c.get_script().resource_path.get_file(), c.kind, World.P.nearest(c.global_position, 9, 2)[0]]; if d > worst.get(k, [0])[0]: worst[k] = [snappedf(d, 0.01), c.global_position.snapped(Vector3.ONE * 0.1), World.P.ewidth(maxi(k[2], 0))]
 	print("NOTE samples ", n, " deep ", deep); for k in worst: print("NOTE ", k, worst[k])
 	ok(deep == 0, "no vehicle of the street is in a house", deep)
+## A turn that puts a corner through a wall is taken back.
+func v9_nose() -> void:
+	await go_("nagercoil"); var c: Vector3 = main.spawn_point(); await at(c); await secs(1.0); var W := walls_(c, 130.0, 6); ok(W.size() > 2, "walls", W.size()); var good := 0; var n := 0
+	for w in W:
+		var h := -1; var q: Vector3 = w[3]; h = Nav.at(World.P, q + w[1] * 1.2); if h < 0 or Nav.at(World.P, q - w[1] * 0.5) >= 0: continue
+		n += 1; var v := car_("sport", w[0], atan2(w[1].x, w[1].z)); v.global_position = q - w[1] * 3.4 + Vector3.UP * 0.1; v._wall_t = 1.5; v._out_of_houses(0.016); if v._free == Transform3D(): n -= 1; off_(v); await secs(0.05); continue
+		var was := v.global_position; v.global_position += w[1] * 2.2; v._out_of_houses(0.016); good += int(v.global_position.distance_to(was) < 0.05 or Nav.at(World.P, v.global_transform * Vector3(0.6, 0, v.size.z / 2 - 0.25)) < 0); off_(v); await secs(0.05)
+	ok(n > 0 and good == n, "put back outside", [good, n])

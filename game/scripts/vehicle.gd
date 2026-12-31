@@ -198,6 +198,7 @@ func _physics_process(dt: float) -> void:
 			if k.get_collider() is TrafficCar or k.get_collider() is Race.Racer: k.get_collider().bumped(driver if driver else self, absf(speed))
 			speed *= -0.18; break
 	if not global_position.is_finite() or not is_finite(speed) or not push.is_finite(): global_position = before if before.is_finite() else Vector3.UP; speed = 0.0; push = Vector3.ZERO; spin_ = 0.0; velocity = Vector3.ZERO      # never let one bad number spread
+	_out_of_houses(dt)
 	_wedged(dt, before, th)
 	if driver: _run_over(f)
 	# ride height and tilt from the ground under each axle and side. A wheel over a bridge edge must not lift the rest.
@@ -254,6 +255,9 @@ func _strike(o: Object, p: Vector3, n: Vector3, come: Vector3, f: Vector3) -> bo
 	if o is Vehicle and not o is Boat and not o is Aeroplane: ov = Vector3(sin(o.rotation.y), 0, cos(o.rotation.y)) * o.speed + o.push; om = MASS.get(o.kind, 1200.0)
 	elif o is TrafficCar or o is Responder: ov = Vector3(sin(o.rotation.y), 0, cos(o.rotation.y)) * o.speed; om = MASS.get(o.kind, 1800.0)
 	elif o is Race.Racer: ov = Vector3(sin(o.rotation.y), 0, cos(o.rotation.y)) * o.speed; om = 1100.0
+	if om == INF:
+		if _wall_t <= 0.0: _free = Transform3D()
+		_wall_t = 1.5
 	var closing := -(come - ov).dot(n); if closing <= 0.02: return false
 	var racing: bool = frozen or get_parent().get("race") != null and get_parent().race.active(); var bounce := clampf(0.22 - closing * 0.010, 0.04, 0.2); var J := (1.0 + bounce) * closing / (1.0 / m + (0.0 if om == INF else 1.0 / om)); var share := 1.0
 	if om == INF and closing > 1.5 and get_parent().get("wreck"): share = get_parent().wreck.strike(p, -n, closing, m)
@@ -303,6 +307,15 @@ func _wedged(dt: float, before: Vector3, th: float) -> void:
 	if absf(speed) > 0.6 and Vector2(global_position.x - before.x, global_position.z - before.z).length() > absf(speed) * dt * 0.2: _wedge = maxf(0.0, _wedge - dt * 2.0); return
 	_wedge += dt; if _wedge > 0.2 and absf(speed) > 1.5: speed = signf(speed) * 1.2
 	if _wedge > 1.5 and collision_mask & 8 and _loose_t <= 0.0: _wedge = 0.0; _loose_t = 1.6; collision_mask &= ~8
+## House walls are thin shells and a turn is not swept: after a hard knock the nose of a spinning car could come round through one.
+## For a moment after touching a wall, the last place with all four corners outside is kept, and the car goes back there.
+var _wall_t := 0.0
+var _free := Transform3D()
+func _out_of_houses(dt: float) -> void:
+	if _wall_t <= 0.0 or water_() or World.P == null: return
+	_wall_t -= dt; var inside := false; for o in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]: inside = inside or Nav.at(World.P, global_transform * Vector3(o.x * (size.x / 2 - 0.25), 0, o.y * (size.z / 2 - 0.25))) >= 0
+	if not inside: _free = global_transform; return
+	if _free != Transform3D() and _free.origin.distance_to(global_position) < 4.0: global_transform = _free; speed *= 0.3; push = Vector3.ZERO; spin_ = 0.0
 func water_() -> bool: return spec.has("water") or spec.has("fly")
 func _crash(f: Vector3) -> void:
 	var d := driver; d.damage((absf(speed) - 9) * 2.2 * Cabin.soft(self)); if d.vehicle == self and GameState.health > 0 and size.x < 1.0 and not water_() and speed > 10: d.tumble(f * speed * 0.55 + Vector3.UP * 2.6)

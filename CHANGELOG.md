@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.18.0 (in work)
+Fixed: after a hard knock a spinning car could now and then put its nose through a house wall.
+
 ## 0.17.0
 **New in the street**
 New: a thief can snatch your phone in a busy street. Run, catch, fight, get it back. If they get away you buy a simple phone.
