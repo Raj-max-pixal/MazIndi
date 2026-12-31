@@ -247,3 +247,15 @@ func v9_hunted() -> void:
 	await town("chennai"); Settings.v.npcs = 12; var P: Player = main.player; var H: Hunted = main.hunted; await to(World.P.roadside(main.spawn_point(), 1.0, 0.8)); await secs(2.0); ok(H.begin(), "the bag"); ok(H.men.size() == 2, "two behind you", H.men.size()); if H.men.is_empty(): return
 	var d0: float = H.men[0].global_position.distance_to(P.global_position); GameInput.virtual = {"forward": 1.0, "sprint": 1.0}; await secs(3.0); GameInput.virtual = {}; print("GAP ", d0, " ", H.men.map(func(n): return [n.state, n.global_position.distance_to(P.global_position), n.rig.speed]), " cam ", main.cam._want); ok(H.men.all(func(n): return n.state in ["chase", "fight"]), "they run after you"); ok(main.cam._want < 2.6, "camera close behind")
 	await secs(6.0); ok(H.men.any(func(n): return is_instance_valid(n) and n.global_position.distance_to(P.global_position) < 4.0), "who stops is caught"); GameState.health = 100.0; var c := GameState.coins; P.teleport(main.tasks.job.to + Vector3.UP * 0.5, 0.0); await secs(0.5); ok(GameState.coins > c and H.wins == 1, "delivered", GameState.coins - c); await secs(0.5); ok(H.men.is_empty() and main.cam._want > 3.0, "over")
+func v9_surfboat() -> void:
+	await town("chennai"); var B: Seaside = main.culture.beach; ok(B.find_now(), "a beach"); await to(B.s.global_position + Vector3.UP); var T: SurfTrip = main.surf_trip; if T.man == null: T._stand(B)
+	ok(T.man != null, "the skipper"); GameState.hour = 9.0; main.sky.update(); await secs(1.0); if not T.man or not T.begin(): ok(false, "begins"); return
+	ok(main.player.vehicle == T.boat, "at the rudder"); await secs(0.5); var t := 0.0
+	while T.on() and t < 90.0 and T.stage < 3:
+		var to: Vector3 = T._goal - T.boat.global_position; var o := Sea.out(T.boat.global_position); GameInput.virtual = {"forward": 1.0 if T.stage == 0 else 0.0}; if T.stage == 0: T.boat.rotation.y = atan2(o.x, o.z)
+		if T.stage > 0 and absf(T.boat.speed) > 1.0: T.boat.speed *= 0.9
+		await secs(0.1); t += 0.1
+	print("NOTE out ", t, " s, clean ", T.clean, " water ", T.full, " stage ", T.stage); ok(T.stage == 3 and T.kilos > 5.0, "net cast and pulled"); ok(T.clean >= 2 and T.full < 0.1, "bow to the waves keeps the boat dry"); var c := GameState.coins; t = 0.0
+	while T.on() and t < 90.0: var h: Vector3 = T._home - T.boat.global_position; T.boat.rotation.y = atan2(h.x, h.z); GameInput.virtual = {"forward": 1.0}; await secs(0.1); t += 0.1
+	GameInput.virtual = {}; ok(T.trips == 1 and GameState.coins > c, "home with the catch", GameState.coins - c); await secs(0.5); ok(main.player.vehicle == null, "on the beach again")
+	ok(T.begin(), "a second time"); T.crest(0.1); T.crest(0.2); T.crest(0.0); await secs(0.3); ok(not T.on(), "side to the waves sinks it"); await secs(0.5); ok(main.player.vehicle == null, "you swim")

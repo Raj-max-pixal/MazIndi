@@ -1046,7 +1046,7 @@ Three videos and a text in the repository. They are other people's work and only
 **Video 3: walking and clothes of an old man, all places in one game**
 - [x] Old people walk in their own way: slow, bent, one hand on the back ****Done: slower, bent, short steps, the left hand on the back.****
 - [x] Banana grove and paddy fields to walk through **Outside the dense quarters: banks to walk on, scarecrow, plant rows for a wage, bananas from the plant**
-- [ ] Take a fishing boat out through the surf
+- [x] Take a fishing boat out through the surf **From the beach with a crew: bow to every breaker or water comes in, cast the net behind the last wave, home with the catch for money and a fish**
 
 **Eleven videos and four pictures of the evening of 31 December**
 They are fan films and adverts of other people. Nothing in them is copied: no names, no figures, no logos, no pictures.

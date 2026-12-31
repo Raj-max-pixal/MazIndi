@@ -164,6 +164,7 @@ func _work(dt: float) -> void:
 		"headtea": main.street_life.tea_work(dt)
 		"lunch": main.lunch.work(dt)
 		"hunted": main.hunted.work(dt)
+		"surfboat": main.surf_trip.work(dt)
 ## Passengers: stop beside them, wait until they sit, drive with care, stop at the door.
 func _lift(n: Npc) -> void:
 	var v := player.vehicle
