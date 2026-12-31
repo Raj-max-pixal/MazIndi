@@ -6,7 +6,7 @@ class_name Brain
 # name: [gesture, held item, place it happens at ("" = right here), shortest s, longest s, base score, need it answers, how much it answers]
 const DO := {
 	"walk": ["", "", "", 14, 40, 0.42, "", 0.0], "stroll": ["", "", "", 14, 30, 0.22, "fun", 0.2], "carry_bag": ["", "bag", "", 18, 40, 0.16, "", 0.0], "carry_load": ["load", "load", "", 20, 45, 0.05, "", 0.0], "jog": ["", "", "", 20, 50, 0.04, "fun", 0.5],
-	"phone_call": ["call", "phone", "", 10, 26, 0.17, "social", 0.5], "phone_walk": ["call", "phone", "", 14, 30, 0.12, "social", 0.4], "phone_scroll": ["scroll", "phone", "", 8, 24, 0.20, "fun", 0.4], "selfie": ["selfie", "phone", "", 5, 9, 0.05, "fun", 0.3], "photo": ["film", "phone", "", 5, 10, 0.05, "fun", 0.3],
+	"phone_call": ["call", "phone", "", 10, 26, 0.17, "social", 0.5], "phone_walk": ["call", "phone", "", 14, 30, 0.12, "social", 0.4], "phone_game": ["thumbs", "phone", "", 18, 40, 0.15, "fun", 0.5], "phone_scroll": ["scroll", "phone", "", 8, 24, 0.20, "fun", 0.4], "selfie": ["selfie", "phone", "", 5, 9, 0.05, "fun", 0.3], "photo": ["film", "phone", "", 5, 10, 0.05, "fun", 0.3],
 	"look_around": ["look", "", "", 4, 9, 0.12, "", 0.0], "check_time": ["watch", "", "", 2, 4, 0.08, "", 0.0], "wait": ["fold", "", "", 6, 14, 0.09, "tired", 0.1], "stand": ["akimbo", "", "", 5, 12, 0.09, "tired", 0.1], "stretch": ["stretch", "", "", 5, 9, 0.05, "tired", 0.2], "yoga": ["yoga", "", "", 12, 25, 0.02, "fun", 0.4], "dance": ["dance", "", "", 6, 14, 0.02, "fun", 0.8], "fan": ["fan", "paper", "", 6, 12, 0.03, "tired", 0.2],
 	"read": ["read", "paper", "", 14, 34, 0.08, "fun", 0.4], "sit_ground": ["", "", "", 14, 40, 0.06, "tired", 0.7], "sit_bench": ["", "", "bench", 14, 40, 0.18, "tired", 0.9], "sit_phone": ["scroll", "phone", "bench", 14, 34, 0.12, "tired", 0.8],
 	"tea": ["drink", "glass", "tea", 14, 30, 0.20, "thirst", 0.9], "snack": ["eat", "plate", "stall", 12, 24, 0.16, "hunger", 0.7], "shop": ["talk", "", "shop", 8, 18, 0.16, "hunger", 0.3], "browse": ["look", "", "shop", 6, 14, 0.12, "fun", 0.3], "bus_wait": ["watch", "", "bus", 18, 45, 0.14, "", 0.0],
@@ -15,12 +15,12 @@ const DO := {
 	"pray": ["pray", "", "temple", 8, 20, 0.20, "faith", 0.9], "sweep": ["sweep", "broom", "", 14, 34, 0.03, "", 0.0], "sell": ["shout", "", "vendor", 8, 20, 0.02, "", 0.0], "serve": ["akimbo", "", "vendor", 10, 24, 0.02, "", 0.0],
 	"farm": ["sweep", "broom", "", 14, 30, 0.0, "", 0.0], "chat": ["talk", "", "", 14, 40, 0.22, "social", 0.9], "argue": ["argue", "", "", 7, 14, 0.03, "", 0.0], "wave": ["wave", "", "", 2, 4, 0.05, "social", 0.1], "hail_auto": ["hail", "", "", 5, 12, 0.05, "", 0.0], "patrol": ["", "", "", 20, 45, 0.0, "", 0.0], "guide": ["point", "", "", 5, 10, 0.02, "", 0.0], "sightsee": ["lookup", "", "", 6, 14, 0.04, "fun", 0.5],
 }
-const MOVING := ["walk", "stroll", "carry_bag", "carry_load", "jog", "phone_walk", "patrol"]
+const MOVING := ["walk", "stroll", "carry_bag", "carry_load", "jog", "phone_walk", "phone_game", "patrol"]
 # job: [start hour, end hour, what they do on shift, what they do otherwise]
 const JOBS := {
 	"doctor": [9, 18, {"walk": 1.4, "phone_call": 1.8, "check_time": 1.6}, {"stroll": 1.5, "tea": 1.4, "read": 1.5}], "nurse": [8, 17, {"walk": 1.4, "check_time": 1.6}, {"carry_bag": 2, "bus_wait": 1.6, "chat": 1.5}], "teacher": [8, 16, {"walk": 1.4, "read": 2}, {"read": 2, "carry_bag": 2, "tea": 1.4}], "bank clerk": [9, 17, {"walk": 1.4, "check_time": 1.8}, {"bus_wait": 1.6, "tea": 1.4, "phone_scroll": 1.4}],
 	"shopkeeper": [8, 20, {"walk": 1.4, "tea": 1.5}, {"stroll": 1.4, "chat": 1.6}], "farmer": [6, 17, {"walk": 1.4, "carry_load": 1.0, "sit_ground": 1.8}, {"tea": 1.8, "chat": 1.6, "sit_ground": 1.6}],
-	"office worker": [9, 18, {"walk": 1.4, "phone_walk": 2, "phone_call": 1.6, "tea": 1.4, "check_time": 2, "bus_wait": 1.5}, {"stroll": 1.5, "tea": 1.3, "sit_phone": 1.6, "bus_wait": 1.5}], "student": [8, 16, {"walk": 1.3, "phone_scroll": 1.8, "chat": 1.6, "bus_wait": 1.6, "read": 1.5}, {"selfie": 3, "chat": 1.8, "snack": 1.8, "phone_scroll": 1.8, "dance": 2.5}],
+	"office worker": [9, 18, {"walk": 1.4, "phone_walk": 2, "phone_call": 1.6, "tea": 1.4, "check_time": 2, "bus_wait": 1.5}, {"stroll": 1.5, "tea": 1.3, "sit_phone": 1.6, "bus_wait": 1.5}], "student": [8, 16, {"walk": 1.3, "phone_game": 1.8, "phone_scroll": 1.8, "chat": 1.6, "bus_wait": 1.6, "read": 1.5}, {"selfie": 3, "chat": 1.8, "snack": 1.8, "phone_scroll": 1.8, "dance": 2.5}],
 	"home maker": [7, 12, {"carry_bag": 4, "shop": 2.4, "sweep": 6, "pray": 1.5, "chat": 1.4}, {"stroll": 1.4, "chat": 1.6, "pray": 1.6, "carry_bag": 1.6}], "street vendor": [6, 24, {"sell": 26, "serve": 24}, {"walk": 1.4, "tea": 1.4}], "labourer": [7, 17, {"carry_load": 14, "walk": 1.3, "tea": 1.8, "sit_ground": 2.0, "stretch": 2}, {"tea": 1.8, "sit_ground": 2, "chat": 1.4}],
 	"postman": [9, 17, {"walk": 1.6, "tea": 1.8, "stand": 1.6}, {"stroll": 1.4, "tea": 1.6, "chat": 1.6, "sit_ground": 1.4}],
 	"electrician": [8, 18, {"walk": 1.6, "tea": 1.8, "stand": 1.6}, {"stroll": 1.4, "tea": 1.6, "chat": 1.6, "sit_ground": 1.4}],
@@ -116,6 +116,7 @@ func options(spots: Dictionary, partner: bool) -> Array:
 		var d: Array = DO[a]; if d[2] != "" and not spots.has(d[2]): continue
 		if visitor and (a in MOVING or d[2] in ["shop", "bus"]) or a.begins_with("view_") and not visitor: continue
 		if a == "chat" and not partner: continue
+		if a == "phone_game" and (job in ["retired", "devotee", "police", "labourer"] or look in ["woman_sari", "woman_elder", "man_veshti", "man_lungi"]): continue
 		if a in ["sell", "serve"] and job != "street vendor" or a == "patrol" and job != "police" or a == "carry_load" and job != "labourer" or a == "farm": continue
 		var s: float = d[5]; if d[6] != "": var n: float = needs[d[6]]; s *= 0.25 + 2.6 * n * n
 		s *= mul.get(a, 1.0)

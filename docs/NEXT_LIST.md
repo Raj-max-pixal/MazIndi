@@ -889,7 +889,7 @@ Written down as told. The work on it starts when the player says so. A video fol
 **Bugs, to be done first**
 - [~] Hanging: the game still hangs badly on the player's laptop at medium quality. Find the cause there: a small report file that the game writes by itself (which moment, how long, what was loading), then fix it **0.16: report file and lighter shadows for graphics inside the processor; to be judged on the player's computer**
 - [x] Stuck in places like temples: no way out. Every place gets a clear exit, and a "bring me out" button that always works **0.16: "Stuck? Bring me out" in the pause menu**
-- [ ] The player gets stuck on roads
+- [x] The player gets stuck on roads **The player steps up on kerbs and divider stones up to half a metre; a test walks through the streets of whole towns**
 - [~] People on the street get stuck as well **0.16: they go round vehicles and stalls**
 - [x] Sand slows the vehicles down. Take that away: driving on sand like on the road **0.16**
 - [x] People who do something (exercise, Republic Day, dance, stalls) are not hit: the vehicle drives through them. They must fall, be injured or die like everybody else; children stay protected **0.16**
@@ -906,17 +906,17 @@ Written down as told. The work on it starts when the player says so. A video fol
 
 **Music and dance**
 - [~] Tamil music: more own songs, also with singing **0.16: five more songs, without singing**
-- [ ] Dance with real steps: each key moves a part of the body (W shakes the hands and so on), the keys are shown on the screen
-- [ ] Beat the drum yourself: each key or click is one beat, Indian rhythms
+- [x] Dance with real steps: each key moves a part of the body (W shakes the hands and so on), the keys are shown on the screen **Eight moves on eight keys, shown on the screen; the crowd likes new steps on the beat**
+- [x] Beat the drum yourself: each key or click is one beat, Indian rhythms **A and D or the two mouse buttons for the two hands, Space for both; four Indian rhythms**
 
 **Small games: do it yourself instead of hitting the green field**
-- [ ] The green field stays only for a few difficult tasks
-- [ ] Balloon shooting: aim and shoot yourself
+- [~] The green field stays only for a few difficult tasks **12 of 27 games now have real keys: drum, dance, balloons, oars, rope, gym, milking, field, cooking, clapping**
+- [x] Balloon shooting: aim and shoot yourself
 - [ ] Balloon shooting stalls and other beach games at every beach, not only at the Marina
 
 **Money, things and shops**
-- [ ] Money lies on the ground and glitters; walking near it is enough to take it
-- [ ] Search places: sometimes a football, a gift, gold or ammunition is hidden there
+- [x] Money lies on the ground and glitters; walking near it is enough to take it **Coins, notes, now and then a purse to give back; a limit for the day**
+- [x] Search places: sometimes a football, a gift, gold or ammunition is hidden there **Boxes at the side of the street**
 - [x] Buy costly things on loan with monthly payments, for example the 65 inch television **0.16**
 - [ ] Shops can be changed and rebuilt: colours, shelves, board
 - [ ] Real cloth banners at the shops: folds, texture and normal map on every cloth, keeping the shape
@@ -964,7 +964,7 @@ The video shows the trailer of another Indian game, Mumbai Gullies. It is an exa
 - [ ] Red and white posts and black-yellow kerbs in the middle of the road
 
 **People**
-- [ ] Young people walk while playing on the phone and do not look; sometimes one bumps into the player, stops and says sorry
+- [x] Young people walk while playing on the phone and do not look; sometimes one bumps into the player, stops and says sorry
 - [ ] Somebody runs after the player on foot in a mission, with the camera close behind
 
 **Rain**

@@ -146,7 +146,9 @@ static func ball() -> ArrayMesh:
 	if _ball_ == null: var b := MeshBuilder.new(); TempleKit._ball(b, Vector3.ZERO, Vector3.ONE, Color.WHITE, 12, "gloss"); _ball_ = b.commit(); var m := StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.vertex_color_is_srgb = true; m.roughness = 0.25; _ball_.surface_set_material(0, m)
 	return _ball_
 func game(k: String, p: Vector3, y: float) -> void:
-	main.life.close(); main.player.teleport(p, y); main.cam.yaw = y + PI; main.play.begin(k, [], _won.bind(k)); if k == "balloon" and _boards.size() > 0: for i in _boards[0][1].size(): _boards[0][0].set_instance_transform(i, _boards[0][1][i][0])
+	main.life.close(); main.player.teleport(p, y); main.cam.yaw = y + PI; main.cam.pitch = 0.0; main.play.begin(k, [], _won.bind(k)); if k != "balloon" or not main.play.on or _boards.is_empty(): return
+	var B: Array = _boards[0]; var L := []; for i in B[1].size(): B[0].set_instance_transform(i, B[1][i][0]); L.append([s.global_transform * (B[1][i][0] as Transform3D).origin, 0.145, B[1][i][1], func(): B[0].set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.001), Vector3.ZERO))])
+	main.play.own.aim(L)
 func _won(share: float, k: String) -> void:
 	if k == "cricket": GameState.toast.emit("Beach cricket", "They want you in the team. Practice is every evening." if share >= 0.5 else "\"Next over, anna, next over!\""); return
 	if share >= 0.8: Goods.give("teddy"); GameState.toast.emit("First prize!", "A teddy bear as big as your arm. It is in your bag.")
@@ -241,4 +243,3 @@ func _process(dt: float) -> void:
 	for q in _kids:      # into the foam and out again, shouting
 		var k: Interior.Person = q[0]; if k.go != Vector3.INF: k.position.y = main.fair._y(s, k.position.x, k.position.z); continue
 		q[2] = not q[2]; k.pace = randf_range(1.6, 2.6); k.act = "wave" if randf() < 0.4 else ""; k.go = loc(q[1] + randf_range(-3.0, 3.0), 1.2 if q[2] else randf_range(3.5, 6.0))
-	if main.play.on and main.play.id == "balloon" and _boards.size() > 0: for i in main.play.got: _boards[0][0].set_instance_transform((i * 17 + 11) % 45, Transform3D(Basis.from_scale(Vector3.ONE * 0.001), Vector3.ZERO))

@@ -1,10 +1,10 @@
 # Everything in MAZINDI
 
-Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 448 points are done, 220 partly done and 147 open.
+Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 455 points are done, 221 partly done and 139 open.
 
 ## By version
 
-<details><summary><b>0.17.0</b>: 11 points</summary>
+<details><summary><b>0.17.0</b>: 14 points</summary>
 
 - a thief can snatch your phone in a busy street. Run, catch, fight, get it back. If they get away you buy a simple phone.
 - messages that want a yes or a no. The village head asks for tea: two minutes, hot, without spilling, to a small tiled office.
@@ -17,6 +17,9 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 - a card after each mission with time, damage and a bronze, silver or gold medal. Play it again for a better one.
 - a night food corner in every larger town: neon signs, wet ground with coloured light, plastic chairs, parotta, kebab, falooda. By day the shutters are down.
 - the lunch-box run. Four steel boxes in red cloth to four doors, against the time and without bumps. Medal and pay at the end.
+- beat the drum with your own keys, dance with eight moves on eight keys, aim and shoot at the balloons yourself. Oars, ropes, gym, milking, field and cooking also have real keys now.
+- money glitters on the ground, a lost purse can be given back, boxes at the side of the street can be searched.
+- young people play on the phone while walking, run into you and say sorry.
 
 </details>
 
@@ -883,6 +886,7 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 **Wishes of 27 December 2026: Bugs, to be done first**
 
 - Stuck in places like temples: no way out. Every place gets a clear exit, and a "bring me out" button that always works
+- The player gets stuck on roads
 - Sand slows the vehicles down. Take that away: driving on sand like on the road
 - People who do something (exercise, Republic Day, dance, stalls) are not hit: the vehicle drives through them. They must fall, be injured or die like everybody else; children stay protected
 - The IT company stands in the air: green grass, white ground below it, looks like a fountain. Put it on the ground, with a real small fountain in front
@@ -894,8 +898,19 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 
 - Subtitles for every talk, at the right side of the screen, not below where the keys are shown
 
+**Wishes of 27 December 2026: Music and dance**
+
+- Dance with real steps: each key moves a part of the body (W shakes the hands and so on), the keys are shown on the screen
+- Beat the drum yourself: each key or click is one beat, Indian rhythms
+
+**Wishes of 27 December 2026: Small games: do it yourself instead of hitting the green field**
+
+- Balloon shooting: aim and shoot yourself
+
 **Wishes of 27 December 2026: Money, things and shops**
 
+- Money lies on the ground and glitters; walking near it is enough to take it
+- Search places: sometimes a football, a gift, gold or ammunition is hidden there
 - Buy costly things on loan with monthly payments, for example the 65 inch television
 - Helmet: buy it, put it on and take it off; many riders wear one, and it comes along when their bike is stolen
 
@@ -918,6 +933,10 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 - Hand with a phone very close, everything behind it soft
 - The name of the game painted as a large coloured picture on a street wall, with our own hero; wet road and black-yellow kerb before it
 - At the end our logo in glowing letters on black
+
+**The video and the menu picture of 27 December 2026: People**
+
+- Young people walk while playing on the phone and do not look; sometimes one bumps into the player, stops and says sorry
 
 **The video and the menu picture of 27 December 2026: Rain**
 

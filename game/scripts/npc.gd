@@ -320,10 +320,11 @@ func _physics_process(dt: float) -> void:
 			if action in Brain.MOVING:
 				if to.length() < 0.5: _ahead()
 				else:
-					v = {"jog": 3.0, "stroll": 0.8, "phone_walk": 1.0, "carry_load": 0.9, "patrol": 1.1}.get(action, speed); face = atan2(to.x, to.z)
+					v = {"jog": 3.0, "stroll": 0.8, "phone_walk": 1.0, "phone_game": 0.9, "carry_load": 0.9, "patrol": 1.1}.get(action, speed); face = atan2(to.x, to.z)
 					if (_lod / every) % 3 == 0: _wait = to.length() > 7 and mgr.car_near(global_position + to.normalized() * 3.5)
 					if _wait and to.length() > 7: v = 0.0
-				if (_lod / every) % 4 == 0: _dodge = _avoid(pp)
+				if (_lod / every) % 4 == 0: _dodge = _avoid(pp if action != "phone_game" or _sorry > 0.0 else pp + Vector3.UP * 50.0)
+				if action == "phone_game": v = _gaming(dt, d, pp, v); if _sorry > 1.0: face = atan2(pp.x - global_position.x, pp.z - global_position.z)
 				face += _dodge; if _dodge != 0: v *= 0.7
 				if d < 9 and _greeted <= 0 and absf(brain.opinion) > 0.45:
 					_greeted = 40
@@ -505,6 +506,19 @@ func _floor() -> float:
 	var g := World.surface(global_position, 1.0, 3.0) if global_position.distance_squared_to(player.global_position) < 4900 else INF; var b := P.along(e, s, dirn); if P.ebridge(e): return (g if g != INF else b[0].y) + 0.03
 	if g != INF and g > h + 0.25: return g + 0.03      # on a deck or a platform
 	var lat: float = absf(((global_position - b[0]) * Vector3(1, 0, 1)).dot(b[1].cross(Vector3.UP).normalized())); return h + (0.15 if P.epaved(e) and lat > P.ewidth(e) / 2 and lat < P.ewidth(e) / 2 + 2.4 else 0.04)
+## Eyes on the game: does not see the player coming, runs into them, stops, says sorry, and walks round them.
+const SORRY := ["Oh! Sorry, sorry!", "Aiyo, sorry! I did not see you.", "Sorry na! Level nineteen...", "Sorry brother, my mistake.", "Oops! Sorry. Are you okay?"]
+var _sorry := 0.0
+func _gaming(dt: float, d: float, pp: Vector3, v: float) -> float:
+	var was := _sorry; _sorry = maxf(0.0, _sorry - dt); var o := (pp - global_position) * Vector3(1, 0, 1)
+	if _sorry > 1.0: rig.act = "greet"; return 0.0
+	if was > 1.0: rig.act = "thumbs"; rig.hold("phone")
+	if _sorry > 0.0 or player.vehicle or player.air or absf(pp.y - global_position.y) > 1.2: return v
+	if d < 0.62 and o.dot(Vector3(sin(_heading), 0, cos(_heading))) > 0.0:
+		_sorry = 3.6; rig.flinch(); if not player.rig.rag: player.rig.flinch(); player.velocity += o.normalized() * 1.6
+		bark(SORRY[_rng.randi() % SORRY.size()]); Sfx.play("step1", -8, 0.8); acted.emit("bumped"); GameState.count("bumped"); mgr.stats["bump"] = mgr.stats.get("bump", 0) + 1
+	elif d < 40.0 and o.normalized().dot(Vector3(sin(_heading), 0, cos(_heading))) > 0.86 and brain.id % 3 == 0: goal = goal.lerp(pp + o.normalized(), minf(1.0, dt * 1.5))      # the thumb wins, the feet drift
+	return v
 func _avoid(pp: Vector3) -> float:   # side-step the player and each other instead of walking through
 	var f := Vector3(sin(_heading), 0, cos(_heading)); var o := pp - global_position; var best := 1.35
 	if o.length() > best or o.dot(f) < 0.2:

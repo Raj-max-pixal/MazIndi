@@ -80,6 +80,18 @@ func _set_crouch(on: bool) -> void:
 		if get_world_3d().direct_space_state.intersect_ray(q): return
 	_crouch = on; _shape.height = 1.15 if on else 1.75; _col.position.y = _shape.height / 2
 
+## A kerb, a doorstep, the low stones of a divider: the foot goes up on it. Without this the body stood still before every small edge.
+## Only fixed things (never people or vehicles), only when there is flat room on top and air above.
+const STEP := 0.56
+var _rise := 0.0                    # how far the picture of the body is still behind
+func _step_up(h: Vector3, dt: float) -> void:
+	if h.length() < 0.3: return
+	var ahead := h * dt + h.normalized() * 0.02; var hit := KinematicCollision3D.new(); if not test_move(global_transform, ahead, hit): return
+	if not hit.get_collider() is StaticBody3D or hit.get_normal().y > cos(floor_max_angle) or hit.get_normal().dot(h.normalized()) > -0.35: return
+	var up := global_transform.translated(Vector3.UP * STEP); var on := h.normalized() * 0.16; if test_move(global_transform, Vector3.UP * STEP) or test_move(up, on): return
+	var top := KinematicCollision3D.new(); if not test_move(up.translated(on), Vector3.DOWN * STEP, top) or top.get_normal().y < 0.55 or not top.get_collider() is StaticBody3D: return
+	var y := STEP + top.get_travel().y; if y < 0.02: return
+	global_position += on + Vector3.UP * (y + 0.005); _rise = minf(_rise + y, STEP); rig.position.y = -_rise
 func _physics_process(dt: float) -> void:
 	_hurt = maxf(0, _hurt - dt); _dodge_cd = maxf(0, _dodge_cd - dt)
 	if _hurt <= 0 and GameState.hunger < 0.95 and (living == null or GameState.health < living.cap()): GameState.health = minf(100, GameState.health + 5.5 * dt)
@@ -138,7 +150,9 @@ func _physics_process(dt: float) -> void:
 		if _fall_v < -4.5 and _fall_v >= -11: rig.play("land", 0.34 + 0.05 * (-_fall_v - 4.5)); Sfx.play("step1", -6, 0.75)
 		if _fall_v < -11: var fv := _fall_v; _fall_v = 0; _falling = true; damage((-fv - 11) * 7); _falling = false; if GameState.health > 0: tumble(Vector3(velocity.x, -2.0, velocity.z)); return
 		_fall_v = 0
+	if is_on_floor() and velocity.y <= 0.01 and wet < 0.4 and dir.length() > 0.1 and _dodge <= 0: _step_up(Vector3(h.x, 0, h.z), dt)
 	move_and_slide()
+	if _rise > 0.0: _rise = move_toward(_rise, 0.0, dt * 2.4); rig.position.y = -_rise
 	if rig.punching() and rig._punch > 0.35 and not _punch_hit: _strike()
 	if rig.kicking() and rig._kick > 0.42 and not _kick_hit: _boot()
 	var fast := Vector2(velocity.x, velocity.z).length(); var target := heading

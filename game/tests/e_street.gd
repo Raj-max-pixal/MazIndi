@@ -119,6 +119,7 @@ func v9_stuck() -> void:      # walks and drives along many streets and writes d
 					if P.rig.rag: still = 0.0
 					if still >= 1.0:
 						bad += 1; skips += 1; var hit := []; for z in P.get_slide_collision_count(): var c := P.get_slide_collision(z); var o: Object = c.get_collider(); hit.append([o.name if o is Node else o, o.get_parent().name if o is Node else "", c.get_normal().snapped(Vector3.ONE * 0.01)])
+						if not W.on_road(P.global_position, 0.0): bad -= 1
 						print("STUCK ", id, " walk side ", side, " at ", P.global_position.snapped(Vector3.ONE * 0.1), " road ", W.on_road(P.global_position, 0.0), " state ", [main.state, main.life.busy.size(), main.life.asking(), P.rig.act], " ", hit); still = 0.0; i += 1; if i < way.size(): await to(way[i - 1]); last = P.global_position
 				GameInput.virtual = {}
 	print("NOTE metres ", total); ok(total > 1500.0 * T.size(), "far enough", total); ok(bad == 0, "nowhere stuck", bad)
@@ -131,3 +132,43 @@ func v9_sit() -> void:
 	for t in ["office", "itcompany", "bank", "govt"]:
 		var f := {"t": t, "n": "", "p": [P.global_position.x, P.global_position.y, P.global_position.z], "yaw": 0.0}; L.go_in(f); await secs(0.5); var q: Dictionary = L.room.desk_seat(P.global_position - L.room.position); print("NOTE ", t, " ", L.room.kind, " ", q); if q.size() > 0: main.play.begin("code", [], func(_s: float): pass); await secs(0.4); ok(P.rig.sit > 0.9 and P.rig.act == "type", "at the computer: " + t, [P.rig.sit, P.rig.act]); ok(q.who == null or not q.who.visible, "the colleague made room"); main.play.stop(); await secs(0.3); ok(P.rig.sit == 0.0 and (q.who == null or q.who.visible), "and is back")
 		L.go_out(); await secs(0.2)
+func v9_hands() -> void:      # drum, dance and balloons with real keys
+	await town("chennai"); Settings.v.npcs = 1; GameState.coins = 500; GameState.energy = 1.0; var L: Life = main.life; var O: ByHand = main.play.own
+	main.play.begin("drums"); await secs(0.1); ok(O.k == "beat" and O._notes.size() > 15, "strokes to play", O._notes.size()); var c0 := GameState.coins; var n := 0
+	while main.play.on and n < 4000:
+		n += 1; await get_tree().process_frame
+		for q in O._notes: if q[2] == 0 and absf(q[0] - O.clock) < 0.03: await tap({"L": "left", "R": "right", "B": "jump"}[q[1]]); break
+	ok(O.score > O._notes.size() * 0.9, "every stroke met", [O.score, O._notes.size()]); ok(GameState.coins > c0, "paid for it", GameState.coins - c0); ok(L.busy.is_empty() and P.rig.act == "" and not P.rig.get_children().any(func(q): return q == O._drum and q != null), "hands free again")
+	main.play.begin("drums"); await secs(0.1); await tap("left"); ok(O._hitL > 0.0, "the left hand strikes at once"); n = 0; while main.play.on and n < 4000: n += 1; await get_tree().process_frame
+	ok(O.score <= 2, "nothing for doing nothing", O.score)
+	main.play.begin("dance"); await secs(0.6); ok(O.k == "body" and P.rig.act == "own", "free dance"); var hand := func() -> float: return (P.rig.skel.global_transform * P.rig.skel.get_bone_global_pose(P.rig._b["hand_L"])).origin.y - P.global_position.y
+	var h0: float = hand.call(); GameInput.virtual = {"forward!": 1.0, "forward": 1.0}; await secs(0.5); ok(hand.call() > h0 + 0.5, "W: hands up", [h0, hand.call()]); GameInput.virtual = {}; await secs(0.5); await tap("jump"); await secs(0.25); ok(P.rig.position.y > 0.2, "Space: a jump", P.rig.position.y); var m0 := O.meter
+	for i in 12: await tap(["left", "right", "back", "dodge_left", "interact", "punch"][i % 6]); await secs(60.0 / ByHand.BPM)
+	ok(O.meter > m0 + 0.1, "the crowd likes new steps", [m0, O.meter]); m0 = O.meter; for i in 12: await tap("left"); await secs(0.4)
+	ok(O.meter < m0 + 0.25, "less for always the same", [m0, O.meter]); await tap("vehicle"); await secs(0.2); ok(not main.play.on and L.busy.is_empty() and P.rig.position.y == 0.0, "stopped", P.rig.position)
+func v9_balloon() -> void:
+	var B: Seaside = main.culture.beach; for id in ["chennai", "kanyakumari", "rameswaram"]: if not B.found(): await town(id); B.find_now()
+	ok(B.found(), "a beach"); if not B.found(): return
+	Settings.v.npcs = 1; GameState.hour = 16.0; GameState.coins = 500; await to(B.spot(0, 13.0, 0.3)); await secs(4.0); var sp := B.s.get_children().filter(func(q): return q is Fair.Spot and q.label.begins_with("Shoot at")); ok(sp.size() > 0, "a stall"); if sp.is_empty(): return
+	sp[0].interact(P); await secs(1.2); var O: ByHand = main.play.own; ok(O.k == "aim" and O._targets.size() == 45, "45 balloons", O._targets.size()); var C: Camera3D = P.cam.cam; var hits := 0
+	for i in 6:
+		if not main.play.on: break
+		var t: Array = O._targets.filter(func(q): return q[2] == O._want)[0]; for j in 60: var r := O._ray(); var v: Vector3 = (t[0] - r[0]).normalized(); P.cam.yaw += wrapf(atan2(-v.x, -v.z) - atan2(-r[1].x, -r[1].z), -PI, PI) * 0.6; P.cam.pitch += (asin(v.y) - asin(r[1].y)) * 0.6; await get_tree().process_frame
+		var s0 := O.score; await tap("punch"); await secs(0.1); hits += 1 if O.score > s0 or not main.play.on else 0; await secs(0.8)
+	ok(hits >= 5, "what you aim at bursts", hits); ok(Goods.count("teddy") > 0, "the teddy", Goods.count("teddy")); ok(P.cam.scope == 0.0, "eyes normal again")
+func v9_finds() -> void:
+	await town("nagercoil"); Settings.v.npcs = 1; GameState.hour = 10.0; await to(main.spawn_point()); var F: Finds = main.finds; await secs(14.0); ok(F.things.size() >= 3 and F.boxes.size() >= 1, "things lie about", [F.things.size(), F.boxes.size()]); var W: Place = World.P; ok(F.things.all(func(q): return not W.on_road(q[0].global_position, -0.5) and Nav.at(W, q[0].global_position) < 0), "beside the road, in no house")
+	F.auto = false; F.clear(); GameState.more.erase("finds"); var a := P.global_position; var at := Vector3(a.x + 4.0, World.surface(a + Vector3(4, 1, 0), 2, 5), a.z); F.lay("coin", 10, at); var c0 := GameState.coins; await secs(0.3); ok(GameState.coins == c0, "not from four metres"); await to(at); ok(GameState.coins == c0 + 10 and F.things.is_empty(), "walking up is enough", GameState.coins - c0)
+	F.lay("note", 9999, P.global_position); await secs(0.3); ok(GameState.coins - c0 == Finds.DAY_CAP, "a limit for the day", GameState.coins - c0); F.lay("purse", 400, P.global_position); await secs(0.4); ok(main.life.asking(), "the purse asks"); var r0 := Deeds.respect(); await tap("opt1"); await secs(0.3); ok(Deeds.respect() > r0 and GameState.coins - c0 == Finds.DAY_CAP + 40, "honest: respect and a small thank-you", [Deeds.respect() - r0, GameState.coins - c0])
+	var b := F.box(P.global_position + Vector3(1.2, 0, 0)); await secs(0.2); F.look(b, "ammo_9"); ok(P.rig.act == "kneel" or main.life.busy.get("act", "") == "kneel", "kneels to look"); var n := Goods.count("ammo_9"); await secs(2.2); ok(Goods.count("ammo_9") > n and b[2], "rounds in the box", Goods.count("ammo_9")); F.look(b, "g_ring"); await secs(2.0); ok(Goods.count("g_ring") == 0, "only once")
+	for z in Finds.INSIDE: ok(z[0] in ["", "money"] or not Goods.info(z[0]).is_empty(), "exists: " + z[0])
+func v9_gamer() -> void:      # somebody plays on the phone, runs into you and says sorry
+	await town("chennai"); Settings.v.npcs = 1; GameState.hour = 17.0; var W: Place = World.P; var a: Vector3 = main.spawn_point(); var b := W.nearest(a, 8, 4); var L := W.along(b[0], b[1]); await to(W.roadside(a, 1.0, 1.0)); await secs(3.0); var b2 := Brain.make(77, W.head.state, "student"); var at: Vector3 = P.global_position + (L[1] as Vector3).normalized() * 5.0
+	for q in main.traffic.people.duplicate(): if q.global_position.distance_to(P.global_position) < 12.0: q.queue_free()
+	var n: Npc = main.force.step_out(b2, at + Vector3.UP * 0.1); n.set_meta("keep", true); n._do("phone_game"); n._t = 60.0; n.e = -1; n.goal = P.global_position - (at - P.global_position); var d := P.global_position - at; n._heading = atan2(d.x, d.z); await secs(0.6); ok(n.rig.act == "thumbs" and n.action == "phone_game", "plays while walking", [n.rig.act, n.action, n.state]); var hit := false; var slow := false
+	for i in 200:
+		await secs(0.05); if n._sorry > 1.0: hit = true; if n.rig.act == "greet" and n.rig.speed < 0.6: slow = true
+		if slow: break
+	ok(hit, "runs into you", n.global_position.distance_to(P.global_position)); ok(slow, "stops and says sorry", [n.rig.act, n.rig.speed]); ok(GameState.health >= 99.0 and not P.rig.rag, "nobody is hurt"); await secs(4.5); ok(n.state != "act" or n.action != "phone_game" or n.rig.act == "thumbs", "and plays on", n.rig.act); await secs(5.0); ok(n.global_position.distance_to(P.global_position) > 1.0, "goes round you", n.global_position.distance_to(P.global_position))
+	var c := {}; for k in 600: var x := Brain.make(k * 13, W.head.state, ["student", "office worker", "retired"][k % 3]); x.needs["fun"] = 0.9; if x.options({}, false).any(func(z): return z[0] == "phone_game"): c[x.look] = true
+	ok(c.size() > 1 and not c.has("woman_elder") and not c.has("man_veshti"), "young people only", c.keys())

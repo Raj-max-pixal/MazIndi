@@ -14,6 +14,10 @@ New: a card after each mission with time, damage and a bronze, silver or gold me
 New: a night food corner in every larger town: neon signs, wet ground with coloured light, plastic chairs, parotta, kebab, falooda. By day the shutters are down.
 New: the lunch-box run. Four steel boxes in red cloth to four doors, against the time and without bumps. Medal and pay at the end.
 Better: buckets and boxes hang straight down from the hand and swing with the step.
+New: beat the drum with your own keys, dance with eight moves on eight keys, aim and shoot at the balloons yourself. Oars, ropes, gym, milking, field and cooking also have real keys now.
+New: money glitters on the ground, a lost purse can be given back, boxes at the side of the street can be searched.
+New: young people play on the phone while walking, run into you and say sorry.
+Fixed: the player no longer gets stuck at kerbs and at the stones in the middle of the road.
 Fixed: with a sleeper ticket you lie on your berth, and nobody's head is inside the berth above.
 Fixed: studying and office work happen on a chair at the desk, with the computer on.
 Better: old people walk like old people: slow, bent, one hand on the back.
