@@ -41,6 +41,8 @@ New: bus stops with a curved roof, most of them green.
 New: pull a timid driver out and he sits down on the road, shouts about his auto and then calls the police. A brave one still runs after you.
 Fixed: a car could hang fast between other vehicles for good. The wheels now show the true speed, and after a second and a half the others let it through.
 Fixed: in "One Take" lorries no longer stop on the road of the film, and it ends in a wide street, not in a yard.
+Fixed: the World Maker folder held two versions of one tool from an older build. Every build starts clean now. Ooty and Srirangam ship in part 2.
+Fixed: a mission could take a vehicle away while you sat on it, and then the controls were dead. You stand beside it now.
 Fixed: a cart or an animal could push you up to 1.5 m into the ground and you stayed there. You come out again within a second.
 
 ## 0.15.1
