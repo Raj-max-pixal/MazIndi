@@ -86,7 +86,7 @@ static func _short(a: Array, J: PackedVector3Array) -> void:      # ends above t
 	a[Mesh.ARRAY_VERTEX] = v
 ## A skirt from the waist to the ankles: hem is its radius below, deep how much the folds stand out, bands lie on it (from, to: heights above the hem; name of the cloth).
 static func _skirt(add: Callable, J: PackedVector3Array, hem: float, deep: float, folds: int, bands: Array) -> void:
-	var top := J[1].y + 0.055; var bot := 0.075; var Y := [top]; var n := folds * 2 if folds > 12 else 40; var F: Dictionary = Folk.profile("woman_tee"); var dy: float = F.J.spine.y - J[1].y
+	var top := J[1].y + 0.082; var bot := 0.075; var Y := [top]; var n := folds * 2 if folds > 12 else 40; var F: Dictionary = Folk.profile("woman_tee"); var dy: float = F.J.spine.y - J[1].y
 	for q in bands: Y.append(bot + q[0]); Y.append(bot + q[1])
 	for i in range(1, 11): var y := lerpf(top, bot, i / 11.0); if not Y.any(func(p): return absf(p - y) < 0.035): Y.append(y)
 	Y.append(bot); Y.sort(); Y.reverse(); var U := []; for y in Y: if U.is_empty() or absf(U[-1] - y) > 0.001: U.append(y)

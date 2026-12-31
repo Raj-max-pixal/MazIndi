@@ -117,3 +117,13 @@ func v9_dress() -> void:      # dresses: indices, meshes, bones; and who wears t
 	var W: Array = main.traffic.residents.filter(func(b): return b.look.begins_with("woman")); var st := {}; var young := 0
 	for b in W: var t := People.dress(b); var o: String = t.who.get("o", ""); st[o] = st.get(o, 0) + 1; if String(t.who.p) in ["f0", "f1", "f2"]: young += 1
 	print("women ", W.size(), " of ", main.traffic.residents.size(), " young ", young, " ", st); ok(W.size() - st.get("", 0) > W.size() * 0.15, "many in new dresses", st); ok(young > W.size() * 0.35, "many are young", young)
+
+func v9_lines() -> void:      # what people say stands at the right side
+	await street(); var H: Hud = main.hud; H.show(); await secs(0.2); var n: Npc = await friend_(); n.bark("வணக்கம்|Vanakkam|Hello, how are you today?", 3.0); await secs(0.1); var R := H.root.size
+	ok(H._caps.get_child_count() == 1, "a line at the right", H._caps.get_child_count()); var r: Rect2 = H._caps.get_child(0).get_global_rect(); ok(r.position.x > R.x * 0.6 and r.end.x <= R.x and r.end.y < R.y - 90, "beside, not below", r); var T: Array = H._caps.get_child(0).find_children("*", "Label", true, false).map(func(l): return l.text); ok(T[0].begins_with(n.brain.name) and T[-1] == "Hello, how are you today?", "with the name", T)
+	for i in 6: n.bark("Line number %d, and it is a long one so that it needs more than a single row on the screen." % i, 3.0); await secs(0.05)
+	ok(H._caps.get_child_count() == 4, "four at most", H._caps.get_child_count()); n._resume(); n.interact(P); await secs(0.3); r = H._dlg.get_global_rect(); ok(H._dlg.visible and r.position.x > R.x * 0.6 and r.end.x <= R.x + 1 and r.end.y < R.y - 70, "the talk stands there too", [r, R]); ok(H._opts.get_global_rect().size.x < 390, "with the answers below it"); await shot_("lines"); main.end_talk()
+	var c := H._caps.get_child(0); await secs(12.0); ok(H._caps.get_child_count() == 0, "old lines go away", H._caps.get_child_count()); Settings.v.subs = false; n.bark("Quiet now.", 2.0); ok(H._caps.get_child_count() == 0, "and they can be switched off"); Settings.v.subs = true
+func shot_(_n: String) -> void: pass
+func friend_() -> Npc:
+	var b := Brain.make(4242, World.P.head.state, "student"); var n := Npc.make(b); n.mgr = main.traffic; n.player = P; n.named = b.name; main.traffic.add_child(n); n.global_position = P.global_position + Vector3(sin(P.heading), 0.05, cos(P.heading)) * 1.6; await secs(0.3); return n
