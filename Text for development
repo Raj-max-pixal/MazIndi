@@ -1,0 +1,88 @@
+
+
+HDR lighting: 360-degree environment lighting and mood shifts ( 0:53, 1:14 ) Soft shadows: Smoother, more natural shadows across the scene (1:18, 1:24 ) Ambient occlusion: Crevice and depth shading on objects and terrain ( 1:39, 1:54 ) 3D Al models: Replacing basic placeholders with Al-generated 3D assets via Tripo (2:20, 2:41)
+
+PBR materials: Physically based rendering maps for surface realism ( 3:26, 3:29 ) Normal maps: Light-reactive surface bumpiness without heavy geometry ( 4:44
+
+5:18)
+
+Procedural noise: Breaking up flat or
+
+repeating textures on surfaces ( 5:38,
+
+Subsurface scattering: Light passing
+
+5:53)
+
+through translucent surfaces like leaves or
+
+skin ( 6:31, 6:45 )
+
+Decals: Lightweight overlay textures such as footprints or impact marks ( 6:53, 6:58 ) GPU instancing: Rendering many repeated
+
+
+GPU instancing: Rendering many repeated objects like grass blades efficiently ( 7:39, 7:50)
+
+Vertex animation: Lightweight wind motion
+
+on grass, leaves, and trees ( 8:09,
+
+8:15)
+
+Gerstner waves: Classic stylized ocean
+
+8:52)
+
+waves with surface foam ( 8:41,
+
+Caustics: Animated underwater
+
+light
+
+patterns on shallow beds ( 9:02, 9:07 )
+
+Planar reflections: Clear mirror-like
+
+reflections on water or smooth surfaces
+
+( 9:27, 9:31)
+
+GPU particles: High-count floating effects
+
+such as fireflies ( 9:45, 9:56 )
+
+Tone mapping: Normalizing brightness and contrast across HDR lighting and assets
+
+( 10:19 , 10:30 )
+
+Color grading: Adjusting overall color balance and mood with a tuning panel (10:41, 10:50)
+
+Color grading: Adjusting overall color
+
+balance and mood with a tuning panel ( 10:41,
+
+10:50)
+
+Global illumination: Bounced light coloring nearby objects, such as red light on a boat ( 11:22 , 11:34 )
+
+Fresnel rim light: Edge highlights separating characters from backgrounds (11:51, 11:55) Emissive bloom: Soft glow around bright or light-emitting objects (12:20, 12:29)
+
+Volumetric fog: Visible light beams and
+
+atmospheric mist, such as from a
+
+lighthouse (12:55, 13:01)
+
+Depth of field: Focusing on key subjects
+
+while blurring distant backgrounds (13:27,
+
+13:38)
+
+Camer a damping: Smoothly lagging camer a follow instead of stiff tracking (14:12, 14:25 ) Squash and stretch: Elastic animation exaggeration during jumps or impacts
+
+
+( 14:41, 14:47 )
+
+Coyote time: Brief grace window to jump right after leaving a ledge (14:58, 15:04 ) Hitstop: Brief time-freeze or slowdown on impacts and major events (15:15, 15:22) Secondary motion: Follow-through physics on hats, ears, or accessories ( 15:40, 15:47 )
+
