@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.18.0 (in work)
+New: four kinds of houses to knock at (white with two floors, car porch, glass house, red tiled family house with a lotus pond) and a building site with a tower crane.
 New: a large garden wedding with a buffet you can run over.
 New: bad food turns the world green, and the cook defends the kitchen with an iron pan.
 New: a way out of a car chase: through a house and away behind a friend on the motorbike.

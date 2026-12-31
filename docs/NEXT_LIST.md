@@ -313,7 +313,7 @@ Written from the long message and its two documents. Same wishes are joined into
 - [~] Things bought are carried and put in their place at home
 - [~] Smart campuses in Bengaluru; modern local schools and colleges in Nagercoil
 - [~] Highways, flyovers, bridges and service roads drawn better; street names and road signs **Street name plates at the corners, green direction boards before big junctions with the real way and distance, round and three-cornered road signs**
-- [ ] More houses that open inside
+- [~] More houses that open inside **Four kinds of houses more, one of each in a town**
 
 ## Streets and people
 - [x] Wall paintings: Pasumaiye Thunai, No Plastic, Save Water, Clean India, in the language of the place **Done: four slogans on low walls.**
@@ -872,10 +872,10 @@ Watched from beginning to end. Made in our own way, with own names, faces and pl
 
 They are used as examples to look at. Nothing is copied out of them: no brand names, no logos, no characters of other games, no faces of real people.
 
-- [ ] Normal houses: white two-storey house with a paved yard, one-storey house with a car porch, narrow city house with round openings
-- [ ] Luxury houses: large glass fronts, wood and stone, warm light strips, garage for two cars, garden
-- [ ] Family houses of Kerala and Tamil Nadu: red tiles, pillars, veranda, a pond with lotus in front, brick house with a thatched porch
-- [ ] Building sites: open floors with scaffolding, towers with cranes, mud road between them
+- [x] Normal houses: white two-storey house with a paved yard, one-storey house with a car porch, narrow city house with round openings **One of each kind stands in the town, with yard, gate, pots and a car; knock and you are asked in**
+- [x] Luxury houses: large glass fronts, wood and stone, warm light strips, garage for two cars, garden **The glass house: stone, wood, light strips, two garages, a pool**
+- [x] Family houses of Kerala and Tamil Nadu: red tiles, pillars, veranda, a pond with lotus in front, brick house with a thatched porch **Red tiles in two storeys, wooden pillars, carved gable, long veranda seat, a pond with lotus and steps**
+- [x] Building sites: open floors with scaffolding, towers with cranes, mud road between them **Five open floors, bamboo scaffolding, green net, and a tower crane that turns with a load**
 - [ ] A crowded old quarter with many small coloured houses, and houses in many colours at the river steps
 - [ ] Temple: two towers around a pond, long painted hall with coloured pillars, large stone bull, carved rock temples, fire festival at night with lamps
 - [ ] People: more saris, half saris, lehenga with flowers in the hair, tribal head dress and red ear rings from the north-east
