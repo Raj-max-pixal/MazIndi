@@ -1,0 +1,20 @@
+extends "res://tests/pic_night.gd"
+## Pictures of the street scenes. --part=street | spice | colours
+func _w(t: float) -> void: await get_tree().create_timer(t).timeout
+func p_street() -> void:
+	await _start("madurai", 10.0); var S: StreetLife = main.street_life; var P: Player = main.player; P.teleport(World.P.roadside(main.spawn_point(), 1.0, 0.8) + Vector3.UP * 0.3, 0.0); await _w(3.0)
+	if is_instance_valid(S.old): S.clear()
+	var at := Vector3.INF; for i in 9: if at == Vector3.INF: at = S.place_old(P.global_position)
+	S.seat(at); P.teleport(at + S._basket.global_basis * Vector3(3, 0.3, 5), 0.0); await _w(4.0); var X := S._basket.global_transform; _look(X * Vector3(1.3, 1.35, 2.7), X * Vector3(0, 0.45, 0), 50); await shot("e_old")
+	S.begin(); P.teleport(S._head_at + Vector3.UP * 0.3, 0.0); await _w(4.0); var O := S.office.global_transform; P.rig.hide(); _look(O * Vector3(3.6, 2.3, 6.6), O * Vector3(0, 1.4, 0), 55); await shot("e_office"); _look(O * Vector3(0.9, 1.7, 2.6), O * Vector3(0, 0.95, -0.5), 55); await shot("e_head"); P.rig.show()
+	S.asking.ask("Village head", "Bring me a glass of tea. In two minutes, hot. Can you?", func(_y): pass); await _w(0.6); await shot("e_ask")
+	var L: Array = main.traffic.people.filter(func(n): return is_instance_valid(n) and "elder" in n.brain.look); print("OLD ", L.size())
+	var Q := CharacterRig.make("woman_elder", {}); add_child(Q); Q.stride(true); Q.global_position = O * Vector3(0, 0, 5); Q.global_position.y = World.ground(Q.global_position + Vector3.UP) ; Q.rotation.y = 0.8; for i in 40: Q.speed = 0.8; Q.animate(0.03)
+	_look(Q.global_position + Vector3(2.4, 1.3, 1.0), Q.global_position + Vector3.UP * 0.85, 45); await shot("e_walk")
+func p_spice() -> void:
+	await _start("chennai", 11.0); var P: Player = main.player; var B: Bazaar = null; for c in main.fair.site("bazaar").get_children(): if c is Bazaar: B = c
+	var X := B.global_transform; P.teleport(X * Vector3(0.2, 0.6, B.LONG * 0.20), B.rotation.y); await _w(5.0); _look(X * Vector3(0.3, 1.9, B.LONG * 0.5 + 0.6), X * Vector3(-0.1, 0.5, B.LONG * 0.22), 58); await shot("e_spice"); _look(X * Vector3(0.7, 1.35, B.LONG * 0.36), X * Vector3(-1.7, 0.45, B.LONG * 0.27), 55); await shot("e_spice2")
+func p_colours() -> void:
+	await _start("varanasi", 11.0); var P: Player = main.player; P.teleport(World.P.roadside(main.spawn_point(), 1.0, 0.8) + Vector3.UP * 0.3, 0.0); await _w(2.0); main.season._slow = 9999.0; main.season.deck("Holi", P.global_position); await _w(3.0); var C: ColourCrowd = null; for c in main.season.find_children("*", "Node3D", true, false): if c is ColourCrowd: C = c
+	if C == null: print("view NONE"); return
+	var X := C.global_transform; P.teleport(X * Vector3(1.0, 0.4, 5.4), C.rotation.y + PI); await _w(4.0); C.throw_(); await _w(1.2); C.puff(3); await _w(0.4); _look(X * Vector3(2.6, 2.3, 9.6), X * Vector3(0, 1.1, 0), 58); await shot("e_colours"); C.puff(4); await _w(0.5); _look(X * Vector3(-3.4, 1.5, 5.6), X * Vector3(0.4, 1.2, 0), 60); await shot("e_colours2")

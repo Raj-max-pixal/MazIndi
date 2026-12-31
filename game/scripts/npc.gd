@@ -72,7 +72,7 @@ static func make(b: Brain, name_ := "") -> Npc:
 	if Work.LOOK.has(b.job): t.top = Work.LOOK[b.job]
 	if b.job == "student" and absi(b.id) % 3 > 0 and GameState.hour > 7 and GameState.hour < 17 and b.look in ["man_shirt", "woman_tee", "man_formal"]: t.top = Color(0.90, 0.92, 0.95); t.bottom = Color(0.09, 0.12, 0.24)      # uniform on class days
 	if b.job == "police": var u := Uniform.cloth(); t.top = u[0]; t.bottom = u[1]
-	n.rig = CharacterRig.make(b.look, t); n.add_child(n.rig); n.rig.scale = Vector3.ONE * n._rng.randf_range(0.95, 1.05); n.rig.stride("elder" in b.look or b.job == "retired", b.brave, 1.0 - b.kind if b.job != "retired" else 0.3, float(n.rig.tints.get("who", {}).get("w", [1, 1, 0])[2]), b.id); n.speed = n._rng.randf_range(1.0, 1.55) * (0.8 if b.look in CharacterRig.SKIRTS else 1.0); if name_ == "" and GameState.hour > 6.0 and GameState.hour < 21.0: Folk.give(n.rig, Folk.load_for(b))
+	n.rig = CharacterRig.make(b.look, t); n.add_child(n.rig); n.rig.scale = Vector3.ONE * n._rng.randf_range(0.95, 1.05); n.rig.stride("elder" in b.look or b.job == "retired", b.brave, 1.0 - b.kind if b.job != "retired" else 0.3, float(n.rig.tints.get("who", {}).get("w", [1, 1, 0])[2]), b.id); n.speed = n._rng.randf_range(1.0, 1.55) * (0.8 if b.look in CharacterRig.SKIRTS else 1.0) * (0.70 if "elder" in b.look or b.job == "retired" else 1.0); if name_ == "" and GameState.hour > 6.0 and GameState.hour < 21.0: Folk.give(n.rig, Folk.load_for(b))
 	return n
 func _cap() -> void:
 	if brain.job == "police": Uniform.cap(rig)

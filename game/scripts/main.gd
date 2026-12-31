@@ -67,6 +67,7 @@ var storm := Storm.new()                # lightning, thunder, rainbow, dust wind
 var monsoon := Monsoon.new()            # frogs, tin roofs, paper boats, hot bajji
 var ventures := Ventures.new()          # food cart, the old motorbike, animals in the flood
 var fight := Fight.new()                # the opponent you look at, heavy blows, grabs, throws, the red edge
+var street_life := StreetLife.new()  # the phone thief, somebody who sits at the side of the street, tea for the village head
 var scenes := Scenes.new()            # quarrels, a proposal with a slipper, street dances, the function at the college
 var aid := Aid.new()                    # who calls the ambulance and how the hurt are carried away
 var around := Around.new()              # faces above heads, footprints, palm climbing, the plaza, basketball
@@ -126,7 +127,7 @@ func _ready() -> void:
 	for n in [play, journey, work, heist, fair, civic, dwell, shows, trade, motors, mirror, learn, kin, kids, vault, town, identity, season, street, broker, flagday, chatter, signposts, myplace, recorder, board]: n.main = self
 	for n in [civic, dwell, shows, trade, motors, mirror, learn, kin, kids, vault, town, identity, season, street, broker, flagday, chatter, signposts, myplace]: n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
 	add_child(board); add_child(photo); add_child(recorder); dive.main = self; dive.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(dive)
-	for n in [feed, times, herald, seen, shade, pairs, buddy, rounds, politics, whispers, customs, credit, around, fight, aid, scenes, ventures, wild, monsoon, storm, shoot, forest, haul]: n.main = self; n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
+	for n in [feed, times, herald, seen, shade, pairs, buddy, rounds, politics, whispers, customs, credit, around, fight, aid, scenes, street_life, ventures, wild, monsoon, storm, shoot, forest, haul]: n.main = self; n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
 	outdoors.main = self; outdoors.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(outdoors); sport.main = self; add_child(sport); contest.main = self; add_child(contest); social.main = self; add_child(social); firms.main = self; add_child(firms); tutor.main = self; add_child(tutor); film.main = self; add_child(film); growth.main = self; add_child(growth)
 	living.main = self; living.process_mode = Node.PROCESS_MODE_PAUSABLE; player.living = living; add_child(living); house.main = self; house.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(house)
 	for n in [arms, force, garage, cabin, body, play, journey, work, heist, fair]: n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
@@ -158,7 +159,7 @@ func _load_then(f: Callable) -> void:
 	if not World.P or World.P.id != GameState.place:
 		for v in vehicles: if is_instance_valid(v): v.queue_free()
 		tasks.leave(); vehicles.clear(); traffic.clear(); force.clear(); world.open(GameState.place); Venues.add(World.P, life); Shops.find(World.P); hubs.open(World.P); fair.open(World.P); kerb.arrive(); holes.arrive(); petrol.arrive(); own.open(World.P); identity.open(World.P); morning.open(World.P); haul.open(World.P); stands.open(World.P); carts.clear(); carts.gone.clear(); traffic.settle(World.P); _park(); missions.people_here()
-	life.arrive(); town.arrive(); season.arrive(); street.arrive(); civic.arrive(); flagday.arrive(); growth.arrive(); outdoors.arrive(); shade.arrive(); pairs.arrive(); buddy.arrive(); rounds.arrive(); politics.arrive(); whispers.arrive(); customs.arrive(); around.arrive(); ventures.arrive(); wild.arrive(); forest.stop(); culture.arrive(); tales.arrive(); fair.settle(); if go_to != Vector2.INF: _at_pin()
+	life.arrive(); town.arrive(); season.arrive(); street.arrive(); civic.arrive(); flagday.arrive(); growth.arrive(); outdoors.arrive(); shade.arrive(); pairs.arrive(); buddy.arrive(); rounds.arrive(); politics.arrive(); whispers.arrive(); customs.arrive(); around.arrive(); ventures.arrive(); street_life.arrive(); wild.arrive(); forest.stop(); culture.arrive(); tales.arrive(); fair.settle(); if go_to != Vector2.INF: _at_pin()
 	if GameState.position == Vector3.ZERO: GameState.position = spawn_point(); GameState.yaw = PI - deg_to_rad(World.P.head.look)
 	player.respawn = spawn_point(); player.teleport(GameState.position, GameState.yaw); focus.position = GameState.position; world.focus = focus; _t = 0; traffic.fresh = 2.5; _after_load = f
 var touch := Touch.new()
@@ -271,7 +272,7 @@ func _web_mouse() -> void:
 	if c: _held = true
 	elif _held: _held = false; pause()
 	elif Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not hud.on_phone_icon(): Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-func can_phone() -> bool: return state == PLAY and not (store.on or board.on or garage_page.on or sky_wheel.on or sport.on or phone.on or bag.on or typing.on or helper.ui.on or race.active() or fly.on or player.air or life.busy.size() > 0 or missions.talking() or partner or life.asking())
+func can_phone() -> bool: return state == PLAY and not street_life.gone() and not (store.on or board.on or garage_page.on or sky_wheel.on or sport.on or phone.on or bag.on or typing.on or helper.ui.on or race.active() or fly.on or player.air or life.busy.size() > 0 or missions.talking() or partner or life.asking())
 func pause() -> void: state = PAUSED; get_tree().paused = true; GameInput.enabled = false; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; menu.open("pause")
 ## A shop or the phone takes the keys and shows the mouse; the street goes on.
 func busy(yes: bool) -> void: _handed = Engine.get_process_frames(); GameInput.enabled = not yes; if not Touch.on: Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if yes else Input.MOUSE_MODE_CAPTURED
@@ -306,7 +307,8 @@ func _process(dt: float) -> void:
 			if Input.is_action_just_pressed("pause"): pause(); return
 			if GameInput.just("phone"):
 				if can_phone(): phone.open(); return
-				hud.toast("Phone stays in your pocket", "Finish what you are doing first.")
+				if street_life.gone(): hud.toast("No phone", "Somebody has it. Run after them, or buy a new one.")
+				else: hud.toast("Phone stays in your pocket", "Finish what you are doing first.")
 			if Input.is_action_just_pressed("travel"): pause(); menu.open("travel"); return
 			if Input.is_action_just_pressed("events") and not fly.on: pause(); menu.open("events"); return
 			if GameInput.just("map"): pause(); menu.open("map"); return

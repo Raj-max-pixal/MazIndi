@@ -160,6 +160,7 @@ func _work(dt: float) -> void:
 			elif not n or n.global_position.distance_to(job.to) < 4 or n.state in ["down", "flee"]: _end(false, "They were there before you.")
 		"lift", "fare": _lift(n)
 		"deed": deeds.tick(dt)
+		"headtea": main.street_life.tea_work(dt)
 ## Passengers: stop beside them, wait until they sit, drive with care, stop at the door.
 func _lift(n: Npc) -> void:
 	var v := player.vehicle

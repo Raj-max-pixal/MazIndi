@@ -8,6 +8,7 @@ const SHADE := [Color(0.80, 0.30, 0.16), Color(0.14, 0.40, 0.62), Color(0.90, 0.
 var _glow: Array = []
 var _t := 0.0
 var main: Node
+var heaps := 0                 # open sacks with spices
 static func place(F: Fair) -> void:
 	if World.P.head.kind in ["ruins", "island"]: return
 	var at := F.free_land(17.5, 50, 1100, 0.09); if at == Vector3.INF: at = F.free_land(17.5, 50, 1500, 0.16)
@@ -40,7 +41,7 @@ func build(F: Fair, st: Fair.Site) -> void:
 		if i % 2: var o := OmniLight3D.new(); o.position = Vector3(0, y - 0.35, z); o.omni_range = 7.5; o.light_color = Color(1.0, 0.82, 0.56); o.light_energy = 0; o.shadow_enabled = false; o.distance_fade_enabled = true; o.distance_fade_begin = 45; o.distance_fade_length = 15; add_child(o); _glow.append(o)
 	# things that stand in the way: hand cart, crates, sacks, water cans, stools
 	for i in 9:
-		var s := -1 if i % 2 else 1; var z := (-12.5 + i * 3.1) * LONG / 30.0; var x := s * (SIDE - 0.42); var y: float = hh.call(x, z) + 0.05
+		var s := -1 if i % 2 else 1; var z := (-12.5 + i * 3.1) * LONG / 30.0; var x := s * (SIDE - 0.42); var y: float = hh.call(x, z) + 0.05; if z > LONG * 0.13 and z < LONG * 0.47: continue      # here stand the spices
 		match i % 5:
 			0: for k in 3: n.box("wood", Vector3(x, y + 0.15 + k * 0.30, z + 0.04 * (k % 2)), Vector3(0.55, 0.28, 0.42), Color(0.58, 0.42, 0.25).darkened(0.08 * k), "fblrt")
 			1: Shops.sack(n, Vector3(x, y, z), 0.27, 0.62, "rice", i); Shops.sack(n, Vector3(x - s * 0.1, y, z + 0.55), 0.24, 0.5, "dchilli", i + 1)
@@ -50,10 +51,24 @@ func build(F: Fair, st: Fair.Site) -> void:
 	# the gate towards the street
 	for z in [LONG / 2 + 0.6]:
 		var y: float = hh.call(0, z); for s in [-1, 1]: b.box("wood", Vector3(s * 2.9, y + 2.0, z), Vector3(0.16, 4.4, 0.16), Color(0.42, 0.28, 0.16), "fblr"); b.box("signpaint", Vector3(0, y + 4.0, z), Vector3(6.2, 0.80, 0.08), Color(0.70, 0.14, 0.10), "fblrtd"); var l := Label3D.new(); l.text = {"Tamil Nadu": "SANTHAI", "Puducherry": "SANTHAI", "Kerala": "CHANTHA", "Karnataka": "SANTE", "Andhra Pradesh": "SANTHA", "Telangana": "SANTHA"}.get(P.head.state, "BAZAAR") + " · MARKET LANE"; l.font = Style.font(false, 800); l.font_size = 64; l.pixel_size = 0.0075; l.modulate = Color(1, 0.90, 0.55); l.outline_size = 0; l.position = Vector3(0, y + 4.0, z + 0.05); add_child(l)
-	_cloths(b, n, hh, r); _cart(F, st, b, n, hh, B, body)
+	_spices(n, hh, r); _cloths(b, n, hh, r); _cart(F, st, b, n, hh, B, body)
 	for q in [b, n]: var mi := MeshInstance3D.new(); mi.mesh = q.commit(); mi.visibility_range_end = 170 if q == b else 60; add_child(mi)
 	for i in 8: var z := (-13.0 + i * 3.7) * LONG / 30.0; var x := (0.7 if i % 2 else -0.7); var g := B * Vector3(x, 0, z); var m := F._man(st, g.x, g.z, rotation.y + (PI / 2 if i % 2 else -PI / 2), "", ["look", "talk", "", "point", "talk", "", "look", "film"][i])
 	var go := B * Vector3(1.2, 0, LONG / 2 - 0.5); F._beast(st, "goat", go.x, go.z, 1.2, 1.0, 1); for i in 3: var h := B * Vector3(-1.0 + i * 0.5, 0, -LONG / 2 + 1.0); F._beast(st, "hen", h.x, h.z, 1.4, 1.2, i)
+const SPICE := [["Turmeric", Color(0.93, 0.60, 0.03)], ["Chilli", Color(0.70, 0.07, 0.03)], ["Coriander", Color(0.52, 0.46, 0.16)], ["Colour pink", Color(0.86, 0.06, 0.38)], ["Pepper", Color(0.10, 0.09, 0.08)], ["Saffron red", Color(0.88, 0.27, 0.02)], ["Cinnamon", Color(0.42, 0.20, 0.09)], ["Indigo", Color(0.09, 0.13, 0.52)], ["Fennel", Color(0.42, 0.52, 0.14)], ["Rock salt", Color(0.90, 0.80, 0.78)], ["Curry powder", Color(0.76, 0.42, 0.05)], ["Colour green", Color(0.05, 0.48, 0.22)], ["Colour violet", Color(0.40, 0.08, 0.50)], ["Ginger", Color(0.80, 0.68, 0.42)]]
+## The spice end near the gate: open sacks with their rims rolled down and smooth heaps in every colour, in two rows on both sides. What falls down colours the stones.
+func _spices(n: MeshBuilder, hh: Callable, r: RandomNumberGenerator) -> void:
+	var z0 := LONG * 0.16; var k := int(LONG * 0.29 / 0.56); var L := []
+	for s in [-1.0, 1.0]:
+		for i in k:
+			var q: Array = SPICE[(i + (6 if s > 0 else 0)) % SPICE.size()]; var z := z0 + i * 0.56; var x: float = s * (SIDE - 0.42 + r.randf_range(-0.05, 0.05)); var y: float = hh.call(x, z) + 0.05; var h := 0.40 + 0.10 * (i % 2); var R := 0.245
+			Shops.turn(n, Vector3(x, y, z), [Vector2(R * 0.80, 0), Vector2(R * 1.02, h * 0.25), Vector2(R * 0.98, h * 0.80), Vector2(R * 1.16, h * 0.90), Vector2(R * 1.18, h), Vector2(R * 0.95, h * 1.02), Vector2(R * 0.93, h * 0.94)], 13, Color(1, 1, 1, 0.05), Shops.sw("jute")); heaps += 1
+			n.lathe("flat", Vector3(x, y + h * 0.93, z), [Vector2(R * 0.97, 0), Vector2(R * 0.74, 0.085), Vector2(R * 0.42, 0.19), Vector2(R * 0.14, 0.265), Vector2(0, 0.285)], 16, q[1])
+			if i % 3 == 1:      # a scoop and a paper with the price
+				n.box("metal", Vector3(x - s * 0.10, y + h + 0.13, z + 0.05), Vector3(0.10, 0.02, 0.07), Color(0.78, 0.79, 0.80), "fblrt"); var l := Label3D.new(); l.text = "%s\n₹%d" % [q[0], 20 + 10 * (i % 9)]; l.font = Style.font(false, 700); l.font_size = 40; l.pixel_size = 0.0016; l.modulate = Color(0.12, 0.08, 0.05); l.outline_size = 0; l.position = Vector3(x, y + h + 0.36, z); l.rotation.y = -s * PI / 2; l.visibility_range_end = 14; add_child(l); n.box("cloth", Vector3(x + s * 0.012, y + h + 0.36, z), Vector3(0.008, 0.17, 0.30), Color(0.95, 0.92, 0.82), "lrfb")
+			for j in 3: var c := Vector3(x - s * r.randf_range(0.22, 0.85), 0, z + r.randf_range(-0.3, 0.3)); c.y = hh.call(c.x, c.z) + 0.058; L.append([c, r.randf_range(0.14, 0.42), Color(q[1], r.randf_range(0.35, 0.85))])      # powder on the stones
+	add_child(ColourCrowd.dust(L, r, 35.0))
+	for s in [-1.0, 1.0]: var sp := Fair.Spot.new(); sp.label = "Buy spices"; sp.f = func(): main.store.open(["spices", "grocery"], "The spice lane"); sp.hours = [7, 21]; sp.position = Vector3(s * 1.1, hh.call(s * 1.1, z0 + 1.0) + 0.6, z0 + 1.4); add_child(sp)
 ## The cloth lane at the far end: lengths of cloth hang over the road and blow in the wind, rolls lean at the walls and lie on low tables.
 func _cloths(b: MeshBuilder, n: MeshBuilder, hh: Callable, r: RandomNumberGenerator) -> void:
 	for i in 4:

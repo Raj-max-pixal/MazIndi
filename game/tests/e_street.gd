@@ -1,0 +1,49 @@
+extends "res://tests/late_story.gd"
+## The phone thief, the old one at the side of the street, tea for the village head, the spice lane, the crowd of the colour festival. --script=e_street --part=thief
+var SL: StreetLife:
+	get: return main.street_life
+func _put(p: Vector3) -> void: P.teleport(p + Vector3.UP * 0.2, 0.0); await secs(0.3)
+func v9_thief() -> void:
+	await town("madurai"); Settings.v.npcs = 1; await to(World.P.roadside(main.spawn_point(), 1.0, 0.8)); ok(main.can_phone(), "the phone works before")
+	ok(SL.snatch(), "somebody takes it"); await secs(0.5); ok(SL.gone() and not main.can_phone(), "no phone now"); var a := SL.thief.global_position; await secs(3.0); ok(SL.thief.global_position.distance_to(a) > 8.0, "the thief runs", SL.thief.global_position.distance_to(a)); ok(SL.thief.rig._held_n == "phone", "the phone is in the hand")
+	for i in 3:
+		if not is_instance_valid(SL.thief): break
+		await _put(SL.thief.global_position + Vector3(0.6, 0, 0.6)); await secs(1.0)
+		if is_instance_valid(SL.thief) and SL.thief.state == "fight": for k in 8: if is_instance_valid(SL.thief) and SL.thief.state == "fight": SL.thief.on_punched(P, 1.6); await secs(0.4)
+	await secs(1.0); ok(not SL.gone() and main.can_phone(), "caught: the phone is back", [SL.gone(), SL.thief])
+	GameState.coins = 5000; await to(World.P.roadside(main.spawn_point(), 1.0, 0.8)); ok(SL.snatch(), "again"); await secs(0.5); await _put(SL.thief.global_position + Vector3(130, 0, 0)); await secs(6.5); ok(not SL.gone() and GameState.coins == 4400, "got away: a new phone for 600", GameState.coins)
+	ok(SL.snatch(), "a third time"); await secs(0.3); main.travel("nagercoil"); while main.state != main.PLAY or World.P.id != "nagercoil": await get_tree().process_frame
+	ok(not SL.gone(), "another town: nobody is left without a phone")
+func v9_old() -> void:
+	await town("madurai"); GameState.hour = 10.0; GameState.coins = 1000; await to(World.P.roadside(main.spawn_point(), 1.0, 0.8)); var at := Vector3.INF; for i in 8: if at == Vector3.INF: at = SL.place_old(P.global_position)
+	ok(at != Vector3.INF, "a place at the side of the street"); if is_instance_valid(SL.old): SL.old.queue_free(); SL._old_spot.queue_free(); SL._basket.queue_free()
+	GameState.more.erase("street_life"); SL.seat(at); await secs(0.4); ok(not World.P.on_road(at, 0.3) and Nav.at(World.P, at) < 0, "beside the road, not on it and not in a wall")
+	for d in 3: SL.give(10); await secs(0.3); SL.give(10); GameState.day += 1
+	ok(GameState.coins == 940 and int(SL._town().days) == 3, "money goes, three days count", [GameState.coins, SL._town()])
+	Goods.give("biscuit") if Goods.info("biscuit").size() > 0 else null; SL._meet_old(); ok(main.life.asking(), "words"); main.life.close()
+	SL.old.queue_free(); SL._old_spot.queue_free(); SL._basket.queue_free(); SL.seat(at); ok(SL._old_spot.label == "Buy peanuts", "now they sell", SL._old_spot.label); SL._peanuts(); ok(GameState.coins == 920, "a cone for 20", GameState.coins); GameState.day -= 3
+func v9_tea() -> void:
+	for id in ["madurai", "nagercoil"]:
+		await town(id); GameState.hour = 10.0; GameState.coins = 1000; await to(World.P.roadside(main.spawn_point(), 1.0, 0.8)); SL.message(); await secs(0.4); ok(SL.asking.up() and SL.asking._card.visible, id + ": the message is there"); SL.asking.say(false); ok(not SL.asking.up() and not main.tasks.busy(), "no means no")
+		SL.message(); await secs(0.2); await _press_enter(); print("NOTE up ", SL.asking.up(), " talk ", main.missions.talking(), " ask ", main.life.asking(), " phone ", main.phone.on, " state ", main.state, " typ ", main.typing.on, " mail ", GameState.mail.slice(0, 2)); ok(main.tasks.busy() and main.tasks.job.k == "headtea", "Enter says yes, the work begins", main.tasks.job); if not main.tasks.busy():
+			for t in ["tea", "coffee", "food", "bakery"]: for f in main.life.facilities(t): print("NOTE ", t, " ", Life.at(f).distance_to(P.global_position), " ", World.P.nearest(Life.at(f), 11, 2)[0], " ", SL._office(Life.front(f, 1.4)))
+			continue
+		ok(is_instance_valid(SL.office) and not World.P.on_road(SL.office.global_position, 1.0), "the office stands beside the road", SL._pal_way); await to(SL._pal.from); await secs(0.5); ok(SL._pal.at == 1 and P.rig._held_n == "glass", "tea in the hand", SL._pal)
+		SL._spill(0.1); ok(SL._pal.spill > 0.05, "it can be spilled", SL._pal.spill); await _put(SL._head_at); await secs(0.8); ok(not main.tasks.busy() and GameState.coins > 1100, "served and paid", GameState.coins); ok(SL.head.act == "drink", "the head drinks")
+		await secs(0.5); ok(P.rig._held_n == "", "empty hand"); SL.begin(); if main.tasks.busy(): await to(SL._pal.from); await secs(0.5); SL._pal.heat = -61.0; await secs(0.4); ok(not main.tasks.busy(), "too late ends it")
+func _press_enter() -> void: var e := InputEventKey.new(); e.keycode = KEY_ENTER; e.physical_keycode = KEY_ENTER; e.pressed = true; Input.parse_input_event(e); await secs(0.2); var u := e.duplicate(); u.pressed = false; Input.parse_input_event(u); await secs(0.1)
+func v9_spice() -> void:
+	await town("chennai"); GameState.hour = 10.0; GameState.coins = 5000; var s: Fair.Site = main.fair.site("bazaar"); ok(s != null, "a market lane"); var B: Bazaar = null; for c in s.get_children(): if c is Bazaar: B = c
+	ok(B.heaps >= 14, "open sacks in many colours", B.heaps); await to(B.to_global(Vector3(0, 1.0, B.LONG * 0.30))); var a := P.global_position; ok(absf(B.to_local(a).x) < 0.6, "the way between the sacks is free", B.to_local(a)); P.heading = B.rotation.y + PI
+	var free := 0; for i in 12: var z := B.LONG * 0.42 - i * 0.6; var g := B.to_global(Vector3(0, 0, z)); g.y = World.surface(g + Vector3.UP * 1.5, 1.0, 4.0); if g.y - s.position.y < 0.35: free += 1
+	ok(free >= 11, "nothing stands in the middle", free)
+func v9_rooms() -> void:
+	for id in ["madurai", "varanasi", "jaipur", "nagercoil", "delhi", "mumbai", "kanyakumari", "chennai"]:
+		await town(id); var t := Time.get_ticks_msec(); var c := main.spawn_point() as Vector3; var q := ColourCrowd.room(main, c); print("NOTE ", id, " bazaar ", main.fair.site("bazaar") != null, " room ", q.distance_to(c) if q != Vector3.INF else -1.0, " ms ", Time.get_ticks_msec() - t)
+	ok(true, "seen")
+func v9_colours() -> void:
+	for id in ["madurai", "varanasi"]:
+		await town(id); Settings.v.npcs = 1; GameState.hour = 11.0; await to(World.P.roadside(main.spawn_point(), 1.0, 0.8)); main.season._slow = 9999.0; main.season.deck("Holi", P.global_position); await secs(3.0); var C: ColourCrowd = null; for c in main.season.find_children("*", "Node3D", true, false): if c is ColourCrowd: C = c
+		ok(C != null, id + ": a crowd round the cart"); if C == null: continue
+		ok(C.folk.size() >= 10, "many people", C.folk.size()); ok(not World.P.on_road(C.global_position, 5.0), "not on the road"); var bad := C.folk.filter(func(q): return Nav.at(World.P, q.global_position) >= 0).size(); ok(bad == 0, "nobody in a wall", bad)
+		await _put(C.to_global(Vector3(0, 0.4, 5.6))); await secs(0.5); C.throw_(); await secs(2.6); ok(P.rig.mesh.material_overlay != null and int(GameState.more.get("holi", -1)) == GameState.day, "colour on the hero"); C.join(); await secs(0.4); ok(P._emote.begins_with("dance"), "dancing", P._emote); P._emote = ""; main.season.clear(); GameState.more.erase("holi"); FeastCorner.again(P.rig)

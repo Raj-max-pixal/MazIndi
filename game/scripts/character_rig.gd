@@ -336,6 +336,7 @@ func animate(dt: float) -> void:
 		if talking > 0 and side == "R": var w := talking * (0.5 + 0.5 * sin(_t * 2.6)); up = up.lerp(Vector3(-0.35, -0.8, 0.4), w); fo = fo.lerp(Vector3(-0.1, 0.35, 0.9), w); fi = 0.1
 		if ear and side == "R" and sit < 0.5: up = Vector3(-0.42, -0.62, 0.42); fo = Vector3(0.20, 0.95, -0.12); fi = 0.8
 		if _held_n == "umbrella" and side == "R": up = Vector3(-0.16, -0.95, 0.22); fo = Vector3(0.16, 0.80, 0.52); fi = 0.95
+		if float(gait[3]) > 0.14 and side == "L" and sit < 0.5 and G.is_empty() and haul == "": var ow := (0.35 + 0.65 * mv) * (1.0 - run); up = up.lerp(Vector3(0.34, -0.86, -0.38), ow); fo = fo.lerp(Vector3(-0.72, -0.30, -0.62), ow); fi = 0.35      # the old walk with one hand on the back
 		if carry > 0: up = up.lerp(Vector3(sx * 0.15, -0.85, 0.35), carry); fo = fo.lerp(Vector3(-sx * 0.22, -0.05, 1.0), carry)
 		if airborne > 0: var jr := clampf(rise_ * 0.5 + 0.5, 0, 1); up = up.lerp(Vector3(sx * 0.62, -0.28, -0.12).lerp(Vector3(sx * 0.35, -0.25 if side == "R" else -0.75, 0.85 if side == "R" else -0.45), jr), airborne); fo = fo.lerp(Vector3(sx * 0.45, -0.25, 0.55).lerp(Vector3(sx * 0.05, 0.75, 0.75), jr), airborne)
 		if stance > 0: up = up.lerp(Vector3(sx * 0.30, -0.75, 0.45), stance); fo = fo.lerp(Vector3(-sx * 0.25, 0.75, 0.60), stance); fi = lerpf(fi, 1.0, stance)

@@ -48,6 +48,7 @@ func deck(f: String, p: Vector3) -> void:
 	var m := MeshInstance3D.new(); m.mesh = b.commit(); m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _deco.add_child(m)
 	if f == "Christmas" and done.size() > 0: _santa(P.roadside(done[0], 1.0, 0.8))
 	if f in ["Pongal", "Diwali", "Holi"]: _corner(f, p, done)
+	if f == "Holi": ColourCrowd.make(main, _deco, p)
 ## The corner where the festival is kept: on the free side of the street nearest to you, never on the road.
 func _corner(f: String, p: Vector3, done: Array) -> void:
 	var P := World.P; var best := Vector3.INF; var yaw := 0.0; var bd := INF

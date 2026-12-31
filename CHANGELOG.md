@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.17.0 (in work)
+**New in the street**
+New: a thief can snatch your phone in a busy street. Run, catch, fight, get it back. If they get away you buy a simple phone.
+New: messages that want a yes or a no. The village head asks for tea: two minutes, hot, without spilling, to a small tiled office.
+New: somebody old sits at the side of the street. Give money or food, or listen to a story. After some days they sell peanuts.
+New: the spice end of the market lane: open sacks in fourteen colours, prices, powder on the stones.
+New: on the day of Holi a whole crowd dances round a decorated cart with drummers. Throw colours, dance, and nobody stays white.
+Better: old people walk like old people: slow, bent, one hand on the back.
+
 ## 0.16.0
 **Repaired**
 Fixed: the whole game could stop for good. A guard now watches it, writes a report (`hanging.txt` in the folder `report` beside the saved games) and starts again; holding Escape for a while frees all keys. Three real causes were found and removed; the last one: two parts of the game wrote into the same table at the same moment while grass and streets were loading. Whether it was the cause on your computer can only be seen there.

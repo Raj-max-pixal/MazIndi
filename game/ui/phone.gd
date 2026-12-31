@@ -186,6 +186,8 @@ func _app_bank() -> void:
 	main.credit.app(self, v); _text(v, "To take out cash, go to an ATM or a bank.", 14, Style.DIM); for l in b.log: _text(v, "Day %d    %s    %s₹%s" % [l[0] + 1, l[1], "+" if l[2] > 0 else "-", Store.money(l[2])], 14)
 func _app_mail() -> void:
 	var v := _title("Messages"); if GameState.mail.is_empty(): _text(v, "Nothing yet."); return
+	var A: Asking = main.street_life.asking
+	if A.up(): _text(v, "%s asks: %s" % [A.from, A.text], 16, Style.MARI); var r := HBoxContainer.new(); v.add_child(r); r.add_child(Style.button("Yes", 16, func(): A.say(true); show_app("mail"))); r.add_child(Style.button("No", 16, func(): A.say(false); show_app("mail")))
 	for q in GameState.mail: var p := PanelContainer.new(); p.add_theme_stylebox_override("panel", Style.box(Color(0, 0, 0, 0.42), 10, 12)); v.add_child(p); var w := VBoxContainer.new(); p.add_child(w); w.add_child(Style.label("%s    day %d, %02d:%02d" % [q[0], int(q[2]) + 1, int(q[3]), int(fmod(q[3], 1) * 60)], 13, Style.MARI, false, 700)); _text(w, str(q[1]), 15)
 func _app_call() -> void:
 	var v := _title("Phone"); var L: Life = main.life; var law = main.traffic.law

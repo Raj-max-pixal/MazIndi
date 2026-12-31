@@ -1,6 +1,6 @@
 # Everything in MAZINDI
 
-Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 430 points are done, 219 partly done and 154 open.
+Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 437 points are done, 219 partly done and 147 open.
 
 ## By version
 
@@ -937,6 +937,16 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 - The new logo everywhere
 - A big, attractive README with pictures and moving pictures, the full list of features, and the pictures sent in the chat (folder `assets 2`)
 
+**The player's uploads of 29 to 31 December 2026: Video 3: walking and clothes of an old man, all places in one game**
+
+- Old people walk in their own way: slow, bent, one hand on the back
+
 **The player's uploads of 29 to 31 December 2026: Eleven videos and four pictures of the evening of 31 December**
 
+- A thief snatches your phone in the market: run after him through the lanes, fight, get it back
+- Spice market: open sacks in all colours, powder on the ground, a goat between the people
+- Give money to an old person who sits at the side of the street
+- The festival of colours: a whole crowd with coloured powder, dancing round a decorated cart
+- Village office: the village head writes on the phone, you bring tea in two minutes, over dirt roads, before it is cold
+- Yes or no as an answer to a message on the phone, and the work follows from it
 - Rayan's new clothes from the shop pictures: washed maroon jeans with wide legs, and an olive hooded sweatshirt with a slanting front, cream hood and cuffs

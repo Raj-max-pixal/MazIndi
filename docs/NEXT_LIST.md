@@ -1044,22 +1044,22 @@ Three videos and a text in the repository. They are other people's work and only
 - [ ] Shirts and skirts swing a little with the body, not stiff
 
 **Video 3: walking and clothes of an old man, all places in one game**
-- [ ] Old people walk in their own way: slow, bent, one hand on the back
+- [x] Old people walk in their own way: slow, bent, one hand on the back ****Done: slower, bent, short steps, the left hand on the back.****
 - [ ] Banana grove and paddy fields to walk through
 - [ ] Take a fishing boat out through the surf
 
 **Eleven videos and four pictures of the evening of 31 December**
 They are fan films and adverts of other people. Nothing in them is copied: no names, no figures, no logos, no pictures.
-- [ ] A thief snatches your phone in the market: run after him through the lanes, fight, get it back
+- [x] A thief snatches your phone in the market: run after him through the lanes, fight, get it back ****Done: comes from behind, runs with it in the hand; catch, knock down or fight. Without it the phone does not open. If they get away you buy a simple one.****
 - [ ] Block a blow at the right moment, with a short slow moment
 - [ ] Ride under a high lorry, lying flat on the bike; a buffalo herd fills the lane and you jump over it with a kite wing
-- [ ] Spice market: open sacks in all colours, powder on the ground, a goat between the people
-- [ ] Give money to an old person who sits at the side of the street
+- [x] Spice market: open sacks in all colours, powder on the ground, a goat between the people ****Done: at the gate of the market lane, with prices, powder on the stones and the goat.****
+- [x] Give money to an old person who sits at the side of the street ****Done: give ₹10, ₹100 or food, or listen. After three days of help they sell peanuts there.****
 - [ ] A real traffic jam: run over the car roofs and between lorries, people lean out of the windows
 - [ ] Narrow lanes with tin walls, water cans and hens, wide enough for a bike only
-- [ ] The festival of colours: a whole crowd with coloured powder, dancing round a decorated cart
-- [ ] Village office: the village head writes on the phone, you bring tea in two minutes, over dirt roads, before it is cold
-- [ ] Yes or no as an answer to a message on the phone, and the work follows from it
+- [x] The festival of colours: a whole crowd with coloured powder, dancing round a decorated cart ****Done: on the day of Holi, 10 to 22 people round a cart with drummers; throw colours, dance.****
+- [x] Village office: the village head writes on the phone, you bring tea in two minutes, over dirt roads, before it is cold ****Done: a small tiled office; jumps and bumps spill the tea, hot tea pays best.****
+- [x] Yes or no as an answer to a message on the phone, and the work follows from it ****Done: a card at the side of the screen, Enter or Backspace, or the two buttons in Messages.****
 - [ ] Traffic under the metro line, white taxi, inside view with a hand on the wheel
 - [ ] Dance club with coloured light and a crowd; a street with neon signs in the evening
 - [ ] Rainy day: people run, brown water splashes high from the wheels, warm light from the small shops
