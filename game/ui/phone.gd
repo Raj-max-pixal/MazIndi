@@ -271,7 +271,7 @@ func _friend() -> void: var m: Dictionary = main.missions.mission(); msg("Ravi",
 func _bring(k: String, fee: int) -> void:
 	var P := World.P; var L: Life = main.life; if L.room or main.player.vehicle: GameState.toast.emit("Go to the street", "The vehicle needs a road beside you."); return
 	var b := P.nearest(main.player.global_position, 4 if k == "bus" else 8, 4); if b[0] < 0 or b[2] > 60 or P.ewidth(b[0]) < Vehicle.SPECS[k].size.x + 1.2: GameState.toast.emit("No road near you", "Walk to a wider street and call again."); return
-	if L.pay(fee, "Rented vehicle"): close(); var v := L.bring(k); if v: GameState.toast.emit(v.spec.name, "It stands at the side of the road. Press F to drive.")
+	if L.pay(fee, "Rented vehicle"): close(); var v := L.bring(k); if v and not main.valet.bring(v): GameState.toast.emit(v.spec.name, "It stands at the side of the road. Press F to drive.")
 
 # --- the rest ------------------------------------------------------------------------
 func _app_things() -> void:

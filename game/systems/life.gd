@@ -288,7 +288,7 @@ func _offer_home(f: Dictionary) -> void:
 	main.dwell.offer(f); return
 func _offer_old(f: Dictionary) -> void:
 	var price: int = f.rent * 45; ask("House owner", "Hall with TV, kitchen, bathroom, bedroom and a study. ₹%d a week, first week in advance. Or buy it for ₹%d." % [f.rent, price], [["Rent it · ₹%d" % f.rent, _take_home.bind(f, false, f.rent)], ["Buy it · ₹%d" % price, _take_home.bind(f, true, price)], ["Not today", close]])
-func _take_home(f: Dictionary, own: bool, cost: int) -> void: if pay(cost, "House"): main.dwell.keep_old(); GameState.home = {"place": World.P.id, "x": f.p[0], "z": f.p[2], "rent": f.rent, "rk": f.get("rk", "home"), "owned": own, "due": GameState.day + 7}; GameState.toast.emit("Your house" if own else "Rented", "Press M to find it on the map."); go_in(f)
+func _take_home(f: Dictionary, own: bool, cost: int) -> void: if pay(cost, "House"): main.dwell.keep_old(); GameState.home = {"place": World.P.id, "x": f.p[0], "z": f.p[2], "rent": f.rent, "rk": f.get("rk", "home"), "owned": own, "due": GameState.day + 7}; GameState.toast.emit("Your house" if own else "Rented", "Press M to find it on the map."); go_in(f); if own: main.functions.own_house()
 func _sleep() -> void:
 	if room.kind == "hotelroom": main.dwell.sleep_here(); return
 	_lie(room.bed, func(): _rest(); main.living.new_morning(); main.save(); GameState.toast.emit("Good morning", "Day %d. Game saved." % (GameState.day + 1)))

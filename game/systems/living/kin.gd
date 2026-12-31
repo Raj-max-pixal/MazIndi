@@ -87,13 +87,13 @@ func part() -> void: main.buddy.leave(""); book()["mate"] = {}; page()
 func propose() -> void:
 	var rows := []; for k in HALL: rows.append({"n": HALL[k][0], "p": "₹" + Store.money(HALL[k][1]), "d": "Tomorrow at 10 in the morning, muhurtham by the calendar", "f": book_hall.bind(k)})
 	main.board.open("%s said yes!" % mate().n, "Both families are already arguing about the menu.", rows)
-func book_hall(k: String) -> void: if main.life.pay(HALL[k][1], "Wedding"): book()["wedding"] = {"k": k, "day": GameState.day + 1}; main.board.close(); Phone.msg("Amma", "The wedding is tomorrow at 10. Wear the good clothes. Do NOT be late."); GameState.toast.emit("Wedding tomorrow", "10 in the morning. The phone will call you: Family.")
-func marry() -> void:
-	var k: String = book().wedding.k; book().erase("wedding"); var m := mate(); m["wed"] = true; warm(m.n, HALL[k][2]); GameState.count("wedding"); main.life._blink(); var s: Fair.Site = main.fair.site("wedding"); if main.life.room: main.life.go_out()
-	if s: main.player.teleport(s.position + Vector3(0, 0.3, s.r * 0.55), PI)
-	main.player.rig.hold("garland") if main.player.rig.has_method("garland") else null
-	Sfx.play("procession", -4); Sfx.play("cheer", -8); main.fair.fireworks(main.player.global_position); Dwell.win("Wedding of you and %s" % m.n, "saying yes"); main.life.ask("Priest, uncles, everybody", "Tie the knot, three times. Not so tight!", [["Tie it, and laugh", _married.bind(k)]])
-func _married(k: String) -> void: main.life.close(); var n: int = {"temple": 6000, "hall": 21000, "grand": 60000}[k]; main.dwell._paid(n, "Wedding envelopes"); main.life.skip(4.0); GameState.toast.emit("Married!", "%s moves in with you. The envelopes hold ₹%s." % [mate().n, Store.money(n)])
+func book_hall(k: String) -> void:
+	if not main.life.pay(HALL[k][1], "Wedding"): return
+	book()["wedding"] = {"k": k, "day": GameState.day + 1}; _plan(); main.board.close(); Phone.msg("Amma", "The wedding is tomorrow at 10. Wear the good clothes. Do NOT be late."); GameState.toast.emit("Wedding tomorrow", "10 in the morning. Amma will call, and a tent stands near you.")
+## The wedding itself is one of the Functions: a tent near you, rites, dancing, food. It waits for you, and moves to the next day if you miss it.
+func _plan() -> void:
+	var B := book(); if not B.has("wedding") or Functions.book().list.any(func(q): return q.k == "mine"): return
+	main.functions.plan("mine", mate().get("n", ""), maxi(GameState.day, int(B.wedding.day)), Functions.GRAND[B.wedding.k], {"yes": true, "hall": B.wedding.k})
 func chores() -> void: main.board.close(); Living.book().floor = 1.0; warm(mate().n, 0.06); main.life.skip(1.5); GameState.toast.emit("The house shines", "You washed, %s dried." % mate().n)
 
 # --- children -------------------------------------------------------------------------------
@@ -188,4 +188,4 @@ func _process(dt: float) -> void:
 	var h := int(GameState.hour); if h != _hour: _hour = h; _tick()
 func _tick() -> void:
 	var B := book(); if main.life.room and _party <= 0.0: settle()
-	if B.has("wedding") and GameState.day >= int(B.wedding.day) and GameState.hour >= 10.0 and main.life.busy.is_empty() and not main.missions.talking() and not main.race.active() and not main.player.vehicle: marry()
+	_plan()      # also for a wedding that was booked in an older version

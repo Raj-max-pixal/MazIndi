@@ -164,6 +164,7 @@ func _work(dt: float) -> void:
 		"headtea": main.street_life.tea_work(dt)
 		"lunch": main.lunch.work(dt)
 		"hunted": main.hunted.work(dt)
+		"couple": main.functions.work(dt)
 		"dare": main.dare_ride.work(dt)
 		"stowaway": main.stowaway.work(dt)
 		"teambus": main.team_bus.work(dt)

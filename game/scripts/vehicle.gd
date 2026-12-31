@@ -69,6 +69,19 @@ const SLIP := 9.0
 const THROW := 15.0
 const HOLD := {"raja": 0.85, "rani": 0.92, "kutti": 0.9, "jeep": 0.9, "trail": 0.88, "buggy": 0.92, "vandi": 0.82, "sport": 1.15, "bus": 0.72, "lorry": 0.70, "fire_engine": 0.68, "digger": 0.65, "tractor": 0.7, "auto": 0.82, "bike": 0.95, "scooter": 0.85, "moped": 0.85, "cycle": 0.75, "escooter": 0.85, "cruiser": 0.9, "racer": 1.02, "luxury": 1.0, "van": 0.85, "tipper": 0.68, "coach": 0.7}      # tyre grip on dry tar
 const TIP := {"auto": 5.0, "bus": 9.0, "lorry": 9.0, "suv": 8.5, "digger": 8.0, "tractor": 6.5, "ambulance": 8.5, "pickup": 7.5, "van": 8.0, "tipper": 8.5, "coach": 8.8}      # sideways push, in m/s, that puts it on its side
+## Handbrake and full throttle while standing: the rear tyres turn on the spot, smoke, and paint the road. Steer, and the tail walks round the front wheels. Let go, and it jumps away.
+var burn := false
+var _burn_t := 0.0
+var _squeal := 0.0
+func _burning(th: float, st: float, dt: float) -> bool:
+	var yes: bool = GameInput.held("jump") and th > 0.6 and absf(speed) < 3.0 and not water_() and not frozen and not driver.want_out and spec.has("engine") and not kind in ["cycle", "horse", "camel", "bus", "lorry", "tipper", "coach", "tractor", "digger", "fire_engine", "escooter"]
+	if yes:
+		_burn_t += dt; if fmod(_burn_t, 0.55) < dt: Sfx.at("skid", global_position, -7, randf_range(0.85, 1.05))
+		if absf(st) > 0.1: var fr: Vector3 = global_position + Vector3(sin(rotation.y), 0, cos(rotation.y)) * spec.base * 0.5; rotation.y -= st * 1.9 * dt; global_position = fr - Vector3(sin(rotation.y), 0, cos(rotation.y)) * spec.base * 0.5
+		_engine.pitch_scale = 1.9 + 0.12 * sin(_burn_t * 30.0); if _burn_t > 4.0 and not has_meta("burned"): set_meta("burned", 1); GameState.count("burnout"); GameState.toast.emit("Burnout", "Black rings on the road, and a neighbour who writes down your number.")
+	elif _burn_t > 0.6 and not GameInput.held("jump") and th > 0.5: speed += minf(5.0, 1.5 + _burn_t * 2.0); _burn_t = 0.0
+	else: _burn_t = maxf(0.0, _burn_t - dt * 2.0)
+	return yes
 var push := Vector3.ZERO   # sliding left over from a blow, not along the wheels
 var spin_ := 0.0           # and turning
 var tipped := 0.0          # -1 or 1 while it lies on its side
@@ -173,7 +186,9 @@ func _physics_process(dt: float) -> void:
 	var mu: float = HOLD.get(kind, 0.95) * gr; var stop: float = minf(spec.brake, 12.5 * mu) * Tuning.brakes(self) if not water_() else spec.brake      # tyres hold only so much, less in rain
 	var hand := driver != null and (GameInput.held("jump") or driver.want_out)
 	var drift := hand and not driver.want_out and absf(st) > 0.25 and speed > 7 and kind in ["car", "sport", "auto", "hatch", "suv", "taxi", "police", "sedan", "luxury", "raja", "rani", "kutti", "jeep", "buggy"]
-	if drift: speed = move_toward(speed, 0, stop * 0.28 * dt)
+	burn = _burning(th, st, dt) if driver else false; _squeal -= dt; if driver and _squeal <= 0.0 and not burn and (sliding or hand and absf(speed) > 6.0) and not water_() and Weather.rain < 0.3 and World.P and World.P.on_road(global_position, 0.5): _squeal = 0.6; Sfx.at("skid", global_position, -11, randf_range(0.9, 1.15))
+	if burn: speed = move_toward(speed, 0, stop * dt)
+	elif drift: speed = move_toward(speed, 0, stop * 0.28 * dt)
 	elif hand: speed = move_toward(speed, 0, stop * 1.2 * gr * dt)
 	elif boost > 0 and th > -0.05: speed = move_toward(speed, spec.top * 1.22, spec.acc * 1.5 * dt)
 	elif th > 0.05: speed = move_toward(speed, spec.top * th * (1.0 + 0.07 * tune), (spec.acc * (1.0 + 0.16 * tune) * (1.15 - absf(speed) / spec.top) if speed >= 0 else stop) * dt)
@@ -219,8 +234,8 @@ func _physics_process(dt: float) -> void:
 	if _roll_over > 0.001 or tipped != 0.0: _roll_over = move_toward(_roll_over, absf(tipped), dt * 1.9); var s2 := signf(tipped) if tipped != 0 else signf(_model.rotation.z); _model.rotation.z = s2 * _roll_over * PI / 2 * (0.86 if size.x < 1.0 else 1.0); _model.position.y = _roll_over * size.x * 0.46
 	var moved := (global_position - before).dot(f)
 	if driver and size.x < 3: if not _fx: _fx = VehicleFx.new(); _fx.v = self; add_child(_fx)
-	if _fx: _fx.tick(dt, sliding or hand and speed > 4 or th < -0.5 and speed > 9, boost > 0)
-	for w in _wheels: spin(w, moved, _steer if w.name.begins_with("wheel_f") else 0.0, _fork)
+	if _fx: _fx.tick(dt, burn or sliding or hand and speed > 4 or th < -0.5 and speed > 9, boost > 0)
+	for w in _wheels: spin(w, moved if not burn or w.name.begins_with("wheel_f") else 22.0 * dt, _steer if w.name.begins_with("wheel_f") else 0.0, _fork)
 	if _bar: _bar.basis = Basis(_fork, _steer)
 	global_position = World.clamp_pos(global_position)
 

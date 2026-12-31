@@ -209,3 +209,15 @@ func p_varkala() -> void:
 		if k < best: best = k; o = d
 	var q := p + o * best; q.y = 0.0; var side := o.cross(Vector3.UP); main.player.teleport(DareRide.floor_(q - o * 8.0 + Vector3.UP * 30.0, 2.0, 60.0), 0.0); await _w(3.0); _look(q + side * 45.0 + Vector3.UP * 2.5, q - o * 40.0 - side * 25.0 + Vector3.UP * 9.0, 65); await _w(0.4); await shot("e_var_beach")
 	_look(p + Vector3.UP * 5.0 - o * 6.0, p + o * 60.0 + side * 60.0 - Vector3.UP * 8.0, 70); await _w(0.4); await shot("e_var_top")
+func p_func() -> void:
+	await _start("chennai", 11.0); await _w(1.0); main.hud.visible = false; var F: Functions = main.functions; F.auto = false; GameState.day = 5; var P: Player = main.player
+	for k in [["wedding", 11.0, 3], ["wedding", 3.0, 3], ["myhouse", 10.0, 2]]:
+		GameState.hour = 12.0; var q := F.plan(k[0], "Karthik", 5, k[2], {"yes": true, "said": true}); for i in 14: if F.build(q): break
+		await _w(1.2); if F.tent == null: print("NOTE no place"); continue
+		var n := "e_f%s%d" % [k[0].left(2), int(k[1])]; var T := F.tent.global_transform; P.teleport(T * Vector3(0, F._g(0, 5) + 0.2, 5), F._yaw + PI); GameState.hour = k[1]; await _w(0.8); F.begin(); await _w(1.0); if k[1] == 3.0: F._party(); await _w(1.2)
+		P.hide(); _look(T * Vector3(6.5, 2.6, 15), T * Vector3(0, 1.9, 0), 60); await _w(0.4); await shot(n + "a"); _look(T * Vector3(1.4, 2.3, 2.6), T * Vector3(-0.2, 1.5, -5), 60); await _w(0.4); await shot(n + "b"); _look(T * Vector3(-3.0, 2.4, -1.8), T * Vector3(3, 1.0, 3), 65); await _w(0.4); await shot(n + "c"); P.show()
+		if k[1] == 11.0: F.drive_home(); await _w(0.6); if main.tasks.job.has("v"): var v: Vehicle = main.tasks.job.v; _look(v.global_transform * Vector3(2.6, 1.0, 4.2), v.global_position, 55); await _w(0.4); await shot("e_fcar"); main.tasks.job = {}
+		main.life._stop_busy(); F.clear()
+func p_menunew() -> void:
+	await get_tree().create_timer(5.0).timeout; main.menu.root.show(); await shot("e_menu1"); GameState.hour = 9.0; main.sky.update(); await get_tree().create_timer(0.5).timeout; await shot("e_menu2")
+	await _start("chennai", 11.0); main.pause(); await get_tree().create_timer(0.6).timeout; await shot("e_menu3"); main.menu.open("map"); await get_tree().create_timer(2.5).timeout; await shot("e_menu4"); main.menu._fold(); await get_tree().create_timer(0.6).timeout; await shot("e_menu5")

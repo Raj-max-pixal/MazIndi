@@ -424,5 +424,38 @@ func v9_wave() -> void:
 		for i in 60: await secs(0.1); if main.life.asking(): break
 		ok(main.life.asking(), "the bags are left", [W.take, W.men.map(func(n): return n.state)]); W._honest(W.take); W.clear()
 func v9_dbg() -> void:
-	await town("chennai"); var W: CrimeWave = main.crime_wave; W.rob_you(); for i in 6: await secs(0.5); print("NOTE ", i, " ", W._t, " ", W.men[0].global_position - P.global_position, " ", W.men[0].state, " ", main.state, " ", W.is_processing(), " ", W.can_process(), " ", Engine.time_scale)
+	await town("chennai"); var F: Functions = main.functions; GameState.hour = 9.7; print("NOTE proc ", F.can_process(), F.is_processing(), " main ", F.main); var q := F.plan("wedding", "Karthik", GameState.day, 2, {"yes": true}); var bb := false; for k in 14: var t0 := Time.get_ticks_usec(); bb = F.build(q); print("NOTE b ", k, bb, " ", (Time.get_ticks_usec() - t0) / 1000); if bb: break
+	print("NOTE d ", F.tent); for i in 30: await secs(0.1); print("NOTE ", i, " ", F.can_process(), F._card, F._ask, get_tree().paused, F.process_mode, " ", main.functions == F, main.state, " ", F.step, " ", F._todo.size(), " ", F._t)
 	ok(true, "x")
+func v9_func() -> void:
+	await town("chennai"); var F: Functions = main.functions; main.traffic.law.clear(); GameState.hour = 8.0; GameState.coins = 90000; GameState.day = 5
+	ok(F.bring_card("wedding", 0), "somebody comes with a card"); for i in 130: await secs(0.1); if main.life.asking(): break
+	ok(main.life.asking(), "and asks you", [F._card, F._card.global_position - P.global_position if F._card else 0, F._free_now(), F._card_q]); F._yes({"k": "wedding", "who": "Karthik", "look": "man_shirt"}, GameState.day); GameState.hour = 9.7; for i in 60: await secs(0.1); if main.phone.ringing.size() > 0: break
+	ok(main.phone.ringing.size() > 0, "the phone rings on the day"); main.phone.ringing = {}; for i in 80: await secs(0.1); if F.step == "wait": break
+	ok(F.step == "wait", "the tent stands", F.step); if F.step != "wait": return
+	ok(F.folk.size() >= 11 and F.folk.size() <= 18, "guests", F.folk.size()); await to(F.tent.global_transform * Vector3(0, F._g(0, 5) + 0.3, 5)); F.begin(); await secs(1.0); ok(F.step == "rites", "rites"); for i in 340: await secs(0.1); if F.step == "party": break
+	ok(F.step == "party", "then the party", [F.step, F._i]); F.dance(); await secs(10.5); ok(F.stats.danced == 1, "danced", F._dance_t); P._emote = ""; F._gift(); ok(main.life.asking(), "gift"); F._given(0.1)
+	F.drive_home(); await secs(0.4); ok(main.tasks.job.get("k", "") == "couple", "drive them home"); if main.tasks.job.get("k", "") == "couple": var v: Vehicle = main.tasks.job.v; P.enter_vehicle(v); await secs(0.6); ok(main.tasks.job["in"], "in the car"); v.global_position = main.tasks.job.goal + Vector3.UP * 0.6; v.velocity = Vector3.ZERO; for i in 60: await secs(0.1); if not main.tasks.busy(): break
+	ok(F.stats.drove == 1, "home"); if P.vehicle: P.leave_vehicle()
+	await secs(0.5); F.clear()
+func v9_ownwed() -> void:
+	await town("chennai"); var F: Functions = main.functions; F.auto = false; GameState.hour = 15.0; GameState.coins = 90000; GameState.day = 5; Kin.book()["mate"] = {"n": "Meena", "look": "woman_sari", "id": 0, "last": 5}; main.kin.book_hall("hall"); ok(F.book().list.size() == 1, "booked"); GameState.day = 6; F.new_day(); GameState.hour = 10.1
+	for i in 60: await secs(0.1); if main.phone.ringing.size() > 0: break
+	ok(main.phone.ringing.size() > 0, "Amma calls"); main.phone.ringing = {}; for i in 90: await secs(0.1); if F.step == "wait": break
+	ok(F.step == "wait", "tent", F.step); GameState.day = 7; F.new_day(); ok(F.step == "" and F.today().size() == 1, "missed: today again", F.book().list); for i in 160: await secs(0.1); main.phone.ringing = {}; if F.step == "wait": break
+	await to(F.tent.global_transform * Vector3(0, F._g(0, -1.8) + 0.3, -1.8)); F.begin(); for i in 400:
+		await secs(0.1); if main.life.asking(): main.life.close(); F.cur["tied"] = true
+		if F.step == "party": break
+	ok(F.step == "party" and main.kin.wed(), "married", [F.step, F._i]); ok(main.life.busy.is_empty() and P.is_physics_processing(), "you can walk again"); ok(F.today().is_empty() and not Kin.book().has("wedding"), "done"); F.clear()
+func v9_wheels() -> void:
+	await town("chennai"); main.crime_wave.auto = false; main.functions.auto = false; var e := World.P.nearest(P.global_position, 8, 4); var a := World.P.along(e[0], e[1]); await to(a[0])
+	var v := Vehicle.make("sport", Transform3D(Basis(Vector3.UP, atan2(a[1].x, a[1].z)), a[0] + Vector3.UP * 0.3)); main.add_child(v); main.vehicles.append(v); await secs(0.5); P.enter_vehicle(v); main.garage.state(v)["on"] = true; await secs(0.5); var p0 := v.global_position; var y0 := v.rotation.y
+	GameInput.virtual = {"forward": 1.0, "jump": 1.0}; await secs(1.5); ok(v.burn, "burnout", v.speed); ok(v.global_position.distance_to(p0) < 1.0, "it stays"); GameInput.virtual = {"forward": 1.0, "jump": 1.0, "left": 1.0}; await secs(1.0); ok(absf(angle_difference(y0, v.rotation.y)) > 0.8, "the tail comes round", v.rotation.y - y0); GameInput.virtual = {"forward": 1.0}; var top := 0.0; for i in 8: await secs(0.05); top = maxf(top, v.speed)
+	ok(top > 3.0, "and off", top); GameInput.virtual = {}; v.speed = 0.0; await secs(0.3); P.leave_vehicle(); await secs(0.3)
+	# by phone
+	await to(World.P.roadside(P.global_position, 1.0, 0.8)); GameState.garage = [{"kind": "car", "c": 1, "tune": 0}]; var w: Vehicle = main.tasks.fetch(0); ok(w != null and main.valet.bring(w), "it comes by itself", main.valet._long); if main.valet.on(): ok(w.global_position.distance_to(P.global_position) > 40.0, "from far", w.global_position.distance_to(P.global_position))
+	for i in 700: await secs(0.1); if not main.valet.on(): break
+	ok(not main.valet.on() and w.global_position.distance_to(P.global_position) < 25.0, "it is here", w.global_position.distance_to(P.global_position)); await secs(0.3); P.enter_vehicle(w); await secs(0.4); ok(P.vehicle == w, "and it is yours"); P.leave_vehicle(); await secs(0.5)
+	# poses
+	P.teleport(P.global_position + Vector3(0, 0.2, 0), 0.0); await secs(0.4); P._emote = ""; for i in 4: P.next_pose()
+	await secs(1.0); ok(P._emote == "ground" and P.rig.sit > 0.9, "sits on the ground", [P._emote, P.rig.sit]); P._emote = ""; P._idle = 100.0; await secs(0.4); ok(P._emote in Player.IDLE, "does not stand like a post", P._emote)

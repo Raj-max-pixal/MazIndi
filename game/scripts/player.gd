@@ -111,6 +111,7 @@ func _physics_process(dt: float) -> void:
 		rig.hold("phone" if _emote == "selfie" else "")
 	if _emote.begins_with("dance") and (GameInput.just("dodge_left") or GameInput.just("dodge_right")): var DK := Moves.DANCES.keys(); _emote = DK[posmod(DK.find(_emote) + (1 if GameInput.just("dodge_right") else -1), DK.size())]; GameState.toast.emit(Moves.DANCES[_emote], "Q and R: another step"); return
 	if GameInput.move_vector().length() > 0.2 and _emote != "": _emote = ""; rig.hold("")
+	_style(dt)
 	var g := GameInput; var mv := g.move_vector() if fight == null or fight.chain.is_empty() else Vector2.ZERO; var dir := Vector3(mv.x, 0, mv.y).rotated(Vector3.UP, cam.yaw)
 	_set_crouch(g.held("crouch") and _swim < 0.5); var sprinting := g.running() and mv.length() > 0.3 and not _crouch and not carrying
 	stamina = clampf(stamina + (-0.02 if sprinting else 0.10 * Ageing.breath()) * dt, 0, 1)
@@ -162,12 +163,13 @@ func _physics_process(dt: float) -> void:
 	elif dir.length() > 0.1: target = atan2(dir.x, dir.z)
 	heading = lerp_angle(heading, target, 1 - exp(-12 * dt)); rig.rotation.y = heading
 	rig.speed = fast if _dodge <= 0 else 0.0; rig.airborne = move_toward(rig.airborne, 0.0 if is_on_floor() else 1.0, dt * 6); rig.rise_ = lerpf(rig.rise_, clampf(velocity.y / 6.4, -1, 1), 0.3); rig.crouch = move_toward(rig.crouch, 1.0 if _crouch else 0.0, dt * 6)
-	rig.stance = move_toward(rig.stance, 1.0 if _stance > 0 and not gun else 0.0, dt * 6); rig.lean = lerpf(rig.lean, (signf(_dodge_dir.rotated(Vector3.UP, -heading).x) * -0.9) if _dodge > 0 else 0.0, 0.2); rig.act = "swim" if _swim > 0.5 else (_emote if fast < 0.3 and _stance <= 0 else ""); rig.sit = 0; if arms and rig.act == "": rig.act = arms.pose()
+	rig.stance = move_toward(rig.stance, 1.0 if _stance > 0 and not gun else 0.0, dt * 6); rig.lean = lerpf(rig.lean, (signf(_dodge_dir.rotated(Vector3.UP, -heading).x) * -0.9) if _dodge > 0 else 0.0, 0.2); rig.act = "swim" if _swim > 0.5 else (_emote if fast < 0.3 and _stance <= 0 else ""); var down_ := _emote in ["ground", "ground_lie"] and fast < 0.3; rig.sit = move_toward(rig.sit, 1.0, dt * 3.0) if down_ else 0.0; rig.cross = rig.sit; if arms and rig.act == "": rig.act = arms.pose()
 	if grip != "": rig.act = grip
 	if shield and rig.act == "" and fast < 0.4: rig.act = "shieldup" if rig.guard > 0.4 else "shieldarm"
 	rig.lame = move_toward(rig.lame, 1.0 if body and body.limp > 0 else 0.0, dt * 2)
 	rig.carry = move_toward(rig.carry, 1.0 if carrying else 0.0, dt * 5); _parcel.visible = carrying; rig.burden = move_toward(rig.burden, heft(), dt * 2)
 	_flat = move_toward(_flat, 1.2 if _swim > 0.5 and (fast > 0.6 or dive) else (0.25 if _swim > 0.5 else 0.0), dt * 2.5); rig.basis = Basis(Vector3.UP, heading) * Basis(Vector3.RIGHT, _flat); rig.position = Vector3.UP * (1.25 - 1.25 * cos(_flat)) - Vector3(sin(heading), 0, cos(heading)) * 1.25 * sin(_flat)
+	if rig.sit > 0.0: rig.position.y -= 0.80 * rig.sit
 	_body(dt); rig.animate(dt); cam.crouch = rig.crouch
 	if velocity.y < -8 and not is_on_floor() and wet < -20 and sky: sky.drop()
 	var lim := World.clamp_pos(global_position)
@@ -226,6 +228,15 @@ func _get_up() -> void:
 
 var sky: Skydive
 var _emote := ""
+## U on foot, with no vehicle near: one pose after the other. And whoever stands still for a while does not stand like a post.
+const POSES := {"fold": "Arms folded", "akimbo": "Hands on the hips", "pockets": "Hands in the pockets", "ground": "Sitting on the ground, on the road too", "hair": "A hand through the hair", "collar": "Collar up", "salute": "Salute", "think": "Thinking", "dance": "Dancing. Q and R: another step", "": "Standing"}
+const IDLE := ["hair", "pockets", "akimbo", "fold", "watch", "look", "stretch", "neck", "sleeve", "collar", "think"]
+var _idle := 0.0
+var _idle_n := 9.0
+func next_pose() -> void: var K := POSES.keys(); var i := K.find("dance" if _emote.begins_with("dance") else _emote); _emote = K[(i + 1) % K.size()]; _act_t = 0.0; _idle = 0.0; GameState.toast.emit(POSES[_emote], "U: the next one")
+func _style(dt: float) -> void:
+	if GameInput.move_vector().length() > 0.05 or _emote != "" or _stance > 0.0 or not is_on_floor() or _swim > 0.1 or carrying or rig._held_n != "" or arms and arms.id != "" or cam.view == 2 or GameState.health < 40.0: _idle = 0.0; return
+	_idle += dt; if _idle > _idle_n: _idle = 0.0; _idle_n = randf_range(9.0, 20.0); play_act(IDLE[randi() % IDLE.size()], randf_range(2.4, 5.0))
 func pace() -> float: return absf(vehicle.speed) if vehicle else Vector2(velocity.x, velocity.z).length()
 func damage_quick(n: float, from := Vector3.INF) -> void:     # punches in a fight land one after another
 	if vehicle or rig.rag: return

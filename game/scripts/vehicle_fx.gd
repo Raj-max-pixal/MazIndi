@@ -26,7 +26,7 @@ func _splash() -> void:
 	var d := v.global_transform.basis.z; for q in _wet: var c: Vector3 = q[0].global_position; var pud := on and WaterFx.puddle(c); q[0].emitting = pud; q[1].emitting = on; if pud: q[0].initial_velocity_min = 1.0 + s * 0.10; q[0].initial_velocity_max = 2.0 + s * 0.24
 func tick(_dt: float, rub: bool, flame: bool) -> void:
 	_splash()
-	rub = rub and World.P.on_road(v.global_position, 0.5) if rub else false; for p in _smoke: p.emitting = rub
+	rub = rub and World.P.on_road(v.global_position, 0.5) if rub else false; for p in _smoke: p.emitting = rub; p.speed_scale = 1.6 if v.burn else 1.0; p.initial_velocity_max = 3.2 if v.burn else 1.3
 	_fire.emitting = flame
 	for k in 2:
 		var p := v.global_transform * Vector3(v.size.x * 0.42 * (1 if k == 0 else -1), 0, -v.size.z * 0.36); var g := World.surface(p, 0.8, 2.0); if not rub or g == INF: _last[k] = Vector3.INF; continue

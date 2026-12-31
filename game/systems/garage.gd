@@ -132,7 +132,9 @@ func _physics_process(dt: float) -> void:
 		if GameInput.just("hazard"): _sig = 0 if _sig == 2 else 2; Sfx.play("click", -14)
 	else: _was = false; if _sig != 2: _sig = 0
 	_lamps(v)
-	if GameInput.just("doors") and not menu_on and not main.life.asking() and not main.partner and not main.life.room: open_menu(near())
+	if GameInput.just("doors") and not menu_on and not main.life.asking() and not main.partner and not main.life.room:
+		if near() == null and player.is_on_floor(): player.next_pose()
+		else: open_menu(near())
 var _ind: Array[OmniLight3D] = []
 func _lamps(v: Vehicle) -> void:
 	if _ind.is_empty(): for i in 2: var l := OmniLight3D.new(); l.light_color = Color(1, 0.55, 0.1); l.omni_range = 3.5; l.light_energy = 0; add_child(l); _ind.append(l)

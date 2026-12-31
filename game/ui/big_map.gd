@@ -67,6 +67,16 @@ func set_pin(k: Vector2, n := "") -> void:
 		if inside(k): n = World.P.street_name(metres(k))
 		else: var t := Geo.nearest_town(k); n = Geo.names[t[0]] if t[0] >= 0 and t[1] < 12 else "%.4f° N, %.4f° E" % [Geo.latlon(k).x, Geo.latlon(k).y]
 	pin_name = n; GameState.pin = Geo.latlon(k); GameState.pin_name = n; over.queue_redraw(); pinned.emit()
+## Arrows, W A S D, the left stick of a gamepad: the map glides, faster the longer you hold. Plus and minus zoom.
+var _glide := Vector2.ZERO
+func _process(dt: float) -> void:
+	if not is_visible_in_tree() or get_viewport().gui_get_focus_owner() is LineEdit: _glide = Vector2.ZERO; return
+	var k := func(a: Key, b: Key) -> float: return float(Input.is_physical_key_pressed(a) or Input.is_physical_key_pressed(b))
+	var w := Vector2(k.call(KEY_D, KEY_RIGHT) - k.call(KEY_A, KEY_LEFT), k.call(KEY_S, KEY_DOWN) - k.call(KEY_W, KEY_UP)) + (Vector2(Input.get_joy_axis(0, JOY_AXIS_LEFT_X), Input.get_joy_axis(0, JOY_AXIS_LEFT_Y)) if Input.get_connected_joypads().size() > 0 and Vector2(Input.get_joy_axis(0, JOY_AXIS_LEFT_X), Input.get_joy_axis(0, JOY_AXIS_LEFT_Y)).length() > 0.25 else Vector2.ZERO)
+	_glide = _glide.lerp(w.limit_length(1.0) * 900.0, 1.0 - exp(-7.0 * dt)); if _glide.length() > 6.0: at += _glide * dt / z; _sync()
+	var u: float = k.call(KEY_EQUAL, KEY_KP_ADD) - k.call(KEY_MINUS, KEY_KP_SUBTRACT); if u != 0.0: zoom_by(1.0 + u * 1.6 * dt)
+func _input(e: InputEvent) -> void:      # the arrows belong to the map here, not to the buttons beside it
+	if is_visible_in_tree() and e is InputEventKey and e.physical_keycode in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN] and not get_viewport().gui_get_focus_owner() is LineEdit: accept_event()
 func _gui_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton:
 		if e.button_index == MOUSE_BUTTON_LEFT:

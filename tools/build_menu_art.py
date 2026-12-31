@@ -63,7 +63,29 @@ def leaves():
     for x, y, r in [(150, 44, 15), (176, 54, 12), (450, 42, 16), (424, 52, 12), (477, 53, 12), (738, 44, 15), (712, 54, 12)]: flower(im, x * S, y * S, r * S, (255, 168, 26) if r > 13 else (240, 104, 24), rnd)
     sh = Image.new("RGBA", im.size, (10, 6, 4, 0)); sh.putalpha(im.getchannel("A").filter(ImageFilter.GaussianBlur(4 * S)).point(lambda v: int(v * 0.5))); o = Image.new("RGBA", im.size, (0, 0, 0, 0)); o.alpha_composite(sh, (0, 5 * S)); o.alpha_composite(im)
     o.resize((W // S, H // S), Image.LANCZOS).quantize(192, method=Image.Quantize.FASTOCTREE).save(O / "leaves.png", optimize=True)
-board("board.png", (176, 112, 58), (92, 48, 22), (226, 170, 104), 3)
-board("board_on.png", (255, 196, 52), (226, 138, 22), (255, 238, 170), 5)
-board("board_exit.png", (226, 62, 44), (132, 20, 18), (255, 140, 110), 9)
-rope(); leaves()
+def plate(name, top, low, rim, glow, text_dark=False):
+    """Lacquer with a bevelled gold rim, a soft shine in the upper half and two gold rings for the chains."""
+    W, H = 760 * S, 112 * S; yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); p = 9 * S; R = 17 * S
+    def box(q):      # distance to a rounded box, negative inside
+        dx = np.abs(xx - W / 2) - (W / 2 - p - q - R); dy = np.abs(yy - H / 2) - (H / 2 - p - q - R); return np.hypot(np.maximum(dx, 0), np.maximum(dy, 0)) + np.minimum(np.maximum(dx, dy), 0) - R
+    d = box(0.0) / S; f = (yy - p) / (H - 2 * p); a = np.clip(0.5 - d, 0, 1); t, l, g, w = (np.array(c, np.float32) for c in (top, low, rim, glow))
+    col = t + (l - t) * np.clip(f, 0, 1)[..., None] ** 0.8
+    r = np.random.default_rng(3); col *= (0.97 + 0.06 * noise(W, H, 300, 3, r))[..., None]      # brushed, only just visible
+    shine = np.exp(-((f - 0.16) / 0.14) ** 2) * (0.55 + 0.45 * np.cos((xx / W - 0.42) * 3.0)); col += w * (shine * 0.42)[..., None]
+    edge = np.exp(-((d + 11) / 9.0) ** 2); col *= (1 - 0.30 * edge)[..., None]      # the plate lies deeper than its rim
+    band = np.clip(1 - np.abs(d + 3.1) / 2.7, 0, 1) ** 0.5; lit = 0.52 + 0.62 * np.clip(1 - f, 0, 1) + 0.28 * np.cos((xx / W) * 11.0 + f * 2.0) * 0.6; metal = g * lit[..., None] + np.array([255, 244, 205], np.float32) * (np.clip(lit - 0.95, 0, 1) * 0.9)[..., None]
+    col = col + (metal - col) * band[..., None]; thin = np.clip(1 - np.abs(d + 9.4) / 0.9, 0, 1) * 0.55; col = col + (g - col) * thin[..., None]
+    for q in (46, 760 - 46):
+        for y in (22, 112 - 22):
+            e = np.hypot(xx - q * S, yy - y * S) / S; ring = np.clip(1 - np.abs(e - 6.4) / 2.3, 0, 1) ** 0.5; col = np.where((e < 5.4)[..., None], np.array([16, 8, 10], np.float32), col); col = col + (metal * 1.1 - col) * ring[..., None]
+    m = Image.fromarray((a * 255).astype(np.uint8)); sh = np.asarray(m.filter(ImageFilter.GaussianBlur(5 * S)).transform((W, H), Image.AFFINE, (1, 0, 0, 0, 1, -5 * S))).astype(np.float32) / 255 * 0.6
+    al = a + sh * (1 - a); out = np.dstack([np.clip(col, 0, 255) * (a / np.maximum(al, 1e-3))[..., None], al * 255]).astype(np.uint8); Image.fromarray(out, "RGBA").resize((W // S, H // S), Image.LANCZOS).save(O / name, optimize=True)
+def chain():
+    W, H = 16 * 4, 32 * 4; yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); im = np.zeros((H, W, 4), np.float32)
+    for k, (cy, wide) in enumerate([(0.0, 1), (0.5, 0), (1.0, 1)]):
+        x = (xx - W / 2) / (W * (0.27 if wide else 0.10)); y = (yy - cy * H) / (H * 0.30); d = np.abs(np.hypot(x, y) - 1.0) * (W * 0.27 if wide else W * 0.22); q = np.clip(1 - d / 8.5, 0, 1) ** 0.5; lit = 0.55 + 0.55 * np.clip(0.5 - x * 0.45, 0, 1); c = np.array([232, 178, 78], np.float32) * lit[..., None]; im[..., :3] = im[..., :3] + (c - im[..., :3]) * np.clip(q * 1.6, 0, 1)[..., None]; im[..., 3] = np.maximum(im[..., 3], np.clip(q * 2, 0, 1) * 255)
+    Image.fromarray(np.clip(im, 0, 255).astype(np.uint8), "RGBA").resize((16, 32), Image.LANCZOS).save(O / "rope.png", optimize=True)
+plate("board.png", (64, 20, 34), (24, 7, 16), (214, 160, 68), (255, 170, 150))
+plate("board_on.png", (255, 214, 92), (232, 132, 18), (255, 226, 140), (255, 255, 230))
+plate("board_exit.png", (236, 54, 44), (128, 12, 20), (255, 196, 120), (255, 200, 180))
+chain(); leaves()

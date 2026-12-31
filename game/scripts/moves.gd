@@ -78,6 +78,15 @@ static func gesture(n: String, t: float) -> Dictionary:
 		"pull": return {"r": [Vector3(-0.22, -0.88, -0.32), Vector3(-0.05, -0.95, -0.12), 1.0], "bend": 0.08}
 		"lean_ride": return {"r": _arms(-1.0, Vector3(0.24, -0.45, 0.80), Vector3(-0.10, -0.10, 1.0)), "l": _arms(1.0, Vector3(0.24, -0.45, 0.80), Vector3(-0.10, -0.10, 1.0)), "bend": 0.16, "head": Vector2(0, -0.10)}
 	if n.begins_with("dance"): return dance(n, t)
+	match n:
+		"hair": var u := fposmod(t * 0.45, 1.0); var k := _e(0.0, 0.3, u) * (1.0 - _e(0.8, 1.0, u)); return {"r": [Vector3(-0.30, -0.80, 0.25).lerp(Vector3(-0.62, 0.55, 0.45), k), Vector3(0.10, -0.60, 0.70).lerp(Vector3(0.62, 0.62, -0.30 - 0.35 * _e(0.3, 0.8, u)), k), 0.15], "head": Vector2(-0.18 * k, -0.14 * k), "side": 0.05 * k}
+		"pockets", "ground_lie": return {"r": [Vector3(-0.30, -0.92, -0.10), Vector3(0.20, -0.90, 0.32), 0.7], "l": [Vector3(0.30, -0.92, -0.10), Vector3(-0.20, -0.90, 0.32), 0.7], "head": Vector2(0.25 * sin(t * 0.7), 0.0), "side": 0.03 * sin(t * 0.9)}
+		"ground": return {"r": [Vector3(-0.22, -0.80, 0.45), Vector3(0.10, -0.35, 0.92), 0.2], "l": [Vector3(0.22, -0.80, 0.45), Vector3(-0.10, -0.35, 0.92), 0.2], "head": Vector2(0.4 * sin(t * 0.5), 0.05), "bend": 0.06}
+		"collar": var q := 0.06 * absf(b); return {"r": [Vector3(-0.42, -0.10 + q, 0.70), Vector3(0.55, 0.78, 0.0), 0.8], "l": [Vector3(0.42, -0.10 + q, 0.70), Vector3(-0.55, 0.78, 0.0), 0.8], "head": Vector2(0.10 * a, -0.10)}
+		"salute": return {"r": [Vector3(-0.92, 0.12, 0.20), Vector3(0.72, 0.62, 0.22), 0.0], "bend": -0.03}
+		"think": return {"r": [Vector3(-0.12, -0.55, 0.70), Vector3(0.20, 0.88, 0.18), 0.6], "l": [Vector3(0.18, -0.88, 0.38), Vector3(-0.90, 0.05, 0.45), 0.4], "head": Vector2(0.12 * a, 0.12)}
+		"neck": return {"head": Vector2(0.55 * sin(t * 1.6), 0.18 * cos(t * 1.6)), "side": 0.05 * a}
+		"sleeve": return {"r": [Vector3(-0.10, -0.60, 0.72), Vector3(0.80, 0.05 + 0.10 * b, 0.45), 0.7], "l": [Vector3(0.20, -0.55, 0.75), Vector3(-0.10, 0.15, 0.98), 0.5], "head": Vector2(0.18, 0.22)}
 	return {}
 
 const DANCES := {"dance": "Street dance", "dance_kuthu": "Kuthu", "dance_bhangra": "Bhangra", "dance_garba": "Garba", "dance_classic": "Temple dance", "dance_gana": "Gana step", "dance_robot": "Robot", "dance_wave": "Arm wave", "dance_shuffle": "Shuffle", "dance_hop": "Hip hop bounce", "dance_filmy": "Filmy hero step", "dance_slow": "Slow dance"}

@@ -1098,61 +1098,61 @@ Films of other people again, used only as ideas: no names, logos, figures or pic
 **First: hanging and lag**
 - [~] The whole game hangs while playing, no button works, only the task manager ends it. Find every way it can stand still and close it **Closed so far: a stopped game is noticed after 4 seconds and starts itself again after 12, dead keys come back by themselves, physics cannot pile up, the sky wheel's endless error, a freed person. Not yet seen on the player's own computer**
 - [x] The map (M) hangs, and zooming takes too long **The streets are now drawn once beside the game and only moved: Nagercoil went from about 200 ms for each picture to about 6**
-- [ ] Map: the name list on the left takes too much room, the panel on the right too; moving about on the map must be easier
+- [x] Map: the name list on the left takes too much room, the panel on the right too; moving about on the map must be easier **Both sides narrower, Tab hides them; W A S D, arrows and the gamepad move the map, plus and minus zoom**
 - [ ] The game lags now and then
 
 **Bugs**
-- [ ] Eating fills the food but not the health: a meal must heal too
-- [ ] Food, water and rest go down too fast
-- [ ] Couples and people in a scene (proposal, the mother who comes, a quarrel, a talk) cannot be hit or disturbed
-- [ ] Dress shop: after scrolling down and choosing, the list jumps back to the top
-- [ ] A button that frees the player when stuck
-- [ ] The night is too loud; a quiet night with far sounds
-- [ ] Vehicle workshop: after changing one car and pressing go out, it looks as before
-- [ ] Workshop: it is not clear what to do; colours free, only other parts cost money; own bike, and another person's bike or car can be made one's own and changed
-- [ ] Player eats sitting on the floor though a table stands there: sit at the table, everywhere and at home; also eat before the TV
+- [x] Eating fills the food but not the health: a meal must heal too **A meal closes the smallest wound, bigger ones after three meals**
+- [x] Food, water and rest go down too fast **About half as fast as before**
+- [x] Couples and people in a scene (proposal, the mother who comes, a quarrel, a talk) cannot be hit or disturbed **Everybody can be hit now: they fall, the others run or shout, the scene ends**
+- [x] Dress shop: after scrolling down and choosing, the list jumps back to the top **The list stays where it is**
+- [x] A button that frees the player when stuck **F7; the game also says so by itself when you push against something for a while**
+- [x] The night is too loud; a quiet night with far sounds
+- [x] Vehicle workshop: after changing one car and pressing go out, it looks as before **The colour was never saved; now it is saved at once**
+- [x] Workshop: it is not clear what to do; colours free, only other parts cost money; own bike, and another person's bike or car can be made one's own and changed **Colours are free; "Make it mine" writes any vehicle on your name**
+- [x] Player eats sitting on the floor though a table stands there: sit at the table, everywhere and at home; also eat before the TV
 - [ ] The porch before some houses stands too high and people walk through it
-- [ ] People walk inside vehicles
-- [ ] It rains inside the car
-- [ ] Mother calls all the time
-- [ ] The calls to the temple and the talks with the girlfriend are always the same text: new stories each time
-- [ ] U inside the car: the player cleans the car while sitting in it
+- [x] People walk inside vehicles
+- [x] It rains inside the car
+- [x] Mother calls all the time **Once a day at most, never with the same story until all were told**
+- [x] The calls to the temple and the talks with the girlfriend are always the same text: new stories each time
+- [x] U inside the car: the player cleans the car while sitting in it
 - [ ] Legs go into things in some homes
-- [ ] After the boat ride the girlfriend walks into the sea and does not come when called
-- [ ] The girlfriend runs behind the car and does not get in
-- [ ] The girlfriend does not come into the house; invite her in, she can stay and sleep there
-- [ ] The marriage was paid (one lakh) and never happened
-- [ ] People with a gun do not use it
+- [x] After the boat ride the girlfriend walks into the sea and does not come when called
+- [x] The girlfriend runs behind the car and does not get in
+- [x] The girlfriend does not come into the house; invite her in, she can stay and sleep there **"Stay here tonight": she is there in the evening and at breakfast**
+- [x] The marriage was paid (one lakh) and never happened **The wedding waits for you, and moves to the next day if you miss it**
+- [x] People with a gun do not use it
 
 **Wedding, festivals and family**
-- [ ] Invitations: neighbours come to the door with a card; days later they call "today is the wedding"; go or stay away
-- [ ] Ride in the car with the groom, bride and parents
-- [ ] The wedding house: light strings on the walls, DJ, sound box, dance, mehendi evening, party
-- [ ] The wedding as in real life: rites, food, then home; grand or simple, by the money
-- [ ] Own real wedding with all of it
-- [ ] House warming when you or somebody buys a new house, with light strings, DJ and party
-- [ ] Function for a death, and the coming-of-age function (as a family feast with guests and gifts only)
+- [x] Invitations: neighbours come to the door with a card; days later they call "today is the wedding"; go or stay away
+- [x] Ride in the car with the groom, bride and parents **A car with flowers; you drive the couple or the grandparents home**
+- [x] The wedding house: light strings on the walls, DJ, sound box, dance, mehendi evening, party **A tent with stage, blinking light strings, DJ desk, loudspeakers, dancers, table for gifts and food**
+- [x] The wedding as in real life: rites, food, then home; grand or simple, by the money
+- [x] Own real wedding with all of it
+- [x] House warming when you or somebody buys a new house, with light strings, DJ and party
+- [x] Function for a death, and the coming-of-age function (as a family feast with guests and gifts only) **The last walk was there since 0.16; the feast is new**
 
 **Songs**
 - [ ] Songs by place: Tamil in Tamil Nadu, Hindi in Delhi; at weddings, near temples, in the bike, auto and car by radio
 
 **Work, crime and people**
 - [ ] In a village too: work as auto, cab and bus driver; steal them too
-- [ ] Bike left without a lock can be stolen by somebody; a locked one mostly not; complaint at the police brings it back
-- [ ] Call your vehicle by phone (garage): it comes to you with its sound
+- [x] Bike left without a lock can be stolen by somebody; a locked one mostly not; complaint at the police brings it back **The desk of the police station writes the report; with a tracker it is back the next day**
+- [x] Call your vehicle by phone (garage): it comes to you with its sound **A man from the garage drives it to you along the streets, you hear it first**
 - [ ] Stone quarry; people who cut the hill away without permission and carry it off by lorry; police warn and chase
-- [ ] People with a gun ask the player for money and may shoot; the player can shoot back
-- [ ] Bank robbery; shop robberies by others while you shop; you can rob too
-- [ ] Stars: robbing a shop 1, hitting police 1, hitting ten people 1, then more by crimes
-- [ ] Some drivers do not give the car away: they fight or shoot
+- [x] People with a gun ask the player for money and may shoot; the player can shoot back
+- [x] Bank robbery; shop robberies by others while you shop; you can rob too
+- [x] Stars: robbing a shop 1, hitting police 1, hitting ten people 1, then more by crimes
+- [x] Some drivers do not give the car away: they fight or shoot
 - [ ] New way of thinking for people, more like real ones
 
 **Things to do**
-- [ ] U on foot: dance, sit (on the road too), folded arms and more
-- [ ] Without any key: stylish poses with hands and hair now and then
+- [x] U on foot: dance, sit (on the road too), folded arms and more **Arms folded, hands on the hips, in the pockets, on the ground, through the hair, collar, salute, thinking, dance**
+- [x] Without any key: stylish poses with hands and hair now and then
 - [ ] Club: dance floor with people dancing, DJ; work there, hire dancers
 - [ ] Study and laptop: sit at the table for it; own logo on the laptop
-- [ ] Burnout with the rear tyre
+- [x] Burnout with the rear tyre **Handbrake and full throttle; steer and the tail comes round; tyres squeal now**
 - [ ] More than 150 species: 61 to hunt, 60 birds, 35 fish, 34 cats and dogs
 - [ ] Binoculars
 - [ ] Open the car boot and put anything in
