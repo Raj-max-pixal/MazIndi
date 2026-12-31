@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.17.0 (in work)
+## 0.17.0
 **New in the street**
 New: a thief can snatch your phone in a busy street. Run, catch, fight, get it back. If they get away you buy a simple phone.
 New: messages that want a yes or a no. The village head asks for tea: two minutes, hot, without spilling, to a small tiled office.

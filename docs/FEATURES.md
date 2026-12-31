@@ -1,10 +1,10 @@
 # Everything in MAZINDI
 
-Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 465 points are done, 221 partly done and 129 open.
+Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 483 points are done, 224 partly done and 108 open.
 
 ## By version
 
-<details><summary><b>0.17.0</b>: 18 points</summary>
+<details><summary><b>0.17.0</b>: 33 points</summary>
 
 - a thief can snatch your phone in a busy street. Run, catch, fight, get it back. If they get away you buy a simple phone.
 - messages that want a yes or a no. The village head asks for tea: two minutes, hot, without spilling, to a small tiled office.
@@ -17,6 +17,21 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 - a card after each mission with time, damage and a bronze, silver or gold medal. Play it again for a better one.
 - a night food corner in every larger town: neon signs, wet ground with coloured light, plastic chairs, parotta, kebab, falooda. By day the shutters are down.
 - the lunch-box run. Four steel boxes in red cloth to four doors, against the time and without bumps. Medal and pay at the end.
+- in the rain cars throw brown water over the people beside them (and over you), and people without an umbrella run with a hand over the head.
+- people near you blink, and their lips move when they call something.
+- a dare on the motorbike: lie flat and ride under a hay lorry, then fly over a buffalo herd with the kite (₹900).
+- kites over the roofs in the evening; at the beach (or for ₹150 by the kite man) a big kite carries you up over the town.
+- sun rays while the sun is low (settings: Sun rays, Auto from High upwards).
+- clothes move with the step and the wind.
+- an old tiled house that is torn down by the digger, rebuilt brick by brick (work with the mason), and hit by a bus that missed the bend.
+- out with the fishermen, through the surf, net and home again; a wave from the side fills the boat.
+- "The bag", a run on foot with people behind you and the camera close at your back.
+- the great shore nets of Kochi, and a paddy field with a banana grove where you can work or buy a bunch.
+- old provision stores with shelves up to the ceiling, glass jars on a long counter, sacks, a ladder and the owner behind them.
+- traffic jams at rush hour. A lorry breaks down, rows of vehicles stand in both directions; walk between them, run over the roofs or send the traffic past by hand.
+- narrow lanes between tin sheets, with water cans, drums and hens; shops switch their lights on when the clouds turn black.
+- auto and taxi passengers speak the language of the state. Guess what they said or let them teach you; angry ones pay less.
+- green boards over wide main roads, red and white posts in the middle, and words painted on the backs of taxis, autos and lorries in the language of the state.
 - fold the mundu up and let it down with the key [ ; men in the south do it too.
 - rebuild a shop you own: name, board, sun roof, walls, shelves, plants.
 - a banana plant in the hole that nobody repairs.
@@ -923,6 +938,7 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 
 **Wishes of 27 December 2026: World and picture**
 
+- Soft fog with sun rays when the sun is low, between hills and houses; only on strong computers by itself
 - Small potholes on the roads like in reality
 - Christmas: Santa comes, stars and lights
 - A calendar with all festivals and dates
@@ -945,9 +961,16 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 - The name of the game painted as a large coloured picture on a street wall, with our own hero; wet road and black-yellow kerb before it
 - At the end our logo in glowing letters on black
 
+**The video and the menu picture of 27 December 2026: Street and traffic**
+
+- Dense traffic in lanes: painted milk van, red city bus, black-yellow autos and taxis, all close together
+- Green boards over the whole road; words painted on the rear window of a taxi
+- Red and white posts and black-yellow kerbs in the middle of the road
+
 **The video and the menu picture of 27 December 2026: People**
 
 - Young people walk while playing on the phone and do not look; sometimes one bumps into the player, stops and says sorry
+- Somebody runs after the player on foot in a mission, with the camera close behind
 
 **The video and the menu picture of 27 December 2026: Rain**
 
@@ -989,22 +1012,37 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 **The player's uploads of 29 to 31 December 2026: Video 1: people, work and culture of Kerala**
 
 - Fold the mundu up to the knee and let it down again, with a key; people of Kerala do it too
+- Yellow digger digs red earth and tears an old house down
+- The mason builds the wall again brick by brick; you can do that work yourself for money
+- A bus hits a tiled house: tiles fall, dust rises, later it is repaired
 - Wind in the rain bends the palms
 - Banana plant with a sign in a pothole that nobody repairs
+
+**The player's uploads of 29 to 31 December 2026: Video 2: cloth**
+
+- Shirts and skirts swing a little with the body, not stiff
 
 **The player's uploads of 29 to 31 December 2026: Video 3: walking and clothes of an old man, all places in one game**
 
 - Old people walk in their own way: slow, bent, one hand on the back
+- Banana grove and paddy fields to walk through
+- Take a fishing boat out through the surf
 
 **The player's uploads of 29 to 31 December 2026: Eleven videos and four pictures of the evening of 31 December**
 
 - A thief snatches your phone in the market: run after him through the lanes, fight, get it back
 - Block a blow at the right moment, with a short slow moment
+- Ride under a high lorry, lying flat on the bike; a buffalo herd fills the lane and you jump over it with a kite wing
 - Spice market: open sacks in all colours, powder on the ground, a goat between the people
 - Give money to an old person who sits at the side of the street
+- A real traffic jam: run over the car roofs and between lorries, people lean out of the windows
+- Narrow lanes with tin walls, water cans and hens, wide enough for a bike only
 - The festival of colours: a whole crowd with coloured powder, dancing round a decorated cart
 - Village office: the village head writes on the phone, you bring tea in two minutes, over dirt roads, before it is cold
 - Yes or no as an answer to a message on the phone, and the work follows from it
+- Rainy day: people run, brown water splashes high from the wheels, warm light from the small shops
+- Shop with shelves up to the ceiling, jars on the counter, and the owner behind them
+- Take a passenger in the auto; when you do not speak the language of the state, the passenger gets angry
 - Rayan's new clothes from the shop pictures: washed maroon jeans with wide legs, and an olive hooded sweatshirt with a slanting front, cream hood and cuffs
 
 **The player's uploads of 29 to 31 December 2026: Three videos of the night of 31 December**
@@ -1014,5 +1052,6 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 - Fight by keys at the right moment: arrows light up, a good hit in slow motion
 - Lunch-box run: carry a steel lunch box through the city, four checkpoints, a result card with time and damage
 - Police officer takes a bribe and the stars go; a haircut makes you less wanted
+- Kites over the roofs in the evening; hang on a large kite and glide
 - Neon street at midnight with plastic chairs, food tables and wet road
 - Result card after a mission: time, damage, medal

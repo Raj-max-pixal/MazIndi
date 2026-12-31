@@ -10,7 +10,7 @@
 <a href="CHANGELOG.md"><img src="assets%202/button-new.svg" height="52" alt="What is new"></a>
 <a href="docs/PLAY.txt"><img src="assets%202/button-keys.svg" height="52" alt="How to play"></a>
 
-![Godot 4.7](https://img.shields.io/badge/Godot-4.7-478cbf) ![Windows](https://img.shields.io/badge/Windows-0.16.0-f5a623) ![Browser](https://img.shields.io/badge/Browser-0.11.0-c0392b) ![Price](https://img.shields.io/badge/Price-free-2e8b57) ![Places](https://img.shields.io/badge/Places-65-8e44ad)
+![Godot 4.7](https://img.shields.io/badge/Godot-4.7-478cbf) ![Windows](https://img.shields.io/badge/Windows-0.17.0-f5a623) ![Browser](https://img.shields.io/badge/Browser-0.11.0-c0392b) ![Price](https://img.shields.io/badge/Price-free-2e8b57) ![Places](https://img.shields.io/badge/Places-65-8e44ad)
 
 **[Play now](https://rajasaranya.me/MazIndi/)** · [See it move](#see-it-move) · [Why](#why-this-game-exists) · [What you can do](#what-you-can-do) · [Pictures](#pictures) · [Keys](#keys) · [All features](docs/FEATURES.md) · [The list](docs/NEXT_LIST.md) · [Build it](#build-it-yourself)
 
@@ -80,6 +80,18 @@ Many people in India would love to play the big open-world games and cannot: a c
 <img src="assets%202/road.svg" width="100%" alt="">
 
 ## Pictures
+
+### New in 0.17
+
+<table>
+<tr><td width="33%"><img src="assets%202/0.17/big-kite-over-chennai.jpg" alt="Hang on the big kite"><br><b>Hang on the big kite</b></td><td width="33%"><img src="assets%202/0.17/sun-rays-banana-grove.jpg" alt="Sun rays in the banana grove"><br><b>Sun rays in the banana grove</b></td><td width="33%"><img src="assets%202/0.17/night-food-corner.jpg" alt="Night food corner"><br><b>Night food corner</b></td></tr>
+<tr><td width="33%"><img src="assets%202/0.17/under-the-hay-lorry.jpg" alt="Under the hay lorry"><br><b>Under the hay lorry</b></td><td width="33%"><img src="assets%202/0.17/over-the-herd.jpg" alt="Over the buffalo herd"><br><b>Over the buffalo herd</b></td><td width="33%"><img src="assets%202/0.17/boat-through-the-surf.jpg" alt="Through the surf"><br><b>Through the surf</b></td></tr>
+<tr><td width="33%"><img src="assets%202/0.17/old-tiled-house.jpg" alt="The digger at the old house"><br><b>The digger at the old house</b></td><td width="33%"><img src="assets%202/0.17/rebuilding-brick-by-brick.jpg" alt="Built again, brick by brick"><br><b>Built again, brick by brick</b></td><td width="33%"><img src="assets%202/0.17/casting-the-net.jpg" alt="The net is out"><br><b>The net is out</b></td></tr>
+<tr><td width="33%"><img src="assets%202/0.17/shore-nets.jpg" alt="The great shore nets"><br><b>The great shore nets</b></td><td width="33%"><img src="assets%202/0.17/paddy-field.jpg" alt="Paddy field"><br><b>Paddy field</b></td><td width="33%"><img src="assets%202/0.17/fish-farm.jpg" alt="Fish farm"><br><b>Fish farm</b></td></tr>
+<tr><td width="33%"><img src="assets%202/0.17/traffic-jam.jpg" alt="Traffic jam"><br><b>Traffic jam</b></td><td width="33%"><img src="assets%202/0.17/the-bag-chase.jpg" alt="The bag"><br><b>The bag</b></td><td width="33%"><img src="assets%202/0.17/neon-and-wet-ground.jpg" alt="Neon on wet ground"><br><b>Neon on wet ground</b></td></tr>
+</table>
+
+### More
 
 All taken in the running game.
 
