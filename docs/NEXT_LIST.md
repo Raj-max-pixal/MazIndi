@@ -1082,7 +1082,7 @@ Films of other people again, used only as ideas: no names, logos, figures or pic
 - [ ] Rider in the holy city: speed boat to the river steps, a stowaway on the boat, dive into the dirty river and swim across
 - [x] A cook fights with a pan as a shield; bad food makes you see green **Bad food from a stall: the world turns green and sways. Go back to complain and the cook holds an iron pan before the face; only kicks and heavy punches get through**
 - [x] Lunch-box run: carry a steel lunch box through the city, four checkpoints, a result card with time and damage **Four doors, hot and without bumps, a medal at the end; by message or in the phone under Jobs**
-- [ ] Pink auto with a flower garland, through a cheering crowd beside an open team bus
+- [x] Pink auto with a flower garland, through a cheering crowd beside an open team bus **The team comes home with the cup: an open bus with players on the roof, falling paper, people on both sides, and you drive the pink auto behind it**
 - [x] Police officer takes a bribe and the stars go; a haircut makes you less wanted **One or two stars and one officer: offer a note; almost half are honest and it gets worse. Haircut or shave takes two stars**
 - [x] Large garden wedding with flowers, gifts and a buffet you can run over **A lawn with an aisle of petals, a ring of flowers, light strings, a gift table and two buffets of eleven metres; jump up and run, and every bowl flies and lands on the bill**
 - [x] Kites over the roofs in the evening; hang on a large kite and glide **Kites with tails stand over every town until the sun is gone; at the beach a big one carries you up and you glide over the roofs**
