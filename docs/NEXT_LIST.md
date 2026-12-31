@@ -1079,7 +1079,7 @@ Films of other people again, used only as ideas: no names, logos, figures or pic
 - [x] Fish farm: a pond with fish, a floating garden on bamboo, a paddle wheel that brings air into the water, ducks, a frog on a lotus leaf, a farmer who feeds the fish; you can feed, harvest and earn **Fish farm outside the town: feed daily, wheel on or off, net after four days, buy half of it**
 - [x] Beside the pond: paddy field, haystack, banana plants, a red tiled house with green shutters
 - [x] Fight by keys at the right moment: arrows light up, a good hit in slow motion **Three arrows after a perfect block, the third blow floors him**
-- [ ] Rider in the holy city: speed boat to the river steps, a stowaway on the boat, dive into the dirty river and swim across
+- [x] Rider in the holy city: speed boat to the river steps, a stowaway on the boat, dive into the dirty river and swim across **At the steps of Varanasi: a box for the far bank, half way somebody sits under the canvas; hide them, shake off the police boat, jump and swim across**
 - [x] A cook fights with a pan as a shield; bad food makes you see green **Bad food from a stall: the world turns green and sways. Go back to complain and the cook holds an iron pan before the face; only kicks and heavy punches get through**
 - [x] Lunch-box run: carry a steel lunch box through the city, four checkpoints, a result card with time and damage **Four doors, hot and without bumps, a medal at the end; by message or in the phone under Jobs**
 - [x] Pink auto with a flower garland, through a cheering crowd beside an open team bus **The team comes home with the cup: an open bus with players on the roof, falling paper, people on both sides, and you drive the pink auto behind it**
