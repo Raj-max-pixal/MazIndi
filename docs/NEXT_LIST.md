@@ -1083,11 +1083,11 @@ Films of other people again, used only as ideas: no names, logos, figures or pic
 - [ ] A cook fights with a pan as a shield; bad food makes you see green
 - [ ] Lunch-box run: carry a steel lunch box through the city, four checkpoints, a result card with time and damage
 - [ ] Pink auto with a flower garland, through a cheering crowd beside an open team bus
-- [ ] Police officer takes a bribe and the stars go; a haircut makes you less wanted
+- [x] Police officer takes a bribe and the stars go; a haircut makes you less wanted **One or two stars and one officer: offer a note; almost half are honest and it gets worse. Haircut or shave takes two stars**
 - [ ] Large garden wedding with flowers, gifts and a buffet you can run over
 - [ ] Kites over the roofs in the evening; hang on a large kite and glide
 - [ ] Neon street at midnight with plastic chairs, food tables and wet road
-- [ ] Result card after a mission: time, damage, medal
+- [x] Result card after a mission: time, damage, medal **Time against a fair time, damage, bronze to gold; replay for a better medal**
 
 **The text for development**
 - [ ] Movement: a short moment for the jump after an edge (done), a tiny stop at a hard hit, softer camera

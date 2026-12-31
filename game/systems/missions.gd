@@ -118,13 +118,29 @@ func advance() -> void:
 	if talking(): dialogue.emit(_who, _lines[0]); return
 	dialogue.emit("", ""); if people.has(_who): people[_who]._t = 0
 	var s := step(); if s.get("type") in ["talk", "say"] and s.npc == _who: finish_step()
+# --- how well it went: time against a fair time, and how much it hurt ---------------------------------------
+const MEDAL := ["", "Bronze", "Silver", "Gold"]
+var result := {}
+var _hp := -1.0
+func run() -> Dictionary: var r: Dictionary = GameState.more.get_or_add("run", {}); return r
+func _count(dt: float) -> void:
+	var m := mission(); if m.is_empty(): return
+	var r := run(); if r.get("id", "") != m.id: r.clear(); r.merge({"id": m.id, "t": 0.0, "hurt": 0.0, "par": 0.0, "step": -1, "whole": GameState.step == 0}); _hp = GameState.health
+	if int(r.step) != GameState.step and here(step()): r.step = GameState.step; r.par += 45.0 + (0.0 if marker == Vector3.INF else player.global_position.distance_to(marker) * 1.4 / 5.0)      # a fair time: on foot along the streets, and some looking round
+	if here(step()): r.t += dt
+	if GameState.health < _hp: r.hurt += _hp - GameState.health
+	_hp = GameState.health
+func _result(m: Dictionary) -> void:
+	var r := run(); result = {}; if r.get("id", "") != m.id or not r.get("whole", false): r.clear(); return
+	var medal := 3 if r.t <= r.par and r.hurt < 20.0 else (2 if r.t <= r.par * 1.6 and r.hurt < 60.0 else 1); var B: Dictionary = GameState.more.get_or_add("medals", {}); var old := int(B.get(m.id, 0)); B[m.id] = maxi(old, medal)
+	result = {"time": float(r.t), "par": float(r.par), "hurt": float(r.hurt), "medal": medal, "better": medal > old and old > 0}; r.clear()
 func finish_step() -> void:
 	var s := step()
 	if s.get("gives") == "parcel": player.carrying = true
 	if s.get("takes") == "parcel": player.carrying = false
 	GameState.step += 1; var m := mission()
 	if GameState.step >= m.steps.size(): var pay := int(m.reward) if not GameState.more.has("again") else int(m.reward) / 5; GameState.coins += pay; if not m.id in GameState.done: GameState.done.append(m.id)
-	if GameState.step >= m.steps.size(): GameState.tally.erase("step_" + m.id); GameState.more.erase("again"); GameState.step = 0; GameState.count("mission"); Sfx.play("complete", -3); completed.emit(m.title, int(m.reward))
+	if GameState.step >= m.steps.size(): GameState.tally.erase("step_" + m.id); GameState.more.erase("again"); GameState.step = 0; GameState.count("mission"); Sfx.play("complete", -3); _result(m); completed.emit(m.title, int(m.reward))
 	else: Sfx.play("objective", -5); GameState.tally["step_" + m.id] = GameState.step
 	begin(); save()
 func save() -> bool:
@@ -135,6 +151,7 @@ func save() -> bool:
 	if Arena.now: GameState.position = Arena.now.back + Vector3.UP * 0.2; GameState.yaw = Arena.now.back_yaw; GameState.place = World.P.id; return GameState.save_game()
 	GameState.position = Vector3(player.global_position.x, World.ground(player.global_position) + 0.3, player.global_position.z) if player.air or player.riding else player.global_position + (Vector3(0, 0.2, 0) if not player.vehicle else Vector3(1.8, 0.4, 0)); GameState.yaw = player.heading; GameState.place = World.P.id; return GameState.save_game()
 func _physics_process(dt: float) -> void:
+	if player and GameState.mission >= 0 and not player.air: _count(dt)
 	if not player or player.air or get_parent().life.room or get_parent().life.shift.size() > 0 or get_parent().race.active(): return
 	var s := step(); _arm -= dt; if get_parent().tasks.busy(): return
 	if talking() and people.has(_who) and s.get("type") != "say" and player.global_position.distance_to(people[_who].global_position) > 5: _lines = []; dialogue.emit("", ""); people[_who]._t = 0

@@ -60,6 +60,12 @@ func _describe() -> void:
 	wears = GameState.outfit; var p := get_tree().get_first_node_in_group("player") as Player; if p and p.vehicle: drives = p.vehicle.kind
 ## Other clothes, another vehicle, and nobody saw the change: the description they have is worth little.
 func disguised(p: Player) -> bool: return stars() > 0 and wears >= 0 and GameState.outfit != wears and (p.vehicle == null or p.vehicle.kind != drives)
+## Fresh hair, no beard: the picture on their phones no longer fits. Up to two stars go; for big things a haircut is not enough.
+func fresh_face() -> void:
+	if stars() == 0 or stars() > 4: return
+	var n := stars(); heat = 0.0 if n <= 2 else STEPS[n - 3] + 0.05; _seen = 0.0; blind = maxf(blind, 12.0); wears = -1; drives = ""
+	if n <= 2: clear()
+	_note(); GameState.toast.emit("Another face", "The police look for somebody with other hair.")
 func bust(p: Player) -> void:
 	busts += 1; var n := stars(); var dead := kills; p.leave_vehicle(); Sfx.play("fail", -5); var why := last; clear()
 	if Life.current and Life.current.main: Life.current.custody(n, dead, why)

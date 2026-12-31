@@ -24,3 +24,5 @@ func p_block() -> void:
 	await _start("chennai", 16.0); var P: Player = main.player; await _w(3.0); Settings.v.npcs = 9; for i in 40: if main.traffic.people.filter(func(q): return Fight.adult(q) and q.named == "" and not q.dead).is_empty(): await _w(0.5)
 	var n: Npc = main.traffic.people.filter(func(q): return Fight.adult(q) and q.named == "" and not q.dead)[0]; var X := P.global_position; n.global_position = X + Vector3(0, 0, 1.0); n._heading = PI; n.rotation.y = PI; n.target = P; n.state = "fight"; n._t = 60.0; n.fi = {"cd": 60.0}; P.heading = 0.0
 	await _w(0.4); n.fi["blow"] = {"t": 9.0, "wind": 0.55, "dmg": 15.0, "k": "heavy"}; _look(X + Vector3(2.6, 1.9, -1.4), X + Vector3(0, 1.1, 0.5), 58); await shot("e_block1"); main.fight.perfect(n); main.fight.chain.end += 60.0; await get_tree().process_frame; if main.fight.chain.size() > 0: main.fight._chain_hit(n); await shot("e_block2"); Engine.time_scale = 1.0
+func p_card() -> void:
+	await _start("chennai", 16.0); await _w(2.0); main.missions.result = {"time": 214.0, "par": 260.0, "hurt": 8.0, "medal": 3, "better": true}; main.hud.mission_done("Tea first", 500); await _w(0.4); await shot("e_card")

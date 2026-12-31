@@ -140,7 +140,19 @@ func toast(t: String, body: String) -> void:
 func mission_done(title: String, reward: int) -> void:
 	for c in _banner.get_children(): c.queue_free()
 	for q in [["Mission complete", 58, Style.MARI, true], ["%s   +₹%d" % [title, reward], 26, Style.CREAM, false]]: var l := Style.label(q[0], q[1], q[2], q[3], 800); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.add_theme_color_override("font_outline_color", Style.INK); l.add_theme_constant_override("outline_size", 12); _banner.add_child(l)
-	_banner.modulate.a = 1; var tw := _banner.create_tween(); tw.tween_interval(4.5); tw.tween_property(_banner, "modulate:a", 0.0, 0.6)
+	var r: Dictionary = main.missions.result if title != "" and main and main.missions else {}; if r.size() > 0: _banner.add_child(_result_card(r)); main.missions.result = {}
+	_banner.modulate.a = 1; var tw := _banner.create_tween(); tw.tween_interval(4.5 if r.is_empty() else 7.0); tw.tween_property(_banner, "modulate:a", 0.0, 0.6)
+## Medal, time and damage of a mission.
+func _result_card(r: Dictionary) -> Control:
+	var c := CenterContainer.new(); var p := PanelContainer.new(); p.add_theme_stylebox_override("panel", Style.box(Color(Style.INK, 0.86), 10, 18)); c.add_child(p); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 22); p.add_child(h)
+	var d := Control.new(); d.custom_minimum_size = Vector2(84, 96); h.add_child(d); var col: Color = [Color.WHITE, Color(0.72, 0.42, 0.20), Color(0.78, 0.80, 0.84), Color(0.98, 0.76, 0.16)][int(r.medal)]
+	d.draw.connect(func():
+		for q in [[Vector2(16, 0), Vector2(36, 0), Vector2(50, 40), Vector2(34, 44), Style.VERM], [Vector2(68, 0), Vector2(48, 0), Vector2(34, 40), Vector2(50, 44), Style.TEAL]]: d.draw_colored_polygon(PackedVector2Array([q[0], q[1], q[2], q[3]]), q[4])
+		d.draw_circle(Vector2(42, 62), 32, col.darkened(0.35)); d.draw_circle(Vector2(42, 62), 28, col); d.draw_arc(Vector2(42, 62), 22, 0, TAU, 40, col.darkened(0.25), 2.0, true); var S := PackedVector2Array(); for i in 10: S.append(Vector2(42, 62) + Vector2.UP.rotated(TAU * i / 10.0) * (17.0 if i % 2 == 0 else 7.0))
+		d.draw_colored_polygon(S, col.darkened(0.45)))
+	var v := VBoxContainer.new(); h.add_child(v); v.add_child(Style.label("%s medal%s" % [Missions.MEDAL[int(r.medal)], "   better than before" if r.better else ""], 24, col.lightened(0.25), false, 800)); var t := int(r.time)
+	for q in ["Time   %d:%02d      gold up to %d:%02d" % [t / 60, t % 60, int(r.par) / 60, int(r.par) % 60], "Damage   %d%s" % [int(r.hurt), "      not a scratch" if r.hurt < 1.0 else ""]]: v.add_child(Style.label(q, 18, Style.CREAM, false, 600))
+	return c
 func _draw_bars() -> void:
 	var w := 260.0; _bars.draw_rect(Rect2(0, 16, w, 14), Color(Style.INK, 0.7)); var c := Style.CREAM if _hp > 35 else Style.VERM; _bars.draw_rect(Rect2(2, 18, (w - 4) * _hp / 100, 10), c); _bars.draw_rect(Rect2(0, 33, w, 6), Color(Style.INK, 0.7)); _bars.draw_rect(Rect2(2, 34, (w - 4) * main.player.stamina, 4), Style.TEAL.lightened(0.2))
 	for q in [[272.0, "FOOD", 1.0 - GameState.hunger], [340.0, "REST", GameState.energy], [408.0, "WATER", 1.0 - Living.thirst()]]: _bars.draw_rect(Rect2(q[0], 16, 60, 14), Color(Style.INK, 0.7)); _bars.draw_rect(Rect2(q[0] + 2, 18, 56 * q[2], 10), Style.MARI if q[2] > 0.25 else Style.VERM); _bars.draw_string_outline(Style.font(false, 700), Vector2(q[0], 11), q[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 5, Color(Style.INK, 0.75)); _bars.draw_string(Style.font(false, 700), Vector2(q[0], 11), q[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Style.CREAM)

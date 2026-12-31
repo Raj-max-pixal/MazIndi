@@ -26,8 +26,8 @@ func hours(h: float) -> void:        # time passed: one hour of life
 func train(n: float) -> void: var B := book(); B.fit = minf(1, B.fit + n); B.fat = maxf(0, B.fat - n * 0.6); GameState.count("train"); _seen = ""
 func wash() -> void: var B := book(); B.dirt = 0.0; B.mud = 0.0; B.wash = 1.0; wet = 0.6; _seen = ""
 func wash_clothes() -> void: var B := book(); B.dirt = 0.0; B.mud = 0.0; _seen = ""
-func shave() -> void: book().beard = 0.0; _seen = ""
-func trim() -> void: book().hair = 0.12; _seen = ""
+func shave() -> void: book().beard = 0.0; _seen = ""; main.traffic.law.fresh_face()
+func trim() -> void: book().hair = 0.12; _seen = ""; main.traffic.law.fresh_face()
 func slow() -> float: return 0.62 if limp > 0 or main.living.lame() else (0.9 if GameState.energy < 0.08 else 1.0)
 func smell() -> bool: var B := book(); return B.wash < 0.15 or B.dirt > 0.8
 func state() -> String:

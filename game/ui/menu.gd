@@ -357,7 +357,7 @@ func _again(v: VBoxContainer) -> void:
 	var M: Missions = main.missions; _head(v, "Play a mission again", "A fifth of the reward. Your own story waits where it is.")
 	if GameState.more.has("again"): _btn(v, "Stop and go back to the story", func(): M.enough(); main.resume())
 	var box := VBoxContainer.new(); _scrolled(v).add_child(box); var n := 0
-	for i in M.data.missions.size(): if M.data.missions[i].id in GameState.done: n += 1; _btn(box, "%s   ₹%d" % [M.data.missions[i].title, int(M.data.missions[i].reward) / 5], func(): M.again(i); main.resume(), 20)
+	for i in M.data.missions.size(): if M.data.missions[i].id in GameState.done: n += 1; _btn(box, "%s   ₹%d%s" % [M.data.missions[i].title, int(M.data.missions[i].reward) / 5, "   ·   " + Missions.MEDAL[int(GameState.more.get("medals", {}).get(M.data.missions[i].id, 0))] if GameState.more.get("medals", {}).has(M.data.missions[i].id) else ""], func(): M.again(i); main.resume(), 20)
 	if n == 0: box.add_child(Style.label("Finish a mission first.", 19, Style.DIM))
 	_gap(v, 12); _btn(v, "Back", _back, 20)
 const COUNTED := [["foot", "Kilometres on foot", 1000.0], ["wheels", "Kilometres driven", 1000.0], ["mission", "Missions", 1.0], ["shift", "Shifts worked", 1.0], ["talk", "Talks", 1.0], ["place", "Places seen", 1.0], ["photo", "Photos", 1.0], ["buy", "Things bought", 1.0], ["eat", "Meals", 1.0], ["vehicle", "Vehicles bought", 1.0], ["ride", "Journeys by bus and train", 1.0], ["race", "Races", 1.0], ["fish", "Fish caught", 1.0], ["friend", "Friends made", 1.0], ["kind", "People helped", 1.0], ["film", "Films seen", 1.0]]
