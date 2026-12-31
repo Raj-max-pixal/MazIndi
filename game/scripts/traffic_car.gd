@@ -10,6 +10,7 @@ var brain: Brain
 var e := -1
 var dirn := 1
 var s := 0.0
+var jammed := false             # stands in a traffic jam and does not think at all
 var nxt := -1                   # node entry of the next street: edge * 2 + end
 var speed := 5.0
 var stuck := 0.0
@@ -86,6 +87,7 @@ func _physics_process(dt: float) -> void:
 	if _kv != Vector3.ZERO or wrecked:
 		if _kv != Vector3.ZERO: _knocked(dt)
 		stuck = stuck + dt; return
+	if jammed: speed = 0.0; stuck = 0.0; return
 	var P := World.P; var f := Vector3(sin(rotation.y), 0, cos(rotation.y)); halted -= dt; var want: float = minf(CRUISE[kind], STREET[clampi(P.ecls(e), 0, 6)]) * (0.8 + 0.4 * brain.temper); _tick += 1; if _tick % 5 == 0 or _gap < 6 and _tick % 2 == 0: _gap = mgr.gap_ahead(self, f)
 	else: _gap -= speed * dt
 	want *= 1.0 - 0.28 * Weather.rain - 0.35 * Season.fog(GameState.hour); _siren(dt, f)      # wet road, fog: everybody slows down
@@ -138,6 +140,9 @@ func _shout() -> void:
 	var w := Local.shout("angry_driver", _rng); if w == "": return
 	if not _say: _say = Bubble.on(self, size.y + 0.4)
 	_say.put(w, 3.0); Voice.say(w, brain.id, false, 0.7)
+func say(t: String) -> void:
+	if not _say: _say = Bubble.on(self, size.y + 0.4)
+	_say.put(t, 3.0)
 func busy() -> bool: return is_instance_valid(fare) or _rider != null or halted > 0
 ## Speed allowed by a passenger waving, or by a bus stop on this side of the road.
 func _stop_for(left: float) -> float:

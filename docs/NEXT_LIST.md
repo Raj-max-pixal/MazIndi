@@ -957,7 +957,7 @@ The video shows the trailer of another Indian game, Mumbai Gullies. It is an exa
 - [x] At the end our logo in glowing letters on black **0.16**
 
 **Street and traffic**
-- [ ] Dense traffic in lanes: painted milk van, red city bus, black-yellow autos and taxis, all close together
+- [x] Dense traffic in lanes: painted milk van, red city bus, black-yellow autos and taxis, all close together **Comes with the traffic jam**
 - [ ] Traffic police stop vehicles in the shade of a bridge, seen from inside an auto
 - [x] Green boards over the whole road; words painted on the rear window of a taxi **One board for each way, in two languages; words also on autos, lorries, vans and pickups**
 - [ ] Chase: the police jeep with a blue light behind the red car; camera at the front wheel, from above through leaves, and low behind the car
@@ -1055,7 +1055,7 @@ They are fan films and adverts of other people. Nothing in them is copied: no na
 - [ ] Ride under a high lorry, lying flat on the bike; a buffalo herd fills the lane and you jump over it with a kite wing
 - [x] Spice market: open sacks in all colours, powder on the ground, a goat between the people ****Done: at the gate of the market lane, with prices, powder on the stones and the goat.****
 - [x] Give money to an old person who sits at the side of the street ****Done: give ₹10, ₹100 or food, or listen. After three days of help they sell peanuts there.****
-- [ ] A real traffic jam: run over the car roofs and between lorries, people lean out of the windows
+- [x] A real traffic jam: run over the car roofs and between lorries, people lean out of the windows **At rush hour on wide roads: up to 48 vehicles, people lean out, horns, you can clear the road by hand**
 - [x] Narrow lanes with tin walls, water cans and hens, wide enough for a bike only **In lanes 2 to 3 m wide between houses; openings stay at doors and shops**
 - [x] The festival of colours: a whole crowd with coloured powder, dancing round a decorated cart ****Done: on the day of Holi, 10 to 22 people round a cart with drummers; throw colours, dance.****
 - [x] Village office: the village head writes on the phone, you bring tea in two minutes, over dirt roads, before it is cold ****Done: a small tiled office; jumps and bumps spill the tea, hot tea pays best.****

@@ -15,6 +15,7 @@ New: a night food corner in every larger town: neon signs, wet ground with colou
 New: the lunch-box run. Four steel boxes in red cloth to four doors, against the time and without bumps. Medal and pay at the end.
 Better: buckets and boxes hang straight down from the hand and swing with the step.
 New: in the rain cars throw brown water over the people beside them (and over you), and people without an umbrella run with a hand over the head.
+New: traffic jams at rush hour. A lorry breaks down, rows of vehicles stand in both directions; walk between them, run over the roofs or send the traffic past by hand.
 New: narrow lanes between tin sheets, with water cans, drums and hens; shops switch their lights on when the clouds turn black.
 New: auto and taxi passengers speak the language of the state. Guess what they said or let them teach you; angry ones pay less.
 New: green boards over wide main roads, red and white posts in the middle, and words painted on the backs of taxis, autos and lorries in the language of the state.
