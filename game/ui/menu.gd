@@ -76,7 +76,7 @@ func _quality(v: VBoxContainer) -> void:
 	for i in 3:
 		var b := Style.button(["Normal", "PREMIUM", "ULTRA PRO"][i], 19, _premium.bind(i > 0, i == 2)); h.add_child(b)
 		if now == i: b.add_theme_stylebox_override("normal", Style.box(Style.VERM, 5, 16)); b.add_theme_stylebox_override("hover", Style.box(Style.VERM, 5, 16)); b.add_theme_color_override("font_hover_color", Style.CREAM)
-	h.add_child(Style.label(Settings.premium_note if Settings.premium_note != "" else ["Premium: film light, for a PC with a graphics card", "Film light, reflections and soft shadows are on", "Everything at its top. Too slow? Take Premium"][now], 15, Style.DIM)); _gap(v, 6); Settings.premium_ready()
+	var note := Style.label(Settings.premium_note if Settings.premium_note != "" else ["Premium: film light, for a PC with a graphics card", "Film light, reflections and soft shadows are on", "Everything at its top. Too slow? Take Premium"][now], 14, Style.DIM); note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; v.add_child(note); _gap(v, 4); Settings.premium_ready()
 var _want_pro := false
 func _premium(yes: bool, top := false) -> void:
 	if yes == Settings.premium() and (not yes or top == Settings.pro): return
