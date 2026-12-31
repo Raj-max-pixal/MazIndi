@@ -15,6 +15,7 @@ New: a night food corner in every larger town: neon signs, wet ground with colou
 New: the lunch-box run. Four steel boxes in red cloth to four doors, against the time and without bumps. Medal and pay at the end.
 Better: buckets and boxes hang straight down from the hand and swing with the step.
 New: in the rain cars throw brown water over the people beside them (and over you), and people without an umbrella run with a hand over the head.
+New: people near you blink, and their lips move when they call something.
 New: a dare on the motorbike: lie flat and ride under a hay lorry, then fly over a buffalo herd with the kite (₹900).
 New: kites over the roofs in the evening; at the beach (or for ₹150 by the kite man) a big kite carries you up over the town.
 New: sun rays while the sun is low (settings: Sun rays, Auto from High upwards).

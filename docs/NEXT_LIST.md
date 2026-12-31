@@ -1068,7 +1068,7 @@ They are fan films and adverts of other people. Nothing in them is copied: no na
 - [x] Take a passenger in the auto; when you do not speak the language of the state, the passenger gets angry **Nine languages, three sentences each; guess or be taught, learned words stay; Bengali, Gujarati and Punjabi are written by sound only**
 - [ ] Kerala: jeep on a dam between water, tea hills with a jeep, an office full of files, eating rice in a restaurant, driving a painted bus from the driver's seat
 - [ ] Karaikudi with its great merchant houses, town gate, flower seller with painted cart, steam engine, evening sky in pink and violet
-- [ ] Faces: a face that blinks, laughs and turns when talking; light that shines through ears and skin; better eyes
+- [~] Faces: a face that blinks, laughs and turns when talking; light that shines through ears and skin; better eyes **The two to four people nearest to you blink, their lips move with their words and the mood shows; a little light through the skin. Eyes and ears can still be better**
 - [ ] Hands: fingers that close round things without going into each other
 - [~] Wide cloth in the wind: shawl and half sari move like cloth **The shawl of sari and dhoti wearers moves with step and wind; no free cloth yet**
 - [x] Rayan's new clothes from the shop pictures: washed maroon jeans with wide legs, and an olive hooded sweatshirt with a slanting front, cream hood and cuffs

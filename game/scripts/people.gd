@@ -204,7 +204,7 @@ static func build(r: CharacterRig, kind: String) -> void:
 	var tone: Color = t.get("skin", TONES[w.t]); var mark: String = "short" + String(w.m).substr(4) if full else w.m
 	for i in r.head.mesh.get_surface_count():
 		match (r.head.mesh as ArrayMesh).surface_get_name(i):
-			"skin": r.head.set_surface_override_material(i, _std("skin %s %s %s" % [w.p, mark, tone.to_html()], func(m): m.albedo_texture = tex("skin_%s.jpg" % w.p); m.albedo_color = tone; m.roughness = 0.52; m.normal_enabled = true; m.normal_texture = tex("skin_%s_n.jpg" % w.p); if mark != "": m.detail_enabled = true; m.detail_uv_layer = BaseMaterial3D.DETAIL_UV_1; m.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MIX; m.detail_albedo = tex("mark_%s.png" % mark)))
+			"skin": r.head.set_surface_override_material(i, _std("skin %s %s %s" % [w.p, mark, tone.to_html()], func(m): m.albedo_texture = tex("skin_%s.jpg" % w.p); m.albedo_color = tone; m.roughness = 0.52; m.backlight_enabled = true; m.backlight = Color(0.06, 0.018, 0.010); m.normal_enabled = true; m.normal_texture = tex("skin_%s_n.jpg" % w.p); if mark != "": m.detail_enabled = true; m.detail_uv_layer = BaseMaterial3D.DETAIL_UV_1; m.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MIX; m.detail_albedo = tex("mark_%s.png" % mark)))
 			"eyes": r.head.set_surface_override_material(i, _std("eyes", func(m): m.albedo_texture = tex("eye.jpg"); m.roughness = 0.08))
 			"beard": r.head.set_surface_override_material(i, _std("beard " + hc.to_html(), func(m): _cards(m, "beard.png", 0.45, hc)))
 	if r.hair.mesh:

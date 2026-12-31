@@ -164,6 +164,7 @@ func till(at: Vector3) -> void: _leave(); e = -1; action = "farm"; state = "act"
 func say(k: String) -> void: var h := Local.shout(k, _rng); bark(h if h != "" and _rng.randf() < 0.75 else BARK[k][_rng.randi() % BARK[k].size()])
 func bark(t: String, keep := 2.8) -> void:
 	if not _say: _say = Bubble.on(self, 2.05)
+	var fc := Face.of(rig); if fc: fc.say(t, Face.mood(t))
 	_say.put(t, keep); Sfx.at("talk", global_position, -4, _rng.randf_range(0.85, 1.25)); var far := global_position.distance_to(player.global_position) if player else 99.0; Voice.say(t, brain.id, brain.look.begins_with("woman"), clampf(1.0 - far / 11.0, 0, 0.8))
 
 # --- the player and the world acting on this person ---------------------------

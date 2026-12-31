@@ -299,7 +299,13 @@ func v9_dare2() -> void:
 		await secs(0.05); t += 0.05
 	GameInput.virtual = {}; ok(not D.on() and D.wins == 0 and P.vehicle == null, "sitting up does not work", [D.stage, P.vehicle]); await secs(1.0); ok(not main.traffic.closed, "road open again")
 func v9_facecost() -> void:
-	await town("chennai"); await secs(3.0); var n := 0; for q in main.traffic.people:
-		if n >= 6 or not is_instance_valid(q): continue
+	await town("chennai"); await secs(3.0); var n := 0; for i in 8:
+		var b := Brain.make(1000 + i * 77, World.P.head.state, "student"); var q: Npc = main.force.step_out(b, P.global_position + Vector3(2.0 + i, 0.2, 2.0)); q.set_meta("keep", true); await get_tree().process_frame
 		var t0 := Time.get_ticks_usec(); var f := Face.on(q.rig); var t1 := Time.get_ticks_usec(); var had: int = q.rig.head.mesh.get_surface_count(); print("NOTE face ", (t1 - t0) / 1000.0, " ms ", f != null, " ", q.brain.look, " verts ", (q.rig.head.mesh.surface_get_arrays(0)[0] as PackedVector3Array).size(), " id ", Face._made.keys().back() if Face._made.size() else 0, " s", had); n += 1
 	ok(n > 2, "heads", n)
+func v9_faces() -> void:
+	await town("chennai"); Settings.v.npcs = 24; main.cam.cam.make_current(); var L := []; for i in 4:
+		var b := Brain.make(1000 + i * 77, World.P.head.state, "student"); var f: Vector3 = -main.cam.cam.global_basis.z; var q: Npc = main.force.step_out(b, P.global_position + f.normalized() * 1.5 + Vector3(i * 0.8 - 1.2, 0.2, 0)); q.set_meta("keep", true); q._leave(); q.state = "stand"; q._t = 60.0; L.append(q)
+	await secs(4.0); ok(main.faces.live.size() == 3, "three living faces", [main.faces.live.size(), L.map(func(q): return q.global_position.distance_to(main.cam.cam.global_position))]); var n: Npc = null; for q in L: if Face.of(q.rig): n = q
+	if n: n.bark("Haha, welcome, friend!"); await secs(0.25); ok(Face.of(n.rig).talking() and Face.of(n.rig)._v[0] > 0.02, "lips move with the call", Face.of(n.rig)._v)
+	P.teleport(P.global_position + Vector3(40, 1, 0), 0.0); await secs(3.0); ok(main.faces.live.filter(func(f): return is_instance_valid(f) and f.rig in L.filter(func(x): return is_instance_valid(x)).map(func(x): return x.rig)).is_empty(), "plain again far away")

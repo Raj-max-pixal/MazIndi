@@ -1,6 +1,6 @@
 class_name Face extends Node
 ## The face of the one person you talk to: lips move with the words, eyes blink, the look shows what they feel.
-## Only one or two heads at a time get the moving version; everybody else in the street keeps the plain one, so it costs nothing there.
+## Only the heads close to you get the moving version; everybody else in the street keeps the plain one, so it costs nothing there.
 const SHAPES := ["open", "smile", "sad", "brow", "blink"]
 const FEEL := {"laugh": [0.9, 0.0, 0.3], "greet": [0.6, 0.0, 0.2], "talk": [0.12, 0.0, 0.1], "happy": [0.75, 0.0, 0.2], "sad": [0.0, 0.9, 0.0], "angry": [0.0, 0.7, -0.5], "afraid": [0.0, 0.5, 0.9], "surprised": [0.1, 0.0, 1.0], "": [0.0, 0.0, 0.0]}
 static var _made := {}            # head -> [mesh]; the last few
@@ -58,23 +58,33 @@ func _process(dt: float) -> void:
 static func moving(r: CharacterRig) -> ArrayMesh:
 	var m := r.head.mesh as ArrayMesh; if m == null or m.get_blend_shape_count() > 0: return m
 	var key := m.get_instance_id(); if _made.has(key): return _made[key]
-	while _made.size() > 5: _made.erase(_made.keys()[0])
-	var eye := AABB(); var skin := -1
+	while _made.size() > 15: _made.erase(_made.keys()[0])
+	var q := take(m); if q.is_empty(): return null
+	work_out(q); return build(m, q)
+## The three steps of a moving head: read the mesh, bend copies of it (heavy, may run beside the game), and put it together.
+static func take(m: ArrayMesh) -> Dictionary:
+	var eye := AABB(); var skin := -1; var A := []; var N := []
 	for i in m.get_surface_count():
-		if m.surface_get_name(i) == "skin": skin = i
-		if m.surface_get_name(i) == "eyes": var v: PackedVector3Array = m.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]; eye = AABB(v[0], Vector3.ZERO); for p in v: eye = eye.expand(p)
-	if skin < 0 or eye.size == Vector3.ZERO: return null
-	var lip := line(m.surface_get_arrays(skin)[Mesh.ARRAY_VERTEX], eye); var o := ArrayMesh.new()
-	for n in SHAPES: o.add_blend_shape(n)
+		A.append(m.surface_get_arrays(i)); N.append(m.surface_get_name(i)); if N[i] == "skin": skin = i
+		if N[i] == "eyes": var v: PackedVector3Array = A[i][Mesh.ARRAY_VERTEX]; eye = AABB(v[0], Vector3.ZERO); for p in v: eye = eye.expand(p)
+	return {} if skin < 0 or eye.size == Vector3.ZERO else {"a": A, "n": N, "eye": eye, "skin": skin, "s": []}
+static func work_out(q: Dictionary) -> void:
+	var eye: AABB = q.eye; var lip := line(q.a[q.skin][Mesh.ARRAY_VERTEX], eye); var out := []
+	for i in q.a.size():
+		var a: Array = q.a[i]; a[Mesh.ARRAY_TANGENT] = null      # the blending mixes up tangents where the two halves of the skin meet: dark triangles
+		var S := []; for k in SHAPES.size():
+			var s := []; s.resize(Mesh.ARRAY_MAX); s[Mesh.ARRAY_NORMAL] = a[Mesh.ARRAY_NORMAL]; s[Mesh.ARRAY_VERTEX] = a[Mesh.ARRAY_VERTEX] if q.n[i] == "eyes" else bend(a[Mesh.ARRAY_VERTEX], k, eye, lip); S.append(s)
+		out.append(S)
+	q.s = out
+static func build(m: ArrayMesh, q: Dictionary) -> ArrayMesh:
+	var o := ArrayMesh.new(); for n in SHAPES: o.add_blend_shape(n)
 	o.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_NORMALIZED
-	for i in m.get_surface_count():
-		var a := m.surface_get_arrays(i); a[Mesh.ARRAY_TANGENT] = null      # the blending mixes up tangents where the two halves of the skin meet: dark triangles
-		var S := []; var eyes: bool = m.surface_get_name(i) == "eyes"
-		for k in SHAPES.size():
-			var s := []; s.resize(Mesh.ARRAY_MAX); s[Mesh.ARRAY_NORMAL] = a[Mesh.ARRAY_NORMAL]
-			s[Mesh.ARRAY_VERTEX] = a[Mesh.ARRAY_VERTEX] if eyes else bend(a[Mesh.ARRAY_VERTEX], k, eye, lip); S.append(s)
-		o.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, S); o.surface_set_name(i, m.surface_get_name(i)); o.surface_set_material(i, m.surface_get_material(i))
-	_made[key] = o; return o
+	for i in q.a.size(): o.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, q.a[i], q.s[i]); o.surface_set_name(i, q.n[i]); o.surface_set_material(i, m.surface_get_material(i))
+	_made[m.get_instance_id()] = o; return o
+static func made(r: CharacterRig) -> bool: var m := r.head.mesh as ArrayMesh; return m != null and (m.get_blend_shape_count() > 0 or _made.has(m.get_instance_id()))
+static func of(r: CharacterRig) -> Face:
+	for c in r.get_children(): if c is Face: return c
+	return null
 ## Where the lips meet: below the eyes, in the middle, the deepest place between the two lips. [height, front]
 static func line(v: PackedVector3Array, eye: AABB) -> Vector2:
 	var y0 := eye.get_center().y; var front := {}
