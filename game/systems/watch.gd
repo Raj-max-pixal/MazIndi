@@ -5,7 +5,8 @@ class_name Watchdog extends Node
 ## 3. The long Escape: whatever page, talk or film holds the keys is closed.
 const DIR := "user://report/"
 const SLOW := 250.0                 # ms
-const DEAD := 60                    # half seconds without a picture: nobody waits longer
+const WAIT := 8                      # half seconds without a picture: written down, so that even an end by the task manager teaches the next start
+const DEAD := 24                    # half seconds without a picture: nobody waits longer
 static var at := "start"            # what the game is doing now; set by the heavy parts
 static var _trail: Array = []       # the last things done
 static func mark(t: String) -> void:
@@ -54,7 +55,7 @@ func _process(dt: float) -> void:
 	_last = t; at = "play"; _memt += dt
 	if _memt > 60.0: _memt = 0.0; note("%s  %s, %d pictures a second" % [Time.get_time_string_from_system(), room(), Engine.get_frames_per_second()])
 	_flush += dt; if _flush > 5.0 and _lines.size() > 0: _write()
-	_escape(dt)
+	_escape(dt); _dead_keys(dt)
 func _write() -> void:
 	_flush = 0.0; if _path == "": return
 	var f := FileAccess.open(DIR + "hanging.txt", FileAccess.READ_WRITE)
@@ -64,13 +65,17 @@ func _write() -> void:
 func _guard() -> void:
 	var was := -1; var n := 0; var told := false
 	while _go:
-		OS.delay_msec(500); if not _armed or _beat != was: was = _beat; n = 0; told = false; continue
+		OS.delay_msec(500)
+		if not _armed or _beat != was:
+			was = _beat; n = 0; if told: told = false; DirAccess.remove_absolute(_path.path_join("started_again.txt"))      # it goes on: no harm done
+			continue
 		n += 1
-		if n == 10 and not told: told = true; _tell("The game stood still for 5 seconds")
+		if n == WAIT and not told: told = true; _tell("The game stood still for 4 seconds"); _leave_word()
 		if n == DEAD:
-			_tell("The game stood still for 30 seconds and was started again")
-			var g := FileAccess.open(_path.path_join("started_again.txt"), FileAccess.WRITE); if g: g.store_string(at); g.close()
+			_tell("The game stood still for 12 seconds and was started again")
+			_leave_word()
 			if _again and not OS.has_feature("editor"): OS.create_process(OS.get_executable_path(), PackedStringArray(["--rendering-method", RenderingServer.get_current_rendering_method()])); OS.kill(OS.get_process_id())
+func _leave_word() -> void: var g := FileAccess.open(_path.path_join("started_again.txt"), FileAccess.WRITE); if g: g.store_string(at); g.close()
 func _tell(t: String) -> void:
 	var f := FileAccess.open(_path.path_join("stood_still.txt"), FileAccess.READ_WRITE if FileAccess.file_exists(_path.path_join("stood_still.txt")) else FileAccess.WRITE); if not f: return
 	f.seek_end(); f.store_string("%s  %s  |  doing: %s  |  before: %s\n" % [Time.get_datetime_string_from_system(false, true), t, at, " > ".join(PackedStringArray(_trail))]); f.close()
@@ -83,6 +88,15 @@ func _escape(dt: float) -> void:
 	if main.state != main.PLAY: _held = 0.0; return
 	_held = _held + dt if Input.is_physical_key_pressed(KEY_ESCAPE) else 0.0
 	if _held > 1.0: _held = 0.0; free_keys(); main.pause()
+## The street is on the screen, nothing holds the keys, and still none works: that must not last.
+var _mute := 0.0
+func _dead_keys(dt: float) -> void:
+	var lost: bool = main.state == main.PLAY and not GameInput.enabled and TalkScene.on == null and main.dive.t < 0 and holders().is_empty() and not main.life.asking()
+	_mute = _mute + dt if lost else 0.0
+	if _mute > 5.0: _mute = 0.0; note("Keys were dead without a reason"); free_keys()
+	if main.state == main.PLAY and get_tree().paused and not main.helper.ui.on: _stuck_pause += dt; if _stuck_pause > 3.0: _stuck_pause = 0.0; get_tree().paused = false; note("The street stood still without a reason")
+	else: _stuck_pause = 0.0
+var _stuck_pause := 0.0
 func holders() -> Array:
 	var o := []; for q in [["shop", main.store], ["phone", main.phone], ["bag", main.bag], ["typing", main.typing], ["helper", main.helper.ui], ["garage", main.garage_page], ["wheel", main.sky_wheel], ["board", main.board], ["game", main.sport]]: if q[1].on: o.append(q)
 	return o

@@ -1,6 +1,8 @@
 # Changelog
 
 ## 0.18.0 (in work)
+New: traffic police under a bridge: helmet, belt, papers.
+New: two real towns more, Karaikudi and Varkala (67 places).
 New: the river rider of Varanasi: speed boat, a stowaway under the canvas, police boat, and a swim to the far bank.
 New: the cricket team comes home with the cup; you follow the open bus in a pink auto full of flowers.
 New: four kinds of houses to knock at (white with two floors, car porch, glass house, red tiled family house with a lotus pond) and a building site with a tower crane.

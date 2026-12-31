@@ -20,6 +20,8 @@ var _home := Vector2.ZERO        # the open place, in map km
 var _sc := 1000.0                # metres per map km there
 var _hits: Array = []            # [screen position, name, map km] of what is drawn, so a click can snap to it
 static var _tiles := {}
+var _own_l: Array = []          # made once when the map opens, not for every picture
+var _fac_l: Array = []
 
 func _ready() -> void:
 	clip_contents = true; mouse_filter = Control.MOUSE_FILTER_STOP; set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); Geo.ready(); var h: Dictionary = World.P.head
@@ -57,7 +59,8 @@ class Mine extends Button:
 var mine := Mine.new()
 func zoom_by(k: float, m := Vector2.INF) -> void: var c := size / 2 if m == Vector2.INF else m; var q := from(c); z = clampf(z * k, size.y / 4600.0, 6000.0); at = q - (c - size / 2) / z; _sync()
 func _sync() -> void:
-	at = at.clamp(_rr.position, _rr.end); streets.visible = z > 55 and Rect2(Vector2.ZERO, size).intersects(_square(World.P.head)); streets.at = (at - _home) * _sc; streets.zoom = z / _sc; streets.queue_redraw(); queue_redraw(); over.queue_redraw()
+	at = at.clamp(_rr.position, _rr.end); streets.visible = z > 55 and Rect2(Vector2.ZERO, size).intersects(_square(World.P.head)); streets.at = (at - _home) * _sc; streets.zoom = z / _sc; if streets.visible: streets.moved()
+	queue_redraw(); over.queue_redraw()
 func _square(h: Dictionary) -> Rect2: var c := Geo.km(h.lat, h.lon); var r: float = h.R / Geo.scale(h.lat); return Rect2(to(c - Vector2.ONE * r), Vector2.ONE * 2 * r * z)
 func set_pin(k: Vector2, n := "") -> void:
 	pin = k; if n == "":
@@ -109,19 +112,21 @@ func _plane(s: Vector2, k: float, a: float, c: Color) -> void:
 	for p in half: pts.append(s + Vector2(p[0], p[1]).rotated(a) * k)
 	for i in range(half.size() - 2, 0, -1): pts.append(s + Vector2(-half[i][0], half[i][1]).rotated(a) * k)
 	over.draw_colored_polygon(pts, c)
-const SITES := {"cycles": "Cycle hire", "exercise": "Morning exercise", "stop": "Bus stop", "park": "Park", "beach": "Beach", "temple": "Temple", "church": "Church", "mosque": "Mosque", "gurdwara": "Gurdwara", "villa": "Large villa", "manor": "Large villa", "sight": "Sight", "farm": "Paddy farm", "fishfarm": "Fish farm", "grove": "Paddy and banana grove", "garden": "Garden wedding", "white": "The white house", "porch": "House with a car porch", "glass": "The glass house", "tharavad": "Family house with a pond", "crane": "Building site", "tilehouse": "Old tiled house", "nightfood": "Night food corner", "fishmarket": "Fish market", "cricket": "Playground", "zoo": "Zoo", "stage": "Concert stage", "wedding": "Wedding", "club": "Club", "stable": "Riding school", "camp": "Camp and climbing", "yard": "Recycling yard", "love": "Love plaza", "court": "Basketball", "cart": "Food cart", "shed": "Old motorbike", "shoot": "Film shooting", "colony": "Housing colony", "haul": "Night lorry loads", "auction": "Auction yard", "palace": "People's Hall", "broker": "Property dealer", "bazaar": "Market lane", "terminus": "Central bus station"}
+const SITES := {"cycles": "Cycle hire", "exercise": "Morning exercise", "stop": "Bus stop", "park": "Park", "beach": "Beach", "temple": "Temple", "church": "Church", "mosque": "Mosque", "gurdwara": "Gurdwara", "villa": "Large villa", "manor": "Large villa", "sight": "Sight", "farm": "Paddy farm", "fishfarm": "Fish farm", "grove": "Paddy and banana grove", "garden": "Garden wedding", "white": "The white house", "porch": "House with a car porch", "glass": "The glass house", "tharavad": "Family house with a pond", "crane": "Building site", "mansion": "The merchant's great house", "engine": "The old steam engine", "tilehouse": "Old tiled house", "nightfood": "Night food corner", "fishmarket": "Fish market", "cricket": "Playground", "zoo": "Zoo", "stage": "Concert stage", "wedding": "Wedding", "club": "Club", "stable": "Riding school", "camp": "Camp and climbing", "yard": "Recycling yard", "love": "Love plaza", "court": "Basketball", "cart": "Food cart", "shed": "Old motorbike", "shoot": "Film shooting", "colony": "Housing colony", "haul": "Night lorry loads", "auction": "Auction yard", "palace": "People's Hall", "broker": "Property dealer", "bazaar": "Market lane", "terminus": "Central bus station"}
 func _open_air() -> Array: return main.fair.sites.map(func(s): return {"t": s.kind, "n": SITES.get(s.kind, Customs.NAME.get(main.customs.what, "Playground")) if s.kind != "custom" or main.customs.what != "" else "Meadow", "p": [s.position.x, s.position.y, s.position.z]}) + main.shade.signs() + ([{"t": "exercise", "n": "Morning exercise", "p": [main.morning.site.position.x, 0.0, main.morning.site.position.z]}] if is_instance_valid(main.morning.site) else []) + World.P.head.get("pois", []).filter(func(q): return q[3] in ["park", "beach", "temple", "church", "mosque"]).map(func(q): return {"t": q[3], "n": q[2], "p": [q[0], 0.0, q[1]]})
 func _over() -> void:
 	var view := Rect2(Vector2(-10, -10), size + Vector2(20, 20)); var taken: Array[Rect2] = []; var f := Style.font(false, 700); _hits.clear(); var lo := from(Vector2.ZERO); var hi := from(size); var ix := Place.index()
 	var sp: PackedVector3Array = main.nav.story; if sp.size() > 1 and streets.visible: var pts := PackedVector2Array(); for q in sp: pts.append(to(_home + Vector2(q.x, q.z) / _sc)); over.draw_polyline(pts, Color("3c1470"), 9, true); over.draw_polyline(pts, Compass.STORY, 6, true)
 	var gp: PackedVector3Array = main.way; if gp.size() > 1 and streets.visible: var pts := PackedVector2Array(); for q in gp: pts.append(to(_home + Vector2(q.x, q.z) / _sc)); over.draw_polyline(pts, Signs.EDGE, 9, true); over.draw_polyline(pts, Color("4c9bff"), 6, true)
 	if streets.visible and z > 90:      # what the game made itself comes first and larger
-		for q in OwnPlaces.list(World.P):
+		if _own_l.is_empty(): _own_l = OwnPlaces.list(World.P)
+		for q in _own_l:
 			var k := _home + Vector2(q.p[0], q.p[2]) / _sc; var s := to(k); if not view.has_point(s): continue
 			var big := 17.0 if q.t == "mall" else 14.0; if z < 260: big *= 0.75
 			taken.append(Rect2(s - Vector2.ONE * big, Vector2.ONE * big * 2)); Signs.own(over, s, q.t, big); _hits.append([s, q.n, k]); if z > 420: _name(f, s + Vector2(big - 2, 0), q.n, 15, Color("ffe27a"), taken)
 	if streets.visible and z > 260 and not only_own:
-		for q in World.P.head.get("facilities", []) + main.life.homes() + _open_air():
+		if _fac_l.is_empty(): _fac_l = (World.P.head.get("facilities", []) + main.life.homes() + _open_air()).filter(func(q): return not (q is Dictionary and q.get("own", false)) and (FAC.has(q.t) or Signs.has(q.t)))
+		for q in _fac_l:
 			if q is Dictionary and q.get("own", false): continue
 			if not FAC.has(q.t) and not Signs.has(q.t) or q.t == "atm" and z < 900: continue
 			var k := _home + Vector2(q.p[0], q.p[2]) / _sc; var s := to(k); if not view.has_point(s): continue

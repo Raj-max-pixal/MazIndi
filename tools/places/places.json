@@ -63,5 +63,7 @@
  "villukuri": {"auto": true, "extra": 1, "name": "Villukuri", "area": "near Nagercoil", "state": "Tamil Nadu", "at": [8.2231, 77.3506], "r": 1200},
  "pechiparai": {"auto": true, "extra": 1, "name": "Pechiparai", "area": "Kanyakumari district", "state": "Tamil Nadu", "at": [8.4477, 77.3096], "r": 1200},
  "thirparappu": {"auto": true, "extra": 1, "name": "Thirparappu", "area": "Kanyakumari district", "state": "Tamil Nadu", "at": [8.395, 77.2631], "r": 1200},
- "neyyattinkara": {"auto": true, "extra": 1, "name": "Neyyattinkara", "area": "Thiruvananthapuram district", "state": "Kerala", "at": [8.3995, 77.0872], "r": 1200}
+ "neyyattinkara": {"auto": true, "extra": 1, "name": "Neyyattinkara", "area": "Thiruvananthapuram district", "state": "Kerala", "at": [8.3995, 77.0872], "r": 1200},
+ "karaikudi": {"name": "Karaikudi", "area": "Chettinad, the great merchant houses", "state": "Tamil Nadu", "at": [10.0735, 78.779], "r": 1500, "fetch": [10.0735, 78.779, 1700], "kind": "town", "floors": [1, 2], "tile": 0.55, "palm": 0.35, "trees": 0.05, "ground": 0, "flat": 1, "spawn": [10.0735, 78.779], "look": 90},
+ "varkala": {"name": "Varkala", "area": "The cliff and the beach below", "state": "Kerala", "at": [8.7365, 76.7085], "r": 1400, "fetch": [8.7365, 76.7085, 1600], "kind": "town", "floors": [1, 2], "tile": 0.35, "palm": 0.95, "trees": 0.12, "ground": 0, "flat": 0, "spawn": [8.7355, 76.7045], "look": 270}
 }

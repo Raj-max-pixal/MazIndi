@@ -52,6 +52,7 @@ func _process(dt: float) -> void:
 	var f: Array = FEEL.get(feel, FEEL[""]); _wink -= dt; var lid := 0.0
 	if _wink < 0.0: lid = sin(clampf(-_wink / 0.16, 0, 1) * PI); if _wink < -0.16: _wink = randf_range(1.8, 5.0)
 	var to := [open * 0.8, f[0], f[1], f[2], lid]
+	if rig.head.mesh == null or rig.head.get_blend_shape_count() < 5: return
 	for i in 5: _v[i] = lid if i == 4 else lerpf(_v[i], to[i], 1.0 - exp(-(22.0 if i == 0 else 5.0) * dt)); rig.head.set_blend_shape_value(i, _v[i])
 
 # --- the moving head ------------------------------------------------------------------------------

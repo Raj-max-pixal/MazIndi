@@ -195,3 +195,17 @@ func p_teambus() -> void:
 	var f := B.bus.global_basis.z; var r := f.cross(Vector3.UP); _look(B.bus.global_position + f * 11.0 + r * 3.0 + Vector3.UP * 2.6, B.bus.global_position + Vector3.UP * 2.4, 60); await _w(0.3); await shot("e_team2"); var A := B.auto; _look(A.global_position + A.basis.z * 3.4 + A.basis.x * 2.0 + Vector3.UP * 1.5, A.global_position + Vector3.UP * 0.9, 55); await _w(0.2); await shot("e_team3")
 func p_stow() -> void:
 	await _start("varanasi", 16.5); var W: Stowaway = main.stowaway; main.player.teleport(main.tales.river.at(0, 0.2, -3), 0.0); await _w(1.5); W.begin(); main.player.enter_vehicle(W.boat); await _w(1.0); W._asked = true; W._show(); await _w(0.4); var f := W.boat.global_basis.z; var r := f.cross(Vector3.UP); _look(W.boat.global_position - f * 6.0 + r * 3.4 + Vector3.UP * 2.6, W.boat.global_position + Vector3.UP * 0.6, 55); await _w(0.3); await shot("e_stow1"); W._choose(true); W.cop.global_position = W.boat.global_position - f * 13.0 + r * 3.0; await _w(0.2); _look(W.boat.global_position + f * 7.0 + r * 3.0 + Vector3.UP * 2.2, W.boat.global_position - f * 3.0 + Vector3.UP * 1.0, 60); await _w(0.3); await shot("e_stow2")
+func p_bridge() -> void:
+	await _start("madurai", 14.0)
+	var B: BridgeStop = main.bridge_stop; main.player.teleport(DareRide.floor_(B.here - B.dir * 9.0), atan2(B.dir.x, B.dir.z)); await _w(4.0); main.hud.visible = false; B._look = 9.0; _look(B.here - B.dir * 11.0 + Vector3.UP * 1.7, B.here + B.dir * 3.0 + Vector3.UP * 1.6, 65); await _w(0.4); await shot("e_bridge1"); _look(B.here + B.dir * 9.0 - B.dir.cross(Vector3.UP) * -2.0 + Vector3.UP * 1.6, B.here - B.dir * 2.0 + Vector3.UP * 1.3, 60); await _w(0.3); await shot("e_bridge2")
+func p_karai() -> void:
+	await _start("karaikudi", 17.0); for k in ["mansion", "engine"]:
+		var st: Fair.Site = main.fair.site(k); if st == null: print("NOTE none ", k); continue
+		var h: HouseKinds = st.get_node(k); var R: float = HouseKinds.KIND[k][1]; main.player.teleport(h.to_global(Vector3(R + 5, h._g + 0.4, R + 5)), 0.0); await _w(3.0); main.hud.visible = false; main.player.visible = false; _look(h.to_global(Vector3(-R * 0.6, h._g + 3.0, R * 1.5)), h.to_global(Vector3(0.0, h._g + (4.2 if k == "mansion" else 1.6), -1.0)), 60); await _w(0.4); await shot("e_kar_" + k)
+	main.player.visible = true; main.player.teleport(World.P.roadside(main.spawn_point(), 1.0, 0.8), 0.0); await _w(3.0); await shot("e_kar_street")
+func p_varkala() -> void:
+	await _start("varkala", 16.0); var p := main.spawn_point() as Vector3; main.player.teleport(p, 0.0); await _w(2.0); main.hud.visible = false; var best := 1e9; var o := Vector3.RIGHT; for i in 32:
+		var a := i * TAU / 32; var d := Vector3(sin(a), 0, cos(a)); var k := 0.0; while k < 300.0 and World.ground(p + d * k) > 0.6: k += 3.0
+		if k < best: best = k; o = d
+	var q := p + o * best; q.y = 0.0; var side := o.cross(Vector3.UP); main.player.teleport(DareRide.floor_(q - o * 8.0 + Vector3.UP * 30.0, 2.0, 60.0), 0.0); await _w(3.0); _look(q + side * 45.0 + Vector3.UP * 2.5, q - o * 40.0 - side * 25.0 + Vector3.UP * 9.0, 65); await _w(0.4); await shot("e_var_beach")
+	_look(p + Vector3.UP * 5.0 - o * 6.0, p + o * 60.0 + side * 60.0 - Vector3.UP * 8.0, 70); await _w(0.4); await shot("e_var_top")

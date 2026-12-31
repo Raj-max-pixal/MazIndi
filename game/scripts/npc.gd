@@ -400,7 +400,7 @@ func _physics_process(dt: float) -> void:
 		"shout", "film", "call_police", "watch":
 			var at := target.global_position if is_instance_valid(target) else _far; var q := (at - global_position) * Vector3(1, 0, 1); face = atan2(q.x, q.z)
 			if state == "watch" and q.length() > 6.5: v = 1.6
-			elif state != "shout" and q.length() < 3.0 and target is Player: v = -1.0
+			elif state != "shout" and q.length() < 3.0 and is_instance_valid(target) and target is Player: v = -1.0
 			if _t <= 0:
 				if has_meta("aid"): remove_meta("aid")
 				elif state == "call_police": mgr.reported()

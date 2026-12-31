@@ -246,7 +246,11 @@ func v9_nets() -> void:
 func v9_hunted() -> void:
 	await town("chennai"); Settings.v.npcs = 12; var P: Player = main.player; var H: Hunted = main.hunted; await to(World.P.roadside(main.spawn_point(), 1.0, 0.8)); await secs(2.0); ok(H.begin(), "the bag"); ok(H.men.size() == 2, "two behind you", H.men.size()); if H.men.is_empty(): return
 	var d0: float = H.men[0].global_position.distance_to(P.global_position); GameInput.virtual = {"forward": 1.0, "sprint": 1.0}; await secs(3.0); GameInput.virtual = {}; print("GAP ", d0, " ", H.men.map(func(n): return [n.state, n.global_position.distance_to(P.global_position), n.rig.speed]), " cam ", main.cam._want); ok(H.men.all(func(n): return n.state in ["chase", "fight"]), "they run after you"); ok(main.cam._want < 2.6, "camera close behind")
-	await secs(6.0); ok(H.men.any(func(n): return is_instance_valid(n) and n.global_position.distance_to(P.global_position) < 4.0), "who stops is caught"); GameState.health = 100.0; var c := GameState.coins; P.teleport(main.tasks.job.to + Vector3.UP * 0.5, 0.0); await secs(0.5); ok(GameState.coins > c and H.wins == 1, "delivered", GameState.coins - c); await secs(0.5); ok(H.men.is_empty() and main.cam._want > 3.0, "over")
+	var near := false; for i in 60:
+		await secs(0.1); near = near or not H.on() or H.men.any(func(n): return is_instance_valid(n) and n.global_position.distance_to(P.global_position) < 4.0)
+		if near: break
+	ok(near, "who stops is caught"); if not H.on(): await secs(6.0); GameState.health = 100.0; ok(H.begin(), "once more")
+	GameState.health = 100.0; var c := GameState.coins; P.teleport(main.tasks.job.to + Vector3.UP * 0.5, 0.0); await secs(0.5); ok(GameState.coins > c and H.wins == 1, "delivered", GameState.coins - c); await secs(0.5); ok(H.men.is_empty() and main.cam._want > 3.0, "over")
 func v9_surfboat() -> void:
 	await town("chennai"); var B: Seaside = main.culture.beach; ok(B.find_now(), "a beach"); await to(B.s.global_position + Vector3.UP); var T: SurfTrip = main.surf_trip; if T.man == null: T._stand(B)
 	ok(T.man != null, "the skipper"); GameState.hour = 9.0; main.sky.update(); await secs(1.0); if not T.man or not T.begin(): ok(false, "begins"); return
@@ -352,3 +356,12 @@ func v9_stowaway() -> void:
 	ok(W.stage == 4, "past the police", [W.stage, t, i, moved, W._near]); GameInput.virtual = {}; if W.stage != 4: return
 	P.leave_vehicle(); var q := W.boat.global_position.lerp(W.bank, 0.35); await to(Vector3(q.x, Sea.height(q) - 1.2, q.z)); t = 0.0; while W.stage == 4 and t < 45.0: var d := W.bank - P.global_position; P.cam.yaw = atan2(-d.x, -d.z); GameInput.virtual = {"forward": 1.0, "sprint": 1.0}; await secs(0.1); t += 0.1
 	GameInput.virtual = {}; await secs(0.2); ok(W.wins == 1, "swam across", [W.stage, t, W._swam, P.global_position.distance_to(W.bank), Sea.depth(P.global_position)]); ok(main.tales.river.dirty > 0.0, "and dirty", main.tales.river.dirty)
+func v9_bridge() -> void:
+	var seen := 0; for id in ["nagercoil", "chennai", "madurai", "coimbatore", "hyderabad"]: await town(id); if main.bridge_stop.here != Vector3.INF: seen += 1; print("NOTE stop in ", id, " ", main.bridge_stop.here.distance_to(main.spawn_point())); if seen > 0: break
+	ok(seen > 0, "a street below a bridge"); if seen == 0: return
+	var B: BridgeStop = main.bridge_stop; Weather.rain = 0.0; main.traffic.law.clear(); B._rest = 0.0; var a := B.here - B.dir * 30.0; var v := Vehicle.make("bike", Transform3D(Basis(Vector3.UP, atan2(B.dir.x, B.dir.z)), a + Vector3.UP * 0.3)); main.add_child(v); main.vehicles.append(v); await to(a + Vector3.UP * 0.4 + B.dir.cross(Vector3.UP)); await secs(1.5); P.enter_vehicle(v); GameState.worn.erase("cap"); GameState.coins = 1000
+	GameInput.virtual = {"forward": 1.0}; for i in 60: await secs(0.1); if B._wave: break
+	ok(B._wave, "waves", [v.speed, v.global_position - B.here]); v.speed = 0.0; GameInput.virtual = {}; v.global_position = DareRide.floor_(B.here) + Vector3.UP * 0.2; for i in 20: await secs(0.1); if B.stats.stopped > 0: break
+	ok(B.stats.stopped == 1, "checked"); ok(main.life.asking(), "no helmet", B.faults(v)); B._pay(); ok(GameState.coins == 800, "two hundred", GameState.coins); B._rest = 0.0; v.global_position = DareRide.floor_(B.here - B.dir * 26.0) + Vector3.UP * 0.2; v.rotation.y = atan2(B.dir.x, B.dir.z); v.speed = 8.0; GameInput.virtual = {"forward": 1.0}
+	for i in 80: v.speed = maxf(v.speed, 8.0); await secs(0.1); if B.stats.past > 0: break
+	GameInput.virtual = {}; ok(B.stats.past == 1 and GameState.coins == 300, "whoever drives past pays", [B.stats, GameState.coins])

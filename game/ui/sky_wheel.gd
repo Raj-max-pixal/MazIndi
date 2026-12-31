@@ -81,12 +81,12 @@ func _process(dt: float) -> void:
 	if not on: return
 	var d := minf(dt, 0.05); var x := hand; if x == 0.0: x = float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT)) - float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT))
 	if going: roll(d, x, Input.is_physical_key_pressed(KEY_SPACE))
-	else: up_ -= 9.0 * d; high = maxf(high + up_ * d, -30.0); lean += signf(lean) * d * 1.6
+	else: up_ -= 9.0 * d; high = maxf(high + up_ * d, -30.0); lean = clampf(lean + signf(lean) * d * 1.6, -1.6, 1.6)
 	if way > 9.0 and going and _big.text != "": _big.text = ""
 	var sz := Vector2i(_root.size); sz = Vector2i(sz * minf(1.0, 720.0 / maxf(sz.y, 1))) ; if _vp.size != sz and sz.x > 8: _vp.size = sz
 	_me.position = Vector3(0, high, way); _me.rotation.z = -lean; _wheel.rotation.x = way / 0.46; _puffs.position.z = way; _txt.text = "%d m" % int(way); _rig.act = "tightrope"; _rig.sit = 0.55; _rig.animate(d)
 	_cam.position = _cam.position.lerp(Vector3(1.5, 2.7, way - 4.2), minf(1.0, d * 6.0)) if going else _cam.position; _cam.look_at(Vector3(0, 1.2 + clampf(high, -6, 9) * 0.5, way + 1.6)); if way < 0.2: _cam.position = Vector3(1.5, 2.7, way - 4.2)
-	var h := _rig.skel.global_transform * _rig.skel.get_bone_global_pose(_rig.skel.find_bone("head")); _face.position = h.origin + _me.global_basis.z * 0.25 + Vector3(sin(way) * 0.05, 0.02 - absf(lean) * 0.12, 0); _face.look_at(h.origin + Vector3.UP * 0.08, Vector3(sin(lean * 1.4), 1, 0)); _face.fov = 74 + absf(lean) * 40
+	var h := _rig.skel.global_transform * _rig.skel.get_bone_global_pose(_rig.skel.find_bone("head")); _face.position = h.origin + _me.global_basis.z * 0.25 + Vector3(sin(way) * 0.05, 0.02 - absf(lean) * 0.12, 0); _face.look_at(h.origin + Vector3.UP * 0.08, Vector3(sin(lean * 1.4), 1, 0)); _face.fov = minf(74 + absf(lean) * 40, 140.0)
 func _input(e: InputEvent) -> void:
 	if not on or not (e is InputEventKey) or not e.pressed or e.echo: return
 	if e.keycode == KEY_ESCAPE: close(); get_viewport().set_input_as_handled()

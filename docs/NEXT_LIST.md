@@ -958,7 +958,7 @@ The video shows the trailer of another Indian game, Mumbai Gullies. It is an exa
 
 **Street and traffic**
 - [x] Dense traffic in lanes: painted milk van, red city bus, black-yellow autos and taxis, all close together **Comes with the traffic jam**
-- [ ] Traffic police stop vehicles in the shade of a bridge, seen from inside an auto
+- [x] Traffic police stop vehicles in the shade of a bridge, seen from inside an auto **Two officers with barriers under a bridge wave down cars and you: helmet, belt, papers; who drives past gets the bill on the phone**
 - [x] Green boards over the whole road; words painted on the rear window of a taxi **One board for each way, in two languages; words also on autos, lorries, vans and pickups**
 - [ ] Chase: the police jeep with a blue light behind the red car; camera at the front wheel, from above through leaves, and low behind the car
 - [x] Red and white posts and black-yellow kerbs in the middle of the road **On wide roads, between the stones at both ends**
@@ -1092,3 +1092,75 @@ Films of other people again, used only as ideas: no names, logos, figures or pic
 **The text for development**
 - [x] Movement: a short moment for the jump after an edge (done), a tiny stop at a hard hit, softer camera **The picture stops for some hundredths of a second at a hard blow or crash and the camera gives way; quiet camera switches it off**
 - [x] Picture: water that breaks at the edge of the beach, light patterns under water, colour of the picture by time of day **Breakers and light patterns were there; now every time of day has its own colour, golden in the evening and pale in the rain**
+
+## Told in the evening of 31 December (bugs found while playing 0.17, and new wishes)
+
+**First: hanging and lag**
+- [~] The whole game hangs while playing, no button works, only the task manager ends it. Find every way it can stand still and close it **Closed so far: a stopped game is noticed after 4 seconds and starts itself again after 12, dead keys come back by themselves, physics cannot pile up, the sky wheel's endless error, a freed person. Not yet seen on the player's own computer**
+- [x] The map (M) hangs, and zooming takes too long **The streets are now drawn once beside the game and only moved: Nagercoil went from about 200 ms for each picture to about 6**
+- [ ] Map: the name list on the left takes too much room, the panel on the right too; moving about on the map must be easier
+- [ ] The game lags now and then
+
+**Bugs**
+- [ ] Eating fills the food but not the health: a meal must heal too
+- [ ] Food, water and rest go down too fast
+- [ ] Couples and people in a scene (proposal, the mother who comes, a quarrel, a talk) cannot be hit or disturbed
+- [ ] Dress shop: after scrolling down and choosing, the list jumps back to the top
+- [ ] A button that frees the player when stuck
+- [ ] The night is too loud; a quiet night with far sounds
+- [ ] Vehicle workshop: after changing one car and pressing go out, it looks as before
+- [ ] Workshop: it is not clear what to do; colours free, only other parts cost money; own bike, and another person's bike or car can be made one's own and changed
+- [ ] Player eats sitting on the floor though a table stands there: sit at the table, everywhere and at home; also eat before the TV
+- [ ] The porch before some houses stands too high and people walk through it
+- [ ] People walk inside vehicles
+- [ ] It rains inside the car
+- [ ] Mother calls all the time
+- [ ] The calls to the temple and the talks with the girlfriend are always the same text: new stories each time
+- [ ] U inside the car: the player cleans the car while sitting in it
+- [ ] Legs go into things in some homes
+- [ ] After the boat ride the girlfriend walks into the sea and does not come when called
+- [ ] The girlfriend runs behind the car and does not get in
+- [ ] The girlfriend does not come into the house; invite her in, she can stay and sleep there
+- [ ] The marriage was paid (one lakh) and never happened
+- [ ] People with a gun do not use it
+
+**Wedding, festivals and family**
+- [ ] Invitations: neighbours come to the door with a card; days later they call "today is the wedding"; go or stay away
+- [ ] Ride in the car with the groom, bride and parents
+- [ ] The wedding house: light strings on the walls, DJ, sound box, dance, mehendi evening, party
+- [ ] The wedding as in real life: rites, food, then home; grand or simple, by the money
+- [ ] Own real wedding with all of it
+- [ ] House warming when you or somebody buys a new house, with light strings, DJ and party
+- [ ] Function for a death, and the coming-of-age function (as a family feast with guests and gifts only)
+
+**Songs**
+- [ ] Songs by place: Tamil in Tamil Nadu, Hindi in Delhi; at weddings, near temples, in the bike, auto and car by radio
+
+**Work, crime and people**
+- [ ] In a village too: work as auto, cab and bus driver; steal them too
+- [ ] Bike left without a lock can be stolen by somebody; a locked one mostly not; complaint at the police brings it back
+- [ ] Call your vehicle by phone (garage): it comes to you with its sound
+- [ ] Stone quarry; people who cut the hill away without permission and carry it off by lorry; police warn and chase
+- [ ] People with a gun ask the player for money and may shoot; the player can shoot back
+- [ ] Bank robbery; shop robberies by others while you shop; you can rob too
+- [ ] Stars: robbing a shop 1, hitting police 1, hitting ten people 1, then more by crimes
+- [ ] Some drivers do not give the car away: they fight or shoot
+- [ ] New way of thinking for people, more like real ones
+
+**Things to do**
+- [ ] U on foot: dance, sit (on the road too), folded arms and more
+- [ ] Without any key: stylish poses with hands and hair now and then
+- [ ] Club: dance floor with people dancing, DJ; work there, hire dancers
+- [ ] Study and laptop: sit at the table for it; own logo on the laptop
+- [ ] Burnout with the rear tyre
+- [ ] More than 150 species: 61 to hunt, 60 birds, 35 fish, 34 cats and dogs
+- [ ] Binoculars
+- [ ] Open the car boot and put anything in
+- [ ] Ride the bullock cart, horse and other carts; more of Tamil culture
+- [ ] Menu: premium, no weak buttons; the picture must fill the screen
+- [ ] Metro ride: look over it again
+
+**Two videos and two pictures**
+- [ ] Friends walk side by side along the beach, a ship behind them, and message bubbles stand beside the player ("trip cancelled"); then a ride along the palm road
+- [~] A town in Kerala by night: tea poured from high up, inside view of the car, washing at the basin, bus with driver and conductor, parcels, college **Tea, bus, prayer house, parcels and inside view are there; look over basin and conductor**
+- [ ] The free tools in the pictures (Jolt, Terrain3D, Effekseer, Voxel Tools, Recast, Wicked Engine, Material Maker, ozz-animation, meshoptimizer, FastNoise Lite): use what makes the game faster or nicer. Jolt is in use, and Godot has Recast, meshoptimizer and FastNoise built in
