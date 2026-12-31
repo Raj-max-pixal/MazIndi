@@ -1164,3 +1164,18 @@ Films of other people again, used only as ideas: no names, logos, figures or pic
 - [ ] Friends walk side by side along the beach, a ship behind them, and message bubbles stand beside the player ("trip cancelled"); then a ride along the palm road
 - [~] A town in Kerala by night: tea poured from high up, inside view of the car, washing at the basin, bus with driver and conductor, parcels, college **Tea, bus, prayer house, parcels and inside view are there; look over basin and conductor**
 - [ ] The free tools in the pictures (Jolt, Terrain3D, Effekseer, Voxel Tools, Recast, Wicked Engine, Material Maker, ozz-animation, meshoptimizer, FastNoise Lite): use what makes the game faster or nicer. Jolt is in use, and Godot has Recast, meshoptimizer and FastNoise built in
+
+**"Reference text for development" in the repository: the picture techniques in it, compared with the game**
+It is about a sample page with a car in a forest for the browser. The game does not run on three.js, so no code is taken; each technique was looked up in the game.
+- [x] Procedural noise, normal maps, roughness (real materials) **On ground, road, walls, bark, cloth**
+- [x] Sky as light, soft shadows, tone mapping, colour by time of day, soft glow of lamps **On every level except the very lowest**
+- [x] Water: waves with foam, light patterns on the sea floor, splashes; thousands of grass blades in one go; wind in grass, leaves and palms; fireflies
+- [x] Camera that follows softly, jump just after an edge, short stop at a hard hit
+- [~] Dark corners (ambient occlusion), light that bounces, light beams in mist, sharp near and soft far, mirror-like water **In Premium and High only: they are too heavy for a computer without a graphics card**
+- [~] Light that shines through leaves and skin; movement of cloth and hair after the body **Skin and cloth are there; hair and ear-rings are open**
+- [ ] A little blur at the edge of the picture at high speed, with a switch
+- [ ] Footprints in the sand and marks of blows and shots that fade
+- [ ] The body gives way softly when landing from a jump
+
+**Measuring on the player's own computer**
+- [ ] "Measure FPS.bat" (made on another branch): 18 runs of one minute and a text file with the result; bring it into the release

@@ -139,9 +139,14 @@ static func at_home(h: float) -> Array:
 func settle() -> void:
 	for q in _here: if is_instance_valid(q[0]): q[0].queue_free()
 	_here.clear(); var R: Interior = main.life.room; if R == null: return
-	R.spots = R.spots.filter(func(s): return s[1] != "kin"); if not (R.f.t == "home" and main.life.is_mine(R.f)): return
+	R.spots = R.spots.filter(func(s): return s[1] != "kin"); var own: bool = R.f.t == "home" and main.life.is_mine(R.f); var m := mate(); var with_you: bool = m.size() > 0 and main.buddy.along
+	if not own:      # whoever walks with you comes in with you, everywhere
+		if with_you: put(R, R.enter * Vector3(1, 0, 1) + Vector3(0.85, 0, -0.45), m.n, m.look, 1.0, "along")
+		return
 	var places := []; for w in ["tv", "fridge", "study", "stove", "wardrobe", "cupboard"]: for s in R.spots: if s[1] == w and s[0].y < 1.0: places.append(s); break
-	var i := 0; for q in at_home(GameState.hour):
+	var L := at_home(GameState.hour); var stays: bool = m.size() > 0 and (int(m.get("stay", -9)) == GameState.day or int(m.get("stay", -9)) == GameState.day - 1 and GameState.hour < 9.5)
+	if (with_you or stays) and not L.any(func(q): return q[3] == "mate"): L.push_front([m.n, m.look, 1.0, "along" if with_you else "mate"])
+	var i := 0; for q in L:
 		if i >= places.size(): break
 		put(R, places[i][0] + Vector3(0.55, 0, 0.35), q[0], q[1], q[2], q[3]); i += 1
 func put(R: Interior, p: Vector3, n: String, look: String, size: float, what: String) -> void:
@@ -154,6 +159,7 @@ static func small(r: CharacterRig, size: float) -> void:
 func at_spot(q: Array) -> bool:
 	if q[1] != "kin": return false
 	var n: String = q[3][0]; match q[3][1]:
+		"along": main.buddy._talk()
 		"mate": main.life.ask(n, ["There is sambar on the stove. Eat, then talk.", "The tap drips again. I named it.", "You were in the news? No? Good.", "Sit with me for five minutes."][(GameState.day + int(GameState.hour)) % 4], [["Eat together", func(): main.life.close(); main.life.eat(0.6, 15); warm(n, 0.03); main.life.skip(0.7)], ["Plan the evening", func(): main.life.close(); together()], ["A hug, and out", func(): main.life.close(); warm(n, 0.01)]])
 		"child": main.life._do("kneel", 2.0, func(): warm(n, 0.02); GameState.toast.emit(n, "\"Carry me!\"" if not book().kids.any(func(k): return k.n == n and baby(k)) else "A very small hand holds your finger.")); main.board.close()
 		"friend": main.life.ask(n, ["Your music is terrible. Louder!", "Who made these snacks? You? Really?", "Next time at my place."][randi() % 3], [["Dance!", func(): main.life.close(); main.player.rig.act = "dance"], ["Eat something", func(): main.life.close(); main.life.eat(0.2, 5)]])

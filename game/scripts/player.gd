@@ -199,12 +199,14 @@ func _strike() -> void:
 			r.collider.on_punched(self, (1.9 if _heavy else (1.6 if last else 1.0)) * (arms.club() if arms else 1.0), last); Sfx.play("hit", -3 if not _heavy else 0, 1.0 if not _heavy else 0.75); if last and fight: fight.hard(r.collider.global_position, 1.4)
 			if arms: arms.used()
 			_heavy = false; hit_something.emit(r.collider); return
+	if fight and Struck.hit(fight.main, self, 1.9 if _heavy else 1.0, _heavy): _heavy = false
 ## A kick: people fly back, loose things tumble away, a vehicle's door gets a dent in its driver's mood.
 func _boot() -> void:
 	_kick_hit = true; var f := Vector3(sin(heading), 0, cos(heading)); var s := SphereShape3D.new(); s.radius = 0.6; var q := PhysicsShapeQueryParameters3D.new(); q.shape = s; q.collision_mask = 4 | 8; q.transform.origin = global_position + f * 0.95 + Vector3.UP * 0.95
 	for r in get_world_3d().direct_space_state.intersect_shape(q, 4):
 		if r.collider.has_method("on_punched"): _combo += 1; _combo_t = 1.6; r.collider.on_punched(self, 1.35, true); Sfx.play("hit", -1, 0.8); if fight: fight.hard(r.collider.global_position)
 		if r.collider.has_method("on_punched"): hit_something.emit(r.collider); return
+	if fight and Struck.hit(fight.main, self, 1.35, true): return
 	if loose and loose.hit(global_position + f * 0.9, 0.95, f * 6.5, 2, false) > 0: Sfx.play("hit", -5, 1.1); return
 	for r in get_world_3d().direct_space_state.intersect_shape(q, 4): if r.collider is TrafficCar: r.collider.bumped(self, 3.0); Sfx.play("hit", -2, 0.6); return
 var loose: Loose

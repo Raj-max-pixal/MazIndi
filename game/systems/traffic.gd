@@ -155,9 +155,17 @@ func driver_out(c: TrafficCar, by: Node3D, jacked: bool) -> Npc:
 	elif jacked: n._start("chase", by, by.global_position)
 	else: n._start("fight" if n.brain.temper * n.brain.brave > 0.42 else "shout", by, by.global_position)
 	n.say("angry_driver"); return n
+## Not every driver lets go: some pull you out again with their fists, a few have a gun in the glove box.
+func _resists(n: Npc) -> void:
+	if not is_instance_valid(n) or not Fight.adult(n): return
+	var k := absi(hash([n.brain.id, "mine"])) % 100; if n.carries(): n.set_meta("gun", true)
+	if k >= 45 and not n.has_meta("gun"): return
+	n.set_meta("keep", true); n._start("fight", player, player.global_position); n._t = 25.0; n.bark(["That is MY car!", "Get out of there, thief!", "Eleven years I paid for it!"][k % 3], 3.0)
+	if n.has_meta("gun"): n.set_meta("drawn", true); n._hit = 1.4
+	stats["resist"] = int(stats.get("resist", 0)) + 1; get_tree().create_timer(40.0, false).timeout.connect(func(): if is_instance_valid(n): n.remove_meta("keep"))
 ## GTA's favourite button: take the vehicle from traffic.
 func hijack(c: TrafficCar) -> Vehicle:
-	var v := Vehicle.make(c.kind, c.global_transform, c.tint); Garage.state(v).plate = Plates.number(c); driver_out(c, player, true); cars.erase(c); for k in _claims.keys(): if is_instance_valid(_claims[k][0]) and _claims[k][0] == c: _claims.erase(k)
+	var v := Vehicle.make(c.kind, c.global_transform, c.tint); Garage.state(v).plate = Plates.number(c); var out_ := driver_out(c, player, true); cars.erase(c); _resists(out_); for k in _claims.keys(): if is_instance_valid(_claims[k][0]) and _claims[k][0] == c: _claims.erase(k)
 	var dr := c.get_node_or_null("driver"); if dr and dr.has_meta("lid") and dr.get_meta("lid") != "": _lid(String(dr.get_meta("lid")))
 	c.queue_free(); get_parent().add_child(v); v.process_mode = Node.PROCESS_MODE_PAUSABLE; v.stolen = true; crime("theft", player, v.global_position); event("theft", v.global_position, player); return v
 
@@ -290,3 +298,20 @@ func _passer(p: Vector3) -> bool:
 func at_work(n: Npc) -> void:
 	if not citizens.reached(n): n._resume(); return
 	stats["at_work"] = stats.get("at_work", 0) + 1; n._leave(); n.brain.npc = null; people.erase(n); n.queue_free()
+
+# --- nobody walks through a vehicle -------------------------------------------------------------------------------------------
+var _boxes: Array = []            # [where, its axes, half its size] of what stands or creeps near the player, looked up four times a second
+var _boxes_at := 0
+var _in_car := {}                 # who is walking round one just now
+func beside_cars(n: Npc, to: Vector3) -> Vector3:
+	var now := Time.get_ticks_msec(); if now > _boxes_at:
+		_boxes_at = now + 250; _boxes.clear(); var c: Vector3 = n.player.global_position; for v in get_tree().get_nodes_in_group("drivable") + get_tree().get_nodes_in_group("traffic"):
+			if v is Node3D and "kind" in v and Vehicle.SPECS.has(v.kind) and v.global_position.distance_squared_to(c) < 3600.0 and absf(float(v.get("speed") if v.get("speed") != null else 0.0)) < 2.0: _boxes.append([v.global_position, v.global_transform.basis.orthonormalized(), Vehicle.SPECS[v.kind].size * 0.5, v])
+	for b in _boxes:
+		var w: Vector3 = to - b[0]; var h: Vector3 = b[2]; if absf(w.x) + absf(w.z) > h.z * 2.0 + 1.0 or n.ride and n.ride == b[3]: continue
+		var l: Vector3 = b[1].inverse() * w; var x := h.x + 0.24 - absf(l.x); var z := h.z + 0.24 - absf(l.z); if x <= 0.0 or z <= 0.0 or absf(l.y) > 2.5: continue
+		_in_car[n.brain.id] = true      # out at the nearer side, then along it to the end that is closer to where they want to go
+		var g: Vector3 = b[1].inverse() * (n.goal - b[0]); if x < z: l.x += x * (1.0 if l.x >= 0.0 else -1.0); l.z += 0.05 * (1.0 if g.z > l.z else -1.0)
+		else: l.z += z * (1.0 if l.z >= 0.0 else -1.0); l.x += 0.05 * (1.0 if g.x > l.x else -1.0)
+		var q: Vector3 = b[0] + b[1] * l; q.y = to.y; return q if Nav.at(World.P, q) < 0 else to
+	_in_car.erase(n.brain.id); return to

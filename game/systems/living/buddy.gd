@@ -38,8 +38,7 @@ func toggle() -> void:
 	come()
 func come() -> bool:
 	if along or Kin.mate().is_empty(): return along
-	if main.life.room: GameState.toast.emit(name_(), "\"I wait at the door outside.\"")
-	along = true; _dead = int(GameState.tally.get("kill", 0)); _asked = false; _helping = false; _make(_beside()); say(["Ready! Where to?", "Shoes on. Show me your town."][GameState.day % 2]); GameState.count("along"); return true
+	along = true; _dead = int(GameState.tally.get("kill", 0)); _asked = false; _helping = false; _make(_beside()); say(["Ready! Where to?", "Shoes on. Show me your town."][GameState.day % 2]); GameState.count("along"); main.kin.settle(); return true
 func _beside() -> Vector3:
 	var P: Player = main.player; var c: Vector3 = main.life.out_at if main.life.room else P.global_position; var q := Pairs.room_at(c - Vector3(sin(P.heading), 0, cos(P.heading)) * 1.8); return q if q != Vector3.INF and q.distance_to(c) < 9.0 else c
 func _make(p: Vector3) -> void:
@@ -52,11 +51,16 @@ func say(w: String) -> void:
 	if is_instance_valid(rig): Voice.say(w, absi(hash(name_())) % 400, str(Kin.mate().get("look", "")).begins_with("woman"), 0.7)
 func leave(why: String) -> void:
 	if why != "" and along: GameState.toast.emit(name_(), "\"%s\"" % why)
-	along = false; out = {}; _helping = false; _free()
+	along = false; out = {}; _helping = false; _free(); if main.life.room: main.kin.settle()
 func _talk() -> void:
 	var o := [["Where shall we go?", places]]; if out.size() > 0: o = [["Not today after all", func(): _stop(); say("Another day, then.")]]
 	o.append(["Tell me something", func(): main.life.close(); say(CHAT[randi() % CHAT.size()]); if _day("told"): Kin.warm(name_(), 0.01)]); o.append(["Go home now, it is late", func(): main.life.close(); leave("Good night. Drive slowly.")]); o.append(["Come, let us walk", main.life.close])
+	if main.life.room and main.life.room.f.t == "home" and main.life.is_mine(main.life.room.f): o.insert(1, ["Stay here tonight" if int(Kin.mate().get("stay", -1)) != GameState.day else "Good that you stay", func(): main.life.close(); stay_()])
 	main.life.ask(name_(), ["I am here. What is the plan?", "Two hands, one bag of peanuts. I am ready."][randi() % 2], o)
+## A guest for the night: they are there in the evening and at breakfast, and go home after it.
+func stay_() -> void:
+	if Kin.love(name_()) < 0.40 and not Kin.wed(): say("Not yet. But I stay for the tea."); return
+	Kin.mate()["stay"] = GameState.day; Kin.warm(name_(), 0.03); GameState.count("stay"); say("Then I call home that I am at a friend's. I take the blue blanket.")
 static func _day(k: String) -> bool:      # true once a day
 	var b: Dictionary = Kin.book().get_or_add("days", {}); if int(b.get(k, -1)) == GameState.day: return false
 	b[k] = GameState.day; return true
@@ -118,17 +122,23 @@ func _physics_process(dt: float) -> void:
 	if out.size() > 0: _dating(dt)
 	_t -= dt; if _t <= 0.0: _t = 0.5; _mind()
 func _get_on(v: Vehicle) -> void:
-	riding = v; body.get_meta("spot").position = Vector3(0, -50, 0); rig.scale = Vector3.ONE; Seats.put(v, rig)
+	riding = v; body.get_meta("spot").position = Vector3(0, -50, 0); rig.scale = Vector3.ONE
+	if v is Boat:      # on the boards behind you, or before you where there is no room behind
+		rig.reparent(v, false); rig.set_meta("seat", 9); var s: Vector3 = v.spec.seat; var back := -1.05 if s.z - 1.05 > -v.size.z * 0.42 else 1.35; rig.transform = Transform3D(Basis(), Vector3(-s.x * 0.8 if back < 0 else 0.0, s.y, s.z + back * (0.55 if v.kind in ["jetski", "surf"] else 1.0))); rig.act = ""; rig.speed = 0.0; rig.sit = 1.0
+	else: Seats.put(v, rig)
 	Sfx.at("click", v.global_position, -8, 0.6)
 func _get_off() -> void:
 	var at: Vector3 = main.player.global_position; if is_instance_valid(riding): at = riding.to_global(Vector3(-(riding.size.x / 2 + 0.7), 0, -0.3))
 	riding = null; if not is_instance_valid(rig): return
-	Seats.off(rig, body); rig.sit = 0.0; at.y = World.surface(at + Vector3.UP * 0.5, 1.0, 4.0); if at.y == INF: at.y = World.ground(at)
+	Seats.off(rig, body); rig.sit = 0.0
+	if _wet(at): var q := _beside(); at = q if not _wet(q) else main.player.global_position      # out of a boat onto the sand, never into the water
+	at.y = World.surface(at + Vector3.UP * 0.5, 1.0, 4.0); if at.y == INF: at.y = World.ground(at)
 	body.global_position = at; body.get_meta("spot").position = Vector3(0, 0, 0.5); _crumbs.clear()
 var _me := Vector3.INF
+static func _wet(p: Vector3) -> bool: return World.P != null and Sea.depth(p) > 0.75
 func _walk(dt: float) -> void:
 	var P: Player = main.player; var me := P.global_position; var d := body.global_position.distance_to(me); var v := P.vehicle
-	if v and Seats.open(v): if d < 14.0 + v.size.z / 2: _get_on(v); return
+	if v and (Seats.open(v) or v is Boat): if d < 48.0 + v.size.z / 2: _get_on(v); return      # you wait for each other: nobody runs behind the car
 	if v == null and _me.distance_to(me) > 6.0 and _me != Vector3.INF and d > 6.0: var q := _beside(); body.global_position = Vector3(q.x, World.ground(q), q.z); _crumbs.clear()      # you stepped out of a room or jumped somewhere: there is no trail, but you came together
 	_me = me; d = body.global_position.distance_to(me)
 	if d > 55.0 and (v == null or absf(v.speed) < 1.0):      # took an auto and is there again
@@ -142,7 +152,11 @@ func _walk(dt: float) -> void:
 	elif d > 2.0 and _crumbs.size() > 0:
 		while _crumbs.size() > 1 and _crumbs[0].distance_to(body.global_position) < 0.5: _crumbs.remove_at(0)
 		for i in range(_crumbs.size() - 1, 0, -1): if _crumbs[i].distance_to(body.global_position) < 1.2: _crumbs = _crumbs.slice(i); break      # a shorter way on the same trail
-		goal = _crumbs[0]; go = 1.4 if d < 3.0 else (3.4 if d < 7.0 else 6.4)
+		goal = _crumbs[0]
+		if _wet(goal):      # you swim: they wait on the sand and look out for you
+			_crumbs.clear(); goal = body.global_position; if _warned <= 0.0: _warned = 20.0; say("I stay here on the sand. Come back dry!")
+			if d > 25.0 and not _wet(me): var q := _beside(); body.global_position = Vector3(q.x, World.ground(q), q.z)
+		go = 1.4 if d < 3.0 else (3.4 if d < 7.0 else 6.4)
 	var w := (goal - body.global_position) * Vector3(1, 0, 1); if go > 0.0 and w.length() > 0.05: body.global_position += w.limit_length(go * dt); _yaw = atan2(w.x, w.z)
 	elif foe: _yaw = atan2(w.x, w.z)
 	else: var f := (me - body.global_position); _yaw = atan2(f.x, f.z) if d < 4.0 else _yaw

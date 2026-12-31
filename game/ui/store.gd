@@ -60,8 +60,14 @@ var _wait := 0.0
 func later(f: Callable) -> void:
 	if _soon.size() > 0 and _soon[-1].get_method() == f.get_method(): _soon.pop_back()
 	_soon.append(f)
+var _for := ""                      # the list on the screen now: choosing something in it must not throw you back to the top
+var _hold := ""
+func _keep_place(y: int) -> void:
+	await get_tree().process_frame; if not on: return
+	if _hold != "": for c in _list.find_children("*", "Button", true, false): if str(c.get_meta("id", "")) == _hold: c.grab_focus(); break
+	(_list.get_parent() as ScrollContainer).scroll_vertical = y
 func fill() -> void:
-	_look()
+	_look(); var sc := _list.get_parent() as ScrollContainer; var was := sc.scroll_vertical if sc and _for == _t + _kind else 0; _for = _t + _kind; _keep_place.call_deferred(was); var held := get_viewport().gui_get_focus_owner(); _hold = str(held.get_meta("id")) if held and held.has_meta("id") and _list.is_ancestor_of(held) else ""
 	for c in _list.get_children(): _list.remove_child(c); c.queue_free()
 	_sub.text = Goods.HELLO.get(_t, GoodsNew.HELLO.get(_t, "")); _cash.text = main.trade.line() if main.trade.on else "₹%s in hand,  ₹%s in the bank" % [money(GameState.coins), money(GameState.bank.balance)]
 	if _t == "salon": Salon.fill(self, _list); return

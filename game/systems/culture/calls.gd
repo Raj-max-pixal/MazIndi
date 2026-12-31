@@ -3,7 +3,7 @@ class_name PhoneCalls extends CanvasLayer
 ## A call is a small tree: {"say": text or [texts], "opts": [[what you answer, Callable that gives the next part or nothing]]}.
 const TONES := [["Marigold", "ring_marigold"], ["Veena", "ring_veena"], ["Temple bells", "ring_bells"], ["Old telephone", "ring_old"], ["Street drum", "ring_drum"]]
 const OFTEN := ["Never", "Seldom", "Normal", "Often"]
-const GAP := [0.0, 620.0, 300.0, 150.0]
+const GAP := [0.0, 1700.0, 900.0, 420.0]
 const AMMA := {"n": "Amma", "r": "Your mother", "look": "woman_elder", "c": Color("c23a6b"), "id": 11}
 const APPA := {"n": "Appa", "r": "Your father", "look": "man_veshti", "c": Color("2f6fb0"), "id": 12}
 const NILA := {"n": "Nila", "r": "Your sister", "look": "woman_kurta", "c": Color("7a3fb0"), "id": 13}
@@ -68,14 +68,17 @@ func choose_call() -> Array:
 	var today := func(k: String) -> bool: return int(D.get(k, -1)) == GameState.day
 	if int(H.owe) > 0 and not today.call("bill"): return [OFFICE, _bill]
 	if B.loan.size() > 0 and GameState.day >= int(B.loan.due) and not today.call("back"): return [ADS[1][1], _payback]
-	if n > 2 and int(AmmaTemple.book().n) == 0 and main.culture.way_home.free_(): return [AMMA, main.culture.way_home.call_]
-	o.append([AMMA, _amma]); o.append([AMMA, _amma]); o.append([APPA, _appa]); o.append([NILA, _nila])
-	var m := Kin.mate(); if m.size() > 0: for i in 2: o.append([{"n": m.n, "r": "You are married" if Kin.wed() else "You are seeing each other", "look": m.look, "c": Color("d0406a"), "id": absi(hash(m.n)) % 90 + 20}, _mate])
+	if n > 2 and int(AmmaTemple.book().n) == 0 and GameState.day >= int(D.get("temple", -9)) + 4 and main.culture.way_home.free_(): _mark("temple"); _mark("Amma"); return [AMMA, main.culture.way_home.call_]
+	if not today.call("Amma"): o.append([AMMA, _amma])      # nobody of the family calls twice a day
+	if not today.call("Appa"): o.append([APPA, _appa])
+	if not today.call("Nila"): o.append([NILA, _nila])
+	var m := Kin.mate(); if m.size() > 0 and not today.call(str(m.n)): for i in 2: o.append([{"n": m.n, "r": "You are married" if Kin.wed() else "You are seeing each other", "look": m.look, "c": Color("d0406a"), "id": absi(hash(m.n)) % 90 + 20}, _mate])
 	for c in Reply.contacts().slice(-4): o.append([_friend_of(c), _friend.bind(c)])
 	if not bool(B.block): var a: Array = ADS[(GameState.day + n) % ADS.size()]; if not today.call("ad"): o.append([a[1], Callable(self, "_ad_" + a[0])])
 	for x in main.culture.parts: if x.has_method("callers"): o.append_array(x.callers())
+	if o.is_empty(): return []
 	var pick: Array = o[randi() % o.size()]; for i in 4: if pick[0].n == str(B.last): pick = o[randi() % o.size()]
-	return pick
+	_mark(pick[0].n); return pick
 static func _friend_of(c: Dictionary) -> Dictionary: return {"n": c.name, "r": str(c.job).capitalize(), "look": "woman_kurta" if bool(c.woman) else "man_shirt", "c": Color("1f8a80"), "id": int(c.id), "contact": c}
 func _mark(k: String) -> void: book().day[k] = GameState.day
 
@@ -180,6 +183,14 @@ func test_tone() -> void: _play(TONES[int(book().tone)][1]); _p.set_meta("try", 
 
 # --- why they call ---------------------------------------------------------------------------------------
 func _bye(t: String) -> Dictionary: return {"say": t}
+## Never the same story again until all others of this person were told.
+func _fresh(o: Array, who: String) -> Dictionary:
+	var B := book(); if not B.has("told"): B["told"] = {}
+	var T: Array = B.told.get(who, []); var key := func(d: Dictionary) -> int: return hash(str(d.say))
+	var f := o.filter(func(d): return not key.call(d) in T); if f.is_empty(): f = o; T = []
+	var d: Dictionary = f[randi() % f.size()]; T.append(key.call(d)); B.told[who] = T; return d
+func _tales(L: Array, c: Dictionary) -> Array:
+	return L.map(func(t): return {"say": [t[0], t[1]], "opts": t[2].map(func(a): return [a[0], func(): love(c, a[2]); return _bye(a[1])])})
 func _food() -> Dictionary:
 	var f: Dictionary = main.life.nearest("food", main.nav.here()); if not f.is_empty(): main.nav.go(Life.front(f, 2.0), Life.title(f))
 	return _bye("Then go now! %sEat slowly." % ("There is %s near you, I looked. " % Life.title(f) if not f.is_empty() else ""))
@@ -193,7 +204,7 @@ func _amma() -> Dictionary:
 	for x in main.culture.parts: if x.has_method("amma"): var t: Dictionary = x.amma(); if t.size() > 0: o.append(t)
 	if not main.culture.meet.on(): o.append_array([_buy("milk" if Goods.ITEMS.has("milk") else "bread", "I am making payasam and the milk is finished.", "milk for the payasam"), _buy("jasmine", "I want a string of jasmine for my hair, for the wedding of Selvi's daughter.", "jasmine"), _buy("groceries", "The kitchen is empty and your father is talking about lunch.", "rice, dal and vegetables")])
 	o.append({"say": [Tongue.t("home"), "I am cooking your favourite tonight. Come home, sit, eat. That is all I want."], "opts": [["I am coming, Amma", _home], ["Not today, Amma", func(): love(C, -0.02); return _bye("The food will wait. I will wait too.")]]})
-	return o[randi() % o.size()]
+	o.append_array(_tales(CallStories.AMMA, C)); return _fresh(o, "Amma")
 func _home() -> Dictionary:
 	love(AMMA, 0.04); for f in main.life.homes(): if main.life.is_mine(f): main.nav.go(Life.front(f, 2.0), "Home"); return _bye("Good child. The way is short, but look left and right.")
 	if main.culture.meet.on(): return _bye("First meet the one who waits for you. Then we eat.")
@@ -212,7 +223,7 @@ func _appa() -> Dictionary:
 	o.append({"say": ["Hm. All well?", "My phone needs ₹199, and this app asks for things I never heard of. Can you do it for me?"], "opts": [["I do it now, Appa", _topup], ["Ask in the shop at the corner", func(): return _bye("Yes, yes. He has more patience than you, too.")]]})
 	if not main.culture.meet.on(): o.append({"say": ["I am in your town today, for the land papers.", "One tea together? I have half an hour."], "opts": [["I am coming, Appa", _tea], ["I am at work, Appa", func(): return _bye("Work comes first. Good. Next time.")]]})
 	o.append({"say": ["Did you see the match? Two runs short. Two!", "Tell me honestly: do you save some money every month?"], "opts": [["A little, in the bank", func(): love(APPA, 0.04); return _bye("Good. A little every month is a house one day.")], ["I spend it all", func(): return _bye("Hm. I did the same at your age. Then I had two children. Think about it.")]]})
-	return o[randi() % o.size()]
+	o.append_array(_tales(CallStories.APPA, APPA)); return _fresh(o, "Appa")
 func _topup() -> Dictionary:
 	if main.life.pay(199, "Phone top-up for Appa"): love(APPA, 0.10); return _bye("Oh! It says recharged. So fast! Hm. Good. Here is your mother.")
 	return _bye("You have no money either? Then eat well, and I will ask in the shop.")
@@ -224,7 +235,7 @@ func _nila() -> Dictionary:
 	o.append({"say": ["Quick, before Amma comes back!", "The college wants ₹400 for the exam form, today. Can you send it?"], "opts": [["Sent. Study well", _exam], ["Ask Appa", func(): return _bye("He will want the receipt, and a receipt for the receipt.")]]})
 	if not main.culture.meet.on(): o.append({"say": ["Guess where I am? In your town! College trip.", "The bus goes in a while. Come, I want an ice cream from you."], "opts": [["Wait there, I am coming", _trip], ["I cannot leave now", func(): love(NILA, -0.03); return _bye("Fine! I will eat two and send you the picture.")]]})
 	o.append({"say": ["Secret news: Appa is learning to dance. For your wedding, he says.", "You have no wedding. I told him. He dances anyway."], "opts": [["Send me a video!", func(): love(NILA, 0.05); Phone.msg("Nila", "Video, 14 seconds: Appa, a broom and an old song. Delete after watching!"); return _bye("Sent! If he asks, you found it in the internet.")], ["Leave him, he is happy", func(): love(APPA, 0.03); return _bye("I know. I dance with him.")]]})
-	return o[randi() % o.size()]
+	o.append_array(_tales(CallStories.NILA, NILA)); return _fresh(o, "Nila")
 ## A trick call: "your account is locked". No bank ever asks for a code. Whoever says it is told so by Appa, and the money is gone.
 func _ad_scam() -> Dictionary:
 	_mark("ad"); var n := int(book().get("scam", 0))
@@ -245,6 +256,7 @@ func _trip() -> Dictionary:
 	return _bye("Oh, the bus is leaving already! Next time!")
 func _mate() -> Dictionary:
 	var c := cur; if main.culture.meet.on() or main.buddy.along: return {"say": "I only wanted to hear your voice. That was all. Go on with your day."}
+	if randf() < 0.7: return _fresh(_tales(CallStories.MATE, c), "mate")
 	return {"say": [["Where are you? I was thinking about you.", "I found a quiet corner, away from all the horns."][randi() % 2], "Do you have time for me now?"], "opts": [["Always. Where?", _mate_meet.bind(c)], ["Tonight, I promise", func(): return _bye("I will remember that. I remember everything.")]]}
 func _mate_meet(c: Dictionary) -> Dictionary:
 	var s: Array = main.culture.meet.find("park" if randf() < 0.5 else "food"); var n: String = c.n; if main.culture.meet.ask(c, s, func(_m): return [[n, "You really came. I counted buses. Eleven."], ["You", "I would have come with the first one."], {"w": n, "t": "What did you do all day?", "opts": [["Tell the whole day", [[n, "I like it when you talk. Go on."], ["You", "And then I came here. That was the best part."]]], ["I thought about you", [[n, "Now I have to look at the floor for a moment."]]]]}, [n, "Walk me to the corner? And call me tomorrow. Not a message. A call."]], func(): Kin.warm(n, 0.10); GameState.toast.emit(n, "An hour can be short.")): return _bye("At %s. I will be the one who smiles." % s[1])

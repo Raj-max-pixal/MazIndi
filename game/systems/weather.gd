@@ -72,9 +72,16 @@ func _physics_process(_dt: float) -> void:
 func covered(p: Vector3) -> bool:
 	if DayNight.indoors: return true
 	return not get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p, p + Vector3.UP * 14.0, 17)).is_empty()
+static func _has_roof(v: Node3D) -> bool: return "kind" in v and Vehicle.SPECS.has(v.kind) and Vehicle.SPECS[v.kind].size.x > 1.0 and not v.kind in ["tractor", "digger", "buggy", "jetski", "cart", "camel", "horse"]
+## Where the picture shows the vehicle, not where the physics has it: at speed that is some decimetres.
+static func _box_of(v: Node3D, S: Vector3, a: PackedVector4Array, b: PackedVector4Array) -> void:
+	var T := v.get_global_transform_interpolated(); var f := T.basis.z; var g := Vector2(f.x, f.z).normalized(); a.append(Vector4(T.origin.x, T.origin.y, T.origin.z, S.x * 0.5 + 0.06)); b.append(Vector4(g.x, g.y, S.z * 0.5 + 0.06, S.y))
 func _dry_spaces(c: Vector3) -> void:
 	var a := PackedVector4Array(); var b := PackedVector4Array(); var pl := get_tree().get_first_node_in_group("player") as Player
-	if pl and pl.vehicle and is_instance_valid(pl.vehicle) and pl.vehicle.roofed(): var v: Node3D = pl.vehicle; var S: Vector3 = v.spec.size; var f := v.global_transform.basis.z; var g := Vector2(f.x, f.z).normalized(); a.append(Vector4(v.global_position.x, v.global_position.y, v.global_position.z, S.x * 0.5)); b.append(Vector4(g.x, g.y, S.z * 0.5, S.y))
+	if pl and pl.vehicle and is_instance_valid(pl.vehicle) and pl.vehicle.roofed(): _box_of(pl.vehicle, pl.vehicle.spec.size, a, b)
+	var near := []; for v in get_tree().get_nodes_in_group("drivable") + get_tree().get_nodes_in_group("traffic"):      # the cars you stand beside are dry inside too
+		if v is Node3D and (pl == null or v != pl.vehicle) and v.visible: var d: float = v.global_position.distance_squared_to(c); if d < 500.0 and _has_roof(v): near.append([d, v])
+	near.sort_custom(func(x, y): return x[0] < y[0]); for q in near.slice(0, 5): _box_of(q[1], Vehicle.SPECS[q[1].kind].size, a, b)
 	for u in Umbrella.all:
 		if a.size() >= 8: break
 		if u.is_visible_in_tree() and u.global_position.distance_squared_to(c) < 200.0: a.append(Vector4(u.global_position.x, u.global_position.y, u.global_position.z, Umbrella.R * 0.92 * u.open)); b.append(Vector4(0, 1, Umbrella.R * 0.92 * u.open, 0.70))

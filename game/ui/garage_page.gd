@@ -65,7 +65,7 @@ func _fill() -> void:
 		if v: for q in FIX: var x := cost(q[0]); tiles.append({"n": q[1], "p": x, "fix": q[0], "pic": ["fix", q[0], _state_of(q[0])], "d": _tell(q[0])})
 	elif cat == "car":
 		for i in GameState.garage.size(): var g: Dictionary = GameState.garage[i]; tiles.append({"n": Motors.name_of(g), "p": 0, "own": i, "pic": ["car", g.kind, int(g.c)], "d": "Engine %d%%.  Body %d%%." % [int(g.get("st", {}).get("engine", 100)), int(g.get("st", {}).get("body", 100))]})
-	elif cat == "paint": for i in Tasks.PAINT.size(): tiles.append({"n": Tasks.PAINT[i][0], "p": 0, "paint": i, "pic": ["paint", Tasks.PAINT[i][1]], "d": "Two coats and a polish, on the house. Nobody who is looking for this vehicle will know it again."})
+	elif cat == "paint": for i in Tasks.PAINT.size(): tiles.append({"n": Tasks.PAINT[i][0], "p": 0, "paint": i, "pic": ["paint", Tasks.PAINT[i][1]], "d": "Free. Touch a colour and it is on. Nobody who is looking for this vehicle will know it again."})
 	elif cat == "horn": for k in Cabin.HORNS: tiles.append({"n": Cabin.HORNS[k][0], "p": Cabin.HORNS[k][1], "horn": k, "pic": ["horn", k], "d": "Touch the picture to hear it."})
 	elif cat == "engine": for i in 4: tiles.append({"n": ["As it came", "Stage 1", "Stage 2", "Stage 3"][i], "p": main.tasks.tune_price(_paper()) if i > 0 else 0, "tune": i, "pic": ["engine", i], "d": "%d%% faster, %d%% quicker." % [i * 7, i * 16]})
 	elif Tuning.KIT.has(cat): for i in Tuning.KIT[cat][1].size(): tiles.append({"n": Tuning.KIT[cat][1][i][0], "p": Tuning.price(v, cat, i), "kit": cat, "i": i, "pic": ["kit", cat, i], "d": ["Stops %d%% shorter." % (i * 11) if cat == "brake" else "", ""][0 if cat == "brake" else 1]})
@@ -86,7 +86,9 @@ func pick(i: int, quiet := false) -> void:
 	sel = clampi(i, 0, tiles.size() - 1); var q: Dictionary = tiles[sel]; var v := car(); if not quiet: Sfx.play("click", -12); spin = 1.5
 	if q.has("id"): _model(Vehicle.model(Motors.CAT[q.id][2], Tasks.PAINT[tone][1], false))
 	elif q.has("own") and not quiet: _bring(q.own)
-	elif q.has("paint") and v: v.repaint(Tasks.PAINT[q.paint][1])
+	elif q.has("paint") and v:      # a colour costs nothing: it is on as soon as you touch it
+		if not quiet: _apply(q, v, own()); main.save()
+		v.repaint(Tasks.PAINT[q.paint][1])
 	elif q.has("kit") and v: Tuning.fit(v, {q.kit: q.i})
 	elif q.has("horn") and not quiet: Sfx.play(q.horn if q.horn != "" else str(v.spec.horn), -10)
 	for c in _strip.get_children(): c.queue_redraw()
@@ -113,7 +115,7 @@ func _fill_side() -> void:
 	if tab != 1 and v:
 		var s := Garage.state(v); _side.add_child(Style.label(str(v.get_meta("called", v.spec.name.capitalize())), 21, Style.CREAM, false, 700)); var all := condition(v); var l := Style.label("Condition %d%%" % all, 17, Color(0.5, 0.9, 0.5) if all > 75 else (Color(1, 0.8, 0.3) if all > 40 else Color(1, 0.45, 0.35)), false, 700); _side.add_child(l)
 		if tab == 2: for q in [["Engine", s.engine], ["Body", s.body], ["Tyres", _state_of("tyres")], ["Battery", s.get("bat", 100.0)], ["Clean", 100.0 - s.dirt * 100.0]]: _side.add_child(_gauge(q[0], q[1]))
-		if own().is_empty(): var w := Style.label("Not registered in your name: the work stays on it, but it is not kept with your vehicles.", 13, Style.DIM); w.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; _side.add_child(w)
+		if own().is_empty(): var w := Style.label("Not yours on paper. With papers it stays in your garage and comes when you call it.", 13, Style.DIM); w.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; _side.add_child(w); var mk := Style.button("Make it mine: ₹%s" % Store.money(papers_price()), 16, make_mine); mk.alignment = HORIZONTAL_ALIGNMENT_CENTER; mk.add_theme_stylebox_override("normal", Style.box(Color("0a6b8a"), 8, 8)); _side.add_child(mk)
 	if not tiles.is_empty():
 		var q: Dictionary = tiles[sel]; _side.add_child(Style.label(q.n, 22 if tab == 1 else 19, Style.MARI, false, 700)); if q.d != "": var d := Style.label(q.d, 14, Style.DIM); d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; _side.add_child(d)
 		var price: int = q.p; var word := "Fit it"; if q.has("id"):
@@ -129,6 +131,14 @@ func _fill_side() -> void:
 			_side.add_child(Style.label("₹" + Store.money(price) if price > 0 else "free", 30, Color("ffe27a"), false, 800)); _go = Style.button(word, 26, buy); _go.add_theme_stylebox_override("normal", Style.box(Style.VERM, 8, 14)); _go.add_theme_stylebox_override("hover", Style.box(Style.VERM.lightened(0.15), 8, 14)); _go.alignment = HORIZONTAL_ALIGNMENT_CENTER; _side.add_child(_go)
 	if tab != 1 and Inside.can(v): var see := Style.button("Lower the body" if is_instance_valid(_in) and _in.want > 0 else "Lift the body, see inside", 16, look_in); see.alignment = HORIZONTAL_ALIGNMENT_CENTER; _side.add_child(see)
 	var out := Style.button("Drive out" if v and _came else "Leave", 20, close); out.alignment = HORIZONTAL_ALIGNMENT_CENTER; out.add_theme_stylebox_override("normal", Style.box(Style.TEAL, 8, 10)); _side.add_child(out)
+## Any vehicle that stands on the plate can become your own: new number, papers in your name, all work on it is kept.
+func papers_price() -> int: var v := car(); var z: Vector3 = v.size; return 2500 if z.x < 1.0 else (9000 if z.z < 5.5 else 24000)
+func make_mine() -> void:
+	var v := car(); if v == null or not own().is_empty(): return
+	if not main.life.pay(papers_price(), "New papers"): Sfx.play("fail", -10); return
+	var c := 0; var bd := 9.0; for i in Tasks.PAINT.size(): var p: Color = Tasks.PAINT[i][1]; var d := Vector3(p.r - v.tint.r, p.g - v.tint.g, p.b - v.tint.b).length(); if d < bd: bd = d; c = i
+	var s := Garage.state(v); v.stolen = false; var id := ""; for k in Motors.CAT: if Motors.CAT[k][2] == v.kind: id = k; break
+	var g := {"kind": v.kind, "id": id, "trim": 0, "c": c, "tune": v.tune, "day": GameState.day, "reg": "", "st": s}; GameState.garage.append(g); v.set_meta("own", GameState.garage.size() - 1); Garage.renumber(v, g); g.reg = s.plate; main.garage.fresh(v, "New papers"); GameState.count("vehicle"); _hello.text = "It is yours!"; Sfx.play("complete", -4); spin = 2.6; _bye(); main.save(); go(0, cat)
 func look_in() -> void:
 	if is_instance_valid(_in): _in.want = 0.0 if _in.want > 0 else 1.0
 	elif Inside.can(car()): _in = Inside.open(car()); GameState.count("lookinside")
@@ -198,8 +208,18 @@ func _finish() -> void:
 	var q: Dictionary = tiles[sel]; _hello.text = "Like new!" if q.has("fix") else "It is yours!"; Sfx.play("complete", -6); GameState.count("tuned"); spin = 2.6; var i := sel; _undo(); _fill(); pick(i, true); if tab == 0: main.save()
 	_bye()
 func _bye() -> void: var t := _hello.text; get_tree().create_timer(2.2).timeout.connect(func(): if _hello.text == t: _hello.text = "")
+## Something is on the vehicle to look at, and not paid for yet: [its row, price].
+func _tried() -> Dictionary: return tiles[sel] if tab == 0 and car() and sel < tiles.size() and tiles[sel].p > 0 and sel != _now() and cat != "car" else {}
+var _asked := false
 func close() -> void:
 	if not on: return
+	var q := _tried(); if doing <= 0 and not q.is_empty() and not _asked:
+		_asked = true; Sfx.play("click", -8); for c in _side.get_children(): _side.remove_child(c); c.queue_free()
+		var t := Style.label("%s is only tried on. Keep it?" % q.n, 20, Style.MARI, false, 700); t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; _side.add_child(t)
+		for o in [["Fit it for ₹%s and drive out" % Store.money(q.p), func(): if main.life.pay(q.p, q.n): _apply(q, car(), own()); main.save(); close(), Style.VERM], ["Drive out without it", close, Style.TEAL], ["Stay here", func(): _asked = false; _fill_side(), Style.PLUM]]:
+			var b := Style.button(o[0], 17, o[1]); b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; b.add_theme_stylebox_override("normal", Style.box(o[2], 8, 10)); _side.add_child(b)
+		return
+	_asked = false
 	if doing > 0: doing = 0.0; _finish()
 	_undo(); _model(null); on = false; _root.hide(); _cam.current = false; main.cam.active = true; main.cam.cam.current = true; main.hud.visible = true; main.busy(false); var v := car()
 	if v and _came: hall.out(v, true)

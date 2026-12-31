@@ -196,6 +196,12 @@ func cook(r: Array, q: Array) -> void:
 	GameState.count("cook"); L._do("sweep", 5.0, func():
 		L.skip(0.6); var B := book(); B.fridge[r[2]] = int(B.fridge.get(r[2], 0)) + int(r[3])
 		L.ask(r[0], "%d plate%s ready." % [int(r[3]), "" if int(r[3]) == 1 else "s"], [["Eat now", func(): take_out("fridge", r[2]); _eat(r[2], true)], ["Keep it in the fridge", L.close]]), q[0], PI / 2, "Cooking: " + r[0]); Sfx.play("rain", -26, 1.6)
+## Food is medicine too: every meal takes the smallest wound away, and the big ones after three meals.
+func meal(food: float) -> void:
+	var B := book(); var W: Array = B.wounds; if food < 0.2 or W.is_empty(): return
+	B["meals"] = int(B.get("meals", 0)) + 1; var L := W.filter(func(k): return k in ["bruise", "cut", "stomach"]); if L.is_empty() and int(B.meals) >= 3: L = W.duplicate()
+	if L.is_empty(): return
+	treat(L[0]); B["meals"] = 0; GameState.toast.emit("That did you good", "%s: gone with a good meal." % WOUND[L[0]][0])
 func ate() -> void: if GameState.hour < 12: did("food")
 
 # --- the ways into it: spots in rooms -----------------------------------------------------------------------

@@ -1,19 +1,20 @@
 class_name Law extends Node
 ## Crime only matters when somebody tells the police, an officer sees it or a camera records it. Lose their sight for a while and they give up.
-## Seven stars. Hitting people, a stolen scooter or a few deaths bring no police: people shout, run, hit back and remember it. The first jeep comes after ten deaths, more at 15, 20 and 30.
+## Seven stars. One blow or a stolen scooter brings no police: people shout, run, hit back and remember it. One star: robbing a shop, hitting an officer, or ten people hit. Every ten more bring another one, up to four. Deaths count at 10, 15, 20 and 30.
 ## Hurting an officer or robbing a bank brings them at once. Officers remember your clothes and your vehicle.
-const SMALL := ["assault", "knockout", "hit_and_run", "theft", "rob", "shots", "arms", "kill"]      # no star by themselves
-const WEIGHT := {"assault": 0.2, "knockout": 0.2, "assault_police": 0.8, "hit_and_run": 0.3, "theft": 0.3, "rob": 0.2, "shots": 0.15, "arms": 0.1, "kill": 0.0, "kill_police": 3.3, "robbery": 3.3, "burglary": 2.0, "cyber": 1.0}
+const SMALL := ["assault", "knockout", "hit_and_run", "theft", "shots", "arms", "kill"]      # no star by themselves
+const WEIGHT := {"assault": 0.2, "knockout": 0.2, "assault_police": 0.8, "hit_and_run": 0.3, "theft": 0.3, "rob": 0.9, "shots": 0.15, "arms": 0.1, "kill": 0.0, "kill_police": 3.3, "robbery": 3.3, "burglary": 2.0, "cyber": 1.0}
 const WORDS := {"assault": "an assault", "knockout": "an assault", "assault_police": "an attack on an officer", "hit_and_run": "a hit and run", "theft": "a stolen vehicle", "rob": "a robbery", "shots": "shots fired", "arms": "a person with a gun", "kill": "a killing", "kill_police": "the death of an officer", "robbery": "an armed robbery", "burglary": "a break-in", "cyber": "a hacked account"}
 const STEPS := [0.5, 1.8, 3.2, 4.6, 6.0, 7.4, 8.8]          # heat needed for each star
 const DEAD := [10, 15, 20, 30, 40, 50, 65]                  # deaths needed for each star
-const LIMIT := {"assault": 3.1, "knockout": 3.1, "arms": 1.7, "cyber": 1.7, "hit_and_run": 3.1, "theft": 3.1, "rob": 3.1, "shots": 4.5, "burglary": 3.1, "robbery": 7.3, "assault_police": 4.5}
+const LIMIT := {"assault": 3.1, "knockout": 3.1, "arms": 1.7, "cyber": 1.7, "hit_and_run": 3.1, "theft": 3.1, "rob": 4.5, "shots": 4.5, "burglary": 3.1, "robbery": 7.3, "assault_police": 4.5}
 const TOP := 9.6
 signal changed(stars: int)
 var heat := 0.0
 var pending := 0.0            # crimes seen by people but not reported yet
 var kills := 0                # people dead since the police last lost you
 var cops_hurt := false
+var beaten := 0               # people hit since the police last lost you
 var wears := -1               # what the police say you are wearing
 var drives := ""              # and what you drive
 var last := ""                # the crime they talk about
@@ -41,6 +42,9 @@ func add(kind: String, watched: bool) -> void:
 	_day = GameState.day; if kind in ["kill", "kill_police"]: kills += 1
 	if kind in ["assault_police", "kill_police"]: cops_hurt = true
 	if watched and kind != "cyber": Deeds.add({"kill": -9, "kill_police": -10, "robbery": -8, "rob": -5, "assault": -2, "knockout": -3}.get(kind, -1))
+	if kind in ["assault", "knockout", "hit_and_run"] and not (get_parent() is Traffic and Engine.get_physics_frames() == _hit_at):
+		_hit_at = Engine.get_physics_frames(); beaten += 1
+		if beaten % 10 == 0: var need: float = STEPS[clampi(beaten / 10 - 1, 0, 3)] + 0.15; if heat < need: heat = need; _seen = 16; _spot(); _describe()
 	if stars() > 0 or not kind in SMALL and (watched or kind in ["assault_police", "kill_police", "robbery"]):
 		heat = maxf(heat, minf(LIMIT.get(kind, TOP), heat + WEIGHT[kind] * known())); _seen = 14; _spot(); _describe()
 	elif not kind in SMALL: pending = maxf(pending, minf(3.0, pending + WEIGHT[kind]))
@@ -52,7 +56,8 @@ func report() -> void:
 func sees(on: bool) -> void: if on: _seen = maxf(_seen, 12); _spot()
 func _spot() -> void:
 	blind = 0.0; var p := get_tree().get_first_node_in_group("player") as Node3D if is_inside_tree() else null; if p: last_at = p.global_position
-func clear() -> void: trouble = 0; heat = 0; pending = 0; kills = 0; cops_hurt = false; wears = -1; drives = ""; last = ""; _note()
+var _hit_at := -1
+func clear() -> void: beaten = 0; trouble = 0; heat = 0; pending = 0; kills = 0; cops_hurt = false; wears = -1; drives = ""; last = ""; _note()
 ## They look for something that does not exist any more: star by star they give up, as when you wait in a hideout.
 var losing := false
 func lose() -> void: losing = true; blind = 12.0; _seen = 0.0; pending = 0.0
@@ -73,5 +78,5 @@ func _note() -> void: var s := stars(); if s != _was: _was = s; changed.emit(s)
 func _physics_process(dt: float) -> void:
 	if losing: heat = maxf(0.0, heat - dt * 1.8); _seen = -1.0; blind = maxf(blind, 12.0); if heat <= 0.4: losing = false; clear()
 	_seen -= dt; blind += dt; trouble = maxf(0, trouble - dt); pending = maxf(0, pending - dt * 0.03)
-	if _seen < 0 and heat > 0: heat = maxf(0, heat - dt * 0.18); if heat < 0.5: heat = 0; kills = 0; cops_hurt = false; wears = -1
+	if _seen < 0 and heat > 0: heat = maxf(0, heat - dt * 0.18); if heat < 0.5: heat = 0; kills = 0; beaten = 0; cops_hurt = false; wears = -1
 	_note()

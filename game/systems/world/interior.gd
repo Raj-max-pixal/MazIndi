@@ -7,6 +7,7 @@ static var SIZE := {"bank": Vector3(14, 3.8, 12), "campus": Vector3(24, 3.6, 16)
 static var PAINT := {"campus": [Color(0.92, 0.90, 0.80), Color(0.40, 0.50, 0.60)], "motors": [Color(0.94, 0.94, 0.95), Color(0.8, 0.82, 0.85)], "flat": [Color(0.93, 0.91, 0.85), Color(0.9, 0.88, 0.8)], "villa": [Color(0.95, 0.94, 0.90), Color(0.9, 0.88, 0.84)], "pent": [Color(0.90, 0.89, 0.86), Color(0.85, 0.84, 0.8)], "lobby": [Color(0.92, 0.88, 0.80), Color(0.86, 0.80, 0.70)], "hotelroom": [Color(0.86, 0.80, 0.70), Color(0.8, 0.74, 0.64)], "station": [Color(0.90, 0.88, 0.80), Color(0.55, 0.16, 0.12)], "gym": [Color(0.24, 0.26, 0.30), Color(0.75, 0.34, 0.06)], "studio": [Color(0.24, 0.20, 0.26), Color(0.16, 0.13, 0.18)], "club": [Color(0.10, 0.06, 0.16), Color(0.07, 0.04, 0.12)], "games": [Color(0.24, 0.32, 0.30), Color(0.15, 0.22, 0.20)], "shed": [Color(0.70, 0.70, 0.66), Color(0.30, 0.36, 0.42)], "den": [Color(0.45, 0.40, 0.34), Color(0.28, 0.24, 0.20)], "bus": [Color(0.80, 0.82, 0.78), Color(0.10, 0.32, 0.30)], "coach": [Color(0.72, 0.78, 0.80), Color(0.16, 0.24, 0.40)], "plane": [Color(0.94, 0.94, 0.95), Color(0.84, 0.85, 0.88)], "metro": [Color(0.92, 0.93, 0.94), Color(0.80, 0.82, 0.85)], "ward": [Color(0.86, 0.92, 0.90), Color(0.45, 0.66, 0.62)], "home": [Color(0.95, 0.92, 0.85), Color(0.93, 0.89, 0.80)], "store": [Color(0.94, 0.93, 0.89), Color(0.88, 0.86, 0.81)], "mall": [Color(0.95, 0.94, 0.92), Color(0.86, 0.84, 0.80)], "cinema": [Color(0.20, 0.09, 0.12), Color(0.13, 0.06, 0.08)], "bank": [Color(0.92, 0.91, 0.86), Color(0.26, 0.46, 0.38)], "office": [Color(0.86, 0.87, 0.82), Color(0.44, 0.50, 0.56)], "class": [Color(0.90, 0.88, 0.74), Color(0.36, 0.54, 0.44)], "food": [Color(0.95, 0.84, 0.62), Color(0.66, 0.22, 0.12)], "hall": [Color(0.88, 0.86, 0.80), Color(0.60, 0.36, 0.18)]}
 class Person extends Node3D:           # staff and customers: they stay at their place, and turn to whoever comes near
 	var rig: CharacterRig; var act := ""; var yaw := 0.0; var sit := 0.0; var who := ""; var _t := randf() * 6.0; var player: Player; var lie := false; var go := Vector3.INF; var pace := 1.0; var drop := 0.36; var slow := 1; var _n := randi() % 6; var _late := 0.0
+	func _enter_tree() -> void: add_to_group("figures")
 	func _process(dt: float) -> void:
 		if not is_visible_in_tree() and go == Vector3.INF: return      # nobody sees it
 		if slow > 1: _n += 1; _late += dt; if _n % slow != 0: return      # further away every second or third picture is enough
@@ -25,6 +26,7 @@ var _body := StaticBody3D.new()
 var _b := MeshBuilder.new()
 var _fans: Array[Node3D] = []
 var chairs: Array = []                # [where, yaw] of every chair
+var tables: Array = []                # [middle, size]
 var pcs: Array = []                   # where the computers stand: a chair before one is a place to work
 var _r := RandomNumberGenerator.new()
 var _at := Transform3D()              # where the part being built stands in the room
@@ -49,6 +51,7 @@ func _panel(m: String, o: Vector3, u: Vector3, v: Vector3, c: Color, edge := 0.5
 func _shade(c: Vector3, s: Vector2, grow := 0.55) -> void: var h := (s + Vector2.ONE * grow) / 2; _b.quad("blob", Vector3(c.x - h.x, 0.012, c.z + h.y), Vector3(c.x + h.x, 0.012, c.z + h.y), Vector3(c.x + h.x, 0.012, c.z - h.y), Vector3(c.x - h.x, 0.012, c.z - h.y))
 func _box(m: String, c: Vector3, s: Vector3, col: Color, solid := false, faces := "fblrtd") -> void: _b.box(m, c, s, col, faces, true); if solid: _solid(c, s); _shade(c, Vector2(s.x, s.z))
 func _table(c: Vector3, s: Vector3, col: Color, m := "gloss") -> void:
+	tables.append([_at * c, s])
 	_b.box(m, c + Vector3(0, s.y - 0.02, 0), Vector3(s.x, 0.045, s.z), col, "fblrtd"); _b.box(m, c + Vector3(0, s.y - 0.09, 0), Vector3(s.x - 0.1, 0.09, s.z - 0.1), col.darkened(0.25), "fblrd")
 	for x in [-1, 1]: for z in [-1, 1]: _b.box("paint", c + Vector3(x * (s.x / 2 - 0.05), s.y / 2 - 0.02, z * (s.z / 2 - 0.05)), Vector3(0.045, s.y - 0.04, 0.045), col.darkened(0.45), "fblr", true)
 	_solid(c + Vector3(0, s.y / 2, 0), s); _shade(c, Vector2(s.x, s.z), 0.4)
@@ -111,6 +114,14 @@ func desk_seat(p: Vector3) -> Dictionary:
 	for q in chairs:
 		var c: Vector3 = q[0]; var f := Vector3(sin(q[1]), 0, cos(q[1])); if not pcs.any(func(w): var d: Vector3 = (w - c) * Vector3(1, 0, 1); return d.length() < 1.15 and d.normalized().dot(f) > 0.6): continue
 		var on_ := staff.filter(func(w): return is_instance_valid(w) and w.visible and Vector2(w.position.x - c.x, w.position.z - c.z).length() < 0.5); var d := c.distance_to(p) + 50.0 * on_.size(); if d < bd: bd = d; best = {"at": c, "yaw": q[1], "who": on_[0] if on_.size() > 0 else null}
+	return best
+## The best place to eat: an empty chair at a table, else the sofa before a running television, else {}.
+func eat_seat(p: Vector3) -> Dictionary:
+	var best := {}; var bd := INF; for q in chairs:
+		var c: Vector3 = q[0]; var f := Vector3(sin(q[1]), 0, cos(q[1])); var at_table := tables.any(func(t): var d: Vector3 = (t[0] - c) * Vector3(1, 0, 1); return d.length() < 0.95 + maxf(t[1].x, t[1].z) * 0.5 and d.normalized().dot(f) > 0.35)
+		if staff.any(func(w): return is_instance_valid(w) and w.visible and Vector2(w.position.x - c.x, w.position.z - c.z).length() < 0.5): continue
+		var d := c.distance_to(p) + (0.0 if at_table else 30.0) + (6.0 if pcs.any(func(w): return w.distance_to(c) < 1.3) else 0.0); if d < bd: bd = d; best = {"at": c, "yaw": q[1]}
+	if self is Rooms and (self as Rooms).sofa != Vector3.ZERO and tvs.size() > 0 and (tvs[0].channel >= 0 or best.is_empty()): return {"at": (self as Rooms).sofa, "yaw": -PI / 2}
 	return best
 func _work(p: Vector3) -> void: spots.append([p, "work", "Work here"])
 func _files(c: Vector3, yaw: float) -> void:

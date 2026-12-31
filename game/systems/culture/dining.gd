@@ -97,4 +97,6 @@ func _neighbour() -> void:
 ## Eating at home or anywhere in a room: down on the floor, legs crossed, the plate before you.
 static func floor_(m: Node) -> void:
 	var L: Life = m.life; if L.room == null or L.busy.is_empty() or L.busy.has("sit"): return
-	L.busy["sit"] = 1.0; L.busy["cross"] = true
+	var q: Dictionary = L.room.eat_seat(L.player.global_position - L.room.position); if not q.is_empty():
+		L.busy.merge({"sit": 1.0, "at": L.room.position + q.at + Vector3.UP * 0.02, "yaw": q.yaw, "back": L.player.global_position, "back_yaw": L.player.heading}, true); L._hold_player(); L.player.cam.yaw = q.yaw + PI + 0.6; L.player.cam.snap(); return
+	L.busy["sit"] = 1.0; L.busy["cross"] = true      # no chair in the house: on the floor, as it always was

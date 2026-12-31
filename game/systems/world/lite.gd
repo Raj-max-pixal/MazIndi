@@ -28,7 +28,9 @@ static func merge(R: Array, err: float, skin := false) -> Array:
 	var V := PackedVector3Array(); var N := PackedVector3Array(); var C := PackedColorArray(); var X := PackedInt32Array(); var B := PackedInt32Array(); var W := PackedFloat32Array(); var eight := 0; var S := PackedByteArray(); var at := -1
 	for q in R:
 		at += 1
-		var a: Array = q[0]; var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]; var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]; var ix := PackedInt32Array()
+		var a: Array = q[0]; var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]; var n := PackedVector3Array(); if a[Mesh.ARRAY_NORMAL]: n = a[Mesh.ARRAY_NORMAL]
+		if n.size() < v.size(): n.resize(v.size()); n.fill(Vector3.UP)      # a few small things were made without them
+		var ix := PackedInt32Array()
 		if a[Mesh.ARRAY_INDEX]: ix = a[Mesh.ARRAY_INDEX]
 		else: for i in v.size(): ix.append(i)
 		var lods: Dictionary = q[1]; var ks := lods.keys(); ks.sort()

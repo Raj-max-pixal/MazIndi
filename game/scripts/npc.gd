@@ -487,7 +487,7 @@ func _walk(v: float, dt: float) -> void:
 					var a: float = _heading + t * k; var q := Vector3(sin(a), 0, cos(a)) * signf(v)
 					if Nav.at(P, global_position + q * 0.3) < 0 and Nav.at(P, global_position + q * absf(v) * dt) < 0: _turn = t; _hug = 1.6; global_position += q * absf(v) * dt; return
 			return
-	global_position = to
+	global_position = mgr.beside_cars(self, to) if _lod % 2 == 0 or mgr._in_car.has(brain.id) else to
 ## No way through to where they wanted to go: something else, from the street.
 func _give_up() -> void:
 	mgr.stats["gave_up"] = mgr.stats.get("gave_up", 0) + 1
@@ -534,7 +534,15 @@ func _gunfight(dt: float, L: float) -> float:
 	rig.hold("pistol"); rig.act = "aim" if L < 24 else ""; _hit -= dt; if _hit > 0: return 0.0 if L < 13 else 2.6
 	_hit = _rng.randf_range(1.3, 2.8); if not is_instance_valid(target): return 0.0
 	var a := global_position + Vector3.UP * 1.4; var b := target.global_position + Vector3.UP * 1.2; if not get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a, b, 17)).is_empty(): return 4.6
-	mgr.get_parent().arms.npc_fire(self, target, clampf(0.55 - L * 0.013 - target.pace() * 0.035, 0.06, 0.5), 9.0); return 0.0
+	mgr.get_parent().arms.npc_fire(self, target, clampf(0.55 - L * 0.013 - target.pace() * 0.035, 0.06, 0.5) * (1.0 if brain.job == "police" else 0.75), 9.0); return 0.0
+## Some carry one under the shirt. They draw it when you have yours in the hand, or when they are losing.
+func carries() -> bool:
+	if has_meta("gun"): return true
+	if named != "" or not Fight.adult(self) or not brain.look.begins_with("man") or brain.look == "man_veshti" or brain.job in ["police", "student", "retired"]: return false
+	return absi(hash([brain.id, "gun"])) % 100 < {"goon": 45, "security guard": 60, "driver": 7}.get(brain.job, 3)
+func _draws(P: Player) -> bool:
+	if not carries() or not (brain.health < 62.0 or mgr.get_parent().arms.drawn() or has_meta("gun")): return false
+	set_meta("drawn", true); _hit = 0.9; bark(["You wanted it!", "Stop! I shoot!", "Not one more step!"][_rng.randi() % 3]); mgr.event("shot", global_position, self); return true
 func _pursue(dt: float) -> float:
 	if not is_instance_valid(target) or _t <= 0 and state != "arrest": _resume(); return 0.0
 	var P := target as Player; var q := (target.global_position - global_position) * Vector3(1, 0, 1); var L := q.length(); var ride := P != null and P.vehicle != null
@@ -548,6 +556,7 @@ func _pursue(dt: float) -> float:
 			_arrest += dt; rig.act = "point"; if _arrest > 1.1: _arrest = 0; mgr.law.bust(P)
 		else: _arrest = maxf(0, _arrest - dt); rig.act = ""
 		return 5.3 if L > 1.2 else 0.0
+	if P and L > 2.4 and L < 34.0 and state == "fight" and (has_meta("drawn") or _draws(P)) and not P.surrendered(): return _gunfight(dt, L)      # a gun in the belt is there to be used
 	if ride and state == "fight" or L > (22 if not has_meta("sprint") else 60): _resume(); return 0.0
 	if state == "chase" and L < 1.3:
 		if target is Npc and target.has_meta("wanted"): mgr.get_parent().force.nabbed(target, self); return 0.0

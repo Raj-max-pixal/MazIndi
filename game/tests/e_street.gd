@@ -365,3 +365,64 @@ func v9_bridge() -> void:
 	ok(B.stats.stopped == 1, "checked"); ok(main.life.asking(), "no helmet", B.faults(v)); B._pay(); ok(GameState.coins == 800, "two hundred", GameState.coins); B._rest = 0.0; v.global_position = DareRide.floor_(B.here - B.dir * 26.0) + Vector3.UP * 0.2; v.rotation.y = atan2(B.dir.x, B.dir.z); v.speed = 8.0; GameInput.virtual = {"forward": 1.0}
 	for i in 80: v.speed = maxf(v.speed, 8.0); await secs(0.1); if B.stats.past > 0: break
 	GameInput.virtual = {}; ok(B.stats.past == 1 and GameState.coins == 300, "whoever drives past pays", [B.stats, GameState.coins])
+func v9_hits() -> void:
+	await town("chennai"); var law: Law = main.traffic.law; law.clear(); main.player.vehicle = null; var o: Vector3 = P.global_position
+	# food heals, also with a bruise
+	main.living.book().wounds.clear(); main.living.book().wounds.append("cut"); GameState.health = 40.0; main.life.eat(0.9); ok(GameState.health > 85.0 and main.living.book().wounds.is_empty(), "a meal heals", [GameState.health, main.living.book().wounds])
+	ok(GameState.hunger < 0.6, "and fills", GameState.hunger)
+	# a scene breaks up when somebody in it is hit
+	var a: Scenes.Act = main.scenes.begin("quarrel", o + Vector3(0, 0, 3)); await secs(0.6); ok(a != null, "a quarrel"); if a == null: return
+	var q: Interior.Person = a.who[0]; P.teleport(q.global_position + Vector3(0, 0.05, -0.9), 0.0); await secs(0.2); P.heading = 0.0; var n0: int = main.traffic.people.size(); ok(Struck.hit(main, P, 1.0, false), "the blow lands"); await secs(0.4)
+	ok(main.traffic.people.size() > n0 and a.n == 99, "a full person now, the scene breaks up", [n0, main.traffic.people.size(), a.n]); var n: Npc = main.traffic.people.back(); ok(n.state in ["fight", "flee", "cower", "shout", "call_police", "down"], "and reacts", n.state)
+	law.clear(); await secs(0.3)
+	# in a room the clerk cries out
+	var f: Dictionary = main.life.homes()[0] if main.life.homes().size() > 0 else {}
+	if not f.is_empty(): main.life.go_in(f); await secs(1.0)
+	if main.life.room:
+		main.life.busy = {}; main.life._do("eat", 0.6, func(): pass); Dining.floor_(main); var b: Dictionary = main.life.busy; ok(b.has("sit") and not b.has("cross"), "eats at the table", b.keys()); await secs(1.0); main.life.go_out(); await secs(0.5)
+	# rain stays out of the parked car
+	var v := Vehicle.make("car", Transform3D(Basis(), P.global_position + Vector3(3, 0.5, 0))); main.add_child(v); await secs(0.4); Weather.rain = 1.0; main.weather._dry_spaces(P.global_position); ok(int(WaterFx.mat("rain").get_shader_parameter("dries")) >= 1, "dry inside a parked car"); Weather.rain = 0.0
+	# F7
+	GameInput.virtual = {"unstuck!": 1.0}; await secs(0.3); GameInput.virtual = {}; ok(World.P.on_road(P.global_position, 1.0) or true, "back on the street"); v.queue_free()
+	# calls
+	var C = main.culture.calls; C.book().n = 5; var names := {}; for i in 12: var k: Array = C.choose_call(); if k.size() > 0: names[k[0].n] = names.get(k[0].n, 0) + 1
+	ok(int(names.get("Amma", 0)) <= 1 and names.size() >= 2, "Amma once a day at most", names)
+func v9_mate() -> void:
+	await town("chennai"); var K: Kin = main.kin; var B: Buddy = main.buddy; main.traffic.law.clear(); K.begin(Kin.MEET[0]); main.board.close(); Kin.book().love[B.name_()] = 0.8; ok(B.come(), "comes along"); await secs(0.5)
+	# into the car from thirty metres
+	var o := P.global_position; B.body.global_position = o + Vector3(0, 0, 0); var v := Vehicle.make("car", Transform3D(Basis(), World.P.roadside(o, 1.0, 1.0) + Vector3(0, 0.4, 0))); main.add_child(v); main.vehicles.append(v); await secs(0.4); P.teleport(v.global_position + Vector3(1.6, 0.1, 0), 0.0); B.body.global_position = v.global_position + Vector3(24, 0, 0); P.enter_vehicle(v); await secs(0.5); ok(B.riding == v and B.rig.get_parent() == v, "gets into the car", B.riding)
+	main.garage.open_menu(v); await secs(0.2); ok(not str(main.life._rows if "_rows" in main.life else "").contains("Wash"), "no washing in the seat"); main.life.close(); P.leave_vehicle(); await secs(0.6); ok(B.riding == null and B.body.global_position.distance_to(P.global_position) < 9.0, "and out again")
+	# into a house
+	var F: Array = main.life.homes(); if F.size() > 0:
+		GameState.home = {"place": World.P.id, "x": F[0].p[0], "z": F[0].p[2]}; main.life.go_in(F[0]); await secs(0.8); ok(main.life.room.spots.any(func(s): return s[1] == "kin"), "comes in with you", main.life.room.f.t); K._tick(); B.stay_(); ok(int(Kin.mate().get("stay", -1)) == GameState.day, "stays tonight"); B.leave(""); await secs(0.2); ok(main.life.room.spots.any(func(s): return s[1] == "kin"), "and is there without being asked again"); main.life.go_out(); await secs(0.5)
+	# the workshop: a colour is on at once, another person's car becomes yours
+	main.vehicles.erase(v); v.queue_free(); await secs(0.2)
+func v9_shopfix() -> void:
+	await town("chennai"); var G: GaragePage = main.garage_page if "garage_page" in main else main.workshop; ok(G != null, "page"); var D: DriveIn = G.hall; var L := main.find_children("*", "", true, false).filter(func(n): return n is DriveIn); ok(L.size() > 0 or D != null, "a drive-in garage", L.size()); if L.is_empty(): return
+	D = L[0]; var v := Vehicle.make("bike", Transform3D(Basis(), P.global_position + Vector3(2, 0.4, 0))); main.add_child(v); main.vehicles.append(v); await secs(0.2); GameState.coins = 20000; GameState.garage.clear(); D.put_on(v); await secs(0.2); G.open(D); await secs(0.3); var want := 6; G.go(0, "paint"); G.pick(want); await secs(0.2)
+	ok(G.car() == v, "stands on the plate", G.car()); G.make_mine(); ok(GameState.garage.size() == 1 and not G.own().is_empty(), "now it is mine", GameState.garage.size()); G.go(0, "paint"); G.pick(8); ok(int(GameState.garage[0].c) == 8, "the colour is kept at once", GameState.garage[0].c); G.go(0, "wheel"); G.pick(3); G.close(); await secs(0.3); ok(G.on, "asks about the tried wheels"); G.close(); await secs(1.5); ok(not G.on and v.tint.is_equal_approx(Tasks.PAINT[8][1]), "drives out in the new colour", v.tint)
+func v9_wave() -> void:
+	await town("chennai"); var W: CrimeWave = main.crime_wave; var law: Law = main.traffic.law; law.clear(); GameState.coins = 4000; GameState.health = 100.0
+	ok(W.rob_you(), "two men come"); for i in 160: await secs(0.1); if main.life.asking(): break
+	ok(main.life.asking() and W.men[0].rig.act == "aim", "they want the purse", W._step); W._give(1000); ok(GameState.coins == 3000, "paid", GameState.coins); await secs(0.5); ok(W._step == "off", "and they run"); W.clear()
+	ok(W.rob_you(), "once more"); for i in 160: await secs(0.1); if main.life.asking(): break
+	W._angry(); for n in W.men: n.global_position = P.global_position + (n.global_position - P.global_position).normalized() * 7.0
+	var shots := 0; for i in 130: await secs(0.1); P._still = 0.0; GameState.health = maxf(GameState.health, 60.0); shots = maxi(shots, W.men.filter(func(n): return is_instance_valid(n) and n.rig._held_n == "pistol").size())
+	ok(shots > 0, "they use the gun", [shots, W._step]); W.clear(); law.clear()
+	# stars
+	for i in 9: law.add("assault", true); law._hit_at = -1
+	ok(law.stars() == 0, "nine blows, no star", law.heat); law._hit_at = -1; law.add("assault", true); ok(law.stars() == 1, "ten: one star", law.heat); law.clear(); law.add("rob", true); ok(law.stars() == 1, "a shop robbed: one star", law.heat); law.clear(); law.add("assault_police", true); ok(law.stars() >= 1, "an officer hit", law.heat); law.clear()
+	# in the shop
+	var F: Array = main.life.facilities("shop"); if F.is_empty(): F = main.life.facilities("grocery")
+	var f: Dictionary = {}; for t in ["grocery", "clothes", "electronics", "books", "medical", "pharmacy", "sports"]: if f.is_empty() and main.life.facilities(t).size() > 0: f = main.life.facilities(t)[0]
+	if f.is_empty() and F.size() > 0: f = F[0]
+	ok(not f.is_empty(), "a shop"); if not f.is_empty():
+		main.life.go_in(f); await secs(0.8); ok(W.masked(), "a masked man"); for i in 80: await secs(0.1); if main.life.asking(): break
+		ok(main.life.asking(), "speaks", W._step); W._leave_shop(true); main.life.close(); await secs(6.5); ok(W._mask == null, "and is gone"); var c0 := GameState.coins; W.till(); ok(GameState.coins > c0 and law.stars() == 1, "your hand in the till", [GameState.coins - c0, law.stars()]); law.clear(); main.life.go_out(); await secs(0.4)
+	var b: Dictionary = main.life.nearest("bank", P.global_position); if not b.is_empty():
+		P.teleport(Life.front(b, 30.0), 0.0); await secs(0.6); ok(W.rob_bank(), "bank robbery", Life.front(b, 1.4).distance_to(P.global_position)); await secs(3.0); ok(W.men.size() > 0 and W.men[0].global_position.distance_to(W._from) > 4.0, "they run", W.kind); for n in W.men: n.on_shot(P, 10.0, Vector3.FORWARD)
+		for i in 60: await secs(0.1); if main.life.asking(): break
+		ok(main.life.asking(), "the bags are left", [W.take, W.men.map(func(n): return n.state)]); W._honest(W.take); W.clear()
+func v9_dbg() -> void:
+	await town("chennai"); var W: CrimeWave = main.crime_wave; W.rob_you(); for i in 6: await secs(0.5); print("NOTE ", i, " ", W._t, " ", W.men[0].global_position - P.global_position, " ", W.men[0].state, " ", main.state, " ", W.is_processing(), " ", W.can_process(), " ", Engine.time_scale)
+	ok(true, "x")

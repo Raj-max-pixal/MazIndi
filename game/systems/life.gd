@@ -47,7 +47,7 @@ func pay(n: int, why: String) -> bool:
 	if have() < n: GameState.toast.emit("Not enough money", "%s costs ₹%d. You have ₹%d." % [why, n, have()]); Sfx.play("fail", -10); return false
 	var c := mini(n, GameState.coins); GameState.coins -= c; if n > c: GameState.bank.balance -= n - c; note(why, c - n)
 	Sfx.play("coin", -6); return true
-func eat(food: float, heal := 25.0) -> void: GameState.count("eat"); GameState.hunger = maxf(0, GameState.hunger - food); main.living.heal(heal); main.living.ate()
+func eat(food: float, heal := 25.0) -> void: GameState.count("eat"); GameState.hunger = maxf(0, GameState.hunger - food); main.living.meal(food); main.living.heal(maxf(heal, 60.0 * food)); main.living.ate()
 func skip(hours: float, asleep := false) -> void:
 	main.living.hours(hours, asleep); main.petcare.hours(hours)
 	GameState.hour += hours; while GameState.hour >= 24.0: GameState.hour -= 24.0; _new_day()
@@ -163,6 +163,7 @@ func _inside() -> bool:
 		"wardrobe": _wardrobe()
 		"shop":
 			if room.f.t == "salon": _barber()
+			elif main.crime_wave.can_rob(): main.crime_wave.ask_till()
 			else: _shop(best)
 		"tv", "seat": _watch(best[1] == "seat")
 		"bath": _bath()
