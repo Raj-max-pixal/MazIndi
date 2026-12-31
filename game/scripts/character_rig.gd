@@ -61,6 +61,7 @@ func _whole(dt: float) -> Array:      # what the whole body does now, and how st
 	if _punch >= 0: var M := Moves.blow(style, _punch_side, _punch); return [M, M.w]
 	if wind > 0.02: var M := Moves.wind(wind, club); return [M, M.w]
 	var G := _gesture(_act_n) if _act_w > 0 else {}; return [G, _act_w * _act_w * (3 - 2 * _act_w)]
+var rise_ := 0.0             # in the air: 1 going up, -1 coming down
 var ear := false             # the phone in the right hand is held to the ear, also while walking
 var guard := 0.0             # both arms up in front of the face
 var rag: Ragdoll             # set while the body falls freely
@@ -298,7 +299,7 @@ func animate(dt: float) -> void:
 		var q := s if side == "L" else -s; var k := c if side == "L" else -c
 		var th := amp * q + 0.10 * run * mv; var sh := kn * maxf(0.0, k) + 0.08 + 0.18 * run * maxf(0.0, -k)
 		th = lerpf(th, th * 0.6 + 1.15, cr); sh = lerpf(sh, sh * 0.5 + 1.75, cr)
-		if airborne > 0: th = lerpf(th, 0.75 if side == "L" else -0.1, airborne); sh = lerpf(sh, 1.1 if side == "L" else 0.55, airborne)
+		if airborne > 0: var ju := clampf(rise_, 0, 1); var jd := clampf(-rise_, 0, 1); th = lerpf(th, lerpf(lerpf(0.80, 1.10, ju), 0.42, jd) if side == "L" else lerpf(lerpf(0.25, -0.42, ju), 0.16, jd), airborne); sh = lerpf(sh, lerpf(lerpf(1.15, 1.35, ju), 0.50, jd) if side == "L" else lerpf(lerpf(0.85, 0.30, ju), 0.38, jd), airborne)      # one knee up, the other leg pushes off; both reach for the ground on the way down
 		th = lerpf(th, 0.28 if side == "L" else -0.22, stance * (1.0 - mv)); sh = lerpf(sh, 0.38, stance * (1.0 - mv))
 		if lame > 0 and side == "R": th = lerpf(th, th * 0.35 + 0.06, lame); sh = lerpf(sh, 0.10 + 0.25 * maxf(0.0, k) * mv, lame)
 		if G.has("legs") and gw > 0: var lg: Array = G.legs; var g0 := gw * (1.0 - 0.8 * mv); th = lerpf(th, lg[0 if side == "L" else 2], g0); sh = lerpf(sh, lg[1 if side == "L" else 3], g0)
@@ -334,7 +335,7 @@ func animate(dt: float) -> void:
 		if ear and side == "R" and sit < 0.5: up = Vector3(-0.42, -0.62, 0.42); fo = Vector3(0.20, 0.95, -0.12); fi = 0.8
 		if _held_n == "umbrella" and side == "R": up = Vector3(-0.16, -0.95, 0.22); fo = Vector3(0.16, 0.80, 0.52); fi = 0.95
 		if carry > 0: up = up.lerp(Vector3(sx * 0.15, -0.85, 0.35), carry); fo = fo.lerp(Vector3(-sx * 0.22, -0.05, 1.0), carry)
-		if airborne > 0: up = up.lerp(Vector3(sx * 0.75, -0.45, 0.2), airborne); fo = fo.lerp(Vector3(sx * 0.6, 0.0, 0.7), airborne)
+		if airborne > 0: var jr := clampf(rise_ * 0.5 + 0.5, 0, 1); up = up.lerp(Vector3(sx * 0.62, -0.28, -0.12).lerp(Vector3(sx * 0.35, -0.25 if side == "R" else -0.75, 0.85 if side == "R" else -0.45), jr), airborne); fo = fo.lerp(Vector3(sx * 0.45, -0.25, 0.55).lerp(Vector3(sx * 0.05, 0.75, 0.75), jr), airborne)
 		if stance > 0: up = up.lerp(Vector3(sx * 0.30, -0.75, 0.45), stance); fo = fo.lerp(Vector3(-sx * 0.25, 0.75, 0.60), stance); fi = lerpf(fi, 1.0, stance)
 		if guard > 0: up = up.lerp(Vector3(sx * 0.22, -0.42, 0.88), guard); fo = fo.lerp(Vector3(-sx * 0.34, 1.0, 0.12), guard); fi = lerpf(fi, 1.0, guard)
 		if gw > 0 and G.has(side.to_lower()): var g: Array = G[side.to_lower()]; up = up.lerp(g[0], gw); fo = fo.lerp(g[1], gw); fi = lerpf(fi, g[2], gw)

@@ -53,7 +53,7 @@ static func _settle(r: CharacterRig) -> void:
 	for i in (8 if r.ride.size() > 0 else 1): r.animate(0.25 if i == 0 else 0.0)      # a few looks until the hands have found the bars
 	r.skel.force_update_all_bone_transforms()
 func _ready() -> void:
-	sync_to_physics = false; collision_layer = 8; collision_mask = 0; add_to_group("traffic"); physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; var c := CollisionShape3D.new(); var b := BoxShape3D.new(); b.size = size; c.shape = b; c.position.y = size.y / 2 + 0.3; add_child(c)
+	sync_to_physics = false; collision_layer = 8; collision_mask = 0; add_to_group("traffic"); physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; Vehicle.solid(self, kind, size)
 static func usable(P: Place, q: int, k: String) -> bool: var x := q / 2; return not P.low.has(x) and P.ecls(x) <= (8 if NEED[k] <= 4.0 else 6) and P.ewidth(x) >= NEED[k] and not (P.eoneway(x) and q % 2 == 1)
 func at(s_: float) -> Array:
 	var P := World.P; var a := P.along(e, s_, dirn); var w := P.ewidth(e); var off := (w * 0.25 if not P.eoneway(e) else (0.0 if w < 6 else w * 0.2 * _lane)); var q: Vector3 = a[0] + Vector3.UP.cross(a[1]).normalized() * (minf(off, w / 2 - size.x / 2 - (0.5 if kind == "bus" else 0.2)) + lat); if not P.ebridge(e): q.y = P.height(q.x, q.z)

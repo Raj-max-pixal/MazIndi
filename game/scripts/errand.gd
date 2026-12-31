@@ -25,7 +25,7 @@ static func make(m: Node, k: String, tint: Color, from: Vector3, to: Array[Vecto
 	var d := TrafficCar.driver(k, 7); if d: e.add_child(d)
 	m.add_child(e); e._begin(from); return e
 func _ready() -> void:
-	sync_to_physics = false; collision_layer = 8; collision_mask = 0; process_mode = Node.PROCESS_MODE_PAUSABLE; physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; add_to_group("traffic"); var c := CollisionShape3D.new(); var b := BoxShape3D.new(); b.size = size; c.shape = b; c.position.y = size.y / 2 + 0.15; add_child(c)
+	sync_to_physics = false; collision_layer = 8; collision_mask = 0; process_mode = Node.PROCESS_MODE_PAUSABLE; physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; add_to_group("traffic"); Vehicle.solid(self, kind, size)
 	_hum.stream = Sfx.stream("engine_auto"); _hum.unit_size = 4; _hum.max_distance = 45; _hum.volume_db = -14; add_child(_hum); _hum.play()
 func _begin(p: Vector3) -> void:
 	var b := World.P.nearest(p, 7, 4); var a := [p, Vector3.BACK]; if b[0] >= 0: a = World.P.along(b[0], b[1])

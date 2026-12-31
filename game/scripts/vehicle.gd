@@ -92,6 +92,22 @@ var _hit_cd := 0.0
 var _lamp: SpotLight3D
 static var _paint := {}
 
+## How high the model is along its middle: [front z, back z, 17 heights between them]. From this the bonnet, the glass, the roof and the boot can be stood on.
+const TOP := {"car": [1.86, -1.84, 0.75, 0.86, 0.92, 0.95, 0.99, 1.09, 1.29, 1.46, 1.48, 1.50, 1.51, 1.51, 1.49, 1.47, 1.38, 1.18, 0.99], "sport": [2.22, -2.15, 0.15, 0.60, 0.70, 0.76, 0.80, 0.83, 0.89, 1.01, 1.13, 1.18, 1.19, 1.16, 1.11, 1.05, 1.00, 1.20, 0.80], "hatch": [1.77, -1.77, 0.76, 0.87, 0.93, 0.97, 1.01, 1.13, 1.34, 1.51, 1.54, 1.55, 1.56, 1.56, 1.55, 1.53, 1.43, 1.22, 1.02], "suv": [2.03, -2.10, 0.78, 0.97, 1.05, 1.10, 1.15, 1.29, 1.54, 1.73, 1.75, 1.76, 1.77, 1.76, 1.75, 1.72, 1.52, 1.26, 1.30], "taxi": [1.86, -1.84, 0.75, 0.86, 0.92, 0.95, 0.99, 1.09, 1.29, 1.46, 1.48, 1.50, 1.51, 1.51, 1.49, 1.47, 1.38, 1.18, 0.99], "police": [2.04, -1.94, 0.72, 0.93, 1.01, 1.07, 1.11, 1.19, 1.43, 1.64, 1.73, 1.71, 1.72, 1.72, 1.71, 1.69, 1.59, 1.35, 1.10], "police_jeep": [1.92, -1.99, 0.57, 1.01, 1.05, 1.08, 1.10, 1.12, 1.80, 1.82, 1.99, 1.81, 1.81, 1.83, 1.81, 1.81, 1.83, 1.82, 1.22], "ambulance": [2.42, -2.33, 1.03, 1.73, 2.08, 2.12, 2.18, 2.12, 2.12, 2.12, 2.12, 2.12, 2.12, 2.12, 2.12, 2.12, 2.12, 2.12, 2.07], "pickup": [1.83, -1.74, 1.13, 1.56, 1.76, 1.78, 1.78, 1.76, 0.75, 0.75, 1.14, 1.14, 0.75, 1.14, 1.14, 1.14, 1.14, 0.75, 0.75], "sedan": [2.12, -2.09, 0.74, 0.85, 0.91, 0.95, 0.98, 1.08, 1.27, 1.43, 1.45, 1.47, 1.48, 1.48, 1.46, 1.44, 1.35, 1.16, 0.95], "luxury": [2.37, -2.34, 0.73, 0.84, 0.90, 0.94, 0.97, 1.08, 1.27, 1.43, 1.46, 1.48, 1.48, 1.48, 1.47, 1.45, 1.35, 1.15, 0.91], "van": [2.02, -1.98, 0.99, 1.51, 1.88, 1.95, 1.95, 1.95, 1.95, 1.95, 1.95, 1.95, 1.95, 1.95, 1.95, 1.95, 1.95, 1.95, 1.90], "raja": [2.11, -2.13, 0.45, 0.96, 1.06, 1.11, 1.13, 1.15, 1.36, 1.54, 1.58, 1.60, 1.60, 1.58, 1.52, 1.35, 1.13, 1.02, 0.46], "rani": [2.29, -2.28, 0.47, 0.88, 0.91, 0.93, 0.95, 0.97, 1.11, 1.34, 1.42, 1.44, 1.44, 1.43, 1.40, 1.16, 1.00, 0.97, 0.48], "kutti": [1.63, -1.64, 0.66, 0.81, 0.85, 0.89, 0.92, 1.02, 1.24, 1.39, 1.40, 1.41, 1.41, 1.41, 1.40, 1.39, 1.38, 1.16, 0.83], "auto": [1.16, -1.28, 0.92, 0.93, 1.03, 1.64, 1.71, 1.73, 1.74, 1.75, 1.76, 1.77, 1.78, 1.76, 1.75, 1.74, 1.73, 1.72, 1.61]}
+static var _shape := {}
+## The solid body of a kind for physics: a low box as long as the vehicle and the cabin on it with its sloping glass; everything without a profile stays one box.
+static func solid(b: Node3D, k: String, s: Vector3, up := 0.32) -> void:
+	if not _shape.has(k):
+		var L := []; var low := BoxShape3D.new(); low.size = s
+		if TOP.has(k):
+			var P: Array = TOP[k]; var h := P.slice(2); var base: float = h[3] if h[3] < h.max() * 0.8 else h.max(); if k == "pickup": base = 0.75
+			low.size.y = base - up
+			if base < h.max():
+				var pts := PackedVector3Array(); var first := -1; var last := 0; for i in 17: if h[i] > base + 0.12 and (k != "pickup" or i < 6): first = i if first < 0 else first; last = i
+				for i in range(maxi(first - 1, 0), mini(last + 1, 16) + 1): var z := lerpf(P[0], P[1], i / 16.0); var y := maxf(h[i] if i >= first and i <= last else base, base); var w := s.x / 2 * (0.98 if y < base + 0.2 else 0.80); for x in [-w, w]: pts.append(Vector3(x, y, z)); pts.append(Vector3(x, base - 0.1, z))
+				var c := ConvexPolygonShape3D.new(); c.points = pts; L.append([c, Vector3.ZERO])
+		L.push_front([low, Vector3(0, up + low.size.y / 2, 0)]); _shape[k] = L
+	for q in _shape[k]: var c := CollisionShape3D.new(); c.shape = q[0]; c.position = q[1]; b.add_child(c)
 static func model(k: String, tint := Color.WHITE, glow := true) -> Node3D:
 	var m: Node3D = load("res://assets/vehicles/%s.glb" % Livery.file(k)).instantiate(); Livery.paint(m, k, tint); var tag := Livery.tag(k, tint); var own := tint; tint = Livery.over(k, tint)
 	for mi: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
@@ -132,7 +148,7 @@ func repaint(c: Color) -> void:
 		for i in mi.mesh.get_surface_count(): if mi.mesh.surface_get_material(i) and mi.mesh.surface_get_material(i).resource_name == "paint": mi.set_surface_override_material(i, Mats.car("paint", c))
 func _ready() -> void:
 	collision_layer = 8; collision_mask = 8 | 16; motion_mode = CharacterBody3D.MOTION_MODE_FLOATING; add_to_group("drivable")
-	var c := CollisionShape3D.new(); var b := BoxShape3D.new(); b.size = size; c.shape = b; c.position.y = size.y / 2 + 0.32; add_child(c)
+	solid(self, kind, size)
 	for w in _model.find_children("wheel*", "", true, false): _wheels.append(w)
 	_bar = _model.find_child("bar", true, false); _fork = Stunts.fork(kind)
 	if spec.engine != "": _engine.stream = Sfx.stream(spec.engine)

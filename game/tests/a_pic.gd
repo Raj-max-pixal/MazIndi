@@ -29,3 +29,21 @@ func p_a_hand() -> void:
 		for q in 4: var h: Vector3 = v._bar.global_transform * (Stunts.GRIP[k] - v._bar.position); var s := Vector3.UP.cross(d); _look(h + [s * 0.6 + Vector3(0, 0.25, 0), d * 0.6 + Vector3(0, 0.3, 0), Vector3(0, 0.7, 0) + d * 0.05, d * 0.5 - Vector3(0, 0.3, 0) + s * 0.2][q], h, 40); F.append(await grab(Rect2i(230, 20, 500, 500), 0.5))
 		main.player.leave_vehicle(); main.vehicles.erase(v); v.queue_free(); await w_(0.2)
 	strip("a_hand", F, 4)
+func wall_(o: Vector3, yaw: float, h: float, thick: float) -> StaticBody3D:
+	var b := StaticBody3D.new(); b.collision_layer = 16; b.collision_mask = 0; var c := CollisionShape3D.new(); var x := BoxShape3D.new(); x.size = Vector3(4, h, thick); c.shape = x; c.position.y = h / 2; b.add_child(c); var m := MeshInstance3D.new(); var bm := BoxMesh.new(); bm.size = x.size; m.mesh = bm; m.position.y = h / 2; var mt := StandardMaterial3D.new(); mt.albedo_color = Color(0.85, 0.72, 0.55); m.material_override = mt; b.add_child(m); main.add_child(b); b.global_position = o; b.rotation.y = yaw; return b
+## The player from the side, frame by frame.
+func film_(name_: String, start: Vector3, d: Vector3, n: int, step: float, keys: Callable, dist := 4.6, cols := 6, along := 1.4) -> void:
+	var P: Player = main.player; P.teleport(start + Vector3(0, 0.1, 0), atan2(d.x, d.z)); P.cam.yaw = atan2(d.x, d.z) + PI; await w_(0.6); var s := Vector3.UP.cross(d); var L: Array[Image] = []
+	Engine.time_scale = 0.12
+	for i in n:
+		keys.call(i); await get_tree().create_timer(step).timeout; var q := P.global_position; q.y = start.y; var c := q + d * along * 0.0; _look(c - s * dist + Vector3(0, 1.5, 0), c + Vector3(0, 1.25, 0), 48); L.append(await grab(Rect2i(300, 40, 360, 460), 0.55))
+	Engine.time_scale = 1.0; GameInput.virtual = {}; strip(name_, L, cols)
+func p_a_climb() -> void:
+	await _start("chennai", 10.5); hud_(); var g := flat_(); var o: Vector3 = g[0]; var d: Vector3 = g[1]; var yaw := atan2(d.x, d.z)
+	var go := func(i: int) -> void: GameInput.virtual = {"forward": 1.0} if i < 6 else {}; if i == 3: GameInput.virtual["jump!"] = 1.0
+	var b := wall_(o + d * 1.6, yaw, 2.1, 0.25); await film_("a_climb_over", o, d, 18, 0.105, go); b.queue_free()
+	b = wall_(o + d * 2.8, yaw, 1.5, 2.6); await film_("a_climb_on", o, d, 12, 0.105, go); b.queue_free()
+	await film_("a_jump", o, d, 12, 0.07, func(i: int) -> void: GameInput.virtual = {"forward": 1.0}; if i == 2: GameInput.virtual["jump!"] = 1.0)
+	b = wall_(o - d * 2.0, yaw, 2.6, 5.0); await film_("a_roll", o - d * 1.4 + Vector3(0, 2.6, 0), d, 18, 0.09, func(_i: int) -> void: GameInput.virtual = {"forward": 1.0}, 5.5)
+	b.queue_free(); var v := Vehicle.make("sedan", Transform3D(Basis(Vector3.UP, yaw + PI), o + d * 3.6), Color(0.6, 0.05, 0.05)); main.add_child(v); main.vehicles.append(v); await w_(0.5)
+	await film_("a_car", o, d, 18, 0.12, func(i: int) -> void: GameInput.virtual = {"forward": 1.0} if i < 14 else {}; if i in [3, 11]: GameInput.virtual["jump!"] = 1.0, 5.5)
