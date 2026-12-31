@@ -1038,14 +1038,14 @@ Three videos and a text in the repository. They are other people's work and only
 - [ ] A bus hits a tiled house: tiles fall, dust rises, later it is repaired
 - [x] Wind in the rain bends the palms **Trunk and crown bend together, strongest in a storm**
 - [x] Banana plant with a sign in a pothole that nobody repairs **In small streets, with stones round it and a sign; drive over it and the street is angry**
-- [ ] Cliff beach as at Varkala, large fishing nets as at Fort Kochi
+- [~] Cliff beach as at Varkala, large fishing nets as at Fort Kochi **The nets stand in the water at Kochi and go down and up, you can pull with the men; the cliff beach is still to do**
 
 **Video 2: cloth**
 - [ ] Shirts and skirts swing a little with the body, not stiff
 
 **Video 3: walking and clothes of an old man, all places in one game**
 - [x] Old people walk in their own way: slow, bent, one hand on the back ****Done: slower, bent, short steps, the left hand on the back.****
-- [ ] Banana grove and paddy fields to walk through
+- [x] Banana grove and paddy fields to walk through **Outside the dense quarters: banks to walk on, scarecrow, plant rows for a wage, bananas from the plant**
 - [ ] Take a fishing boat out through the surf
 
 **Eleven videos and four pictures of the evening of 31 December**
