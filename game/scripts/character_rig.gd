@@ -282,7 +282,7 @@ func animate(dt: float) -> void:
 	var amp := lerpf(0.40, 0.72, run) + spr * 0.16
 	amp *= lerpf(gait[0], 1.0, run) * (1.0 - 0.34 * burden); if skirt: amp = minf(amp, 0.30)
 	var step := 2.0 * (_thigh + _shin) * sin(amp) * (1.0 + 0.38 * run); var before := _phase
-	_phase = fposmod(_phase + dt * PI * speed / maxf(step, 0.3), TAU)
+	_phase = fposmod(_phase + dt * PI * speed / maxf(step, 0.3) * (1.0 + 0.34 * lame * cos(_phase)), TAU)      # a bad leg: short on it, long on the other
 	if mv > 0.5 and airborne < 0.3 and footstep.is_valid() and (before < PI) != (_phase < PI): footstep.call()
 	amp *= mv; var s := sin(_phase); var c := cos(_phase); var kn := (lerpf(0.95, 1.75, run) if not skirt else 0.75) * mv
 	var br := sin(_t * 1.7) * 0.012; var low := 1e9
@@ -301,7 +301,8 @@ func animate(dt: float) -> void:
 		th = lerpf(th, th * 0.6 + 1.15, cr); sh = lerpf(sh, sh * 0.5 + 1.75, cr)
 		if airborne > 0: var ju := clampf(rise_, 0, 1); var jd := clampf(-rise_, 0, 1); th = lerpf(th, lerpf(lerpf(0.80, 1.10, ju), 0.42, jd) if side == "L" else lerpf(lerpf(0.25, -0.42, ju), 0.16, jd), airborne); sh = lerpf(sh, lerpf(lerpf(1.15, 1.35, ju), 0.50, jd) if side == "L" else lerpf(lerpf(0.85, 0.30, ju), 0.38, jd), airborne)      # one knee up, the other leg pushes off; both reach for the ground on the way down
 		th = lerpf(th, 0.28 if side == "L" else -0.22, stance * (1.0 - mv)); sh = lerpf(sh, 0.38, stance * (1.0 - mv))
-		if lame > 0 and side == "R": th = lerpf(th, th * 0.35 + 0.06, lame); sh = lerpf(sh, 0.10 + 0.25 * maxf(0.0, k) * mv, lame)
+		if lame > 0 and side == "R": th = lerpf(th, th * 0.74, lame); sh = lerpf(sh, 0.13 + 0.42 * maxf(0.0, k) * mv, lame)
+		elif lame > 0: th *= 1.0 + 0.14 * lame
 		if G.has("legs") and gw > 0: var lg: Array = G.legs; var g0 := gw * (1.0 - 0.8 * mv); th = lerpf(th, lg[0 if side == "L" else 2], g0); sh = lerpf(sh, lg[1 if side == "L" else 3], g0)
 		if _kick >= 0:      # knee up, leg out, back down; the other leg stays bent under the weight
 			var a := smoothstep(0.0, 0.32, _kick) * (1.0 - smoothstep(0.62, 1.0, _kick)); var x := smoothstep(0.26, 0.46, _kick) * (1.0 - smoothstep(0.55, 0.78, _kick))
@@ -317,20 +318,21 @@ func animate(dt: float) -> void:
 	if _kick >= 0: _kick += dt * 2.3; if _kick > 1.0: _kick = -1.0
 	if airborne > 0: hy *= 1.0 - airborne
 	hy += (0.05 * run + gait[4]) * mv * absf(c)
-	skel.set_bone_pose_position(_b.hips, _hips0 + Vector3(0, lerpf(hy, 0.0, sit) + float(G.get("bob", 0.0)) * gw - lame * mv * 0.035 * maxf(0.0, s), float(G.get("fwd", 0.0)) * gw))
+	skel.set_bone_pose_position(_b.hips, _hips0 + Vector3(0, lerpf(hy, 0.0, sit) + float(G.get("bob", 0.0)) * gw - lame * mv * 0.012 * maxf(0.0, -c), float(G.get("fwd", 0.0)) * gw))
 	_flinch = maxf(0.0, _flinch - dt * 2.0); _fists = move_toward(_fists, 1.0 if (stance > 0.5 or guard > 0.5 or _punch >= 0 or wind > 0.1) and _held_n == "" else 0.0, dt * 6)
-	var tw := s * lerpf(0.10, 0.20, run) * mv; var fwd: float = lerpf(0.03, 0.20, run) * mv + 0.12 * spr + float(gait[3]) * (1.0 - run) * (1.0 - sit) - 0.15 * burden + 0.55 * cr + 0.12 * stance - (0.5 if ride.is_empty() else 0.0) * _flinch - 0.42 * (sin(clampf(_kick, 0, 1) * PI) if _kick >= 0 else 0.0) + br + G.get("bend", 0.0) * gw + (float(ride.get("lean", 0.0)) + _bow if ride.size() > 0 else 0.0)
+	var tw := s * lerpf(0.10, 0.20, run) * mv; var fwd: float = lerpf(0.03, 0.20, run) * mv + 0.12 * spr + float(gait[3]) * (1.0 - run) * (1.0 - sit) - 0.15 * burden + 0.55 * cr + 0.12 * stance + 0.10 * lame * (1.0 - sit) - (0.5 if ride.is_empty() else 0.0) * _flinch - 0.42 * (sin(clampf(_kick, 0, 1) * PI) if _kick >= 0 else 0.0) + br + G.get("bend", 0.0) * gw + (float(ride.get("lean", 0.0)) + _bow if ride.size() > 0 else 0.0)
 	var gt: float = G.get("twist", 0.0) * gw; var gs: float = G.get("side", 0.0) * gw; var gh: Vector2 = G.get("head", Vector2.ZERO) * gw
 	if _punch >= 0:
 		_punch += dt * (3.2 if style in ["", "jab", "hook"] else 2.5)
 		if _punch > 1.0: _punch = -1.0
-	_q("hips", Quaternion(Vector3.UP, -tw * 0.6 + hip) * Quaternion(Vector3.BACK, lean * 0.25 + 0.09 * lame * mv * s + s * (0.02 + float(gait[2]) * (1.0 - run) + 0.05 * burden) * mv))
-	_q("spine", Quaternion(Vector3.UP, tw + gt) * Quaternion(Vector3.RIGHT, fwd * 0.5) * Quaternion(Vector3.BACK, lean * 0.35 + gs))
+	_q("hips", Quaternion(Vector3.UP, -tw * 0.6 + hip) * Quaternion(Vector3.BACK, lean * 0.25 - 0.03 * lame * mv * c + s * (0.02 + float(gait[2]) * (1.0 - run) + 0.05 * burden) * mv))
+	_q("spine", Quaternion(Vector3.UP, tw + gt) * Quaternion(Vector3.RIGHT, fwd * 0.5) * Quaternion(Vector3.BACK, lean * 0.35 + gs + lame * mv * (0.02 + 0.075 * maxf(0.0, c))))
 	_q("chest", Quaternion(Vector3.UP, tw * 0.8 + gt * 0.6) * Quaternion(Vector3.RIGHT, fwd * 0.5)); _rx("neck", -fwd * 0.4)
 	_q("head", Quaternion(Vector3.UP, head_look.x + gh.x - tw * 1.2 - hip * 0.6) * Quaternion(Vector3.RIGHT, head_look.y + gh.y - fwd * 0.45 + sin(_t * 3.1) * 0.05 * talking))
 	for side in ["L", "R"]:
 		var sx := 1.0 if side == "L" else -1.0; var sw := -s * sx * lerpf(0.42 * float(gait[1]), 0.85, run) * mv; var bend := lerpf(0.18 + 0.25 * mv, 1.45, run)
 		var up := Vector3(sx * (0.17 + 0.05 * run), -cos(sw), sin(sw)); var fo := Vector3(sx * lerpf(0.07, -0.18, run), -cos(sw + bend), sin(sw + bend)); var fi := lerpf(0.25, 0.8, run)
+		if lame > 0 and sit < 0.5: var lw := lame * (0.9 if side == "R" else 0.4); up = up.lerp(Vector3(sx * 0.20, -0.97, 0.10) if side == "R" else Vector3(sx * 0.30, -0.95, 0.05), lw); fo = fo.lerp(Vector3(0.10, -0.93, 0.36) if side == "R" else Vector3(sx * 0.12, -0.90, 0.40), lw)      # a hand on the sore thigh, the other keeps the balance
 		if talking > 0 and side == "R": var w := talking * (0.5 + 0.5 * sin(_t * 2.6)); up = up.lerp(Vector3(-0.35, -0.8, 0.4), w); fo = fo.lerp(Vector3(-0.1, 0.35, 0.9), w); fi = 0.1
 		if ear and side == "R" and sit < 0.5: up = Vector3(-0.42, -0.62, 0.42); fo = Vector3(0.20, 0.95, -0.12); fi = 0.8
 		if _held_n == "umbrella" and side == "R": up = Vector3(-0.16, -0.95, 0.22); fo = Vector3(0.16, 0.80, 0.52); fi = 0.95

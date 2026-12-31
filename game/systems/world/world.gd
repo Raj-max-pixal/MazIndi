@@ -220,6 +220,9 @@ func _paint_lamps(f: Vector3) -> void:
 	if _pool_tex: _pool_tex.update(_pool_img)
 	else: _pool_tex = ImageTexture.create_from_image(_pool_img); RenderingServer.global_shader_parameter_set("lamp_map", _pool_tex)
 	RenderingServer.global_shader_parameter_set("lamp_at", Vector4(o.x, o.y, 512, 0))
+func lamp_near(p: Vector3, r: float) -> Vector3:      # the nearest street lamp within r, or INF
+	var o := Vector3.INF; var b := r; for k in chunks: for q in chunks[k].get_meta("lights"): var d := p.distance_to(q); if d < b: b = d; o = q
+	return o
 func _place_lamps(f: Vector3) -> void:
 	if night > 0.02: _paint_lamps(f)
 	var all: Array[Vector3] = []

@@ -47,7 +47,7 @@ static func words(b: Brain, r: RandomNumberGenerator, loaded := false) -> String
 
 ## The clothes that go with it: changes the tints made by People.wear.
 static func put_on(t: Dictionary, k: PackedStringArray, seed_: int) -> void:
-	var w: Dictionary = t.who; var f: bool = People.fem(w.k); var r := RandomNumberGenerator.new(); r.seed = hash([seed_, "folk"]); var x := []; var uni: bool = false
+	var w: Dictionary = t.who; var f: bool = People.fem(w.k); var r := RandomNumberGenerator.new(); r.seed = hash([seed_, "folk"]); var x: Array = w.get("x", []).duplicate(); var uni: bool = false
 	if "muslim" in k or "christian" in k or "foreign" in k or "sikh" in k:
 		if f and w.m in ["sindoor", "dot", "big", "sandal", "small"]: w.m = ""      # no mark on the forehead
 		w.fl = w.fl and "christian" in k
@@ -210,6 +210,7 @@ static func finish(r: CharacterRig, kind: String) -> void:
 # --- what they carry ----------------------------------------------------------------------------------
 const POSE := {"sack": "onshoulder", "gas": "onshoulder", "basket": "onhead", "pots": "onhead2", "case": "pull", "bags": ""}
 static func load_for(b: Brain) -> String:
+	if b.tints.get("who", {}).get("o", "") in ["half", "lehenga", "mekhela"]: return ""      # nobody carries bricks in her best clothes
 	if not "load" in b.folk: return "case" if "foreign" in b.folk and absi(b.id) % 4 == 0 else ("bags" if "rich" in b.folk and absi(b.id) % 2 else "")
 	return (["pots", "basket", "bags"] if b.look.begins_with("woman") else ["sack", "gas", "sack", "basket", "bags"])[absi(hash([b.id, "load"])) % (3 if b.look.begins_with("woman") else 5)]
 static func give(r: CharacterRig, k: String) -> void:

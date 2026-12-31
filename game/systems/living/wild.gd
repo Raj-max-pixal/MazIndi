@@ -61,7 +61,56 @@ static func croc_mesh() -> ArrayMesh:
 		for i in 7: b.xf = Transform3D(Basis(Vector3.RIGHT, PI), Vector3(s * 0.115, 0.112, 1.50 - i * 0.075)); b.lathe("flat", Vector3.ZERO, [Vector2(0.010, 0), Vector2(0, 0.032)], 5, Color(0.88, 0.85, 0.72))
 		b.xf = Transform3D()
 	return b.commit()
+## Small ones in swarms: fireflies over grass on dark evenings, dragonflies beside water and before rain, moths round the street lamps. Their flight is done by the graphics card alone.
+const SWARM := """shader_type spatial;
+render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never;
+uniform vec4 col : source_color; uniform float size = 0.02; uniform vec3 room = vec3(9.0, 1.2, 9.0); uniform float fast = 0.4; uniform float blink = 0.0; uniform float wing = 0.0;
+varying float a;
+void vertex() {
+	vec4 r = INSTANCE_CUSTOM; float t = TIME * fast * (0.7 + 0.6 * r.w) + r.x * 60.0;
+	vec3 p = (r.xyz - 0.5) * room * 2.0 + vec3(sin(t) + sin(t * 2.3 + r.y * 9.0) * 0.5, sin(t * 1.7 + r.z * 9.0) * 0.35, cos(t * 0.9 + r.w * 9.0) + cos(t * 2.1) * 0.5) * min(room.x, 1.4) * 0.6;
+	vec3 at = (MODEL_MATRIX * vec4(p, 1.0)).xyz; vec3 v = VERTEX; if (wing > 0.0) v.y += abs(v.x) * sin(TIME * 70.0 + r.x * 9.0) * 0.55;
+	a = blink > 0.0 ? smoothstep(0.35, 1.0, sin(TIME * (1.6 + r.y) + r.z * 40.0) + 0.45) : 1.0;
+	float d = distance(at, CAMERA_POSITION_WORLD); a *= (1.0 - smoothstep(26.0, 38.0, d)) * smoothstep(0.5, 1.4, d);
+	if (wing > 0.0) { float w = t * 0.7 + r.y * 6.0; v.xz = mat2(vec2(cos(w), sin(w)), vec2(-sin(w), cos(w))) * v.xz; VERTEX = p + v * size; }
+	else VERTEX = p + (INV_VIEW_MATRIX[0].xyz * v.x + INV_VIEW_MATRIX[1].xyz * v.y) * size * max(1.0, d * 0.09);
+}
+void fragment() { float r = wing > 0.0 ? 1.0 : 1.0 - smoothstep(0.1, 1.0, length(UV * 2.0 - 1.0)); ALBEDO = col.rgb * COLOR.rgb; ALPHA = clamp(a * r * col.a * COLOR.a, 0.0, 1.0); }"""
+var swarms := {}                # kind -> node, made when first wanted
+var _where := {}
+func _swarm(k: String) -> MultiMeshInstance3D:
+	if swarms.has(k): return swarms[k]
+	var n: int = {"fire": 70, "dragon": 14, "moth": 18}[k]; var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_custom_data = true; mm.use_colors = true
+	if k == "dragon":
+		var b := MeshBuilder.new(); b.box("flat", Vector3.ZERO, Vector3(0.10, 0.10, 1.0), Color(0.75, 0.16, 0.10), "fblrtd"); for z in [0.30, 0.12]: for s in [1.0, -1.0]: b.quad("flat", Vector3(0, 0, z + 0.05), Vector3(s * 0.62, 0, z + 0.06), Vector3(s * 0.60, 0, z - 0.06), Vector3(0, 0, z - 0.05), Color(0.85, 0.92, 0.95, 0.55))
+		mm.mesh = b.commit()
+	else: var q := QuadMesh.new(); q.size = Vector2(2, 2); mm.mesh = q
+	mm.instance_count = n; var r := RandomNumberGenerator.new(); r.seed = 77; for i in n: mm.set_instance_transform(i, Transform3D()); mm.set_instance_color(i, Color.WHITE); mm.set_instance_custom_data(i, Color(r.randf(), r.randf(), r.randf(), r.randf()))
+	var P: Dictionary = {"fire": {"col": Color(0.80, 1.0, 0.25, 0.95), "size": 0.050, "room": Vector3(9, 1.0, 9), "fast": 0.35, "blink": 1.0}, "dragon": {"col": Color.WHITE, "size": 0.10, "room": Vector3(5, 0.6, 7), "fast": 0.9, "wing": 1.0}, "moth": {"col": Color(1.0, 0.93, 0.72, 0.85), "size": 0.024, "room": Vector3(0.45, 0.35, 0.45), "fast": 2.6}}[k]
+	var m := MultiMeshInstance3D.new(); m.multimesh = mm; m.material_override = Mats.shader(SWARM, P); m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.custom_aabb = AABB(Vector3.ONE * -14, Vector3.ONE * 28); m.hide(); add_child(m); swarms[k] = m; return m
+func _small(p: Vector3, out: bool) -> void:
+	var dark := out and World.night > 0.5; var dry: bool = Weather.rain < 0.1; var P := World.P
+	var wants := {"fire": dark and dry, "dragon": out and dry and World.night < 0.2, "moth": dark and dry}
+	for k in wants:
+		if not wants[k]: if swarms.has(k): swarms[k].hide()
+		if not wants[k]: continue
+		if swarms.has(k) and swarms[k].visible and p.distance_to(_where[k]) < (9.0 if k == "moth" else 21.0): continue
+		var at := Vector3.INF
+		if k == "moth": at = _lamp(p)
+		else:
+			for i in 7:
+				var a := randf() * TAU; var q := p + Vector3(cos(a), 0, sin(a)) * randf_range(9, 17); if P.on_road(q, 1.0) or Arrive.inside(P, q): continue
+				var c: int = P.land_at(q.x, q.z) & 15; if k == "fire" and c in [1, 2, 9] or k == "dragon" and c in [1, 2, 9] and (Weather.rain > 0.0 or _wet(q)): q.y = World.ground(q) + (1.1 if k == "fire" else 1.5); at = q; break
+		if at == Vector3.INF: if swarms.has(k) and p.distance_to(_where[k]) > 40.0: swarms[k].hide()
+		if at == Vector3.INF: continue
+		var m := _swarm(k); m.global_position = at; _where[k] = at; m.show()
+static func _wet(q: Vector3) -> bool:
+	for i in 8: var a := i * TAU / 8; for r in [8.0, 18.0]: if Sea.depth(q + Vector3(cos(a), 0, sin(a)) * r) > 0.1: return true
+	return false
+func _lamp(p: Vector3) -> Vector3:      # the nearest street lamp that is lit
+	return main.world.lamp_near(p, 22.0) if main.world.has_method("lamp_near") else Vector3.INF
 func arrive() -> void:
+	for k in swarms: swarms[k].hide()
 	if turtle: turtle.queue_free(); turtle = null
 	for q in babies: q.queue_free()
 	babies.clear(); if croc: croc.queue_free(); croc = null
@@ -77,7 +126,7 @@ func _bank() -> Vector3:      # dry, flat ground right beside deep water and awa
 	return Vector3.INF
 func _process(dt: float) -> void:
 	if main.state != main.PLAY or World.P == null: return
-	var p: Vector3 = main.player.global_position; var out: bool = main.life.room == null; _t -= dt; _snap -= dt; if _t <= 0: _t = 1.2; _look(p, out)
+	var p: Vector3 = main.player.global_position; var out: bool = main.life.room == null; _t -= dt; _snap -= dt; if _t <= 0: _t = 1.2; _look(p, out); _small(p, out)
 	if pod[0][0].visible: _swim(dt)
 	for f in flies: if f[0].visible: _flutter(f, dt)
 	if turtle: _crawl(dt)
@@ -86,11 +135,11 @@ func _look(p: Vector3, out: bool) -> void:
 	var edge := SeaLife.edge(p, 44.0) if Sea.kind == 1 and out else INF; var sea: bool = edge < INF
 	if sea and not pod[0][0].visible and randf() < 0.05: var o := Sea.out(p); var side := o.cross(Vector3.UP); var at := p + o * (60.0 + edge + randf() * 30) - side * 45; if Sea.shore(at) > 45: _pod_at = at; _pod_dir = side; for d in pod: d[0].show()
 	elif pod[0][0].visible and (not out or _pod_at.distance_to(p) > 190 or Sea.shore(_pod_at) < 30): for d in pod: d[0].hide()
-	var day: bool = out and GameState.hour > 7 and GameState.hour < 17.5 and Weather.rain < 0.1
+	var day: bool = out and World.night < 0.2 and Weather.rain < 0.1
 	for f in flies:
 		if not day: f[0].hide()
 		elif not f[0].visible or f[0].global_position.distance_to(p) > 20: var a := randf() * TAU; var q := p + Vector3(cos(a), 0, sin(a)) * randf_range(4, 15); var c := World.P.land_at(q.x, q.z); f[0].visible = c & 15 in [1, 2, 9] and not World.P.on_road(q, 1.0); f[0].global_position = Vector3(q.x, World.ground(q) + f[4], q.z)
-	var night: bool = Sea.kind == 1 and out and (GameState.hour > 20.5 or GameState.hour < 5.0)
+	var night: bool = Sea.kind == 1 and out and World.night > 0.6
 	if night and turtle == null and int(GameState.more.get("turtle", -9)) != GameState.day and sea and randf() < 0.15:
 		var o := Sea.out(p); var q := p + o.cross(Vector3.UP) * 14.0; for k in 20: if SeaLife.edge(q, 8.0) < 9.0: q -= o * 2.0
 		if SeaLife.edge(q, 24.0) < INF and World.P.height(q.x, q.z) > 0.2 and not World.P.on_road(q, 3.0): turtle = Node3D.new(); add_child(turtle); turtle.global_position = Vector3(q.x, World.ground(q), q.z); turtle.rotation.y = atan2(-o.x, -o.z); var m := MeshInstance3D.new(); m.mesh = turtle_mesh(); turtle.add_child(m); turtle.set_meta("t", 0.0)

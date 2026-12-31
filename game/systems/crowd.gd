@@ -34,7 +34,7 @@ func _physics_process(dt: float) -> void:
 			var d := at - v.global_position; if absf(d.y) > 1.7 or d.length_squared() > 420.0: continue
 			var f := Vector3(sin(v.rotation.y), 0, cos(v.rotation.y)); var s := f.cross(Vector3.UP); var sp: float = v.speed; var hx: float = c[1].x / 2; var hz: float = c[1].z / 2; var z := d.dot(f) * (1.0 if sp >= 0 else -1.0); var x := d.dot(s); var a := absf(sp)
 			if v == ps and a > HIT and z > -hz and z < hz + 0.2 + a * dt and absf(x) < hx + 0.18 and not k and v.tipped == 0.0: _down(r, at, v, a); want = Vector3.INF; break
-			if z < -hz - 0.4 or z > hz + 0.9 + a * (1.4 if k else (0.8 if a < HIT else (0.45 if r.get_instance_id() % 3 else 0.0))) or absf(x) > hx + 0.95: continue
+			if z < -hz - 0.4 or z > hz + 0.9 + a * (1.4 if k else (0.8 if a < HIT else (0.45 if r.get_instance_id() % 2 and not r.has_meta("dreams") else 0.0))) or absf(x) > hx + 0.95: continue
 			var hd := home - v.global_position; var hs := hd.dot(s); var sd := signf(x) if absf(x) > 0.05 else (1.0 if r.get_instance_id() % 2 else -1.0); var to := hx + (0.75 if a < 1.0 else 1.05)
 			if sd * hs < to: want = s * (sd * to - hs); haste = maxf(haste, 6.5 if k else (1.4 + a * 0.3 if a < HIT else 2.4))
 			if Nav.at(World.P, home + want) >= 0: want = s * (-sd * to - hs) if Nav.at(World.P, home - s * (sd * to + hs)) < 0 else want * 0.6

@@ -79,6 +79,7 @@ func v9_crowd() -> void:
 	off_(v); await secs(3.0); var gone := 0; for q in F: if q[0].aside != Vector3.ZERO: gone += 1
 	ok(gone == 0, "they go back to their places", gone)
 	if main.fair.parade.is_empty(): main.fair.start_parade(false); F = main.fair.parade.folk; await secs(0.5)
+	for i in F.size(): if i > 1: F[i][0].set_meta("dreams", true)      # nobody looks round
 	F[1][0].tints["kid"] = true; var d: Vector3 = Vector3(sin(F[0][0].global_rotation.y), 0, cos(F[0][0].global_rotation.y)); var o: Vector3 = F[8][0].global_position - d * 14.0
 	v = car_("car", o + Vector3(0, 0.3, 0), atan2(d.x, d.z)); await secs(0.2); v.speed = 14.0; var t := 0; Settings.v.npcs = 10; var kidhit := false; while t < 200:
 		await get_tree().physics_frame; t += 1; if t < 110: v.speed = maxf(v.speed, 12.0)

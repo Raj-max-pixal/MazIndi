@@ -47,3 +47,18 @@ func p_a_climb() -> void:
 	b = wall_(o - d * 2.0, yaw, 2.6, 5.0); await film_("a_roll", o - d * 1.4 + Vector3(0, 2.6, 0), d, 18, 0.09, func(_i: int) -> void: GameInput.virtual = {"forward": 1.0}, 5.5)
 	b.queue_free(); var v := Vehicle.make("sedan", Transform3D(Basis(Vector3.UP, yaw + PI), o + d * 3.6), Color(0.6, 0.05, 0.05)); main.add_child(v); main.vehicles.append(v); await w_(0.5)
 	await film_("a_car", o, d, 18, 0.12, func(i: int) -> void: GameInput.virtual = {"forward": 1.0} if i < 14 else {}; if i in [3, 11]: GameInput.virtual["jump!"] = 1.0, 5.5)
+## The real limp beside the healthy walk, eight moments of one step each; and the small insects.
+func p_a_limp() -> void:
+	await _start("chennai", 10.0); hud_(); var g := flat_(); var o: Vector3 = g[0]; var out: Array[Image] = []; main.player.rig.hide()
+	for q in [0.0, 1.0]:
+		var r := CharacterRig.make("hero"); main.add_child(r); r.global_position = o; r.rotation.y = 0.0; r.speed = 1.0 if q > 0 else 1.4; r.lame = q; var n := 0; var last := -1
+		for i in 120: r.animate(1.0 / 60)
+		_look(o + Vector3(2.6, 1.1, 1.6), o + Vector3.UP * 0.95, 50)
+		while n < 8: r.animate(1.0 / 60); if int(r._phase / TAU * 8) != last: last = int(r._phase / TAU * 8); n += 1; out.append(await grab(Rect2i(330, 20, 300, 500), 0.8))
+		r.queue_free()
+	strip("a_limp", out, 8)
+func p_a_bugs() -> void:
+	await _start("chennai", 3.0); hud_(); var W: Wild = main.wild; var g := flat_(); W.set_process(false)
+	for k in ["fire", "dragon", "moth"]:
+		GameState.hour = 12.0 if k == "dragon" else 3.0; main._t = 0.0; main.sky.update(); await w_(1.0); var at: Vector3 = g[0] + Vector3(0, 1.4, 0); if k == "moth": at = main.world.lamp_near(g[0], 60.0); print("NOTE lamp ", at); if at == Vector3.INF: continue
+		var m := W._swarm(k); m.global_position = at; m.show(); _look(at + (Vector3(0, 0.2, 0) - g[1] * 3.0 if k != "moth" else Vector3(0, -1.2, 0) - g[1] * 2.6), at); await w_(1.0); await shot("a_bugs_" + k); m.hide()

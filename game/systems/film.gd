@@ -41,7 +41,7 @@ func _draw_bars() -> void: var z := _bars.size; var h := z.y * 0.095 * _bar; _ba
 func _scene(dt: float) -> void:
 	var on_: bool = want and last in TALK and _who != null; var b := move_toward(_bar, 1.0 if on_ else 0.0, dt / LONG)
 	if b != _bar:
-		_bar = b; _bars.queue_redraw(); for c in main.hud.root.get_children(): if not c in [main.hud._dlg, main.hud._prompt, main.hud._banner, main.hud._card] and c is CanvasItem: c.modulate.a = 1.0 - ease_(b)
+		_bar = b; _bars.queue_redraw(); for c in main.hud.root.get_children(): if not c in [main.hud._side, main.hud._prompt, main.hud._banner, main.hud._card] and c is CanvasItem: c.modulate.a = 1.0 - ease_(b)
 	var at: CameraAttributesPractical = main.sky.attributes(); if at == null: return
 	var rich: bool = Settings.v.shadows >= 2
 	if on_ and rich and k > 0.6 and is_instance_valid(_who):

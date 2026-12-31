@@ -21,6 +21,10 @@ var brain: Brain
 var named := ""                  # non-empty for mission characters: they stay put
 var rig: CharacterRig
 var mgr: Traffic
+## Whoever takes a person away, it leaves the lists of the street too: a gone one in them stopped the street and could end the game.
+func _exit_tree() -> void:
+	var q: Node = self; while q and not q.is_queued_for_deletion(): q = q.get_parent()
+	if q and is_instance_valid(mgr): mgr.people.erase(self)
 var player: Player
 var state := "act"               # act, go, stand, talk, down, or a reaction
 var action := "walk"

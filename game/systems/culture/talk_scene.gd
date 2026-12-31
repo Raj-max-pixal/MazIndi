@@ -26,10 +26,11 @@ func _ready() -> void:
 	layer = 5; process_mode = Node.PROCESS_MODE_PAUSABLE
 	for k in 2:
 		var c := ColorRect.new(); c.color = Color.BLACK; c.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(c); c.set_anchors_preset(Control.PRESET_TOP_WIDE if k == 0 else Control.PRESET_BOTTOM_WIDE); _bars.append(c)
-		var t := create_tween(); t.tween_property(c, "offset_bottom" if k == 0 else "offset_top", 76.0 if k == 0 else -128.0, 0.35)
-	for l in [_who, _own, _eng, _opt]: l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		var t := create_tween(); t.tween_property(c, "offset_bottom" if k == 0 else "offset_top", 76.0 if k == 0 else -76.0, 0.35)
+	for l in [_who, _own, _eng, _opt]: l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var big: float = [0.85, 1.0, 1.25, 1.5][int(Settings.v.text)]; for q in [[_who, 21], [_own, 26], [_eng, 20], [_opt, 20]]: q[0].add_theme_font_size_override("font_size", int(q[1] * big)); q[0].add_theme_color_override("font_outline_color", Color.BLACK); q[0].add_theme_constant_override("outline_size", 8)
-	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 0); v.alignment = BoxContainer.ALIGNMENT_END; add_child(v); v.anchor_left = 0.12; v.anchor_right = 0.88; v.anchor_top = 0.4; v.anchor_bottom = 1.0; v.offset_bottom = -12; v.mouse_filter = Control.MOUSE_FILTER_IGNORE; for l in [_opt, _who, _own, _eng]: v.add_child(l)
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 0); v.alignment = BoxContainer.ALIGNMENT_CENTER; var bg := PanelContainer.new(); bg.add_theme_stylebox_override("panel", Style.box(Color(Style.INK, 0.72), 8, 16)); bg.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(bg); bg.add_child(v); bg.anchor_left = 0.665; bg.anchor_right = 0.982; bg.anchor_top = 0.42; bg.anchor_bottom = 0.42; bg.grow_vertical = Control.GROW_DIRECTION_BOTH;      # at the right side, beside the faces
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE; for l in [_who, _own, _eng, _opt]: v.add_child(l)
 	add_child(_hint); _hint.anchor_left = 1; _hint.anchor_right = 1; _hint.anchor_top = 1; _hint.anchor_bottom = 1; _hint.offset_left = -190; _hint.offset_right = -22; _hint.offset_top = -36; _hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	main.life.close(); GameInput.enabled = false; main.hud.root.visible = false; var P: Player = main.player; P.velocity = Vector3.ZERO; P._emote = ""
 	for n in cast: if n != "You" and is_instance_valid(cast[n]): _turn(P, cast[n]); break
@@ -40,7 +41,7 @@ func next() -> void:
 	i += 1; _age = 0.0; opts = []; if i >= lines.size(): _end(); return
 	var q := _line(lines[i]); var t: String = q.t; var own := Tongue.own(t); var eng := Tongue.english(t); var who: String = q.w; var n: Node3D = cast.get(who)
 	_who.text = who; _own.visible = own != ""; _own.text = own; _eng.text = eng; _eng.add_theme_color_override("font_color", Style.CREAM if own == "" else Style.DIM)
-	if q.has("opts"): opts = q.opts; var s := ""; for k in opts.size(): s += "%s[%d]  %s" % ["" if k == 0 else "      ", k + 1, opts[k][0]]; _opt.text = s
+	if q.has("opts"): opts = q.opts; var s := ""; for k in opts.size(): s += "%s[%d]  %s" % ["" if k == 0 else "\n", k + 1, opts[k][0]]; _opt.text = s
 	_opt.visible = not opts.is_empty(); _hint.text = Touch.say("Choose" if not opts.is_empty() else "Enter   Next line")
 	if is_instance_valid(_face): _face.off()
 	_face = null
