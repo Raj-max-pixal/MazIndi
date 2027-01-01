@@ -1188,3 +1188,10 @@ func v9_soak2() -> void:
 		for k in 4: var q: Vector3 = o + Vector3([0, 180, 0, -180][k], 0, [180, 0, -180, 0][k]); var e: Array = World.P.nearest(q, 8, 5); if e[0] >= 0: P.teleport(World.P.along(e[0], e[1])[0] + Vector3.UP * 0.4, 0.0); await secs(6.0)
 		L.append([snappedf(OS.get_static_memory_usage() / 1e6, 1), Performance.get_monitor(Performance.OBJECT_COUNT), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)]); print("NOTE soak ", (Time.get_ticks_msec() - t0) / 1000, " s ", L[-1])
 	ok(L[11][0] < L[5][0] * 1.12, "memory comes to rest", [L[5][0], L[11][0]]); ok(L[11][2] < L[5][2] * 1.15, "nodes come to rest", [L[5][2], L[11][2]]); ok(L[11][3] < L[5][3] + 60, "no orphans pile up", [L[5][3], L[11][3]])
+func v9_hall() -> void:
+	for id in ["nagercoil", "chennai_central"]:
+		await town(id); Settings.v.npcs = 20; var L: Array = main.hubs.stations; print("NOTE stations ", id, " ", L.map(func(q): return [q.big, int(q.len)])); ok(L.size() > 0, id + ": a platform"); if L.is_empty(): continue
+		var q: Dictionary = L[0]; main.player.teleport(q.p + Vector3.UP * 0.4, 0.0); await secs(6.0); ok(q.crowd.size() == 2 and q.crowd[0].done, "people came", q.crowd.size()); if q.crowd.is_empty(): continue
+		ok(main.player.is_on_floor() and absf(main.player.global_position.y - q.p.y) < 0.25, "you stand on the platform", main.player.global_position.y - q.p.y)
+		var low := 0; for c in q.crowd: for m in c.folk: if World.surface(m.global_position, 1.0, 1.0) - m.global_position.y > 0.1: low += 1
+		ok(low == 0 and q.crowd[0].folk.size() >= 10, "they stand on it too", [low, q.crowd[0].folk.size()]); var a: Vector3 = q.crowd[0]._pace[0][0].position; await secs(3.0); ok(q.crowd[0]._pace[0][0].position.distance_to(a) > 1.5, "some walk up and down"); ok(q.crowd[0]._pace[0][0].global_position.y > q.p.y - 0.3, "still on the platform")

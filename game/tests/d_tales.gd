@@ -391,3 +391,8 @@ func p_afar() -> void:
 		for k in 3: var q: Vector3 = o + f * d + x * (k - 1) * (0.7 + d * 0.07); q.y = World.ground(q) + 0.05; var c := CharacterRig.make(["man_shirt", "woman_sari", "man_lungi"][k], {"n": i + 3}); main.add_child(c); c.global_position = q; c.rotation.y = P.heading + PI; i += 1
 	await _w(3.0)
 	for d in [5.0, 13.0, 23.0]: var q: Vector3 = o + f * d; q.y = World.ground(q); await _look(o + Vector3.UP * 1.7, q + Vector3.UP * 1.4, 50.0 / (d / 5.0)); await shot("d_afar%d" % int(d))
+func p_hall() -> void:
+	await _start("nagercoil", 16.6); Settings.v.npcs = 24; var i := 0; var H: Hubs = main.hubs; for q in H.stations: print("NOTE ", q.p, " ", q.len, " ", q.big)
+	for q in H.stations:
+		if not q.big or i > 0: continue
+		i += 1; main.player.teleport(q.p + Vector3.UP * 0.3, 0.0); await _w(9.0); var c: StationHall = q.crowd[0]; await _look(c._at(-12.0, -0.4) + Vector3.UP * 1.9, c._at(25.0, -1.0) + Vector3.UP * 1.9, 66.0); await shot("d_hall1"); await _look(c._at(-40.0, -9.0) + Vector3.UP * 5.0, c._at(10.0, 0.0) + Vector3.UP * 3.0, 66.0); await shot("d_hall2")

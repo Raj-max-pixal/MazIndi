@@ -8,10 +8,12 @@ var _root: Node3D
 var _body: StaticBody3D
 var _papi: Array = []
 var _wait := 6.0
+var stations: Array = []         # the platforms of the railway: {L, s, sd, off, h, len, big, p, crowd}
 static var _face := {}
 
 func open(p: Place) -> void:
-	P = p; lines.clear(); trains.clear(); _papi.clear(); if _root: _root.queue_free()
+	P = p; lines.clear(); trains.clear(); for q in stations: for c in q.crowd: if is_instance_valid(c): c.queue_free()
+	stations.clear(); _papi.clear(); if _root: _root.queue_free()
 	_root = Node3D.new(); add_child(_root); _body = StaticBody3D.new(); _body.collision_layer = 16 | 1; _body.collision_mask = 0; _root.add_child(_body); _wait = 1.5
 	for q in P.head.get("rails", []):
 		var L := {"k": q.k, "pts": PackedVector3Array(), "cum": PackedFloat32Array(), "len": 0.0, "halts": []}; var v: Array = q.p
@@ -99,12 +101,15 @@ func _platform(f: Dictionary) -> void:
 			for L in lines: if L != best and L.k == f.t: var d: float = project(L, p)[1]; if d < W / 2 + 1.7: sc[k] += 2.0
 			if not metro: sc[k] += 3.0 * float(P.on_road(p, W / 2)); var ch := P.chunk_of(p); if P.has_chunk(ch): sc[k] += P.corners_near(ch, Vector2(p.x, p.z), W * 0.7)
 	var sd := 1.0 if sc[0] <= sc[1] else -1.0; if not metro and minf(sc[0], sc[1]) > 14: return
+	if not metro: for q in stations: if q.L == best and absf(q.s - s0 - ln / 2) < 90.0: f["halt"] = q.p; return      # the map has this station twice: one platform is enough
 	var h := 0.86 if metro else 0.98; best.halts.append({"s": s0 + ln / 2, "side": sd, "name": f.n, "f": f, "h": h, "len": ln}); var n := ceili(ln / 12.0); var pc := at(best, s0 + ln / 2); f["halt"] = pc[0] + Vector3.UP.cross(pc[1]).normalized() * sd * off + Vector3.UP * h
+	var big := not metro and n >= 14 and minf(sc[0], sc[1]) < 8.0; if not metro: stations.append({"L": best, "s": s0 + ln / 2, "sd": sd, "off": off, "h": h, "len": ln, "big": big, "p": f.halt, "crowd": []})
 	for i in n:
 		var a := at(best, s0 + ln * i / n); var b := at(best, s0 + ln * (i + 1) / n); var m: Vector3 = (a[0] + b[0]) / 2; var dir: Vector3 = b[0] - a[0]; var L2 := dir.length() + 0.12; dir = dir.normalized(); var side := Vector3.UP.cross(dir).normalized() * sd; var bas := Basis(Vector3.UP, atan2(dir.x, dir.z)); var o := m + side * off; var mb := MeshBuilder.new(); var on := 1.0 if side.dot(bas.x) > 0 else -1.0
 		mb.box("concrete", Vector3(0, h - 0.55, 0), Vector3(W, 1.1, L2), Color(0.62, 0.60, 0.56), "fblr"); mb.box("paving", Vector3(0, h + 0.012, 0), Vector3(W, 0.03, L2), Color(0.80, 0.77, 0.72), "t"); mb.box("flat", Vector3(-on * (W / 2 - 0.42), h + 0.035, 0), Vector3(0.30, 0.02, L2), Color(0.92, 0.70, 0.08), "t"); mb.box("flat", Vector3(-on * (W / 2 - 0.05), h + 0.03, 0), Vector3(0.10, 0.03, L2), Color(0.9, 0.9, 0.88), "tlr"); _solid(o + Vector3.UP * (h - 0.55), Vector3(W, 1.1, L2), bas)
-		var roof := metro or absf(i - n / 2.0 + 0.5) < n * 0.30
-		if roof:
+		var roof := metro or absf(i - n / 2.0 + 0.5) < n * 0.30; var hall := roof and big
+		if hall: StationHall.roof(mb, on, L2, h, i == 0 or absf(i - 1 - n / 2.0 + 0.5) >= n * 0.30, i == n - 1 or absf(i + 1 - n / 2.0 + 0.5) >= n * 0.30)
+		if roof and not hall:
 			var py := 3.6; var pw := W + (0.6 if not metro else 1.6); mb.box("tin", Vector3(0, h + py + 0.12, 0), Vector3(pw, 0.10, L2), Color(0.55, 0.62, 0.66) if not metro else Color(0.80, 0.82, 0.84), "fblrtd")
 			for z in [-L2 / 2 + 1.2]: mb.lathe("paint", Vector3(on * 0.6, h, z), [Vector2(0.11, 0), Vector2(0.11, py)], 10, Color(0.20, 0.32, 0.42)); mb.box("paint", Vector3(0, h + py, z), Vector3(pw * 0.94, 0.16, 0.12), Color(0.20, 0.32, 0.42), "fblrd")
 			if i % 2 == 0:
@@ -182,12 +187,21 @@ func _runway(r: Dictionary) -> void:
 	for q in _papi: if q.size() == 3: var l := MeshInstance3D.new(); var sm := SphereMesh.new(); sm.radius = 1.1; sm.height = 2.2; sm.radial_segments = 8; sm.rings = 4; l.mesh = sm; var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; l.material_override = m; var p: Vector3 = q[0]; p.y = P.height(p.x, p.z) + 0.8; l.position = p; _root.add_child(l); q[0] = p; q.append(l)
 
 # --- running it --------------------------------------------------------------------------
+## People on the platforms: they come when you come near, and go when you are far away.
+func _folk() -> void:
+	var pl := get_tree().get_first_node_in_group("player") as Player; if pl == null: return
+	for q in stations:
+		var d: float = q.p.distance_to(pl.global_position)
+		if d < 150.0 and q.crowd.is_empty() and Settings.v.npcs > 0 and get_parent().get("fair"): for k in [-28.0, 28.0]: q.crowd.append(StationHall.make(get_parent(), q, q.s + k))
+		elif d > 230.0 and q.crowd.size() > 0: for c in q.crowd: if is_instance_valid(c): c.queue_free()
+		if d > 230.0: q.crowd = []
 func _process(dt: float) -> void:
 	if not P or get_tree().paused: return
 	if _papi.size() > 0 and Engine.get_process_frames() % 10 == 0:
 		var c := get_viewport().get_camera_3d(); if c: for q in _papi: var v: Vector3 = c.global_position - q[0]; var back := -v.dot(q[1]); q[3].visible = back > 150; if back > 0: (q[3].material_override as StandardMaterial3D).albedo_color = Color(1.6, 1.5, 1.4) if atan2(v.y, back) > q[2] else Color(1.6, 0.12, 0.08)
 	_wait -= dt; if _wait > 0: return
 	_wait = 1.0; for i in range(trains.size() - 1, -1, -1): if not is_instance_valid(trains[i]) or trains[i].is_queued_for_deletion(): trains.remove_at(i)
+	_folk()
 	for d in duty:
 		var q := due(d, minutes()); var t: Train = null; for x in trains: if x.get_meta("duty") == d.no: t = x
 		if t:
