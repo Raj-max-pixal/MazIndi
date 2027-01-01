@@ -214,6 +214,9 @@ static func hero_mesh(model: String, R: Dictionary, shoes: String, hat := false)
 		if n in ["skin", "brow", "lash", "eyes", "hair"]: face(a, F, n)
 		if not n in ["brow", "lash", "eyes", "hair", "shoes01", "shoes02", "shoes03", "sandals", "feet"]: _flesh(a, J, m, f)
 		if n == "inner": _only_neck(a)
+		if n == "feet":      # they were painted in the shadow of the trousers: as bright as the face now, the dark between the toes stays
+			var co: PackedColorArray = a[Mesh.ARRAY_COLOR]; for i in co.size(): var v := clampf(0.46 + co[i].r * 0.72, 0, 1); co[i] = Color(v, v, v)
+			a[Mesh.ARRAY_COLOR] = co
 		if n == "shin": _thin(a, J)
 		if n == "hair" and hat: _press(a)
 		if n == "top" or n == "bottom" or n == "accent" and R.has("len"): _loose(a, J, R, "bottom" if n == "bottom" else "top")
@@ -463,9 +466,9 @@ static func gear(what: String, b: MeshBuilder, j: Callable, E: Vector3, c: Color
 			dome(b, "cloth", top + Vector3(0, -0.012, 0), 0.0925, 0.1150, [Vector2(1.0, -0.006), Vector2(1.04, 0.004), Vector2(1.03, 0.030), Vector2(0.99, 0.034), Vector2(0.96, 0.064), Vector2(0.80, 0.096), Vector2(0.48, 0.114), Vector2(0.0, 0.120)], c, -0.12)
 		"topi": dome(b, "cloth", top + Vector3(0, 0.018, -0.004), 0.0890, 0.1100, [Vector2(1.0, -0.004), Vector2(1.0, 0.040), Vector2(0.90, 0.056), Vector2(0.50, 0.063), Vector2(0.0, 0.065)], c, -0.10)
 		"gandhi":
-			var P := []; for i in 21: var a := TAU * i / 20.0; P.append([top + Vector3(sin(a) * 0.0900, 0.006 - 0.010 * cos(a), cos(a) * 0.1130), top + Vector3(sin(a) * 0.022, 0.092 + 0.010 * absf(cos(a)), cos(a) * 0.1220)])
-			for i in 20: b.quad("cloth", P[i][0], P[i + 1][0], P[i + 1][1], P[i][1], c, D)
-			for i in 10: b.quad("cloth", P[i][1], P[i + 1][1], P[19 - i][1], P[20 - i][1], D)
+			var P := []; for i in 21: var a := TAU * i / 20.0; P.append([top + Vector3(sin(a) * 0.0975, -0.004 - 0.010 * cos(a), cos(a) * 0.1190), top + Vector3(sin(a) * 0.0945, 0.046 - 0.004 * cos(a), cos(a) * 0.1190), top + Vector3(sin(a) * 0.022, 0.104 + 0.010 * absf(cos(a)), cos(a) * 0.1240)])
+			for i in 20: b.quad("cloth", P[i][0], P[i + 1][0], P[i + 1][1], P[i][1], c, D); b.quad("cloth", P[i][1], P[i + 1][1], P[i + 1][2], P[i][2], c, c)
+			for i in 10: b.quad("cloth", P[i][2], P[i + 1][2], P[19 - i][2], P[20 - i][2], D)
 		"turban":
 			for i in 8:      # bands of cloth, wound one over the other, leaning left and right in turn
 				var u := i / 7.0; var r := lerpf(1.06, 0.66, u * u); dome(b, "cloth", top + Vector3(0, 0.004 + 0.084 * u, -0.006 * u), 0.0930 * r, 0.1140 * r, [Vector2(0.96, -0.012), Vector2(1.03, -0.008), Vector2(1.055, 0.003), Vector2(1.01, 0.013), Vector2(0.90, 0.018)], c if i % 2 == 0 else c.darkened(0.07), (0.16 if i % 2 == 0 else -0.10) * (1.0 - u))
@@ -477,8 +480,8 @@ static func gear(what: String, b: MeshBuilder, j: Callable, E: Vector3, c: Color
 			b.xf = Transform3D(); var P := []; var R := []; for i in 19: var a := PI * i / 18.0; P.append(E + Vector3(cos(a) * 0.101, sin(a) * 0.140 - 0.010, -0.096)); R.append(0.0085)
 			tube(b, "gloss", P, R, c, 8, 1.7)
 		"neckphones":
-			var N: Vector3 = j.call("neck") - j.call("chest"); var P := []; var R := []; for i in 15: var a := lerpf(-2.3, 2.3, i / 14.0); P.append(N + Vector3(sin(a) * 0.086, -0.012 - 0.028 * (1.0 - cos(a)) * 0.5, 0.012 - cos(a) * 0.088)); R.append(0.008)
-			tube(b, "gloss", P, R, c, 6); for s in [-1, 1]: b.xf = Transform3D(Basis(Vector3.RIGHT, 0.9), N + Vector3(s * 0.070, -0.070, 0.082)); b.lathe("gloss", Vector3.ZERO, [Vector2(0.0, 0.026), Vector2(0.030, 0.024), Vector2(0.038, 0.012), Vector2(0.036, 0.0), Vector2(0, 0)], 14, c)
+			var N: Vector3 = j.call("neck") - j.call("chest"); var P := []; var R := []; for i in 15: var a := lerpf(-2.3, 2.3, i / 14.0); P.append(N + Vector3(sin(a) * 0.112, 0.022 - 0.030 * (1.0 - cos(a)) * 0.5, 0.020 - cos(a) * 0.112)); R.append(0.008)
+			tube(b, "gloss", P, R, c, 6); for s in [-1, 1]: b.xf = Transform3D(Basis(Vector3.RIGHT, 1.15), N + Vector3(s * 0.078, -0.034, 0.118)); b.lathe("gloss", Vector3.ZERO, [Vector2(0.0, 0.026), Vector2(0.030, 0.024), Vector2(0.038, 0.012), Vector2(0.036, 0.0), Vector2(0, 0)], 14, c)
 			b.xf = Transform3D(); return "chest"
 		"stud":
 			for s in [-1, 1]: b.box("metal", E + Vector3(s * 0.0885, -0.034, -0.096), Vector3(0.006, 0.006, 0.006), c, "fblrtd")

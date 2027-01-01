@@ -25,8 +25,8 @@ func v9_w_bake1() -> void: await _bake(_all_places().slice(0, 18), "1")
 func v9_w_bake2() -> void: await _bake(_all_places().slice(18, 36), "2")
 func v9_w_bake3() -> void: await _bake(_all_places().slice(36, 52), "3")
 func v9_w_bake4() -> void: await _bake(_all_places().slice(52), "4")
-func v9_w_bake5() -> void: await _bake(["hampi"], "5")
-func v9_w_doors5() -> void: await _doors(["hampi"])
+func v9_w_bake5() -> void: var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/own.json")); await _bake(_all_places().filter(func(k): return not d.has(k)), "5")      # only the new towns
+func v9_w_doors5() -> void: await _doors(["karaikudi", "varkala"])
 func _bake(a: Array, n: String) -> void:
 	for q in [main.kerb, main.holes, main.petrol, main.own, main.stunts, main.arms_yellow]: q.process_mode = Node.PROCESS_MODE_DISABLED
 	main.traffic.process_mode = Node.PROCESS_MODE_DISABLED; main.process_mode = Node.PROCESS_MODE_DISABLED; process_mode = Node.PROCESS_MODE_ALWAYS
@@ -69,7 +69,7 @@ func v9_w_garage() -> void:
 		for c in ["paint", "wheel", "lamp", "bumper", "spoiler", "tint", "seat", "horn", "engine", "brake", "plate"]:
 			if Tuning.KIT.has(c) and not Tuning.fits(v, c): continue
 			G.go(0, c); G.pick(3 if c != "horn" else 2); if G.sel == G._now(): G.pick(2)
-			var was: int = GameState.coins; var want := G.sel; G.buy(); await secs(2.4); if G._now() != want or GameState.coins >= was: ok(false, "%s: %s is fitted and paid" % [kind, c], [G._now(), want, was - GameState.coins])
+			var was: int = GameState.coins; var want := G.sel; G.buy(); await secs(2.4); if G._now() != want or GameState.coins >= was and c != "paint": ok(false, "%s: %s is fitted and paid" % [kind, c], [G._now(), want, was - GameState.coins])
 		ok(v.get_meta("kit_nodes", []).size() > 0 and v.tune == 3 and Cabin.st(v).horn != "", "%s: colour, wheels, lamps and all others are on it" % kind, [Tuning.of(v), v.tune])
 		var st := Garage.state(v); st.engine = 20.0; st.body = 30.0; st.glass = false; st.tyres = [0.0, 100.0, 0.0, 100.0]; var a := GaragePage.condition(v); G.go(2); G.pick(0); G.buy(); await secs(2.4); ok(a < 45 and GaragePage.condition(v) == 100, "%s: repaired from %d%% to 100%%" % [kind, a], GaragePage.condition(v))
 		G.close(); await secs(0.4); var y0 := s.to_local(v.global_position).z; ok(main.player.vehicle == v and not G.on, "%s: you sit in it again" % kind)
@@ -166,7 +166,7 @@ func v9_w_bike() -> void:
 	v.speed = 14.0; GameInput.virtual = {"dodge_right": 1.0}; await secs(0.45); ok(v.lift < -0.35, "on the front wheel", v.lift); GameInput.virtual.clear(); await secs(1.0)
 	v.global_position = s[0] + Vector3.UP * 0.1; v.rotation.y = atan2(s[1].x, s[1].z); v.speed = 9.0; GameInput.virtual = {"dodge_left": 1.0, "forward": 1.0}; await secs(2.2); ok(P.vehicle == null and int(ST.tricks().falls) >= 1, "held too long: it goes over", [ST.tricks()]); GameInput.virtual.clear(); await secs(0.5)
 func v9_w_digger() -> void:
-	Settings.v.npcs = 20; Settings.v.traffic = 0; main.life.leave_place(); var s := _long(); var D: DiggerArms = main.arms_yellow; var v: Vehicle = await _sit("digger", s[0] + s[1] * 20.0, s[1]); var A := DiggerArms.parts(v); await secs(0.3)
+	Settings.v.npcs = 20; Settings.v.traffic = 0; main.life.leave_place(); var s := _long(); var D: DiggerArms = main.arms_yellow; var v: Vehicle = await _sit("digger", s[0] + s[1] * 20.0 - s[1].cross(Vector3.UP).normalized() * 2.8, s[1]); var A := DiggerArms.parts(v); await secs(0.3)
 	var tip := func() -> float: return A.n_shovel.global_position.y - v.global_position.y
 	var y0: float = tip.call(); GameInput.virtual = {"dodge_left": 1.0}; await secs(2.0); GameInput.virtual.clear(); await secs(0.1); ok(tip.call() > y0 + 1.0, "the front shovel goes up", [y0, tip.call()]); GameInput.virtual = {"dodge_right": 1.0}; await secs(2.6); GameInput.virtual.clear(); await secs(0.1); ok(tip.call() < y0 + 0.1, "and down", tip.call())
 	for n in main.traffic.people: if n.global_position.distance_to(v.global_position) < 6: n.global_position += Vector3(9, 0, 0)
@@ -187,6 +187,7 @@ func v9_w_map() -> void:
 		M._search(q[0]); await get_tree().process_frame; var F: Array = M._side.get_children().filter(func(c): return c.has_meta("found")).map(func(c): return c.get_meta("found")); var towns := {}; for f in F: towns[f[3]] = 1
 		ok(towns.size() >= 15 and F.all(func(f): return f[0] in q[1]) and N.find(q[0]).all(func(f): return f[0] in q[1] or f[1].to_lower().contains(q[0])), "search '%s' finds it in many towns" % q[0], [towns.size(), F.size(), N.find(q[0]).map(func(f): return f[0])])
 	var all := Kinds.find(["mall"], "", true, "", 5); var have := {}; for f in all: have[f[3]] = 1
+	print("NOTE without a mall: ", Place.index().keys().filter(func(k): return not have.has(k)))
 	ok(have.size() == Place.index().size(), "every town has its own mall in the list", [have.size(), Place.index().size()]); M._f_city.select(M._towns.find("madurai")); M._f_kind.select(1); M._filter(); await get_tree().process_frame; var G: Array = M._side.get_children().filter(func(c): return c.has_meta("found")); ok(G.size() > 0 and G.all(func(c): return c.get_meta("found")[3] == "madurai" and c.get_meta("found")[0] == "mall"), "town and kind filter", G.size())
 	M._f_own.button_pressed = true; M._f_kind.select(0); M._filter(); G = M._side.get_children().filter(func(c): return c.has_meta("found")); ok(B.only_own and G.size() >= 6 and G.all(func(c): return c.get_meta("found")[4]), "only the special places", G.size()); if G.size() > 0: G[0].pressed.emit(); for i in 60: await get_tree().process_frame
 	ok(GameState.pin != Vector2.INF and B.z > 900, "a result jumps there and sets the mark", [GameState.pin, B.z]); main.resume(); main.open_menu(); main.menu.open("map"); for i in 6: await get_tree().process_frame

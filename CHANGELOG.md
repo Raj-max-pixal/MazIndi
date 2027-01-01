@@ -47,6 +47,9 @@ Better: fewer jerks while driving. Number plates, bazaars, crowds and herds no l
 Fixed: dark flickering patches on the inner walls of homes.
 Fixed: a laptop opened from the bag lay under the bag. All 376 things of the game were tried one by one.
 Fixed: in some towns the housing colony had lost its place.
+Fixed: malls, cinemas and garages of Karaikudi and Varkala were missing in the search of the map.
+Fixed: hair came through the white khadi cap, headphones sat inside the hood, bare feet were darker than the face.
+Fixed: Director Balu has his own face and his own Tamil voice; two friends in Delhi and Mumbai no longer look like twins.
 
 ## 0.17.0
 **New in the street**

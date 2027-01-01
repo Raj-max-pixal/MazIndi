@@ -104,7 +104,7 @@
   "Zubair": {
    "place": "mumbai",
    "look": "man_shirt",
-   "seed": 131,
+   "seed": 179,
    "near": "rail#0"
   },
   "Kashi": {
@@ -130,6 +130,11 @@
    "look": "man_lungi",
    "seed": 151,
    "near": "food#0"
+  }, "Director Balu": {
+   "place": "chennai",
+   "look": "man_kurta",
+   "seed": 157,
+   "near": "cinema#0"
   }
  },
  "missions": [

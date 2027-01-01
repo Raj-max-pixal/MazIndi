@@ -20,18 +20,24 @@ func arrive() -> void:
 ## [middle of the road, way into the town, half width] on the widest road that has room for two pillars.
 func _find() -> Array:
 	var P := World.P; var c: Vector3 = main.spawn_point(); var best := []; var bs := -INF
+	var T := {}; for i in range(0, P.trees.size(), 5): if P.trees[i + 4] > 0: var k := Vector2i(int(P.trees[i]) >> 3, int(P.trees[i + 2]) >> 3); T[k] = int(T.get(k, 0)) + 1      # how many trees in every square of eight metres
 	for e in P.elen.size():
 		if P.ecls(e) > 6 or P.ebridge(e) or P.elen[e] < 34.0 or P.ewidth(e) > 17.0 or P.ewidth(e) < 5.5: continue
-		var a := P.along(e, P.elen[e] * 0.5); var d := c.distance_to(a[0]); if d < 170.0 or d > 1500.0 or maxf(absf(a[0].x), absf(a[0].z)) > P.R - 60.0: continue
-		var sc := P.ewidth(e) * 14.0 - absf(d - 420.0) * 0.25; if sc <= bs: continue
-		var dir: Vector3 = a[1]; if dir.dot(c - a[0]) < 0: dir = -dir      # it greets those who come in
-		var s := dir.cross(Vector3.UP).normalized(); var w := P.ewidth(e) / 2 + 1.9; var ok := true
-		for k in [-1.0, 1.0]:
-			for u in [-0.7, 0.0, 0.7]:
-				var g: Vector3 = a[0] + s * (w + absf(u) * 0.6) * k + dir * u; g.y = P.height(g.x, g.z); if P.on_road(g, 0.3, -1, true) or Nav.at(P, g) >= 0 or Arrive.inside(P, g) or absf(g.y - a[0].y) > 1.0: ok = false
-			var at_: Vector3 = a[0] + s * w * k; if ok and P.has_chunk(P.chunk_of(at_)) and P.corners_near(P.chunk_of(at_), Vector2(at_.x, at_.z), 1.6) > 0: ok = false
-			if ok and main.fair.sites.any(func(z): return z.position.distance_to(at_) < z.r + 2.0): ok = false
-		if ok: bs = sc; best = [a[0], dir, w]
+		for step in maxi(1, int(P.elen[e] / 22.0)):
+			var u0 := P.elen[e] * 0.5 if P.elen[e] < 66.0 else 22.0 + step * 22.0; if u0 > P.elen[e] - 14.0: break
+			var a := P.along(e, u0); var d := c.distance_to(a[0]); if d < 170.0 or d > 1500.0 or maxf(absf(a[0].x), absf(a[0].z)) > P.R - 60.0: continue
+			var sc := P.ewidth(e) * 14.0 - absf(d - 420.0) * 0.25; if sc <= bs: continue
+			var dir: Vector3 = a[1]; if dir.dot(c - a[0]) < 0: dir = -dir      # it greets those who come in
+			var s := dir.cross(Vector3.UP).normalized(); var w := P.ewidth(e) / 2 + 1.9; var ok := true
+			if P.ecls(e) <= 2 and P.elen[e] > 45.0: for z in [u0, P.elen[e] - u0]: if z < 56.0: sc -= 90.0      # the boards with the directions hang 38 m before a junction
+			for k in [-1.0, 1.0]: for z in [-14.0, -7.0, 0.0, 7.0, 14.0]: var q: Vector3 = a[0] + s * w * k + dir * z; sc -= 22.0 * minf(2.0, T.get(Vector2i(int(q.x) >> 3, int(q.z) >> 3), 0))      # a crown before it hides the name
+			if sc <= bs: continue
+			for k in [-1.0, 1.0]:
+				for u in [-0.7, 0.0, 0.7]:
+					var g: Vector3 = a[0] + s * (w + absf(u) * 0.6) * k + dir * u; g.y = P.height(g.x, g.z); if P.on_road(g, 0.3, -1, true) or Nav.at(P, g) >= 0 or Arrive.inside(P, g) or absf(g.y - a[0].y) > 1.0: ok = false
+				var at_: Vector3 = a[0] + s * w * k; if ok and P.has_chunk(P.chunk_of(at_)) and P.corners_near(P.chunk_of(at_), Vector2(at_.x, at_.z), 1.6) > 0: ok = false
+				if ok and main.fair.sites.any(func(z): return z.position.distance_to(at_) < z.r + 2.0): ok = false
+			if ok: bs = sc; best = [a[0], dir, w]
 	return best
 func _build(p: Vector3, d: Vector3, w: float) -> void:
 	var P := World.P; W = w; n = Node3D.new(); n.position = Vector3(p.x, P.height(p.x, p.z), p.z); n.rotation.y = atan2(-d.x, -d.z); n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n); n.reset_physics_interpolation(); var S := Tales.body(n); var b := MeshBuilder.new()      # +Z looks at those who arrive

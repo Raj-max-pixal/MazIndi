@@ -674,3 +674,12 @@ func v9_towngate() -> void:
 		await at(near(G.n.global_transform * Vector3(0, 0.3, 9)), G.n.rotation.y + PI); GameInput.virtual = {"forward": 1.0, "sprint": 1.0}; await secs(4.0); GameInput.virtual = {}; var l: Vector3 = G.n.global_transform.affine_inverse() * P.global_position; ok(l.z < 2.0, "you walk through under it", l)
 		GameState.coins = 100; GameState.bag.erase("jasmine"); G.buy(); ok(main.life.asking(), "the seller asks"); G._sold("jasmine", 30); ok(GameState.coins == 70 and Goods.count("jasmine") == 1, "jasmine for thirty")
 	ok(n >= 4, "gates in the towns", n)
+func v9_feetcol() -> void:
+	for k in ["hero", "hero_formal", "hero_veshti"]:
+		var m: ArrayMesh = Wardrobe.hero_mesh(k, {}, "sandals")
+		for i in m.get_surface_count():
+			var q: StandardMaterial3D = m.surface_get_material(i); if not q.resource_name in ["skin", "feet"]: continue
+			var im: Image = q.albedo_texture.get_image() if q.albedo_texture else null; var a := m.surface_get_arrays(i); var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]; var sum := Color(0, 0, 0); if im: if im.is_compressed(): im.decompress()
+			if im: for p in uv: sum += im.get_pixel(clampi(int(p.x * im.get_width()), 0, im.get_width() - 1), clampi(int(p.y * im.get_height()), 0, im.get_height() - 1))
+			var c: Variant = a[Mesh.ARRAY_COLOR]; var cs := Color(0, 0, 0); if c: for p in c: cs += p
+			print(k, " ", q.resource_name, " tex ", sum / uv.size(), " vcol ", cs / uv.size() if c else "none", " ", q.albedo_texture.resource_path if q.albedo_texture else "")

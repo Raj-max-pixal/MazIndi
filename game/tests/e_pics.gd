@@ -313,7 +313,7 @@ func p_holy() -> void:
 func p_worn() -> void:
 	await _start("nagercoil", 11.0); main.hud.hide(); var P: Player = main.player; P.set_physics_process(false); var f := Vector3(sin(P.rig.rotation.y), 0, cos(P.rig.rotation.y)); var r := f.cross(Vector3.UP); var o := P.global_position; var w0: Dictionary = GameState.worn.duplicate(); var n := 0
 	for id: String in Goods.ITEMS.keys():
-		var q := Goods.info(id); var s: String = q.get("slot", ""); if not s in ["cap", "eyes", "wrist", "back", "neck", "ears", "shoes", "hair"]: continue
+		var q := Goods.info(id); var s: String = q.get("slot", ""); if not s in ["cap", "eyes", "wrist", "back", "neck", "ears", "shoes", "hair"] or OS.get_environment("ONLY") != "" and not id in OS.get_environment("ONLY").split(","): continue
 		GameState.worn = w0.duplicate(); for k in ["cap", "eyes", "wrist", "back", "neck", "ears"]: GameState.worn.erase(k)
 		GameState.worn[s] = id; Goods.dress(P); var h := o + Vector3.UP * 1.66
 		match s:

@@ -94,8 +94,9 @@ func v9_level() -> void:
 	var a := Settings.PRESETS.values(); for i in a.size() - 1: ok(a[i].npcs < a[i + 1].npcs and a[i].target_height <= a[i + 1].target_height, "each level is richer than the one before", i)
 	Settings.use_preset("LOW"); Settings.v.auto = true; Settings.v.auto_most = 3; for i in 10: Settings._auto(1.0, 20.0)
 	ok(Settings.v.preset == "VERY LOW", "too slow: goes down by itself", Settings.v.preset); for i in 40: Settings._auto(1.0, 60.0)
-	ok(Settings.v.preset == "VERY LOW", "and does not try the slow one again", Settings.v.preset); Settings.use_preset("MEDIUM"); Settings.v.auto = true; Settings.v.auto_most = 3; for i in 40: Settings._auto(1.0, 60.0)
-	ok(Settings.v.preset == "HIGH", "smooth: goes up", Settings.v.preset); Settings.put("steady", 1); ok(Settings.v.preset == "HIGH", "steady is no picture setting"); Settings.put("steady", 0)
+	ok(Settings.v.preset == "VERY LOW", "and does not try the slow one again", Settings.v.preset); Settings.use_preset("MEDIUM"); Settings.v.auto = true; Settings.v.auto_most = 3; var most0: int = Settings.most; Settings.most = 2; for i in 40: Settings._auto(1.0, 60.0)
+	ok(Settings.v.preset == "MEDIUM", "a weak card never climbs to high by itself", Settings.v.preset); Settings.most = 3; for i in 40: Settings._auto(1.0, 60.0)
+	Settings.most = most0; ok(Settings.v.preset == "HIGH", "smooth: goes up", Settings.v.preset); Settings.put("steady", 1); ok(Settings.v.preset == "HIGH", "steady is no picture setting"); Settings.put("steady", 0)
 	main.menu.tab = "Graphics"; main.menu.open("settings"); await secs(0.3); ok(true, "settings page opens")
 ## Every capital finds room for its People's Hall, the steps can be walked up, and the guide answers.
 func v9_palace() -> void:
@@ -172,11 +173,11 @@ func v9_signs() -> void:
 	await _town(OS.get_environment("PLACE") if OS.get_environment("PLACE") != "" else "madurai"); var G: Signposts = main.signposts; var P0: Place = World.P; var names := 0; var dirs := 0; var signs := 0; var bad := 0; var twice := 0
 	for i in 3:
 		var f: Dictionary = main.life.facilities()[i * 3]; P.teleport(Life.front(f, 2.0) + Vector3.UP, 0.0); await secs(4.0)
-		for n in G.up: for m in G.up[n].get_children():
+		for n in G.up: for m in G.up[n].get_children().filter(func(z): return z is MeshInstance3D):
 			if m.has_meta("lines"): dirs += 1; print("NOTE ", m.get_meta("lines"))
 			elif m.has_meta("sign"): signs += 1
 			else: names += 1
-			if P0.on_road(m.position, 0.0): bad += 1
+			if P0.on_road(m.position, 0.0) and not m.has_meta("over"): bad += 1
 	ok(names > 8, "street names at the corners", names); ok(dirs > 0, "direction boards", dirs); ok(signs > 0, "road signs", signs); ok(bad == 0, "none stands on a road", bad); ok(Signposts.local("West Car Street", "Tamil Nadu") == "மேற்கு தேர் தெரு" and Signposts.local("Smith Road", "Tamil Nadu") == "", "Tamil only when every word is known")
 	for n in P0.nodes: if P0.nodes[n].size() >= 3: names += 1
 	print("NOTE junctions ", names, " standing now ", G.up.size())
