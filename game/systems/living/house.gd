@@ -139,12 +139,14 @@ func use_water(n: float, quiet := false) -> void:
 ## No water from the town on this day.
 static func dry_day(d: int) -> bool: return d > 2 and absi(hash("%s%d" % [World.P.id if World.P else "", d])) % 7 == 3
 func _morning() -> void:
-	var B := book(); if dry_day(GameState.day): GameState.toast.emit("No water today", "The town supply is shut for one day. The tank holds %d litres." % int(B.tank))
-	elif not B.off: B.tank = full()
+	var B := book(); var own: bool = not GameState.home.is_empty(); if dry_day(GameState.day) and own: GameState.toast.emit("No water today", "The town supply is shut for one day. The tank holds %d litres." % int(B.tank))
+	elif not B.off and not dry_day(GameState.day): B.tank = full()
 	if _slept: _slept = false; _woke()
-	if GameState.day - int(B.bill_day) >= 7: _bill()
+	if GameState.home.is_empty():      # without a house of your own there is no meter, no bill and nobody from the office who rings
+		B.bill_day = GameState.day; B.kwh = 0.0; B.litres = 0.0; B.owe = 0; B.off = false
+	elif GameState.day - int(B.bill_day) >= 7: _bill()
 	if int(B.owe) > 0 and not B.off and GameState.day - int(B.owe_day) > 3: B.off = true; Phone.msg("Electricity and water office", "Your bill of ₹%d is late. The house has no power until it is paid." % int(B.owe)); GameState.toast.emit("The power is cut off", "The bill of ₹%d was not paid." % int(B.owe))
-	if B.fault.is_empty() and GameState.day > 1 and randf() < 0.22: break_(["tap", "light", "fan", "ac", "tap"].pick_random())
+	if own and B.fault.is_empty() and GameState.day > 1 and randf() < 0.22: break_(["tap", "light", "fan", "ac", "tap"].pick_random())
 	for p in B.pots.values(): for q in p: if q.k != "": _grow(q)
 	_pots_for = ""
 func _bill() -> void:

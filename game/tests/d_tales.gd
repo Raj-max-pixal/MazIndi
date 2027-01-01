@@ -493,3 +493,19 @@ func p_tour() -> void:
 	await _start("kochi", 3.0 if OS.get_environment("N") == "1" else 11.0); var p: Vector3 = main.player.global_position; var e: Array = World.P.nearest(p, 7, 3); var a: Array = World.P.along(e[0], World.P.elen[e[0]] * 0.5); main.player.teleport(a[0] + Vector3(0, 1, 0) - a[1] * 16.0, 0.0); await _w(6.0); var sd: Vector3 = a[1].cross(Vector3.UP).normalized(); var n := 0
 	for i in 12: if n < 3: var v := Vehicle.model("tourer", Color(0.95, 0.95, 0.94)); main.add_child(v); v.global_position = a[0] + sd * (n - 1) * 3.3; v.global_position.y = World.ground(v.global_position + Vector3.UP * 3.0); v.rotation.y = atan2(a[1].x, a[1].z); n += 1
 	main.hud.visible = false; main.player.visible = false; _look(a[0] + a[1] * 12.5 + Vector3(0, 1.7, 0), a[0] + a[1] * 5.0 + Vector3(0, 1.6, 0), 62); await _w(2.0); await shot("d_tour1"); _look(a[0] + a[1] * 9.0 + sd * 9.0 + Vector3(0, 2.4, 0), a[0] + sd * 3.0 + Vector3(0, 1.4, 0), 62); await _w(1.0); await shot("d_tour2")
+
+func p_hillroad() -> void:
+	await _start("munnar", 9.5); var H: HillRoad = main.hill_road; var f := Vector3(sin(H._yaw), 0, cos(H._yaw)); print("NOTE site ", H._site); main.player.teleport(H._site + f * 2.5 + Vector3.UP, 0.0); await _w(9.0); H.photo(); await _w(1.2); await shot("d_hill1"); await _w(3.0)
+	var P := World.P; var e: Array = []; for i in 90: var n: int = (i * 977) % P.elen.size(); if e.is_empty() and P.ecls(n) <= 6 and P.elen[n] > 40.0: var w := P.along(n, P.elen[n] * 0.5); if w[0].distance_to(main.spawn_point()) < 1400.0: e = H.find(w[0], atan2(w[1].x, w[1].z))
+	if e.is_empty(): print("FAIL no road"); return
+	main.player.teleport(e[0] - e[1] * 17.0 + Vector3.UP, 0.0); await _w(8.0); H.beast = HillRoad.Tusker.make(e[0] + e[2] * 0.8, e[0], e[0] + e[2] * 15.0); H.beast.st = "stand"; H.add_child(H.beast); H.beast.rotation.y = atan2(-e[1].x, -e[1].z) + 0.5
+	var v := Vehicle.make("bike", Transform3D(Basis(Vector3.UP, atan2(e[1].x, e[1].z)), e[0] - e[1] * 9.0 + e[1].cross(Vector3.UP) * -1.0 + Vector3.UP), Color(0.1, 0.3, 0.2)); main.add_child(v); await _w(2.0); main.hud.visible = false
+	_look(e[0] - e[1] * 15.0 + Vector3(0, 2.3, 0), e[0] + Vector3(0, 1.4, 0), 55); await _w(1.0); await shot("d_hill2")
+
+func p_bankrail() -> void:
+	await _start("nagercoil", 9.5); var B: BankRail = main.bank_rail; var P: Player = main.player; var best := 0; var bl := 0
+	for i in range(0, B.rows.size(), 7): 
+		var n := 0; for q in B.rows: if q[0].distance_to(B.rows[i][0]) < 30.0: n += 1
+		if n > bl and World.P.nearest(B.rows[i][0], 7, 1)[0] >= 0: bl = n; best = i
+	var r: Array = B.rows[best]; var f: Vector3 = (r[1] - r[0]).normalized(); P.teleport(r[0] - r[2] * 2.2 + Vector3.UP * 0.3, atan2(f.x, f.z)); await _w(9.0); _look(r[0] - r[2] * 2.6 - f * 7.0 + Vector3.UP * 1.7, r[0] + f * 9.0 + r[2] * 1.0, 62); await _w(1.0); await shot("d_rail1")
+	GameState.hour = 3.5; await _w(2.0); var v := Vehicle.make("car", Transform3D(Basis(Vector3.UP, atan2(f.x, f.z)), r[0] - r[2] * 2.6 - f * 3.0 + Vector3.UP * 0.6), Color(0.7, 0.1, 0.1)); main.add_child(v); main.vehicles.append(v); await _w(1.0); P.enter_vehicle(v); await _w(2.0); _look(r[0] - r[2] * 3.4 - f * 9.0 + Vector3.UP * 2.3, r[0] + f * 9.0, 62); await _w(1.0); await shot("d_rail2")

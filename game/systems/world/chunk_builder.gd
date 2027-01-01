@@ -141,6 +141,13 @@ func _area(p: PackedVector2Array) -> float:
 	return absf(a) / 2
 
 const MODERN := [Color(0.90, 0.89, 0.86), Color(0.80, 0.79, 0.76), Color(0.93, 0.90, 0.83), Color(0.70, 0.66, 0.60), Color(0.84, 0.86, 0.88), Color(0.78, 0.62, 0.50), Color(0.92, 0.91, 0.90), Color(0.60, 0.64, 0.68)]      # flats of a new quarter
+## The lowest ground under the outer walls.
+func _foot(poly: PackedVector2Array) -> float:
+	var lo := INF; var m := poly.size()
+	for i in m:
+		var a := poly[i]; var d := poly[(i + 1) % m] - a; var k := maxi(1, int(d.length() / 2.0))
+		for j in k: var w := a + d * (float(j) / k); lo = minf(lo, P.height(w.x + O.x, w.y + O.z))
+	return lo
 func _buildings(near: bool) -> void:
 	var new_: bool = P.head.has("modern")
 	var s := P.span("bld", C); var pal: Array = PAL.get(P.id, PAL.get(P.head.state, NORTH)); var hot: bool = P.head.kind == "city"
@@ -149,6 +156,7 @@ func _buildings(near: bool) -> void:
 		var o := q * 6; var v0 := P.bi[o]; var n := P.bi[o + 1]; var fl := P.bi[o + 2]; var style := P.bi[o + 3]; var sd := P.bi[o + 4]; var poly := PackedVector2Array(); var org := Vector2(O.x, O.z)
 		for i in n: poly.append(P.bv[v0 + i] - org)
 		var ctr := Vector2((C.x + 0.5) * P.CH - P.R, (C.y + 0.5) * P.CH - P.R); var g0 := P.bf[q * 4]; var g1 := P.bf[q * 4 + 2]; var ref := g1; var hgt := P.bf[q * 4 + 1]; var seed_ := float(sd % 251) / 251.0
+		g0 = minf(g0, _foot(poly) + 0.35)      # the lowest ground anywhere along the walls: on a slope no house stands in the air
 		var front := -1; var fl_len := 0.0; for i in n: var L := poly[i].distance_to(poly[(i + 1) % n]); if P.be[v0 + i] & 3 and L * (2 if P.be[v0 + i] & 2 else 1) > fl_len: fl_len = L * (2 if P.be[v0 + i] & 2 else 1); front = i
 		if front >= 0 and g1 - g0 > 0.5: var m := (poly[front] + poly[(front + 1) % n]) / 2; ref = clampf(P.height(m.x + O.x, m.y + O.z) + 0.1, g0, g1)
 		var col: Color = pal[sd % pal.size()]; var k := 0.82 + 0.24 * float((sd / 7) % 100) / 100.0; col = Color(col.r * k, col.g * k, col.b * k); col = {5: Color(0.86, 0.80, 0.70), 6: Color(0.74, 0.64, 0.50), 3: Color(0.92, 0.90, 0.85), 4: Color(0.92, 0.90, 0.85)}.get(style, col)

@@ -179,7 +179,12 @@ class Beast extends Node3D:
 			if away: visible = false; return
 			if not visible or absf(pp.y - global_position.y) > 60: visible = true; beside(); d = 1.5
 		elif d > 60 and _n % 4 != 0: return
+		if _flung != Vector3.ZERO:      # thrown by a blow: a short flight, then it slides to rest
+			global_position += _flung * dt; _flung = (_flung + Vector3.DOWN * 9.8 * dt) if global_position.y > _y + 0.05 or _flung.y > 0.0 else (_flung * Vector3(1, 0, 1)).move_toward(Vector3.ZERO, dt * 11.0)
+			var gy := World.surface(global_position, 1.0, 6.0); if gy != INF: _y = gy
+			global_position.y = maxf(global_position.y, _y)
 		if hp <= 0:
+			if _flung == Vector3.ZERO: global_position.y = move_toward(global_position.y, _y, dt * 4.0)
 			rig.act = "lie"; rig.speed = 0.0; rig.rotation.z = lerp_angle(rig.rotation.z, 1.25, 1 - exp(-4 * dt)); if rig.rotation.z < 1.2: rig.animate(dt)
 			if wait <= 0 and d > 30: mgr.strays.erase(self); queue_free()
 			return
@@ -233,11 +238,20 @@ class Beast extends Node3D:
 	func _temper(p: Player, d: float) -> void:
 		if d > (26.0 if kind == "leopard" else 7.0) or trust > 0.4 or fond > 0 or p.vehicle or p.air or mgr.main.life.room or not Settings.v.get("attacks", true): return
 		var c: float = MEAN[kind] * (4.0 if p.pace() > 4.5 else 1.0) * (3.0 if kind == "monkey" and GameState.bag.keys().any(func(q): return Goods.info(q).get("slot", "") == "food") else 1.0); if randf() < c: angry = 7.0; voice()
+	var _flung := Vector3.ZERO
+	var _struck_at := -9999
+	## Hit by a vehicle. A light animal is thrown aside, a heavy one stops the vehicle. Your own pet is always quick enough.
+	func run_over(v_: Vehicle, f: Vector3, by: Player) -> void:
+		if hp <= 0 or own.size() > 0 or _flung != Vector3.ZERO or Engine.get_physics_frames() - _struck_at < 40: return
+		_struck_at = Engine.get_physics_frames(); var k := absf(v_.speed); var heavy: bool = LIFE.get(kind, 60.0) >= 120.0; var d := (global_position - v_.global_position) * Vector3(1, 0, 1); d = (f * signf(v_.speed) + d.normalized() * 0.5).normalized(); var two := v_.size.x < 1.0
+		_flung = d * minf(k, 16.0) * (0.35 if heavy else 0.75) * (0.6 if two else 1.0) + Vector3.UP * minf(k * (0.08 if heavy else 0.2), 3.2); Sfx.play("hit", -2 if heavy else -5, 0.55 if heavy else 0.9); hurt(by, k * (15.0 if heavy else 9.0) * (0.6 if two else 1.0))
+		v_.speed *= 0.35 if heavy and not two else (0.15 if heavy else 0.85)
 	## Beaten or shot: small ones run, big ones turn on you.
 	func hurt(p: Player, dmg: float) -> void:
 		hp -= dmg; voice(); trust = 0.0; if own.size() > 0: own.love = maxf(0, own.love - 0.3)
 		if hp <= 0:
-			act = "lie"; angry = 0; _scared = 0; wait = 90.0; stay = true; perch = false; if wild and (not kind in HUNTED if sp == "" else Species.law(sp)): GameState.toast.emit("Protected", "The %s may not be hunted. People who see it call the forest office." % String(rig.k.name)); mgr.main.traffic.crime("assault", p, global_position)
+			act = "lie"; angry = 0; _scared = 0; wait = 90.0; for c in get_children(): if c is AnimatableBody3D: c.collision_layer = 0
+			stay = true; perch = false; if wild and (not kind in HUNTED if sp == "" else Species.law(sp)): GameState.toast.emit("Protected", "The %s may not be hunted. People who see it call the forest office." % String(rig.k.name)); mgr.main.traffic.crime("assault", p, global_position)
 			return
 		if kind in ["buffalo", "leopard", "elephant"] or kind == "cow" and not wild or kind == "dog" and randf() < 0.4: angry = 9.0
 		else: goal = global_position + (global_position - p.global_position).normalized() * 20; _scared = 5.0

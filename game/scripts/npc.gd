@@ -441,9 +441,10 @@ func _physics_process(dt: float) -> void:
 				var sat := move_toward(rig.sit, 1.0, dt * 1.6); rig.sit = sat; rig.cross = 0.0; rig.position.y = -0.80 * sat; crawl = false
 				if not has_meta("oncall"): rig.act = "wounded_call" if fmod(_t, 9.0) < 3.0 else "wounded_sit"
 				if d < 900 and _rng.randf() < dt * 0.13: bark(["Ambulance... please...", "Help me... somebody...", "Don't leave me here.", "Water... a little water..."][_rng.randi() % 4], 3.0)
-			if _t <= 0: wound = 0; brain.health = 60.0; _resume()
+			if _t <= 0: wound = 0; brain.health = 60.0; rig.sit = 0.0; rig.position = Vector3.ZERO; _resume()
 	rig.down = move_toward(rig.down, down, dt * (3.5 if down > 0 else 1.2)); rig.rotation.x = -rig.down * PI / 2; if rig.down > 0: rig.position.y = 0.12 * rig.down
 	_low = move_toward(_low, 1.0 if state == "hurt" and crawl else 0.0, dt * 1.8); if _low > 0: rig.rotation.x = _low * 1.42; rig.position = Vector3(0, 0.17 * _low, -0.75 * _low)
+	if rig.down > 0.25 and down == 0.0: v = 0.0      # first up on the feet, then away: nobody slides along the ground lying down
 	if has_meta("sore"): var so := float(get_meta("sore")) - dt; set_meta("sore", so); v *= 0.6; if so <= 0: remove_meta("sore")
 	rig.lame = move_toward(rig.lame, 1.0 if state == "hurt" else (0.6 if has_meta("sore") else 0.0), dt * 2)
 	_apart = d > 1600.0

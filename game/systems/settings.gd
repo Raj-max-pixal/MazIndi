@@ -12,15 +12,15 @@ func inside() -> bool: return card(RenderingServer.get_video_adapter_name()) == 
 func _best() -> Dictionary: return PRO if pro else (PREMIUM_LITE if inside() else PREMIUM)
 const PATH := "user://settings.cfg"
 const PRESETS := {
-	"VERY LOW": {"target_height": 720, "shadows": 0, "view_chunks": 1, "detail_range": 45.0, "npcs": 9, "traffic": 5, "texture": 0, "msaa": 0, "glow": false},
-	"LOW": {"target_height": 900, "shadows": 1, "view_chunks": 1, "detail_range": 65.0, "npcs": 14, "traffic": 7, "texture": 1, "msaa": 1, "glow": true},
+	"VERY LOW": {"target_height": 810, "shadows": 0, "view_chunks": 1, "detail_range": 45.0, "npcs": 9, "traffic": 5, "texture": 0, "msaa": 0, "glow": false},
+	"LOW": {"target_height": 1080, "shadows": 1, "view_chunks": 1, "detail_range": 65.0, "npcs": 14, "traffic": 7, "texture": 1, "msaa": 1, "glow": true},
 	"MEDIUM": {"target_height": 1080, "shadows": 2, "view_chunks": 2, "detail_range": 100.0, "npcs": 24, "traffic": 12, "texture": 1, "msaa": 1, "glow": true},
 	"HIGH": {"target_height": 1440, "shadows": 3, "view_chunks": 3, "detail_range": 150.0, "npcs": 38, "traffic": 16, "texture": 2, "msaa": 2, "glow": true},
 	"ULTRA": {"target_height": 2160, "shadows": 4, "view_chunks": 5, "detail_range": 340.0, "npcs": 80, "traffic": 28, "texture": 2, "msaa": 2, "glow": true},
 }
 var v := {
 	"film": true,
-	"preset": "LOW", "target_height": 900, "shadows": 1, "view_chunks": 1, "detail_range": 65.0, "npcs": 14, "traffic": 7, "texture": 1, "msaa": 1, "glow": true, "auto": true, "rays": 0, "auto_most": 3, "steady": 0,
+	"preset": "LOW", "target_height": 1080, "shadows": 1, "view_chunks": 1, "detail_range": 65.0, "npcs": 14, "traffic": 7, "texture": 1, "msaa": 1, "glow": true, "auto": true, "rays": 0, "auto_most": 3, "steady": 0,
 	"adaptive": true, "vsync": true, "show_fps": true, "fullscreen": true, "fov": 68.0, "mouse_sens": 1.0, "invert_y": false, "volume": 0.8, "music": 0.6,
 	"control_mode": 0, "cam_index": 0, "cam_enabled": false, "cam_preview": true, "cam_sensitivity": 1.0, "cam_confidence": 0.6, "cam_hands": true, "cam_face": false, "stealth_turn": false, "voices": true, "local_talk": true, "weather": 0,
 	"keys": {}, "text": 1, "subs": true, "life": 1, "calm": false, "speed_blur": true, "shots": true, "run_lock": false, "pad_sens": 1.0, "vol_talk": 1.0, "vol_city": 1.0,
@@ -50,6 +50,9 @@ func _ready() -> void:
 	if persist and not premium() and inside() and not c.get_value("settings", "inside_seen", false):      # older versions took a Vega 11 for a gaming card
 		if v.preset in ["HIGH", "ULTRA"] or v.target_height > 1080: v.preset = "MEDIUM"; v.merge(PRESETS.MEDIUM, true)
 		v.auto = true; v.auto_most = mini(v.auto_most, 2); c.set_value("settings", "inside_seen", true); c.save(PATH)
+	if persist and not Web.on() and not c.get_value("settings", "clear_low", false):      # 0.21: Low is now drawn in full size, as in the measuring run. Who was pushed below it may try again
+		if v.preset == "VERY LOW": v.preset = "LOW"; v.merge(PRESETS.LOW, true)
+		v.auto_most = maxi(int(v.auto_most), 1); c.set_value("settings", "clear_low", true); c.save(PATH)
 	_premium_check(c, args)
 	apply.call_deferred()
 
@@ -129,7 +132,7 @@ func apply() -> void:
 	changed.emit()
 
 ## How far the picture may shrink when it is slow. Below 720 lines a face is only a brown spot, so people, shadows and distance give way first.
-func floor_() -> float: var h := minf(float(v.target_height), maxf(float(get_window().size.y), 1.0)); return clampf(720.0 / h, 0.75, 1.0) if v.preset != "VERY LOW" else 0.8
+func floor_() -> float: var h := minf(float(v.target_height), maxf(float(get_window().size.y), 1.0)); return clampf(900.0 / h, 0.75, 1.0) if v.preset != "VERY LOW" else 0.89
 func _scale() -> void:
 	var h := float(get_window().size.y)
 	var w := get_window(); var k := clampf(float(mini(v.target_height, 1080) if shared() else v.target_height) / maxf(h, 1.0), 0.25, 2.0 if v.target_height >= 2160 else 1.0) * _adapt      # 4K is drawn in full and scaled down on a smaller screen

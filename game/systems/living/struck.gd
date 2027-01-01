@@ -7,11 +7,22 @@ static func hit(main: Node, P: Player, power: float, last: bool) -> bool:
 		if not q is Interior.Person or not q.is_visible_in_tree() or q.has_meta("safe"): continue
 		var w: Vector3 = q.global_position - P.global_position; if absf(w.y) > 1.4: continue
 		w.y = 0.0; var d := w.length(); if d < bd and (d < 0.45 or w.normalized().dot(f) > 0.45): bd = d; best = q
+	if best == null and _beast(main, P, power): return true
 	if best == null or not grown(best): return false
 	Sfx.play("hit", -3); if P.arms: P.arms.used()
 	if main.life.room: _indoors(main, best); return true
 	var n := awake(main, best); if n == null: return false
 	n.on_punched(P, power, last); WeddingRow.begin(main, best, n); P.hit_something.emit(n); return true
+## A fist or a stick also reaches an animal. Your own pet is never hit.
+static func _beast(main: Node, P: Player, power: float) -> bool:
+	var f := Vector3(sin(P.heading), 0, cos(P.heading)); var best: Pets.Beast = null; var bd := 99.0
+	for b in main.pets.strays:
+		if not is_instance_valid(b) or b.hp <= 0 or b.own.size() > 0 or b.kind == "parrot": continue
+		var w: Vector3 = b.global_position - P.global_position; if absf(w.y) > 1.4: continue
+		w.y = 0.0; var d: float = w.length() - b.half * 0.7; if d < minf(1.35, bd) and (d < 0.3 or w.normalized().dot(f) > 0.4): bd = d; best = b
+	if best == null: return false
+	Sfx.play("hit", -5, 1.1); if P.arms: P.arms.used()
+	best.hurt(P, 17.0 * power); P.hit_something.emit(best); return true
 static func grown(q: Interior.Person) -> bool: return not q.has_meta("child") and q.rig != null and q.rig.scale.y > 0.85 and q.scale.y > 0.85
 ## The figure steps out of its scene as a full person, in the same clothes and with the same face.
 static func awake(main: Node, q: Interior.Person) -> Npc:

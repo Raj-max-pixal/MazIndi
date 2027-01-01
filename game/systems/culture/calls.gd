@@ -66,7 +66,7 @@ func choose_call() -> Array:
 	if n == 1: return [APPA, _appa]
 	var o: Array = []; var H := House.book(); var D: Dictionary = B.day
 	var today := func(k: String) -> bool: return int(D.get(k, -1)) == GameState.day
-	if int(H.owe) > 0 and not today.call("bill"): return [OFFICE, _bill]
+	if int(H.owe) > 0 and not GameState.home.is_empty() and not today.call("bill"): return [OFFICE, _bill]
 	if B.loan.size() > 0 and GameState.day >= int(B.loan.due) and not today.call("back"): return [ADS[1][1], _payback]
 	if n > 2 and int(AmmaTemple.book().n) == 0 and GameState.day >= int(D.get("temple", -9)) + 4 and main.culture.way_home.free_(): _mark("temple"); _mark("Amma"); return [AMMA, main.culture.way_home.call_]
 	if not today.call("Amma"): o.append([AMMA, _amma])      # nobody of the family calls twice a day

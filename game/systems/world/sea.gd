@@ -19,7 +19,28 @@ static func load_for(P: Place) -> void:
 	if not FileAccess.file_exists(fn): return
 	var raw := FileAccess.get_file_as_bytes(fn)
 	if P.sea: raw = raw.decompress(M * M * 4, FileAccess.COMPRESSION_DEFLATE); var im := Image.create_from_data(M, M, false, Image.FORMAT_RGH, raw); tex = ImageTexture.create_from_image(im); im.convert(Image.FORMAT_RGF); _f = im.get_data().to_float32_array(); kind = 1
-	else: _f = raw.decompress(M * M * 8, FileAccess.COMPRESSION_DEFLATE).to_float32_array(); kind = 2
+	else: _f = raw.decompress(M * M * 8, FileAccess.COMPRESSION_DEFLATE).to_float32_array(); kind = 2; _sink(P)
+## On the free map some lakes and canals lie higher than a street beside them, and the street went under water. data/water_edges.json (made by
+## tests/wetscan.gd) knows the places: the whole water there is lowered until the street is dry.
+const EDGES := "res://data/water_edges.json"
+static var _edges: Dictionary = {}
+static func edges(id: String) -> Dictionary:
+	if _edges.is_empty() and ResourceLoader.exists(EDGES) or _edges.is_empty() and FileAccess.file_exists(EDGES): _edges = JSON.parse_string(FileAccess.get_file_as_string(EDGES))
+	return _edges.get(id, {})
+static func _cell(P: Place, x: float, z: float) -> Vector2i: return Vector2i(clampi(roundi((x + P.R) / (2 * P.R) * (M - 1)), 0, M - 1), clampi(roundi((z + P.R) / (2 * P.R) * (M - 1)), 0, M - 1))
+static func _sink(P: Place) -> void:
+	for w in edges(P.id).get("wet", []):
+		var c0 := _cell(P, w[0], w[1]); var start := Vector2i(-1, -1); var bd := 99.0; var drop: float = w[2]
+		for a in range(-3, 4): for b in range(-3, 4): var c := c0 + Vector2i(a, b); if c.x >= 0 and c.y >= 0 and c.x < M and c.y < M and _f[(c.y * M + c.x) * 2] > 0.5 and Vector2(a, b).length() < bd: bd = Vector2(a, b).length(); start = c
+		if start.x < 0: continue
+		var got := {}; var todo: Array[Vector2i] = [start]; got[start] = true
+		while todo.size() > 0:
+			var c: Vector2i = todo.pop_back(); var l := _f[(c.y * M + c.x) * 2 + 1]
+			for a in range(-1, 2): for b in range(-1, 2):
+				var q := c + Vector2i(a, b); if q.x < 0 or q.y < 0 or q.x >= M or q.y >= M or got.has(q): continue
+				var o := (q.y * M + q.x) * 2; if absf(_f[o + 1] - l) < 0.35 and (_f[o] > -12.0): got[q] = true; todo.append(q)      # also the shore cells, which hold the level of their water
+		for c: Vector2i in got: _f[(c.y * M + c.x) * 2 + 1] -= drop
+		for i in P.water.size(): var v := P.water[i]; if got.has(_cell(P, v.x, v.z)): P.water[i].y = v.y - drop
 static func field(p: Vector3) -> Vector2:        # metres from the shore, and how open the sea is (or the level of a lake)
 	var R := World.P.R; var u := clampf((p.x + R) / (2 * R), 0, 1) * (M - 1); var v := clampf((p.z + R) / (2 * R), 0, 1) * (M - 1); var i := mini(int(u), M - 2); var j := mini(int(v), M - 2); u -= i; v -= j; var o := (j * M + i) * 2; var q := o + M * 2
 	return Vector2(lerpf(lerpf(_f[o], _f[o + 2], u), lerpf(_f[q], _f[q + 2], u), v), lerpf(lerpf(_f[o + 1], _f[o + 3], u), lerpf(_f[q + 1], _f[q + 3], u), v))

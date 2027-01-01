@@ -1374,3 +1374,64 @@ func v9_tourbus() -> void:
 	ok(main.hud.police_distance() < 0.0, "no police sign without stars"); main.traffic.law.add("assault_police", true); main.traffic.law.heat = 3.4; main.traffic.law.changed.emit(2); var seen := false
 	for i in 60: await secs(1.0); main.traffic.law.heat = maxf(main.traffic.law.heat, 3.4); main.traffic.law._seen = 9.0; if main.hud._near_police > 0.0: seen = true; break
 	ok(seen, "the sign shows how near they are", main.hud._near_police); main.traffic.law.clear(); await secs(1.0); ok(main.hud.police_distance() < 0.0, "and is gone when they give up")
+func v9_hillroad() -> void:
+	await town("munnar"); var H: HillRoad = main.hill_road; ok(H.here(), "a hill town with forest"); ok(H._site != Vector3.INF, "the tea pickers have a place", H._site); print("NOTE site ", H._site)
+	GameState.hour = 10.0; if H._site != Vector3.INF:
+		await to(H._site + Vector3(sin(H._yaw), 0, cos(H._yaw)) * 3.0); await secs(3.0); ok(H._row.size() == 3 and H._call, "three of them, and they call you", H._row.size()); H.photo(); ok(H._lens != null, "the camera looks at all of you"); await secs(4.0); ok(H._lens == null and GameInput.enabled and int(GameState.tally.get("tea_photo", 0)) == 1, "one picture, and you are free again")
+	var ok_ := false; var e: Array = []; var P := World.P
+	for i in 60:
+		var n: int = (i * 977) % P.elen.size(); if P.ecls(n) > 6 or P.elen[n] < 40.0: continue
+		var w := P.along(n, P.elen[n] * 0.5); if w[0].distance_to(main.spawn_point()) > 1400.0: continue
+		e = H.find(w[0], atan2(w[1].x, w[1].z)); if e.size() > 0: await to(w[0]); main.player.heading = atan2(w[1].x, w[1].z); await secs(1.0); if H.step_out(): ok_ = true; break
+	ok(ok_, "an elephant steps out of the trees"); if not ok_: return
+	var B := H.beast; var t := 0.0
+	while is_instance_valid(B) and B.st == "come" and t < 40.0: await secs(0.5); t += 0.5
+	ok(B.st == "stand" and absf(B.global_position.y - World.ground(B.global_position)) < 0.6, "it stands on the road", [B.st, t]); var d: Vector3 = (B.mid - main.player.global_position).normalized(); var v := Vehicle.make("bike", Transform3D(Basis(), B.mid - d * 16.0 + Vector3.UP), Color.RED); main.add_child(v); main.vehicles.append(v); await secs(1.0); main.player.enter_vehicle(v); await secs(0.5)
+	await secs(9.0); ok(H.waited > 6.0, "waiting is counted", H.waited); t = 0.0
+	while is_instance_valid(B) and B.st != "go" and t < 40.0: await secs(0.5); t += 0.5
+	ok(B.st == "go", "then it goes", t); await secs(8.0); ok(int(GameState.tally.get("elephants", 0)) == 1, "and the road is free")
+	B.st = "stand"; B.t = 0.0; B.global_position = B.mid; v.global_position = B.mid - d * 12.0 + Vector3.UP; await secs(0.5)
+	for i in 3: GameInput.virtual = {"horn": 1.0}; await secs(0.2); GameInput.virtual = {}; await secs(0.6)
+	ok(B.horns == 3 and B.st == "charge", "three times the horn and it comes", [B.horns, B.st]); await secs(6.0); ok(B.st == "go" and GameState.health > 0.0, "it pushes you back and goes", B.st)
+## Water, rails, houses on slopes, animals, people who get up again, the electricity office. From the message of 1 January, night.
+func v9_dryroad() -> void:
+	await town("nagercoil"); var P := World.P; var wet := 0; var worst := 0.0; var n := 0
+	for e in P.elen.size():
+		if P.ebridge(e) or P.ecls(e) > 9: continue
+		var s := 2.0
+		while s < P.elen[e] - 1.0: var q: Vector3 = P.along(e, s)[0]; var d := Sea.height(q) - q.y; n += 1; s += 5.0; if d > 0.05: wet += 1; worst = maxf(worst, d)
+	ok(wet == 0, "no street of Nagercoil lies under water", [wet, worst, n]); var B: BankRail = main.bank_rail; ok(B.rows.size() > 150, "rails beside the canals and lakes", B.rows.size())
+	var r: Array = B.rows[B.rows.size() / 2]; var m: Vector3 = (r[0] + r[1]) / 2; await to(m - r[2] * 3.0); await secs(1.5); ok(B._have.size() > 0, "they stand there when you come", B._have.size())
+	var hit := main.get_viewport().world_3d.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(m - r[2] * 2.0 + Vector3.UP * 0.5, m + r[2] * 1.5 + Vector3.UP * 0.5, 16)); ok(not hit.is_empty(), "the rail is solid")
+	var v := Vehicle.make("car", Transform3D(Basis(Vector3.UP, atan2(r[2].x, r[2].z)), m - r[2] * 5.0 + Vector3.UP * 0.6), Color.RED); main.add_child(v); main.vehicles.append(v); await secs(0.8); main.player.enter_vehicle(v); await secs(0.4); v.speed = 9.0; GameInput.virtual = {"forward": 1.0}; await secs(2.5); GameInput.virtual = {}
+	ok(Sea.wade(v.global_position) < 0.3, "a car at the rail stays dry", [v.global_position.distance_to(m), Sea.wade(v.global_position)])
+func v9_gapless() -> void:
+	await town("shimla"); var P := World.P; var n := 0; var bad := 0
+	for q in P.bi.size() / 6:
+		var v0: int = P.bi[q * 6]; var m: int = P.bi[q * 6 + 1]; var poly := PackedVector2Array(); for i in m: poly.append(P.bv[v0 + i])
+		var b := ChunkBuilder.new(); b.P = P; b.O = Vector3.ZERO; var lo := b._foot(poly); n += 1; if minf(P.bf[q * 4], lo + 0.35) - 0.5 > lo: bad += 1
+	ok(bad == 0, "every house in Shimla reaches the ground", [bad, n])
+func v9_beasts() -> void:
+	await town("nagercoil"); var P: Player = main.player; _find_road(); var R := road; var X: Pets = main.pets; await to(R.p); var d := Vector3(sin(R.yaw), 0, cos(R.yaw))
+	for k in ["dog", "goat", "cow"]:
+		var v := Vehicle.make("car", Transform3D(Basis(Vector3.UP, R.yaw), R.p + Vector3.UP * 0.6), Color.RED); main.add_child(v); main.vehicles.append(v); await secs(0.7); P.enter_vehicle(v); await secs(0.3); var b := X.add_stray(k, v.global_position + d * 9.0); b.stay = true; b.hp = minf(b.hp, 130.0); var h0 := b.hp; v.speed = 15.0; GameInput.virtual = {"forward": 1.0}; await secs(1.0); GameInput.virtual = {}; await secs(1.0)
+		ok(is_instance_valid(b) and (b.hp <= 0.0 or k == "cow" and b.hp < h0), "%s is hit by the car" % k, [h0, b.hp]); await secs(0.5); ok(absf(b.global_position.y - b._y) < 0.3, "%s lies on the ground" % k, b.global_position.y - b._y)
+		P.leave_vehicle(); await secs(0.3); main.vehicles.erase(v); v.queue_free(); X.strays.erase(b); b.queue_free(); await to(R.p)
+	var g := X.add_stray("goat", P.global_position + d * 1.0); g.stay = true; P.heading = R.yaw; var k := 0
+	while g.hp > 0.0 and k < 9: g.global_position = P.global_position + d * 1.0; P.heading = R.yaw; Struck.hit(main, P, 1.0, false); k += 1; await secs(0.1)
+	ok(g.hp <= 0.0 and k <= 6, "a goat that is beaten dies", [k, g.hp])
+func v9_upright() -> void:
+	await town("nagercoil"); Settings.v.npcs = 40; var P: Player = main.player; _find_road(); var R := road; await to(R.p); await secs(4.0); var bad := 0; var n := 0; var seen := []
+	for i in 5:
+		var L: Array = get_tree().get_nodes_in_group("npc").filter(func(q): return q is Npc and q.named == "" and Fight.adult(q) and q.global_position.distance_to(P.global_position) < 60.0 and q.state in ["act", "go", "commute"] and not seen.has(q)); if L.is_empty(): break
+		var w: Npc = L[0]; seen.append(w); P.teleport(w.global_position - Vector3(0.9, 0, 0), PI / 2); await secs(0.2); w.brain.health = 20.0; w.on_punched(P, 1.0); await secs(1.5); if w.state == "down": main.traffic.search(w)
+		w._t = minf(w._t, 1.0); var t := 0.0; var was := w.global_position
+		while t < 9.0:
+			await secs(0.1); t += 0.1; if not is_instance_valid(w): break
+			if w.rig.rag: was = w.global_position; continue
+			var v := w.global_position.distance_to(was) / 0.1; was = w.global_position; n += 1; if v > 0.6 and w.state != "down" and (absf(w.rig.rotation.x) > 0.55 or w.rig.position.y < -0.25): bad += 1
+	ok(n > 50 and bad == 0, "who was beaten stands up first and then goes", [bad, n, seen.size()])
+func v9_nobill() -> void:
+	await town("nagercoil"); var was: Dictionary = GameState.home; GameState.home = {}; var B := House.book(); B.owe = 120; B.bill_day = GameState.day - 9; B.kwh = 30.0; main.house._morning(); ok(int(B.owe) == 0 and not B.off, "no house, no bill", B.owe)
+	GameState.home = {"place": World.P.id, "x": 0.0, "z": 0.0, "rent": 100, "owned": true, "due": 99}; B.bill_day = GameState.day - 9; B.kwh = 30.0; main.house._morning(); ok(int(B.owe) > 0, "with a house there is one", B.owe); GameState.home = was
+

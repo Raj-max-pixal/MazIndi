@@ -1286,3 +1286,41 @@ Looked at in a real browser. Only ideas are taken; no picture, model, text or co
 - [ ] Tea pickers with baskets ask for a picture with you
 - [ ] A rest stop on the hill road, open day and night: tea, home-made chocolate, a place for the bikes
 - [~] Yellow and black blocks at the edge of the hill road **kerbs are painted; single blocks are missing**
+
+## The message before sleeping, 1 January 2027, night
+Bugs first:
+- [ ] The game closes by itself: while playing, and once during the phone call with the sister
+- [ ] Some people are in the ground; one man hit for money was walking in the air / in the floor
+- [ ] Some buildings stand above the ground with a gap; the water temple too
+- [~] You want to wait at the gate when a train comes **railway gates came with 0.20, where road and rails cross**
+- [ ] Night, normal road, suddenly water, and you fall in
+- [ ] Water does not look like water; it should splash
+- [ ] An animal hit by a vehicle does not die
+- [ ] One vehicle drives inside another one
+- [ ] The electricity office calls although you have no home
+- [ ] Trousers change together with the shirt: both must be separate
+- [ ] City bus: you cannot get in, and no way to be the driver
+Home, clothes, people:
+- [ ] At home: dresses, shoes, accessories, trousers alone, hair, hair colour, beard, beard colour
+- [ ] Search in "My things"
+- [ ] More different houses; rich houses must feel rich inside and outside, with rich cars
+- [~] Your wife is at home when you come home **came with 0.20 for girlfriend and wife; to be checked**
+- [ ] Salwar, and purdah in different colours
+- [ ] Talking to people like a film: the camera goes slowly nearer
+- [ ] "Old text only showing": newer look for the texts
+- [ ] Faces clearer, also of the people on the street
+- [ ] Helmet: two steps after getting off the bike it is taken off and put away by itself
+- [ ] Standing on the bike; key U: more things to do (sit on the floor with style, dance, folded arms, many more)
+World:
+- [ ] More vehicles again; each with its own sound (a bike sounds like a bike)
+- [ ] Kashmir side: snow
+- [ ] To another city: go there yourself by bus, train or plane, sit in it, besides the quick travel
+- [ ] Plants with real flowers
+- [ ] Detailed geometry, PBR surfaces, planar reflection, blue hour, volumetric fog, colour grading, rain
+- [ ] More Tamil and Indian songs that are free to use
+- [ ] Money at the top right: new colour, digital figures
+- [ ] Map: stays as it is, only the colour of its ring changes ("actually it was good only")
+- [ ] Low quality as in your FPS measurement; Premium even better, faces first
+Sources you sent (only what is free and allowed in a game; each one is noted with its licence):
+- [ ] cgtrader.com, blendswap.com, opengamehq/game-character-database, store.godotengine.org (kobo town buildings, SimplexTerrain, Road Generator, Sky3D, Terrain3D), three people from pixabay.com; lastinkerala.com as an idea
+- [ ] Your next videos on GitHub

@@ -6,6 +6,9 @@ R=$(cd "$(dirname "$0")/.." && pwd); C=${1:-$R/build/cache}; O=$R/build/MAZINDI;
 mkdir -p "$C/wheels" "$O"; touch "$R/build/.gdignore"
 godot --headless --path "$R/game" --import >/dev/null 2>&1 || true
 godot --headless --path "$R/game" --export-release Windows "$O/MAZINDI.exe" >"$C/export.log" 2>&1
+# the voice helper: zig (pip install ziglang) as a Windows compiler, once into the cache
+[ -f "$C/MAZINDI-voice.exe" ] || "${ZIG:-zig}" c++ -target x86_64-windows-gnu -O2 -s -Wl,--subsystem,windows "$R/tools/voice_helper/main.cpp" -o "$C/MAZINDI-voice.exe" -lole32 -luuid
+cp "$C/MAZINDI-voice.exe" "$O/"
 cp "$R/docs/PLAY.txt" "$O/PLAY.txt"; printf '@echo off\r\ncd /d "%%~dp0"\r\nstart "" MAZINDI.exe --rendering-method forward_plus -- --premium\r\n' >"$O/Play PREMIUM (graphics card).bat"; cp "$R/LICENSE" "$R/THIRD_PARTY.md" "$R/tools/Measure FPS.bat" "$O/"
 if [ -z "${KEEP:-}" ]; then
 # --- webcam add-on: a private Python that touches nothing else on the PC

@@ -3,26 +3,53 @@ class_name Voice
 static var _all: Array = []
 static var _asked := false
 static var _own := {}              # installed voices for ta, ml, kn, te
-## The speech of Windows runs inside the game's own thread. Where it is slow (some headphones, a missing sound device) the whole game would wait for it:
-## every call is timed, and after two slow ones it is left alone until the next start. Recorded voices are not touched by this.
+## The voices of Windows speak in a small program of their own, MAZINDI-voice.exe. The engine can do it too, but there a line that is cut off in the middle
+## is touched by two threads at once, which ended the whole game now and then (most of all during phone calls), and every line held the picture for a moment.
+## Here the worst that can happen is that the voices fall silent.
 static var off := false
-static var _slow := 0
-static func _timed(t0: int) -> void:
-	Watchdog.at = "play"; if Time.get_ticks_msec() - t0 > 350: _slow += 1; if _slow >= 2: off = true
-static func _speak(t: String, id: String, vol: int, pitch: float, pace: float, n: int, cut: bool) -> void:
-	if off: return
-	var t0 := Time.get_ticks_msec(); Watchdog.at = "Windows speech"; DisplayServer.tts_speak(t, id, vol, pitch, pace, n, cut); _timed(t0)
-static func _stop() -> void:
-	if off: return
-	var t0 := Time.get_ticks_msec(); Watchdog.at = "Windows speech"; DisplayServer.tts_stop(); _timed(t0)
-static func _busy() -> bool: return off or DisplayServer.tts_is_speaking()
+static var helper := ""             # tests put their own program here
+static var _pipe := {}
+static var _th: Thread = null
+static var _falls := 0
+static var _until := 0              # when the line that is being spoken will be over
+static func _program() -> String:
+	if helper != "": return helper
+	return OS.get_executable_path().get_base_dir().path_join("MAZINDI-voice.exe") if OS.get_name() == "Windows" else ""
+static func _start() -> void:
+	var f := _program(); if f == "" or not FileAccess.file_exists(f): off = true; return
+	_pipe = OS.execute_with_pipe(f, []); if _pipe.is_empty(): off = true; return
+	_th = Thread.new(); _th.start(_hear.bind(_pipe.stdio))
+## Beside the game: the list of voices comes line by line and ends with READY.
+static func _hear(io: FileAccess) -> Array:
+	var o := []; for i in 400:
+		var l := io.get_line(); if l.begins_with("V\t"): o.append(l.split("\t"))
+		elif l.begins_with("READY") or io.get_error() != OK: break
+	return o
+static func _alive() -> bool: return not _pipe.is_empty() and OS.is_process_running(_pipe.pid)
+static func _send(t: String) -> bool:
+	if off or _pipe.is_empty(): return false
+	if not _alive():      # it fell over: once more, and after the third time it is left alone
+		_falls += 1; _pipe = {}; _asked = false; _all.clear(); _own.clear(); if _falls >= 3: off = true
+		return false
+	_pipe.stdio.store_string(t + "\n"); _pipe.stdio.flush(); return true
+static func _speak(t: String, id: String, vol: int, pitch: float, pace: float, _n: int, cut: bool) -> void:
+	if off or not cut and _busy(): return
+	if _send("S\t%s\t%d\t%.3f\t%.3f\t%s" % [id, vol, pitch, pace, t.replace("\t", " ").replace("\n", " ").left(600)]): _until = Time.get_ticks_msec() + 500 + int(t.length() * 72.0 / maxf(pace, 0.4))
+static func _stop() -> void: if _busy(): _until = 0; _send("X")
+static func _busy() -> bool: return off or Time.get_ticks_msec() < _until
+## The program ends with the game.
+static func close() -> void:
+	if not _pipe.is_empty() and OS.is_process_running(_pipe.pid): OS.kill(_pipe.pid)
+	if _th: _th.wait_to_finish(); _th = null
+	_pipe = {}; _asked = false
 static func voices() -> Array:
-	if not _asked:
-		_asked = true; if off or not DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH): return _all
-		var v := DisplayServer.tts_get_voices(); var pick := v.filter(func(q): return str(q.language).replace("-", "_").begins_with("en_IN")); if pick.is_empty(): pick = v.filter(func(q): return str(q.language).begins_with("en"))
-		for q in pick: _all.append([q.id, str(q.name)])
-		for q in v: var g := str(q.language).left(2); if g in ["ta", "ml", "kn", "te"]: _own[g] = q.id
+	if not _asked: _asked = true; if not off: _start()
+	if _th and not _th.is_alive():      # the list is here
+		var v: Array = _th.wait_to_finish(); _th = null; var pick := v.filter(func(q): return str(q[3]).replace("-", "_").begins_with("en_IN")); if pick.is_empty(): pick = v.filter(func(q): return str(q[3]).begins_with("en"))
+		for q in pick: if not _all.any(func(w): return _bare(w[1]) == _bare(str(q[2]))): _all.append([str(q[1]), str(q[2])])      # the same voice can be listed twice
+		for q in v: var g := str(q[3]).left(2); if g in ["ta", "ml", "kn", "te"] and not _own.has(g): _own[g] = str(q[1])
 	return _all
+static func _bare(n: String) -> String: return n.replace("Microsoft ", "").get_slice(" ", 0)
 ## Recorded Tamil: every line of tools/voice/ta.tsv was spoken by a real Tamil voice model and lies in assets/voice/ta. Heard where Tamil is spoken; the text below stays as it is.
 const TA := "res://assets/voice/ta/"
 static var _pl: Array = []

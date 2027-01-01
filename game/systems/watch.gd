@@ -40,7 +40,6 @@ var said := ""
 func _after() -> void:
 	var g := DIR + "started_again.txt"; if not Settings.persist or not FileAccess.file_exists(g): return
 	var t := FileAccess.get_file_as_string(g); DirAccess.remove_absolute(g)
-	if t.contains("speech"): Voice.off = true; said = "The voices of Windows did not answer. They are off until the next start."; return
 	var i := Settings.STEPS.find(Settings.v.preset); if i > 0: Settings.use_preset(Settings.STEPS[i - 1]); said = "The picture is one step lighter now: %s. Settings, Graphics changes it back." % Settings.STEPS[i - 1].capitalize()
 	else: said = "Everything goes on from the last save."
 ## 4. While the game runs, a small file says so; a proper end takes it away. If it is still there at the next start, the game was cut off in the middle:
@@ -57,6 +56,7 @@ func _closed() -> void:
 func after_end(was: String) -> String:
 	if was.contains("starting") and not was.contains("forward_plus"): return ""      # ended by hand while loading: nothing to change
 	if was.contains("forward_plus"): return "Premium was too much for this computer. This is the normal picture, with all people and places." if not Settings.premium() else ""
+	var at_ := was.find("free memory "); if at_ >= 0 and was.substr(at_ + 12).to_int() > 1500 and not was.contains("doing start"): return "Last time it closed by itself. Your last save is safe."      # there was memory enough: a lighter picture would not have helped
 	if Settings.v.auto: Settings.v.auto_most = maxi(0, mini(Settings.v.auto_most, Settings.STEPS.find(Settings.v.preset)) - 1)
 	var i := Settings.STEPS.find(Settings.v.preset); if i > 0: Settings.use_preset(Settings.STEPS[i - 1]); return "Last time it closed by itself. The picture is one step lighter now: %s. Your last save is safe." % Settings.STEPS[i - 1].capitalize()
 	return "Last time it closed by itself. Your last save is safe."
@@ -115,6 +115,7 @@ func _tell(t: String) -> void:
 	var f := FileAccess.open(_path.path_join("stood_still.txt"), FileAccess.READ_WRITE if FileAccess.file_exists(_path.path_join("stood_still.txt")) else FileAccess.WRITE); if not f: return
 	f.seek_end(); f.store_string("%s  %s  |  doing: %s  |  before: %s\n" % [Time.get_datetime_string_from_system(false, true), t, at, " > ".join(PackedStringArray(_trail))]); f.close()
 func _exit_tree() -> void:
+	Voice.close()
 	_go = false; if _th: _th.wait_to_finish()
 	if Settings.persist and _path != "" and FileAccess.file_exists(RUN): DirAccess.remove_absolute(RUN)
 	if _path != "" and _sum.pictures > 0: note("End: %d pictures, %d of them slow, the slowest %.0f ms, %s" % [_sum.pictures, _sum.slow, _sum.worst, room()]); _write()
