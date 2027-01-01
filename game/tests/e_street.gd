@@ -1072,3 +1072,19 @@ func v9_rockhill() -> void:
 		GameInput.virtual = {}; await secs(0.6); var h: float = P.global_position.y - H.global_position.y - H.g0; print("NOTE walk ", id, " ", snappedf(t, 0.1), " s  w ", w, " height ", h, " low ", low); ok(w >= TAU * 2.0 - 0.7 and h > 9.0, id + ": on foot to the top", [w, h]); ok(low > -1.2, "never off the way", low); if turn > 99.0: return
 		P.teleport(at.call(TAU * 2.0 - 0.45), 0.0); await secs(0.5); ok(P.is_on_floor(), "firm ground at the bench"); H.view(); ok(World.P.id in GameState.more.rockhill, "the view counts"); GameState.coins = 50; H.tea(); ok(GameState.coins == 40 and H.teas == 1, "tea", GameState.coins)
 	ok(n >= 3, "hills in the towns", n)
+## The film camera: shots change, you are always seen, walking and riding go on, it ends by itself in a room.
+func v9_reel() -> void:
+	await town("nagercoil"); Settings.v.npcs = 0; Settings.v.traffic = 0; var R: Reel = main.reel; var P: Player = main.player; var st := World.P.nearest(main.spawn_point(), 8, 3); var wy: Array = World.P.along(st[0], st[1]); await to(wy[0] + Vector3.UP * 0.3); P.cam.yaw = atan2(wy[1].x, wy[1].z) + PI; await secs(1.0)
+	for ride in 2:
+		if ride == 1:
+			var e := World.P.nearest(main.spawn_point(), 8, 3); var g: Array = World.P.along(e[0], e[1]); var v := Vehicle.make("scooter", Transform3D(Basis(Vector3.UP, atan2(g[1].x, g[1].z)), g[0] + Vector3.UP * 0.4)); main.add_child(v); main.vehicles.append(v); await secs(0.4); P.enter_vehicle(v); main.film.stop(); await secs(0.8)
+		R.toggle(); ok(R.on, "on"); var lost := 0.0; var t := 0.0; var a := P.global_position; var far := 0.0; var under := 0
+		while t < 42.0:
+			GameInput.virtual = {"forward": 0.6 if ride == 0 else 0.35} if fmod(t, 12.0) < 8.0 else {}; await secs(0.1); t += 0.1; GameState.energy = 1.0; if R.kind == "" or main.film.k < 1.0: continue
+			var C: Camera3D = main.cam.cam; if not C.is_position_in_frustum(R._look()) or not main.film.clear_(R.target(), C.global_position): lost += 0.1
+			if C.global_position.y < World.ground(C.global_position) - 0.05: under += 1
+			far = maxf(far, C.global_position.distance_to(R.target()))
+		GameInput.virtual = {}; print("NOTE reel ", ride, " ", R.seen, " lost ", lost, " far ", far, " under ", under, " went ", P.global_position.distance_to(a)); ok(R.seen.size() >= 4, "different shots", R.seen); ok(lost < 2.5, "you stay in the picture", lost); ok(under == 0, "never under the ground", under); ok(far < 48.0, "never far off", far)
+		R.toggle(); await secs(1.0); ok(not R.on and main.film.k < 0.01, "back to play", main.film.k)
+	if P.vehicle: P.leave_vehicle(); await secs(1.0)
+	R.toggle(); await secs(1.0); main.life.go_in(main.life.homes()[0]); await secs(2.5); ok(not R.on, "ends in a room"); main.life.go_out()

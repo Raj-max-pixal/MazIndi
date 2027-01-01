@@ -74,7 +74,7 @@ func _physics_process(dt: float) -> void:
 	if v != last:
 		if last and is_instance_valid(last): st(last).belt = false; st(last)["inside"] = false; if st(last).on: Sfx.at("engine_off", last.global_position, -10); st(last)["left"] = _now()
 		last = v; tries = 0; _w = 0.0; if v: _enter(v)
-	_dial.visible = v != null and main.hud.visible; if v: _drive(v, st(v), dt); _dial.queue_redraw()
+	_dial.visible = v != null and main.hud.visible and not main.reel.on; if v: _drive(v, st(v), dt); _dial.queue_redraw()
 	_wash(v, dt); _towing(); _tried(v, dt)
 static func _now() -> float: return GameState.day * 24.0 + GameState.hour
 func _enter(v: Vehicle) -> void:

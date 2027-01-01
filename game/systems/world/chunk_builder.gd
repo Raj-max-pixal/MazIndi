@@ -497,3 +497,9 @@ func _plants() -> void:
 		elif u < 0.8: for m in 4: var q := p + Vector3(r.randf_range(-1, 1), 0, r.randf_range(-1, 1)); q.y = H(q.x, q.z); add("fern", q, m * 2.0, r.randf_range(1.2, 2.2), _green(i))
 		elif u < 0.9: add(["hibiscus", "marigold", "jasmine"][i % 3], p, u * 60, r.randf_range(0.8, 1.25))
 		else: add("rock", p, u * 60, r.randf_range(1.0, 3.5))
+	# banana clumps behind houses and along fields, where it is warm and wet enough; dice of their own, so that all other plants stay where they were
+	if P.head.state in ["Rajasthan", "Ladakh", "Himachal Pradesh", "Delhi", "Haryana", "Punjab", "Jammu and Kashmir", "Uttarakhand"] or P.head.kind in ["ruins", "island"]: return
+	var d := RandomNumberGenerator.new(); d.seed = hash(C) + 77
+	for i in {"village": 9, "hill": 4, "town": 4, "city": 2}.get(P.head.kind, 2) as int:
+		var x := d.randf_range(-46, 46); var z := d.randf_range(-46, 46); var l := P.land_at(x + O.x, z + O.z); if l in [3, 5, 8] or l > 15 or not _free(x, z) or P.nearest(O + Vector3(x, 0, z), 10, 0)[2] < 4 or H(x, z) < 1.2 and P.sea or Sea.kind == 2 and Sea.depth(O + Vector3(x, 0, z)) > -0.3: continue
+		for j in 1 + d.randi() % 3: var q := Vector3(x + j * 1.9, 0, z + sin(j * 2.0) * 0.9); q.y = H(q.x, q.z) - 0.02; if _free(q.x, q.z) and _free(q.x + 2.2, q.z) and _free(q.x - 2.2, q.z) and _free(q.x, q.z + 2.2) and _free(q.x, q.z - 2.2) and not P.on_road(O + q, 1.2): add("banana", q, d.randf() * TAU, d.randf_range(0.85, 1.25), _green(i), Vector3(0.3, 1.6, 0.3))

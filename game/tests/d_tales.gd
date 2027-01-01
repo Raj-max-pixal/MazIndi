@@ -312,3 +312,22 @@ func p_rock() -> void:
 	main.player.teleport(h.to_global(RockHill.spot(2.6, 0.8) + Vector3.UP * (h.g0 + 0.4)), h.rotation.y + 2.6 + PI / 2); main.cam.yaw = h.rotation.y + 2.6 + PI / 2 + PI; main.cam.cam.current = true; await _w(1.5); await shot("d_rk3")
 	_look(h.to_global(RockHill.spot(TAU * 2 - 1.0, -3.4) + Vector3.UP * (h.g0 + 3.0)), c + Vector3.UP * 11.5, 70); await _w(0.6); await shot("d_rk4")
 	GameState.hour = 2.4; main.sky.update(); _look(c + f * 42.0 + sd * 14.0 + Vector3.UP * 7.0, c + Vector3.UP * 5.0, 50); await _w(1.5); await shot("d_rk5")
+
+func p_reel() -> void:
+	await _start("nagercoil", 1.1); main.cam.cam.current = true; var R: Reel = main.reel; var P: Player = main.player; var W := World.P; var c: Vector3 = main.spawn_point(); var i := 0; R.toggle()
+	for k in ["leaves", "trunk"]:
+		if k in ["leaves", "trunk"]:
+			var best := 1e9; var at := Vector3.ZERO; for t in range(0, W.trees.size(), 5): var q := Vector3(W.trees[t], W.trees[t + 1], W.trees[t + 2]); if W.trees[t + 4] > 0.0 and (int(W.trees[t + 3]) == 2) == (k == "leaves") and int(W.trees[t + 3]) < 5 and q.distance_to(c) < best and Nav.at(W, q + Vector3(11, 0, 0)) < 0: best = q.distance_to(c); at = q
+			P.teleport(Vector3(at.x + 11.0, World.ground(at + Vector3(11, 0, 0)) + 0.3, at.z), -PI / 2); await _w(2.0)
+		elif P.vehicle == null:
+			var e := W.nearest(c, 8, 3); var g: Array = W.along(e[0], e[1]); var v := Vehicle.make("bike", Transform3D(Basis(Vector3.UP, atan2(g[1].x, g[1].z)), g[0] + Vector3.UP * 0.4)); main.add_child(v); main.vehicles.append(v); await _w(0.3); P.enter_vehicle(v); await _w(0.6); GameInput.virtual = {"forward": 0.3}; await _w(1.0)
+		R._side = 1.0; if not R._try(k): R._side = -1.0; if not R._try(k): print("REEL none ", k, " ", R._p, " ", World.surface(R._p, 1.5, 14.0), " ", R.target(), " ", R._tree(R.target(), k == "leaves")); continue
+		R.kind = k; R._t = 0.0; R._left = 99.0; R.blind = -99.0; await _w(0.8); i += 1; await shot("d_re%d" % i); print("REEL ", i, " ", k)
+
+func p_banana() -> void:
+	await _start("villukuri", 9.0); var best := 1e9; var at := Transform3D(); var n := 0
+	for m in get_tree().root.find_children("*", "MultiMeshInstance3D", true, false):
+		if m.get_meta("tree", "") != "banana": continue
+		for i in m.multimesh.instance_count: var x: Transform3D = m.global_transform * m.multimesh.get_instance_transform(i); n += 1; var d: float = x.origin.distance_to(main.player.global_position); if d < best: best = d; at = x
+	print("BANANA ", n, " ", best); if n == 0: return
+	_look(at.origin + Vector3(4.2, 1.7, 2.4), at.origin + Vector3.UP * 1.6, 55); await _w(0.5); await shot("d_bn1"); _look(at.origin + Vector3(-9, 2.2, 9), at.origin + Vector3.UP * 1.5, 50); await _w(0.5); await shot("d_bn2")

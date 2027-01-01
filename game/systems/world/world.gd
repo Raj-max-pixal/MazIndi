@@ -169,7 +169,7 @@ func _shore_spots(k: Vector2i, out: Array) -> void:
 		p.y = h; var o := Sea.out(p); out.append(["wade", p, atan2(o.x, o.z) + r.randf_range(-1.2, 1.2)]); got += 1; if got >= 5: return
 
 static func _ups(n: int) -> PackedVector3Array: var a := PackedVector3Array(); a.resize(n); a.fill(Vector3.UP); return a
-const MARKS := {"pole": "pole", "trash": "bin", "neem": "tree", "rain": "tree", "palm": "tree", "oak": "tree", "jack": "tree", "shrub_a": "tree"}
+const MARKS := {"pole": "pole", "trash": "bin", "neem": "tree", "rain": "tree", "palm": "tree", "oak": "tree", "jack": "tree", "banana": "tree", "shrub_a": "tree"}
 func _props(n: Node3D, b: ChunkBuilder) -> void:
 	var marks := {}; n.set_meta("marks", marks)      # poles, bins and trees, for the people who look after them
 	for p in b.inst:

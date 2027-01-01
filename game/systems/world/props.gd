@@ -1,7 +1,7 @@
 class_name Props
 ## Meshes that repeat across the city, drawn with MultiMesh instancing.
 static var _c := {}
-const RANGE := {"neem": 0.0, "rain": 0.0, "palm": 0.0, "oak": 0.0, "jack": 0.0, "far_neem": -1.0, "far_rain": -1.0, "far_palm": -1.0, "far_oak": -1.0, "lamp": 1.5, "pole": 1.6, "tank": 1.4, "boulder_a": 4.0, "boulder_b": 4.0, "stall": 1.2, "shrub_a": 0.7, "hibiscus": 0.6, "marigold": 0.45, "jasmine": 0.5, "fern": 0.45, "rock": 0.6, "chair": 0.55, "crate": 0.55, "box_a": 0.9, "box_b": 0.9, "tyre": 0.55, "cement": 0.5, "wood_crate": 0.6, "trash": 0.55}   # 0: trees up close, -1: their distant photograph
+const RANGE := {"neem": 0.0, "rain": 0.0, "palm": 0.0, "oak": 0.0, "jack": 0.0, "far_neem": -1.0, "far_rain": -1.0, "far_palm": -1.0, "far_oak": -1.0, "lamp": 1.5, "pole": 1.6, "tank": 1.4, "boulder_a": 4.0, "boulder_b": 4.0, "stall": 1.2, "shrub_a": 0.7, "hibiscus": 0.6, "marigold": 0.45, "jasmine": 0.5, "banana": 1.1, "fern": 0.45, "rock": 0.6, "chair": 0.55, "crate": 0.55, "box_a": 0.9, "box_b": 0.9, "tyre": 0.55, "cement": 0.5, "wood_crate": 0.6, "trash": 0.55}   # 0: trees up close, -1: their distant photograph
 static func reset() -> void: for n in _c.keys(): if n.begins_with("far_") or n.begins_with("lite_") or n in ["scooter", "auto", "car", "pole"]: _c.erase(n)
 ## The lighter versions of a surface that the importer made: {size of the error in metres: triangles}.
 static func simpler(m: Mesh, i: int) -> Dictionary:
@@ -49,6 +49,14 @@ static func _frond(b: MeshBuilder, m: String, top: Vector3, a: float, up: float,
 			if s > 0: b.card(m, q0, p, e, q1, nn, c, Rect2(0, y, 0.5, 1.0 / n))
 			else: b.card(m, p, q0, q1, e, nn, c, Rect2(0.5, y, 0.5, 1.0 / n))
 		p = e; v = v2; f0 = f1
+## One banana leaf: rises, bends over under its own weight, both halves hang from the rib, the edge is torn here and there.
+static func _blade(b: MeshBuilder, top: Vector3, a: float, up: float, long: float, w: float, c: Color) -> void:
+	var o := Vector3(cos(a), 0, sin(a)); var sd := Vector3(-sin(a), 0, cos(a)); var v := (o + Vector3.UP * up).normalized(); var p := top; const N := 7; var R := []
+	for g in N + 1:
+		var t := float(g) / N; var wide := w * (0.12 if g == 0 else sin(PI * clampf(0.10 + t * 0.88, 0, 1)) ** 0.6); var dip := lerpf(0.25, 0.75, t); R.append([p, wide, dip]); p += v * long / N; v = (v + Vector3.DOWN * 0.27).normalized()
+	for g in N: for s: float in [1.0, -1.0]:
+		var A: Array = R[g]; var B: Array = R[g + 1]; var torn := 0.72 if (g * 3 + int(a * 7.0) + int(s)) % 4 == 0 else 1.0; var q0: Vector3 = A[0] + (sd * s * cos(A[2]) + Vector3.DOWN * sin(A[2])) * float(A[1]); var q1: Vector3 = B[0] + (sd * s * cos(B[2]) + Vector3.DOWN * sin(B[2])) * float(B[1]) * torn; var k := c.darkened(0.10 * (g % 2) + (0.06 if s > 0 else 0.0))
+		b.quad("flat", A[0], q0, q1, B[0], k); b.quad("flat", B[0], q1, q0, A[0], k.lightened(0.10))
 static func mesh(n: String) -> Mesh:
 	if _c.has(n): return _c[n]
 	var b := MeshBuilder.new(); var r := RandomNumberGenerator.new(); r.seed = hash(n)
@@ -67,6 +75,13 @@ static func mesh(n: String) -> Mesh:
 				var y := 1.0 - 1.72 * (i + 0.5) / N; var a := i * 2.39996; var w := sqrt(maxf(0, 1 - y * y)); var dir := Vector3(cos(a) * w, y, sin(a) * w); var rad := r.randf_range(0.55, 0.95) * (1.0 + 0.16 * sin(a * 3.0)); var p := ctr + dir * Vector3(R, R * flat, R) * rad
 				var s := R * (r.randf_range(0.36, 0.48) if not bg else r.randf_range(0.40, 0.56)) * (1.0 if n != "oak" else 1.15); var nb := Basis(Quaternion(Vector3.BACK, (dir + Vector3(r.randf() - 0.5, 0.35 + r.randf() * 0.5, r.randf() - 0.5) * 1.1).normalized())) * Basis(Vector3.BACK, r.randf() * TAU); var ao := lerpf(0.42, 1.05, clampf(dir.y * 0.5 + 0.5, 0, 1)) * lerpf(0.62, 1.0, rad) * float(q[5])
 				var uv := Rect2((i % 2) * 0.5, (i / 2 % 2) * 0.5, 0.5, 0.5) if not bg else Rect2(0, 0, 1, 1); b.card(q[4], p + nb * Vector3(-s, -s, 0), p + nb * Vector3(s, -s, 0), p + nb * Vector3(s, s, 0), p + nb * Vector3(-s, s, 0), dir + Vector3.UP * 0.45, Color(ao, ao, ao), uv)
+		"banana":      # a clump: two tall stems and a young one, broad leaves folded along the rib and torn by the wind, one heavy bunch
+			for q in [[Vector3.ZERO, 2.3, 9, 2.0], [Vector3(0.62, 0, 0.34), 1.6, 7, 1.6], [Vector3(-0.40, 0, 0.52), 0.55, 4, 0.9]]:
+				var f: Vector3 = q[0]; var h: float = q[1]; b.lathe("flat", f, [Vector2(0.14, -0.3), Vector2(0.125, 0.1), Vector2(0.10, h * 0.6), Vector2(0.06, h), Vector2(0.02, h + 0.25)], 8, Color(0.36, 0.45, 0.17)); b.lathe("flat", f, [Vector2(0.145, 0.0), Vector2(0.135, h * 0.35), Vector2(0.11, h * 0.4)], 8, Color(0.33, 0.25, 0.14))
+				for i in int(q[2]): _blade(b, f + Vector3.UP * (h + 0.05 - 0.02 * i), i * 2.39996 + h, lerpf(2.2, 0.35, float(i) / float(q[2])), float(q[3]) * r.randf_range(0.85, 1.1), 0.27 if h > 1 else 0.16, Color(0.24, 0.50, 0.12).lerp(Color(0.40, 0.60, 0.16), r.randf()) if i < int(q[2]) - 1 else Color(0.56, 0.48, 0.20))
+			var bu := Vector3(0.30, 1.95, 0.10); b.lathe("flat", bu, [Vector2(0.02, -0.62), Vector2(0.02, 0.35)], 5, Color(0.40, 0.48, 0.18))
+			for j in 5: for i in 9: var a := i * TAU / 9 + j * 0.35; var o := Vector3(cos(a), 0, sin(a)); var k := b.xf; b.xf = Transform3D(Basis(Vector3.UP.cross(o).normalized(), 0.45), bu + o * (0.11 - j * 0.008) + Vector3.UP * (0.18 - j * 0.13)); b.lathe("flat", Vector3.ZERO, [Vector2(0.006, -0.06), Vector2(0.022, -0.02), Vector2(0.020, 0.06), Vector2(0.006, 0.10)], 5, Color(0.56, 0.68, 0.18)); b.xf = k
+			b.lathe("flat", bu + Vector3.DOWN * 0.86, [Vector2(0.0, 0), Vector2(0.065, 0.09), Vector2(0.05, 0.20), Vector2(0.015, 0.27)], 7, Color(0.36, 0.08, 0.16))
 		"hibiscus", "marigold", "jasmine":     # flower bushes: leaves on cards, blossoms of five petals
 			var q: Array = {"hibiscus": [0.62, 0.72, 26, 15, 0.085, Color(0.80, 0.05, 0.07), Color(0.95, 0.75, 0.20)], "marigold": [0.24, 0.42, 18, 20, 0.055, Color(0.95, 0.42, 0.03), Color(0.98, 0.62, 0.08)], "jasmine": [0.48, 0.66, 26, 26, 0.045, Color(0.96, 0.95, 0.90), Color(0.92, 0.90, 0.62)]}[n]; var h: float = q[0]; var R: float = q[1]
 			for i in int(q[2]):

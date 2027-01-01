@@ -160,13 +160,13 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [~] Women with joined hands: green, cream, red, yellow saris, blue churidar, long hair with flowers **Five women at the fire pot. Flowers in the hair not checked.**
 - [~] Friend 1: shaved head, beard, blue-white flower shirt, light jeans. Friend 2: beard, white T-shirt, folded green checked lungi, barefoot **Blue-white flower shirt in the shop.**
 - [~] Dance in time together: arm swings, knee bends, low steps, arms wide; lungi cloth moves **Dance contest and festival dancers move together; the lungi cloth does not move by itself.**
-- [ ] Film camera: from inside the drain, very low, circling, close on faces, over the fire, through a window, through palm leaves, past a trunk
+- [~] Film camera: from inside the drain, very low, circling, close on faces, over the fire, through a window, through palm leaves, past a trunk **F6: the picture is cut like a film while you walk or ride; F9 records it. Not through a window.**
 **Village and auto**
 - [~] Walk up to the yellow auto with grey hood and blue seats, prompt "Drive" on it, get in, drive with a large speed number (km/h) **Walk up, "Take the auto", drive off, large km/h number. Colours of the auto are our own.**
 - [~] Camera behind, at the side, in front and from a roof; auto hits a pole and stops **Behind, front, from above and driver's seat by one key; crashing into a pole stops and bends it. No roof camera.**
 - [~] Black tar road with cracks and stains, sandy sides, open drains with cement bars, dirty water and rubbish **Cracks, stains, potholes and roadside drains; rubbish only simple.**
 - [x] White two-floor houses with stains, lilac, pink and green houses with red tiled roofs, tin sheds, grey plank houses, roof with moss and tyres **0.18.1: lilac, pink, green and white houses with red tiled roofs, tin sheds. 0.18.3: old tyres, stones, blue sheets and moss on the tin roofs**
-- [ ] Coconut palms with nuts and moving leaves, banana trees, grass and bushes, poles with loose wires, blue sky with white clouds
+- [x] Coconut palms with nuts and moving leaves, banana trees, grass and bushes, poles with loose wires, blue sky with white clouds **Banana clumps with their bunch stand in gardens and along fields now.**
 
 ## Video 6: Red-haired girl at the river steps (FAVOURITE, looks AI-made)
 **Start: walking in the crowd**

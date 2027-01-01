@@ -5,6 +5,8 @@
 - New: the eyes need a moment at the door: white daylight when you come out, a dark room when you go in. Off with "Calm camera".
 - New: a printed banner with invented faces over the tea stall of a bus stand.
 - New: a rock hill with about twenty painted houses in most towns. One path winds up to a shrine, a bench and the view; Rukku patti sells tea half way.
+- New: film camera, F6. Play on, and the picture is cut like a film: low from the roadside, round you, close on the face, past a trunk, through palm leaves, beside the wheel. F9 records it.
+- New: banana plants with broad torn leaves and a bunch of fruit in gardens and along fields.
 - New: three vests without sleeves (white with jeans, black for the gym, white with a checked lungi).
 
 ## 0.19.0
