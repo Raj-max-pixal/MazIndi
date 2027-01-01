@@ -1,6 +1,6 @@
 # Everything in MAZINDI
 
-Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 567 points are done, 243 partly done and 71 open.
+Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 568 points are done, 243 partly done and 71 open.
 
 ## By version
 
@@ -438,6 +438,7 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 
 **Video 3: Krishnagiri (looks AI-made): Railway station**
 
+- Blue-cream coach: open door, hand rails, steps, barred windows, Hindi letters and coach number
 - Yellow name board in the state language, English and Hindi on yellow posts
 
 **Video 5: Village festival and auto (a friend, Unreal): Festival**
