@@ -1,8 +1,46 @@
 # Everything in MAZINDI
 
-Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 576 points are done, 245 partly done and 61 open.
+Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 595 points are done, 239 partly done and 48 open.
 
 ## By version
+
+<details><summary><b>0.18.3</b>: 33 points</summary>
+
+- mission 35, "The River Run". A red scooter in Varanasi, two police bikes with two riders each on your left and right, a fruit seller who waves in slow motion, and at the end the stone steps. The bikes fall, you fly into the river.
+- surfing has jumps. Ride up the face and the crest throws you into the air. Land sideways and you roll under the water and come up again. The camera stands far away when you catch the wave and comes close after that.
+- water coolers on iron stands with water cans below them before the doors of Delhi, Rajasthan, Uttar Pradesh and other hot, dry states.
+- on the train to Agra and away from it the river lies outside the window, with the white monument on the other bank and its picture in the water.
+- New: mission 36 "Salt Water" at the beach of Chennai: two men push Selvi's sundal cart into the sea. Fight them off, then pull the cart out of the water.
+- New mission "The Blue Market" in Delhi (number 37). Drive a green and yellow auto through the old streets with a police bike on your left and one on your right. Where the market lane begins, get out and run: under blue covers, through hanging cloths that swing away, past towers of baskets that you pull down behind you, and hide under the cover of a vegetable cart.
+- New: a green line around the vehicle you can take now.
+- New: a "?" over a police officer who is not sure about you, and a "!" the moment they know.
+- New: a climbing frame with two towers, a rope bridge and two slides in the housing colony, yellow lines in its lane, cement blocks.
+- New: a line of steel pylons with long hanging wires at the edge of the towns.
+- New: an open kitchen in the restaurants: brick oven, fire that flickers, a cook with the long shovel.
+- New: old tyres, stones, blue sheets and moss on tin roofs.
+- New: the grey T-shirt has a dark red print on the back, a temple tower in the sun.
+- New: the temple tank in southern cities and towns. Two gate towers, a pond you can walk down into, a long hall with coloured pillars and a painted ceiling, and a great stone bull. Set a lamp on the water, whisper a wish to the bull. When it is dark hundreds of lamps burn, drums play, and you can swing the fire stick yourself.
+- New: the red hall. A vehicle shop with a glass front, a big sign on the roof and an antenna mast, in every city and most towns. Walk in, look at the cars and bikes, try one, buy one.
+- New: yellow and blue buses in the traffic.
+- New: rubbish heaps at the side of the street. Step into one and the foot comes up again. Sweep it away and the corner stays clean for the day.
+- New: tall posters over clothes, jewel, phone, shoe and hair shops, with our own figures and invented names.
+- New: woven head bands and red bead ear-rings in the north-east; the hill dress in your wardrobe has them too.
+- Fixed: in towns by the sea, driving on grass counted as beach sand, so leaving the road did not slow you down.
+- Fixed: big fish swam in knee-deep water with their fins in the air; ferns grew in the sea.
+- Fixed: people who ran away or fought kept a gas cylinder on the shoulder.
+- Fixed: temple steps could lie inside another place.
+- Fixed: the ambulance braked too late and stopped on top of the injured person. Now it stops a few steps away. Police, ambulance and fire engine no longer stay hooked on the corner of a house for ever.
+- Fixed: three sets of clothes had a hole between shirt and jeans. All 64 sets are measured now, front and back.
+- Fixed: the strap of the shoulder bag sank into thick hoodies. It is now a flat band that lies on the cloth of every top.
+- People who pray bow with joined hands.
+- Fixed: people who wanted to get into a bus walked around it until it left. They took the bus itself for something in their way.
+- Fixed: the question for five stars stopped you from getting into a vehicle. Now F and the jump key put it away and do their own work; it also goes after two steps or nine seconds.
+- Fixed: black holes in the cloth of shirts, kurtas, saris and lungis. Sixteen pictures of cloth were mended, for the hero and for the people in the street.
+- Fixed: long T-shirts had a ragged edge at the back.
+- Fixed: from far away and from the air a slanting street broke into black diamonds. It is one band now.
+- Fixed: some figures were drawn twice when they had no distance limit.
+
+</details>
 
 <details><summary><b>0.18.2</b>: 7 points</summary>
 
@@ -410,8 +448,11 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 
 - Four to five floor flats in faded green and pink: balconies, window shades, grills, AC units, stains, water tanks
 - Clothes drying on balconies and on long lines, satellite dishes, tangled overhead wires
+- Large trees, plant beds with low walls, cement blocks, black-white kerb, yellow line, cracks in the road
 - Small red-brown temple with golden dome and red light inside, under the tree
+- Play area: blue-green rubber floor, climbing frame with slides
 - Security cabin with a round lamp, dishes on its roof; gate pillars with lamps and notices, black iron gate with spikes
+- Outside: yellow-blue bus passing, dark hatchback, red shop boards, long street of flats
 
 **Video 4: Morning in an apartment society (FAVOURITE: the first street to build): People, each doing a job**
 
@@ -421,12 +462,16 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 - Man in blue overalls washing a white car with a yellow-green hose
 - Fruit seller with a wooden cart: watermelon, cabbage, red and yellow fruit
 - Sweeper with a grass broom who greets the player, watchman in light blue, old woman on a blue stool, walkers
+- Scooters parked, one outlined in green as "can be used"; brown dog lying down; pigeons that walk and fly up
 - Dry leaves and flower petals on the ground, newspapers thrown in the air
 
 **Video 3: Krishnagiri (looks AI-made): City sign**
 
 - White letters, red I, heart and LOVE on a wooden boat-like base over a plinth
 - Paving stones with a red-yellow star pattern, plants in green pots, hedges, steel railings, sharp shadows
+- Road behind: red-cream town bus, green-white bus, yellow autos, silver hatchback, dark sedans, scooters, lorry, green direction boards
+- Row of small shops with coloured boards, palms, electric poles, many wires, pylon
+- Hero 1: short hair, grey T-shirt with a dark red print on the back, black jeans, black-white shoes, wrist band
 
 **Video 3: Krishnagiri (looks AI-made): Fish stall**
 
@@ -436,6 +481,7 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 **Video 3: Krishnagiri (looks AI-made): Beach**
 
 - Wooden lifeguard tower, red-white umbrella, deck chairs, yellow surfboard, carved wooden name board
+- Fight with body and legs: rush in, push, knee, front kick; first man falls on sand, second falls back into the waves; both stay down holding themselves
 
 **Video 3: Krishnagiri (looks AI-made): Bus**
 
@@ -444,9 +490,12 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 **Video 3: Krishnagiri (looks AI-made): Temple**
 
 - Gate on two carved pillars painted green, pink, blue; statue on each pillar with joined hands
+- Bend, take off the shoes, leave them beside, walk on barefoot, join the hands at the face and bow
 
 **Video 3: Krishnagiri (looks AI-made): Evening drive**
 
+- Red showroom with a large roof sign (invented name), tower with antennas, shops with lit boards
+- Tall shop posters with a woman model's photo: invented faces, no real actress
 - Small dark helicopter with one rotor crossing the sky; purple route on the map with distance
 
 **Video 3: Krishnagiri (looks AI-made): Railway station**
@@ -460,9 +509,22 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 - Pink pleated side cloth with cream-gold top, banana leaves and mango leaves tied on, wooden box speakers
 - Burning fire pot on an orange three-leg stand with flower garlands and yellow cloth
 
+**Video 5: Village festival and auto (a friend, Unreal): Village and auto**
+
+- White two-floor houses with stains, lilac, pink and green houses with red tiled roofs, tin sheds, grey plank houses, roof with moss and tyres
+
 **Video 6: Red-haired girl at the river steps (FAVOURITE, looks AI-made): Start: walking in the crowd**
 
+- Natural walk: slow, looks around, arms and hair swing; steps into a rubbish heap, lifts the foot, says "Ugh, disgusting"
 - Street children run up, stand around her and ask "Give money": give, or say no and they go. Dressed in shirts and shorts, never hurt
+
+**Video 6: Red-haired girl at the river steps (FAVOURITE, looks AI-made): Fight and police**
+
+- Policeman in khaki with a stick notices ("?" over the head), blows and runs; three stars; red screen edge when hit; she slips past
+
+**Video 6: Red-haired girl at the river steps (FAVOURITE, looks AI-made): Chase**
+
+- Short film moment: she looks back at a smiling fruit seller in an orange sari, then at the police behind her
 
 **Video 6: Red-haired girl at the river steps (FAVOURITE, looks AI-made): Look**
 
@@ -470,10 +532,12 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 
 **Video 7: Delhi story (made by Aillusory, AI video): Our own hero and friend: new names, new faces, not the GTA characters**
 
+- Police bikes on both sides, market with blue covers and vegetables, leave the auto and run through the cloth and spice market
 - Street food stall: eats, stomach pain, falls; wakes at the hospital in the rain
 - Night: small supermarket, chips and drinks, trouble at the counter, run; police jeep with blue lights
 - Small rented room: fan, flower bed sheet, steel cupboard, lie down and sleep; morning kitchen with tea and flat bread
 - Dream hall in the clouds with a giant judge and golden light, then waking among the holy men. Invented figure, treated with respect
+- Run and climb on a blue train, crowded coach inside, people on the roof, large white marble monument across the river
 - Water scooter on the river, "Out of bounds" with police boats or jeeps, evening on the dirty river, then lamps and fireworks at night
 - Festival of lights: fireworks, light chains, marigold, lamps, floor patterns, people dancing in the street, "Mission passed: Surviving Delhi"
 - Take a black car, owner shouts "Car thief!", driver's-seat view with hands on the wheel, dashboard, mirrors
@@ -488,6 +552,10 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 - A man asks for a photo; then many men come around her; she pushes two away with both arms and runs, they run behind (camera in front)
 - Old red motorbike through the market; stretch a leg to push a cycle rider away
 - Cloth market: rolls of cloth, sacks, cloth hanging over the road, spilled bananas, hand carts, bullock
+
+**Video 10: Seven games from one post (screen recording, last one, FAVOURITES: rally car, 500 cities, Kyoto opening): Surfing (post: in a browser, no game engine)**
+
+- Rider leans, cuts, jumps off the top of the wave, falls and comes up; camera far, then close; green hills and big clouds behind
 
 **Video 10: Seven games from one post (screen recording, last one, FAVOURITES: rally car, 500 cities, Kyoto opening): City by bike (post: over 100 helpers coded Manhattan)**
 
@@ -993,6 +1061,7 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 - Family houses of Kerala and Tamil Nadu: red tiles, pillars, veranda, a pond with lotus in front, brick house with a thatched porch
 - Building sites: open floors with scaffolding, towers with cranes, mud road between them
 - A crowded old quarter with many small coloured houses, and houses in many colours at the river steps
+- People: more saris, half saris, lehenga with flowers in the hair, tribal head dress and red ear rings from the north-east
 
 **Wishes of 27 December 2026: Bugs, to be done first**
 

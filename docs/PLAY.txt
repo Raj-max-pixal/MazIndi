@@ -1,4 +1,4 @@
-MAZINDI v0.18.2
+MAZINDI v0.18.3
 
 START
 1. Put MAZINDI-FIX.bat, part 1, part 2 and part 3 into one folder and double-click MAZINDI-FIX.bat.
@@ -25,6 +25,13 @@ B dance, wave, greet, M map, N your pet, T list of places, G sky view, J races a
 TAB or O phone, F1 the helper, V view through your eyes, F2 keyboard or webcam, Esc pause.
 Full list: Controls in the menu.
 
+NEW IN 0.18.3
+Three missions: "The River Run" (Varanasi), "Salt Water" (the beach of Chennai), "The Blue Market" (Delhi).
+Southern towns: search "temple tank" on the map. Set a lamp on the water; after dark hundreds of lamps burn and you can swing the fire stick.
+Search "red hall" for cars and bikes. Surfing: ride up the crest and jump.
+A green line shows the vehicle you can take. "?" over an officer: not sure about you. "!": they know you.
+Repaired: people get into the bus again, the star question no longer stops you from getting in, the ambulance stops in time, holes in clothes.
+
 NEW IN 0.18.2
 Varanasi, at the river steps: hire a water scooter (at night a ride past the steps brings fireworks), or sit with the holy men and close your eyes.
 "One more photo!": after a selfie a whole crowd may come running. K pushes two away, then run.
@@ -46,7 +53,7 @@ Behind a car E opens the boot. F7 brings you out when you are stuck.
 If the game ever stands still, it starts itself again after a few seconds. Please send the file hanging.txt or stood_still.txt then.
 
 STORY AND STREET TASKS
-Yellow light: the next step of the story, 24 missions in all. After the first three the story of the Blue Ledger
+Yellow light: the next step of the story, 37 missions in all. After the first three the story of the Blue Ledger
 begins in Chennai and goes on to Nagercoil and Kanyakumari. You can leave it any time and come back.
 Orange sign over somebody: they need a hand. Press E. Parcels, a lost wallet, the way, a photo, a race, bullies, a lift.
 Z in any vehicle: people wave, take them where they want to go. Bumps cost money, quick rides pay more.
