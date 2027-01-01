@@ -282,3 +282,5 @@ func p_trials() -> void:
 func p_drone() -> void:
 	await _start("madurai", 9.0); for i in 3: main.pets.add_stray(["goat", "dog", "cow"][i], main.player.global_position + Vector3(4 + i * 3, 0, 6 + i * 4))
 	main.birds.toggle(); main.cam.yaw = atan2(7.0, 10.0) + PI; await _w(0.8); main.birds.heat = true; main.birds._warm(true); await _w(0.9); await shot("d_dr1"); main.birds.down(); main.drone.toggle(); main.drone.body.global_position += Vector3.UP * 42.0; main.drone._tilt = -0.5; await _w(1.0); await shot("d_dr2"); main.drone.land(); main.menu.show_loading(true, Place.index()["madurai"]); await _w(0.5); await shot("d_dr3")
+func p_tidy() -> void:
+	await _start("chennai", 10.0); var c := Vector3(World.P.head.spawn[0], World.P.head.spawn[1], World.P.head.spawn[2]); _look(c + Vector3(-6, 3, -6), c + Vector3(30, 3, 30), 62); await _w(1.0); await shot("d_ty1"); await _start("coimbatore", 10.0); c = Vector3(World.P.head.spawn[0], World.P.head.spawn[1], World.P.head.spawn[2]); _look(c + Vector3(-4, 14, -4), c + Vector3(50, 0, 50), 62); await _w(1.0); await shot("d_ty2")
