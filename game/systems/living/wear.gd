@@ -11,7 +11,7 @@ static func cloth() -> float: return float(book().cloth)
 static func tick(P: Player, dt: float) -> void:
 	_t -= dt; if _t > 0.0: return
 	_t = 0.25; var p := P.global_position; var d := p.distance_to(_p) if _p != Vector3.INF else 0.0; _p = p; if P.vehicle != null or P.air != null or d > 4.0 or d < 0.05: return
-	if TempleSite.bare() or PrayerHouse.off: return
+	if TempleSite.bare() or (PrayerHouse.off or HolySteps.off): return
 	var B := book(); var was: float = B.sole; B.sole = minf(1.0, was + d / SOLE); if was < 1.0 and B.sole >= 1.0: GameState.toast.emit("The sole has come off", "You hear yourself walk: flap, flap. A cobbler on the footpath can stitch it.")
 	if B.sole >= 1.0: P.stamina = minf(P.stamina, 0.75)
 static func morning() -> void:

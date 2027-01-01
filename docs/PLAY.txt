@@ -28,6 +28,7 @@ NEW IN 0.18
 Ask somebody "How is your day going?": many have something on the heart. Help or comfort them, they remember it.
 Two friends wait at the sea once a day: walk with them, read the messages, then ride along the sea road.
 At the farm: the bullock cart. At the quarry and the building site: work by the hour. In the club: be the DJ.
+In inland towns with a river or lake: "Temple at the water" on the map. Slippers off, three dips, pray, eat sweet rice.
 Behind a car E opens the boot. F7 brings you out when you are stuck.
 If the game ever stands still, it starts itself again after a few seconds. Please send the file hanging.txt or stood_still.txt then.
 

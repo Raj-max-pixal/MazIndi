@@ -132,7 +132,7 @@ func v9_kings() -> void:
 	for i in 400:
 		for q in K.foes.duplicate(): if is_instance_valid(q) and not q.st in ["kneel", "home"]: q.on_punched(P, 2.0, true)
 		await secs(0.25); if K.area == null: break
-	ok(K.stats.wins == 1 and Arena.now == null, "won, and awake", [K.stats, K.beaten, K.called]); await secs(0.6); ok(GameState.step == 2, "next step", GameState.step); ok(P.rig._held_n == "" and P.global_position.y < 2000, "in the town again", P.global_position.y); ok(P.rig.skel.get_children().filter(func(c): return c.has_meta("worn")).size() < 3, "without armour")
+	ok(K.stats.wins == 1 and Arena.now == null, "won, and awake", [K.stats, K.beaten, K.called]); await secs(0.6); ok(GameState.step == 2, "next step", GameState.step); ok(P.rig._held_n == "" and P.global_position.y < 2000, "in the town again", P.global_position.y); ok(not P.rig.skel.get_children().any(func(c): return c.has_meta("worn") and c.get_meta("worn") is bool), "without armour")
 # --- 8 five on a bike
 func v9_full() -> void:
 	await town("nagercoil"); GameState.hour = 15.0; await mission_("029", 1); var F: FullBike = T.full; ok(F.stand != Vector3.INF, "five friends wait", F.goal.distance_to(F.stand)); await to(F.stand); await secs(0.5); ok(F.folk.size() == 5 and is_instance_valid(F.bike), "and their bike"); if F.folk.is_empty(): return

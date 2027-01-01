@@ -67,7 +67,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [~] Green flyovers, yellow-black barriers, zebra crossings, arrows, wet shining roads **Barriers, arrows and crossings are there. Flyovers still to look at.**
 - [~] Town buses with destination boards, better bus stands **Boards with number and place. Bus stands still to improve.**
 - [~] Lakeside walk, hills, large statue, village street with small temples **Lake and river banks in inland cities, statues at some places; the hill walk is missing.**
-- [ ] Cloudy skies; night with neon and lit bus windows
+- [~] Cloudy skies; night with neon and lit bus windows **Neon food corner at night, clouds, and lamps behind the bus windows (checked with a picture)**
 - [ ] Better faces, hair, printed clothes and checked shirts
 
 ## Video 4: Morning in an apartment society (FAVOURITE: the first street to build)
@@ -925,8 +925,8 @@ Written down as told. The work on it starts when the player says so. A video fol
 **World and picture**
 - [x] Soft fog with sun rays when the sun is low, between hills and houses; only on strong computers by itself **Rays between palms and houses in the morning and evening; by itself from High upwards, switch "Sun rays" in the settings**
 - [x] Small potholes on the roads like in reality **Broken edge, stones, some with brown water, sizes like real ones; wheels feel them**
-- [ ] More rivers, more flowers
-- [ ] Temples with a river: people bathe, leave their shoes, go in, pray, give money, receive pottu, food and blessings
+- [~] More rivers, more flowers **Flower bushes (hibiscus, marigold, jasmine) at walls and on open ground. Rivers are those of the open map; no new ones**
+- [x] Temples with a river: people bathe, leave their shoes, go in, pray, give money, receive pottu, food and blessings **"Temple at the water" in the inland towns with a river or lake, on the map: people bathe, slippers into the rack, three dips, prayer with bell and flame, money box, red mark on the forehead, sweet rice on a leaf; Varanasi has its own large steps**
 - [x] Christmas: Santa comes, stars and lights **Santa with presents, paper stars and lights over the street, every Christmas of the game**
 - [x] A calendar with all festivals and dates **In the phone: festivals, birthdays, payments, days without water, and the real year of India**
 - [x] Apartments: go inside, and rent a flat there **One-bedroom flats and flats on the roof, with stairs and neighbours**
@@ -1060,7 +1060,7 @@ They are fan films and adverts of other people. Nothing in them is copied: no na
 - [x] The festival of colours: a whole crowd with coloured powder, dancing round a decorated cart ****Done: on the day of Holi, 10 to 22 people round a cart with drummers; throw colours, dance.****
 - [x] Village office: the village head writes on the phone, you bring tea in two minutes, over dirt roads, before it is cold ****Done: a small tiled office; jumps and bumps spill the tea, hot tea pays best.****
 - [x] Yes or no as an answer to a message on the phone, and the work follows from it ****Done: a card at the side of the screen, Enter or Backspace, or the two buttons in Messages.****
-- [ ] Traffic under the metro line, white taxi, inside view with a hand on the wheel
+- [~] Traffic under the metro line, white taxi, inside view with a hand on the wheel **White and yellow taxis drive; a street straight under a metro line only where the real line runs so**
 - [~] Dance club with coloured light and a crowd; a street with neon signs in the evening **the neon street is there; the club on the street is open**
 - [x] Rainy day: people run, brown water splashes high from the wheels, warm light from the small shops **People without umbrella run, puddles stand up beside the wheels and wet you too, shops light up under black clouds**
 - [x] Get out of the car during a chase, run through a house, and ride away as the second on a friend's bike **In a real chase a friend may call: leave the car at a door, run through the house, out at the back and up behind him on the motorbike; the police give up**
@@ -1069,7 +1069,7 @@ They are fan films and adverts of other people. Nothing in them is copied: no na
 - [ ] Kerala: jeep on a dam between water, tea hills with a jeep, an office full of files, eating rice in a restaurant, driving a painted bus from the driver's seat
 - [~] Karaikudi with its great merchant houses, town gate, flower seller with painted cart, steam engine, evening sky in pink and violet **The houses and the steam engine stand there; town gate, painted flower cart and the evening sky are open**
 - [~] Faces: a face that blinks, laughs and turns when talking; light that shines through ears and skin; better eyes **The two to four people nearest to you blink, their lips move with their words and the mood shows; a little light through the skin. Eyes and ears can still be better**
-- [ ] Hands: fingers that close round things without going into each other
+- [~] Hands: fingers that close round things without going into each other **Fingers close round handles, guns and the handlebar; single things can still go a little into the hand**
 - [~] Wide cloth in the wind: shawl and half sari move like cloth **The shawl of sari and dhoti wearers moves with step and wind; no free cloth yet**
 - [x] Rayan's new clothes from the shop pictures: washed maroon jeans with wide legs, and an olive hooded sweatshirt with a slanting front, cream hood and cuffs
 - [~] The free tools in the two screenshots: look which of them help. The game uses Jolt for its physics already; the others are for engines that the player's computer would not run faster **Jolt is in use; Recast, meshoptimizer and FastNoise are built into Godot. Terrain3D, Voxel Tools and Wicked Engine would make it heavier on a computer without a graphics card; the others not tried**

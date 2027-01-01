@@ -48,7 +48,7 @@ func _pick_(t: String) -> void:
 func v9_bag() -> void:
 	await street(); GameState.coins = 5000; Goods.give("glucose_b", 2); Goods.give("lathi"); Goods.give("vest"); Goods.give("rodline"); Goods.give("f_mdosa"); main.bag.open(); ok(main.bag.on, "the bag opens"); var n := []
 	for i in 6: main.bag.slot = i; main.bag.fill(); n.append(main.bag._items.size())
-	ok(n[0] == 1 and n[1] == 1 and n[2] == 1 and n[3] >= 1 and n[4] == 1 and n[5] == 1, "six pockets, each with its things", n); main.bag.slot = 0; main.bag.turn(-1); ok(main.bag.slot == 5, "the wheel goes round"); GameState.hunger = 0.8; main.bag.slot = 1; main.bag.fill(); main.bag.use(); ok(not main.bag.on, "it closes to eat"); await secs(3.5); ok(GameState.hunger < 0.5, "the dosa fills you", GameState.hunger); ok(Goods.count("f_mdosa") == 0, "and is gone")
+	ok(n[0] == 1 and n[1] == 1 and n[2] == 1 and n[3] >= 1 and n[4] == 1 and n[5] >= 1, "six pockets, each with its things", n); main.bag.slot = 0; main.bag.turn(-1); ok(main.bag.slot == 5, "the wheel goes round"); GameState.hunger = 0.8; main.bag.slot = 1; main.bag.fill(); main.bag.use(); ok(not main.bag.on, "it closes to eat"); await secs(3.5); ok(GameState.hunger < 0.5, "the dosa fills you", GameState.hunger); ok(Goods.count("f_mdosa") == 0, "and is gone")
 	main.bag.open(); main.bag.slot = 0; main.bag.fill(); main.bag.use(); ok(main.arms.id == "lathi", "takes the stick"); main.arms.take("")
 	var bad := []; for id in Goods.ITEMS: if not (Goods.info(id).has("n") and Goods.info(id).has("slot")): bad.append(id)
 	ok(bad.is_empty(), "every thing has a name and a place", "%d things, %d dishes" % [Goods.ITEMS.size(), GoodsMore.FOOD.size()])

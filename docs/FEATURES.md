@@ -1,10 +1,10 @@
 # Everything in MAZINDI
 
-Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 556 points are done, 228 partly done and 97 open.
+Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 559 points are done, 238 partly done and 84 open.
 
 ## By version
 
-<details><summary><b>0.18.0</b>: 25 points</summary>
+<details><summary><b>0.18.0</b>: 29 points</summary>
 
 - traffic police under a bridge: helmet, belt, papers.
 - two real towns more, Karaikudi and Varkala (67 places).
@@ -31,6 +31,10 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 - a wash basin in every eating house.
 - "Measure FPS.bat" drives through the game for a while and writes MAZINDI-FPS.txt.
 - hard blows and crashes are felt: a tiny stop of the picture and a push of the camera (off with Quiet camera).
+- a small temple at the river or the lake in the inland towns. Slippers off, three dips from the stone steps, a prayer, a red mark on the forehead, something for the money box, sweet rice on a leaf.
+- flower bushes along the walls and on open ground: hibiscus, marigold, jasmine.
+- lamps and passengers behind the windows of the buses at night; white and yellow taxis.
+- long hair, plaits and pony tails swing after the body.
 
 </details>
 
@@ -437,6 +441,7 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 
 **Video 9: Peacock-jacket girl (FAVOURITE, looks AI-made)**
 
+- Third playable hero: adult woman, high ponytail with gold band, gold earrings and bangles, black jacket with an embroidered peacock, short black skirt with shorts
 - Cloth market: rolls of cloth, sacks, cloth hanging over the road, spilled bananas, hand carts, bullock
 
 **Video 10: Seven games from one post (screen recording, last one, FAVOURITES: rally car, 500 cities, Kyoto opening): Rally car (post: every 3D model and its own engine)**
@@ -977,10 +982,12 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 
 - Soft fog with sun rays when the sun is low, between hills and houses; only on strong computers by itself
 - Small potholes on the roads like in reality
+- Temples with a river: people bathe, leave their shoes, go in, pray, give money, receive pottu, food and blessings
 - Christmas: Santa comes, stars and lights
 - A calendar with all festivals and dates
 - Apartments: go inside, and rent a flat there
 - Better jump of the hero
+- Shooting made better
 
 **Wishes of 27 December 2026: Characters and story**
 

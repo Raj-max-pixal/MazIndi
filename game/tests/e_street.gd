@@ -623,3 +623,22 @@ func v9_menukeys() -> void:
 	var by := {}; for b in main.menu.root.find_children("*", "Button", true, false): by[b.text] = b
 	ok(by["Resume"].find_valid_focus_neighbor(SIDE_RIGHT) == by["Map"] and by["Map"].find_valid_focus_neighbor(SIDE_LEFT) == by["Resume"] and by["Resume"].find_valid_focus_neighbor(SIDE_BOTTOM) == by["Travel"] and by["Exit game"].find_valid_focus_neighbor(SIDE_BOTTOM) == by["Resume"], "right goes right, down goes down, round at the end")
 	main.menu.close()
+func v9_holysteps() -> void:
+	var found := 0
+	for id in (["madurai", "mysuru", "hyderabad", "coimbatore", "agra"] if not OS.has_environment("ONE") else ["madurai"]):
+		await town(id); var t0 := Time.get_ticks_msec(); main.holy.arrive(); print("NOTE ", id, " kind ", Sea.kind, " ms ", Time.get_ticks_msec() - t0, " ", main.holy.n != null, " D ", main.holy.D, " at ", main.holy.n.global_position.distance_to(main.spawn_point()) if main.holy.n else -1.0); if main.holy.n == null: continue
+		found += 1; if found > 1: continue
+		var H: HolySteps = main.holy; GameState.coins = 500; GameState.more.erase("holy_steps"); GameState.more.erase("temple"); H.wear(true); GameState.hour = 9.0
+		await to(H.at(0, 0.3, -2.0)); await secs(0.6); ok(absf(P.global_position.y - H.n.global_position.y) < 0.12, "you stand on the stone floor", P.global_position.y - H.n.global_position.y); H.pray(); ok(main.life.busy.is_empty(), "not with slippers")
+		H.shoes(); print("NOTE busy ", main.life.busy, " veh ", P.vehicle); await secs(2.0); print("NOTE after ", main.life.busy, GameState.more.get("temple")); ok(HolySteps.off and H._rack.get_child_count() > 0, "slippers stand in the rack"); H.pray(); ok(main.life.busy.is_empty(), "first the water")
+		P.teleport(H.at(0, 0.3, H.bath.z - 5.0), H.n.rotation.y); GameInput.virtual = {"forward": 1.0}; var low := 1e9; for i in 200: await get_tree().process_frame; low = minf(low, P.global_position.y)
+		GameInput.virtual = {}; ok(low < H.at(0, -H.D, 0).y + 0.1, "you can walk down the steps into the water", low - H.at(0, -H.D, 0).y)
+		var w: float = Sea.height(H.at(H.bath.x, H.bath.y, H.bath.z)) - H.at(0, H.bath.y, 0).y; ok(w > 0.5 and w < 1.1, "the water reaches the hips", w)
+		P.teleport(H.at(H.bath.x, H.bath.y + 0.1, H.bath.z), 0.0); await secs(0.4); H.dip(); var deep := 1e9; for i in 440: await get_tree().process_frame; deep = minf(deep, P.global_position.y)
+		ok(H.stats.dips == 1 and H._dipped == 3 and deep < H.at(0, H.bath.y, 0).y - 0.8, "three dips", [H._dipped, deep]); H.pray(); ok(not main.life.busy.is_empty(), "the prayer begins"); await secs(6.6); ok(H.stats.marks == 1 and is_instance_valid(H._mark), "a red mark on the forehead"); print("NOTE brow ", HolySteps.brow(P.rig))
+		H.give(); ok(main.life.asking(), "the money box asks"); H._gave(50); ok(GameState.coins == 450, "fifty rupees", GameState.coins); H.food(); await secs(5.6); ok(H.stats.ate == 1, "sweet rice"); H.food(); ok(main.life.busy.is_empty(), "one leaf a day"); await to(H.at(1.0, 0.2, -HolySteps.BACK + 2.0)); H.shoes(); await secs(2.0); ok(not HolySteps.off, "slippers on again")
+		ok(H.folk.size() >= 10, "people are there", H.folk.size()); ok(main.fair.sites.any(func(q): return is_instance_valid(q) and q.kind == "holysteps"), "on the map"); GameState.day += 1; await secs(1.3); ok(not is_instance_valid(H._mark), "the mark is gone the next day")
+	ok(found >= 3, "steps in the inland towns", found)
+func v9_colonies() -> void:
+	var miss := []; for id in ["nagercoil", "chennai", "madurai", "coimbatore", "kochi", "mysuru", "bengaluru", "delhi"]: await town(id); if main.fair.site("colony") == null: miss.append(id)
+	ok(miss.size() <= 1, "a housing colony in the towns", miss)

@@ -189,7 +189,7 @@ func v9_flood() -> void:
 	for i in 3: var q: Array = V.stranded[i]; main.fair.flood = 0.9; P.teleport(q[2].global_position + Vector3.UP * 0.3, 0); await secs(2.0); ok(main._near == q[2], "reachable %d" % i, [main._near, P.global_position - q[2].global_position, P.vehicle, main.life.busy]); V.lift(q); ok(V.held != null and P.carrying, "carried"); await secs(0.3); P.teleport(V.man.global_position + Vector3(2.0, 0.4, 0), 0); await secs(0.4); V.hand()
 	ok(V.saved == 3 and not P.carrying, "all three safe", V.saved)
 func v9_wild() -> void:
-	Settings.v.npcs = 0; Settings.v.traffic = 0; await _open("chennai"); var W: Wild = main.wild; GameState.hour = 21.5; var sh := SeaLife.beach(Vector3.ZERO); var o := Sea.out(sh); await at(near(sh - o * 12.0), atan2(o.x, o.z))
+	Settings.v.npcs = 0; Settings.v.traffic = 0; await _open("chennai"); var W: Wild = main.wild; GameState.hour = 3.3; var sh := SeaLife.beach(Vector3.ZERO); var o := Sea.out(sh); await at(near(sh - o * 12.0), atan2(o.x, o.z))
 	for i in 60:
 		if W.turtle and W.pod[0][0].visible: break
 		W._look(P.global_position, true)

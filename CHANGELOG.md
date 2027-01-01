@@ -36,6 +36,14 @@ Fixed: legs went through tables and chairs in some rooms.
 New: hard blows and crashes are felt: a tiny stop of the picture and a push of the camera (off with Quiet camera).
 Better: each time of day has its own colours, golden in the evening, pale in the rain.
 Fixed: after a hard knock a spinning car could now and then put its nose through a house wall.
+New: a small temple at the river or the lake in the inland towns. Slippers off, three dips from the stone steps, a prayer, a red mark on the forehead, something for the money box, sweet rice on a leaf.
+New: flower bushes along the walls and on open ground: hibiscus, marigold, jasmine.
+New: white taxis in most states, yellow ones in Mumbai.
+New: long hair, plaits and pony tails swing after the body.
+Better: shooting. The view jumps and comes back, spraying is less exact, shells fall and ring, metal throws sparks and walls dust, marks show hit, head and down. The raised gun turns only to somebody who attacks you.
+Better: the arrow keys in the menus go where you point, with keyboard and gamepad.
+Better: fewer jerks while driving. Number plates, bazaars, crowds and herds no longer come all in one picture.
+Fixed: dark flickering patches on the inner walls of homes.
 
 ## 0.17.0
 **New in the street**

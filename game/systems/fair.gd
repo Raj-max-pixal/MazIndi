@@ -13,7 +13,7 @@ class Spot extends Node3D:
 class Site extends Node3D:
 	var kind := ""; var folk: Array = []; var beasts: Array = []; var r := 10.0; var name_ := ""; var call_ := ""; var _t := randf_range(3, 9); var bub: Bubble; var fair: Fair; var _awake := -1
 	func _process(dt: float) -> void:
-		var d: float = fair.main.player.global_position.distance_to(global_position); visible = d < ({"palace": 700, "terminus": 320, "bazaar": 190, "fishfarm": 190, "grove": 200, "garden": 210, "white": 260, "porch": 220, "glass": 260, "tharavad": 260, "crane": 420, "mansion": 320, "tilehouse": 230, "nightfood": 190}.get(kind, 150)) and not fair.main.life.room
+		var d: float = fair.main.player.global_position.distance_to(global_position); visible = d < ({"palace": 700, "terminus": 320, "bazaar": 190, "fishfarm": 190, "holysteps": 430, "grove": 200, "garden": 210, "white": 260, "porch": 220, "glass": 260, "tharavad": 260, "crane": 420, "mansion": 320, "tilehouse": 230, "nightfood": 190}.get(kind, 150)) and not fair.main.life.room
 		if not visible:      # nobody can see them: they rest, and so do those of a place that was built far away
 			if _awake != 0: _awake = 0; for q in folk: q.visible = false; q.set_process(false)
 			return
@@ -89,6 +89,7 @@ func open(P: Place) -> void:
 	if P.head.kind in ["ruins", "island"]: return
 	for q in [["farm", 13.0], ["fishmarket", 7.0], ["cricket", 14.0], ["zoo", 17.0], ["stage", 9.0], ["wedding", 8.0], ["club", 12.0], ["stable", 11.0], ["camp", 11.0], ["yard", 9.0], ["custom", 10.0], ["love", 8.0], ["court", 7.0], ["cart", 6.0], ["shed", 5.0], ["shoot", 7.0], ["broker", 6.0], ["auction", 7.0], ["colony", 15.0]]:
 		var at := free_land(q[1], 60, 900, 0.05 if q[0] == "colony" else 0.10); if at == Vector3.INF: at = free_land(q[1] * (1.0 if q[0] == "colony" else 0.75), 60, 1300)
+		if q[0] == "colony" and at == Vector3.INF and P.head.kind != "village": at = free_land(q[1], 60, 2400, 0.08, true)      # newer places may stand on its old ground
 		if q[0] == "colony" and (at == Vector3.INF or P.head.kind == "village"): at = Vector3.INF; continue
 		if at == Vector3.INF and q[0] in ["stable", "camp"]: at = free_land(q[1], 60, 1300, 0.34)      # hill towns have no level ground, and a camp needs none
 		if at == Vector3.INF: continue

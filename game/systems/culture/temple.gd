@@ -259,7 +259,7 @@ var _join: Fair.Spot
 ## Slippers off, or on again.
 func shoes() -> void:
 	if main.life.busy.size() > 0: return
-	var on := bare(); main.life._do("load", 1.4, func(): wear(on); Sfx.play("cloth" if ResourceLoader.exists("res://assets/audio/cloth.wav") else "click", -14); GameState.toast.emit("Slippers on again" if on else "Barefoot", "\"Come again tomorrow!\"" if on else "The stone is warm. Your pair waits on the rack."), Vector3.INF, face(PI / 2))
+	var on := bare(); main.life._do("kneel", 1.4, func(): wear(on); Sfx.play("cloth" if ResourceLoader.exists("res://assets/audio/cloth.wav") else "click", -14); GameState.toast.emit("Slippers on again" if on else "Barefoot", "\"Come again tomorrow!\"" if on else "The stone is warm. Your pair waits on the rack."), Vector3.INF, face(PI / 2))
 func wear(on: bool) -> void: book().bare = not on; Goods.dress(main.player); _mine(); _bar.set_deferred("disabled", not on)
 func ring() -> void:
 	_bellsnd.stream = Sfx.stream("temple_bell"); _bellsnd.play(); GameState.count("bell"); if bells.is_empty(): return

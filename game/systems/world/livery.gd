@@ -24,6 +24,7 @@ static func common(k: String, r: RandomNumberGenerator, other: Color) -> Color:
 	match k:
 		"auto": return GREEN if r.randf() < 0.35 else Color.WHITE
 		"bus": var x := r.randf(); return BLUE if x < 0.36 else (BusDress.BODY if x > 0.74 else Color.WHITE)
+		"taxi": return Color(0.95, 0.68, 0.05) if state() in ["Maharashtra", "West Bengal"] or r.randf() < 0.22 else Color(0.91, 0.91, 0.89)      # white ones in most states, yellow in Mumbai
 		"kutti": return Color(0.90, 0.90, 0.88) if r.randf() < 0.7 else other
 		"rani": return Color(0.60, 0.03, 0.03) if r.randf() < 0.6 else other
 		"raja": return [Color(0.88, 0.86, 0.78), Color(0.90, 0.90, 0.88), Color(0.05, 0.05, 0.06), Color(0.42, 0.55, 0.60)][r.randi() % 4]

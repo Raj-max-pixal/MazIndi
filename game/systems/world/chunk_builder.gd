@@ -407,6 +407,7 @@ func _edges(e: int, L: float, w: float, cls: int, paved: bool, sd: int) -> void:
 			elif f < 0.40:
 				for k in 5: var x := -1.6 + k * 0.52; var g := rr.randi() % 3; detail.quad("signs", Vector3(x, 0.55, 0), Vector3(x + 0.46, 0.55, 0), Vector3(x + 0.46, 1.23, 0), Vector3(x, 1.23, 0), Color.WHITE, Color(0, 0, 0, 0), Rect2(0.5 + g * 0.0859, 0.876, 0.0830, 0.123))
 			if rr.randf() < 0.35: for k in 3: add("bougain", p.lerp(q, 0.2 + k * 0.3) + n * 0.35 + Vector3.UP * (hh - 0.55), k * 2.0, rr.randf_range(0.6, 1.0))
+			elif rr.randf() < 0.45: var kind_: String = ["hibiscus", "marigold", "jasmine"][rr.randi() % 3]; for k in (3 if kind_ == "marigold" else 2): var g := p.lerp(q, 0.25 + k * (0.18 if kind_ == "marigold" else 0.42)) - n * 0.42; g.y = H(g.x, g.z) - 0.03; if not P.on_road(O + g, 0.15): add(kind_, g, k * 2.1, rr.randf_range(0.7, 1.05))
 			base.xf = Transform3D(); detail.xf = base.xf
 func _near_stop(p: Vector3, stops: Array, d: float) -> bool: return stops.any(func(b): return Vector2(b[0] - p.x, b[2] - p.z).length() < d)
 func _dash(e: int, s: float, len: float, off: float, hw: float, c: Color, to: MeshBuilder = null) -> void:
@@ -442,4 +443,5 @@ func _plants() -> void:
 		var x := r.randf_range(-48, 48); var z := r.randf_range(-48, 48); var l := P.land_at(x + O.x, z + O.z); if l in [3, 5, 8] or l > 15 or not _free(x, z) or P.nearest(O + Vector3(x, 0, z), 10, 0)[2] < 5: continue
 		var p := Vector3(x, H(x, z) - 0.03, z); var u := r.randf(); if u < 0.5: add("shrub_a", p, u * 60, r.randf_range(0.6, 1.15), _green(i))
 		elif u < 0.8: for m in 4: var q := p + Vector3(r.randf_range(-1, 1), 0, r.randf_range(-1, 1)); q.y = H(q.x, q.z); add("fern", q, m * 2.0, r.randf_range(1.2, 2.2), _green(i))
+		elif u < 0.9: add(["hibiscus", "marigold", "jasmine"][i % 3], p, u * 60, r.randf_range(0.8, 1.25))
 		else: add("rock", p, u * 60, r.randf_range(1.0, 3.5))
