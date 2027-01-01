@@ -1,8 +1,9 @@
-MAZINDI v0.18.0
+MAZINDI v0.18.1
 
 START
 1. Put MAZINDI-FIX.bat, part 1, part 2 and part 3 into one folder and double-click MAZINDI-FIX.bat.
-   By hand: extract both zips into the same place; vision-ai, world_maker and places must be next to MAZINDI.exe.
+   You have parts 2 and 3 of 0.18.0 already? They are still right. Then only part 1 and MAZINDI-FIX.bat are new.
+   By hand: extract all three zips into the same place; vision-ai, world_maker and places must be next to MAZINDI.exe.
 2. Double-click MAZINDI.exe. Windows may warn about an unknown publisher because
    the file is not signed: "More info", then "Run anyway".
 3. The game looks for the best picture your PC can hold by itself. It starts on LOW and goes up when it runs smoothly
@@ -23,6 +24,11 @@ Q/R dodge, Y radio and Z passengers in a vehicle,
 B dance, wave, greet, M map, N your pet, T list of places, G sky view, J races and sea, L whistle for your pet,
 TAB or O phone, F1 the helper, V view through your eyes, F2 keyboard or webcam, Esc pause.
 Full list: Controls in the menu.
+
+NEW IN 0.18.1
+Far fewer jerks when new streets appear. Red tiled roofs, and an old quarter with painted houses in every town: search "old quarter" on the map (M).
+On a two-wheeler: K pushes with the leg, Q front wheel up, R on the front wheel, hold X to stand up.
+Munnar and Ooty: the jeep to the hills. Varanasi: the long river front. Your front door on the phone (needs the door camera).
 
 NEW IN 0.18
 Ask somebody "How is your day going?": many have something on the heart. Help or comfort them, they remember it.

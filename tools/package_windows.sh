@@ -1,12 +1,13 @@
 #!/bin/bash
 # Builds the Windows game and the optional webcam add-on on Linux.
-# Usage: tools/package_windows.sh [cache dir]   Needs: godot 4.7.2 + export templates, python3 with pip, curl, unzip, zip
+# Usage: tools/package_windows.sh [cache dir]   With KEEP=0.18.0 the parts 2 and 3 of that version are used again: only for a change of the game alone.   Needs: godot 4.7.2 + export templates, python3 with pip, curl, unzip, zip
 set -euo pipefail
 R=$(cd "$(dirname "$0")/.." && pwd); C=${1:-$R/build/cache}; O=$R/build/MAZINDI; PY=3.12.10
 mkdir -p "$C/wheels" "$O"; touch "$R/build/.gdignore"
 godot --headless --path "$R/game" --import >/dev/null 2>&1 || true
 godot --headless --path "$R/game" --export-release Windows "$O/MAZINDI.exe" >"$C/export.log" 2>&1
 cp "$R/docs/PLAY.txt" "$O/PLAY.txt"; printf '@echo off\r\ncd /d "%%~dp0"\r\nstart "" MAZINDI.exe --rendering-method forward_plus -- --premium\r\n' >"$O/Play PREMIUM (graphics card).bat"; cp "$R/LICENSE" "$R/THIRD_PARTY.md" "$R/tools/Measure FPS.bat" "$O/"
+if [ -z "${KEEP:-}" ]; then
 # --- webcam add-on: a private Python that touches nothing else on the PC
 [ -f "$C/python.zip" ] || curl -fsSL -o "$C/python.zip" "https://api.nuget.org/v3-flatcontainer/python/$PY/python.$PY.nupkg"
 mkdir -p "$C/wheels"; find "$C/wheels" -name "*.whl" -delete; python3 -m pip download -q --only-binary=:all: --platform win_amd64 --python-version 3.12 -d "$C/wheels" -r "$R/vision-ai/requirements.txt"
@@ -27,8 +28,10 @@ find "$T2/tools/Lib/site-packages" \( -name '_avif*' -o -name '*flight*' \) -del
 [ ! -d "$M/python" ] || rm -r "$M/python"
 mkdir -p "$M/python"; cp -r "$T2/tools/." "$M/python/"; (cd "$R/tools/places" && cp maker.py bake.py names.py overture.py shore.py contact.py states.json places.json map_index.json "$M/"); find "$M" -name __pycache__ -type d -prune -exec rm -r {} +
 mkdir -p "$O/places"; cp "$R"/places_more/*.place "$R"/places_more/*.occ "$R"/places_more/*.sea "$O/places/"
+fi
 cd "$R/build"; N=$(sed -n 's/^config\/version="\(.*\)"/\1/p' "$R/game/project.godot"); mkdir -p send; rm -f send/MAZINDI-"$N"-part1.zip send/MAZINDI-"$N"-part2.zip send/MAZINDI-"$N"-part3.zip
-zip -q -r -9 "send/MAZINDI-$N-part1.zip" MAZINDI -x 'MAZINDI/vision-ai/*' 'MAZINDI/world_maker/*' 'MAZINDI/places/*' & zip -q -r -9 "send/MAZINDI-$N-part2.zip" MAZINDI/vision-ai MAZINDI/world_maker & zip -q -r -9 "send/MAZINDI-$N-part3.zip" MAZINDI/places & wait
+zip -q -r -9 "send/MAZINDI-$N-part1.zip" MAZINDI -x 'MAZINDI/vision-ai/*' 'MAZINDI/world_maker/*' 'MAZINDI/places/*' &
+if [ -n "${KEEP:-}" ]; then cp "send/MAZINDI-$KEEP-part2.zip" "send/MAZINDI-$N-part2.zip"; cp "send/MAZINDI-$KEEP-part3.zip" "send/MAZINDI-$N-part3.zip"; else zip -q -r -9 "send/MAZINDI-$N-part2.zip" MAZINDI/vision-ai MAZINDI/world_maker & zip -q -r -9 "send/MAZINDI-$N-part3.zip" MAZINDI/places & fi; wait
 z() { stat -c %s "$1"; }
 sed "s/@VER@/$N/g; s/@S1@/$(z "send/MAZINDI-$N-part1.zip")/; s/@S2@/$(z "send/MAZINDI-$N-part2.zip")/; s/@S3@/$(z "send/MAZINDI-$N-part3.zip")/; s/@SX@/$(z MAZINDI/MAZINDI.exe)/; s/\r*$/\r/" "$R/tools/install.bat" >send/MAZINDI-FIX.bat
 ls -la send
