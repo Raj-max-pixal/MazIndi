@@ -83,6 +83,7 @@ func _med(n: int) -> float:
 func v9_cost() -> void:
 	Settings.v.npcs = 14; Settings.v.traffic = 7; await street(); await secs(12); var base := await _med(150); print("BASE ", base, " people ", main.traffic.people.size(), " cars ", main.traffic.cars.size()); var out := []
 	for c in main.get_children():
+		if not is_instance_valid(c): continue
 		if c == self or c is Player or not (c.is_processing() or c.is_physics_processing() or c.get_child_count() > 0): continue
 		var was: Node.ProcessMode = c.process_mode; c.process_mode = Node.PROCESS_MODE_DISABLED; await secs(0.1); var x := await _med(40); c.process_mode = was; out.append([snappedf(base - x, 0.01), c.name, c.get_script().resource_path.get_file() if c.get_script() else c.get_class()])
 	out.sort_custom(func(a, b): return a[0] > b[0])

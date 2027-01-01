@@ -68,8 +68,8 @@ static func refresh() -> void:
 ## Villages that ship in a folder beside the game instead of inside it.
 static func more() -> String: return ProjectSettings.globalize_path("res://").path_join("../places_more/").simplify_path() + "/" if OS.has_feature("editor") else OS.get_executable_path().get_base_dir().path_join("places") + "/"
 static func path_of(id: String, ext: String) -> String:
-	if not Web.on() and ext != "_map.jpg" and _index.get(id, {}).get("more", false): return more() + id + ext
-	return Web.DIR + id + ext if Web.on() and ext != "_map.jpg" else (MADE if _index.get(id, {}).get("made", false) else DIR) + id + ext
+	if not Web.on() and ext != "_map.jpg" and index().get(id, {}).get("more", false): return more() + id + ext
+	return Web.DIR + id + ext if Web.on() and ext != "_map.jpg" else (MADE if index().get(id, {}).get("made", false) else DIR) + id + ext
 static var _pics := {}
 static func picture(id: String) -> Texture2D:
 	if not _pics.has(id): var f := path_of(id, "_map.jpg"); _pics[id] = ImageTexture.create_from_image(Image.load_from_file(f)) if f.begins_with("user") else load(f)

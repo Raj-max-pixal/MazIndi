@@ -10,6 +10,7 @@ var main: Node
 var _q := {}
 var _open := false
 var _at := Vector3.ZERO
+var _since := 0.0
 static func book() -> Dictionary:
 	var B: Dictionary = GameState.more.get("rate", {}); for k in ["given", "asked"]: if not B.has(k): B[k] = {}
 	if not B.has("mine"): B["mine"] = [0, 0]
@@ -18,12 +19,17 @@ static func book() -> Dictionary:
 func after(kind: String, name_: String, who := "") -> void:
 	if not Settings.v.get("ratings", true) or name_ == "" or int(book().asked.get(name_, -1)) == GameState.day: return
 	_q = {"k": kind, "n": name_, "w": who if who != "" else ("The driver" if kind == "ride" else name_), "t": 1.2, "left": 25.0}
+## The question never stands in the way: the key for a vehicle or a jump puts it away, and still does its own work in the same moment.
+func aside() -> bool:
+	if _open and main.life.asking() and (GameInput.will("vehicle") or GameInput.will("jump")): _open = false; main.life.close(); return true
+	return false
 func _process(dt: float) -> void:
 	if main.state != main.PLAY: return
 	var L: Life = main.life
 	if _open:
+		_since += dt
 		if not L.asking(): _open = false
-		elif main.player.global_position.distance_to(_at) > 3.5 or main.player.vehicle: _open = false; L.close()
+		elif main.player.global_position.distance_to(_at) > 1.6 or main.player.vehicle or _since > 9.0: _open = false; L.close()
 		return
 	if _q.is_empty(): return
 	_q.t -= dt; _q.left -= dt; if _q.left <= 0: _q = {}; return
@@ -34,7 +40,7 @@ static func how(name_: String) -> int:      # the service of the day in this pla
 func _ask(q: Dictionary) -> void:
 	var B := book(); B.asked[q.n] = GameState.day; var h := how(q.n); var L: Life = main.life; var o := []
 	for s in [5, 4, 3, 2, 1]: o.append(["★".repeat(s) + "☆".repeat(5 - s) + ["  Never again", "  Poor", "  Okay", "  Good", "  Super"][s - 1], give.bind(q.n, s, q.w)])
-	L.ask(String(q.w), "%s\n(%s)" % [(ASK[q.k] as Array).pick_random(), (HOW[h][1] as Array).pick_random()], o); _open = true; _at = main.player.global_position
+	L.ask(String(q.w), "%s\n(%s)" % [(ASK[q.k] as Array).pick_random(), (HOW[h][1] as Array).pick_random()], o); _open = true; _since = 0.0; _at = main.player.global_position
 func give(name_: String, s: int, who := "") -> void:
 	var G: Dictionary = book().given; var a: Array = G.get(name_, [0, 0]); G[name_] = [int(a[0]) + s, int(a[1]) + 1]; GameState.count("rated"); Sfx.play("coin", -12); GameState.toast.emit(who if who != "" else name_, BAD[s - 1])
 	if s == 5 and how(name_) >= 2 and randf() < 0.35: Goods.give("candy"); GameState.toast.emit("A free sweet", "He puts one candy in your hand for the five stars.")

@@ -77,7 +77,7 @@ func v9_ageing() -> void:
 func v9_wetroad() -> void:
 	await street(); var o := []
 	for r in [0.0, 1.0]:
-		Settings.v.weather = 2 if r > 0 else 1; main.weather.set_rain(r > 0, true); await secs(0.4); Weather.rain = r; var v := Vehicle.new(); v.kind = "sedan"; main.add_child(v); v.global_position = P.global_position; main.garage.state(v); v.driver = P; o.append(main.garage.grip(v)); v.driver = null; v.queue_free()
+		Settings.v.weather = 2 if r > 0 else 1; main.weather.set_rain(r > 0, true); await secs(0.4); Weather.rain = r; var v := Vehicle.make("sedan", Transform3D(Basis(), P.global_position)); main.add_child(v); main.garage.state(v); v.driver = P; o.append(main.garage.grip(v)); v.driver = null; v.queue_free()
 	ok(o[1] < o[0] - 0.2, "tyres hold less in the wet", o)
 	var stop := func(g: float) -> float: return 20.0 * 20.0 / (2.0 * minf(Vehicle.SPECS.sedan.brake, 12.5 * 0.95 * g))
 	ok(stop.call(o[1]) > stop.call(o[0]) * 1.1, "from 72 km/h the way to stop is longer", [stop.call(o[0]), stop.call(o[1])])

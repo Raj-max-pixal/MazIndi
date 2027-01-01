@@ -368,7 +368,7 @@ func _interact() -> void:
 	elif race.active(): hud.set_prompt("")
 	elif life.flight or player.vehicle is Aeroplane and player.vehicle.auto != "": hud.say_prompt("Flight to %s" % (life.flight.get_meta("to") if life.flight else ""))
 	elif tales.tick() or customs.tick() or around.tick() or palm.tick() or jam.tick() or fight.tick() or heaps.tick(): pass
-	elif life.tick(): pass
+	elif not rate.aside() and life.tick(): pass
 	elif player.vehicle is Aeroplane: _plane_line(player.vehicle)
 	elif player.vehicle:
 		hud.set_prompt("", "Get out" if absf(player.vehicle.speed) < 6 else ""); if GameInput.body_live() and not player.vehicle is Boat: hud.say_prompt("REVERSING   lower your hands to go forward" if BodySync.drive < 0 and player.vehicle.speed < 0 else ("Hands forward: go    Tilt them: steer    Both hands up: brake, reverse    Right hand high: get out")); if player.vehicle.kind == "surf": _surf_line(player.vehicle)

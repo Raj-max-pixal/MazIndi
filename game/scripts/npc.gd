@@ -465,7 +465,8 @@ func _things(f: Vector3) -> bool:
 	return _thing > 0
 func _free(f: Vector3, reach: float) -> bool:
 	var s := get_world_3d().direct_space_state; var a := global_position + Vector3(0, 0.72, 0); var side := f.cross(Vector3.UP) * 0.24
-	for o in [side, -side]: var h := s.intersect_ray(PhysicsRayQueryParameters3D.create(a + o, a + o + f * reach, 8 | 16)); if h and absf(h.normal.y) < 0.6: return false
+	var own: Array[RID] = []; if state == "board" and is_instance_valid(ride) and ride is CollisionObject3D: own.append(ride.get_rid())      # the bus they get into is not in the way
+	for o in [side, -side]: var h := s.intersect_ray(PhysicsRayQueryParameters3D.create(a + o, a + o + f * reach, 8 | 16, own)); if h and absf(h.normal.y) < 0.6: return false
 	return true
 ## A wall ahead: turn along it, and keep to that side until the way is open again.
 func _round(face: float, sg: float, dt: float) -> float:

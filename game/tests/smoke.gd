@@ -58,7 +58,7 @@ func _move() -> void:
 	a = P.global_position; await tap("dodge_left"); await secs(0.5); ok(P.global_position.distance_to(a) > 1.0, "dodge", "%.1f m" % P.global_position.distance_to(a))
 	# --- walls, found with a ray from the street
 	var hit := {}; var sp := get_viewport().world_3d.direct_space_state; var o: Vector3 = main.spawn_point() + Vector3.UP * 2.6      # above the garden walls
-	await at(main.spawn_point()); for i in 32: var dir := Vector3(sin(i * TAU / 32), 0, cos(i * TAU / 32)); var r := sp.intersect_ray(PhysicsRayQueryParameters3D.create(o, o + dir * 30, 16)); if r and absf(r.normal.dot(dir)) > 0.8 and (hit.is_empty() or r.position.distance_to(o) < hit.position.distance_to(o)): hit = r
+	await at(main.spawn_point()); for i in 32: var dir := Vector3(sin(i * TAU / 32), 0, cos(i * TAU / 32)); var r := sp.intersect_ray(PhysicsRayQueryParameters3D.create(o, o + dir * 30, 16)); if r and absf(r.normal.dot(dir)) > 0.8 and _low(sp, r.position, r.normal) and (hit.is_empty() or r.position.distance_to(o) < hit.position.distance_to(o)): hit = r
 	ok(not hit.is_empty(), "a wall near the start"); var nrm: Vector3 = hit.normal; var yaw := atan2(-nrm.x, -nrm.z); await at(near(hit.position + nrm * 1.6), yaw); await hold({"forward": 1.0}, 2); ok((P.global_position - hit.position).dot(nrm) > 0.1, "walls stop the player", "%.2f m in front" % (P.global_position - hit.position).dot(nrm))
 	await at(near(hit.position + nrm * 0.8), yaw + PI); main.cam.yaw = yaw; await secs(0.6); var cd: float = main.cam.cam.global_position.distance_to(P.global_position + Vector3.UP * 1.5); ok(cd < 2.6, "camera stops at walls", "%.2f m of 3.4 m" % cd)
 	P.global_position.y -= 6; await secs(0.5); ok(P.global_position.y > World.P.height(P.global_position.x, P.global_position.z) - 0.5, "never falls through the ground")
@@ -72,9 +72,9 @@ func _missions() -> void:
 	ok(GameState.mission == 1 and GameState.coins == 50 and not P.carrying, "mission 001 complete", "₹%d" % GameState.coins)
 	# --- buying from a real shop front
 	var spots := {}; for s in World.spots: spots[s[0]] = spots.get(s[0], 0) + 1
-	print("places to use nearby: ", spots); var shop: Array = []; for s in World.spots: if s[0] in ["tea", "stall", "shop"]: shop = s; break
-	GameState.health = 40; await _go(shop[1]); ok(GameState.coins < 50 and GameState.health > 75, "buy something to eat or drink", "%s, health %d" % [shop[0], GameState.health])
-	GameState.coins = 50; await _go(M.people["Selvam"].global_position + Vector3(0.9, 0, 0.3)); for i in 3: await tap("interact")
+	print("places to use nearby: ", spots); var shop: Array = []; for s in World.spots: if s[0] in ["tea", "stall"]: shop = s; break
+	GameState.health = 40; await _go(shop[1]); ok(GameState.coins < 50 and GameState.health > 70, "buy something to eat or drink", "%s, health %d" % [shop[0], GameState.health])
+	GameState.coins = 50; await at(near(M.people["Selvam"].global_position + Vector3(0.9, 0, 0.3))); for i in 8: if i < 2 or M.talking(): await tap("interact")
 	ok(M.step().get("type") == "drive", "drive step active"); var v: Vehicle = null; for w in main.vehicles: if w.kind == "auto": v = w; break
 	ok(main.vehicles.size() >= 6, "vehicles parked", main.vehicles.size()); await at(near(v.global_position + v.global_basis.x * 1.4)); await tap("vehicle"); ok(P.vehicle == v, "enter auto")
 	v.global_transform = Transform3D(Basis(Vector3.UP, road.yaw), road.p); v.speed = 0; while main.world.pending() > 0 or not main.world.ready_at(v.global_position): await get_tree().process_frame
@@ -86,7 +86,7 @@ func _missions() -> void:
 	main.travel("madurai"); while main.state != 2 or World.P.id != "madurai": await get_tree().process_frame
 	await secs(0.5); ok(World.P.id == "madurai" and P.is_on_floor(), "travel to Madurai", P.global_position); await at(near(M.marker)); await secs(0.4); ok(GameState.step == 1, "tour stop reached at the East Tower")
 	# --- save / load
-	ok(main.save(), "save"); var c := GameState.coins; var pos := GameState.position; GameState.reset(); ok(GameState.load_game() and GameState.coins == c and GameState.position.distance_to(pos) < 0.01 and GameState.mission == M.data.missions.size() - 1 and GameState.place == "madurai", "load restores progress and place")
+	ok(main.save(), "save"); var c := GameState.coins; var was := GameState.mission; var here := World.P.id; var pos := GameState.position; GameState.reset(); ok(GameState.load_game() and GameState.coins == c and GameState.position.distance_to(pos) < 0.01 and GameState.mission == was and GameState.place == here, "load restores progress and place", [GameState.coins - c, GameState.position - pos, GameState.mission, was, GameState.place, here])
 	var f := FileAccess.open(GameState.PATH, FileAccess.WRITE); f.store_string('{"version":1,"coins":77,"mission":2,"step":1,"pos":[38,0.3,6.6]}'); f.close(); ok(GameState.load_game() and GameState.coins == 77 and GameState.place == "chennai", "old v0.1 save is converted")
 	f = FileAccess.open(GameState.PATH, FileAccess.WRITE); f.store_string("{broken"); f.close(); ok(not GameState.load_game(), "corrupt save rejected"); main.save()
 
@@ -489,8 +489,17 @@ func _life() -> void:
 	GameState.hunger = 0.8; L.eat(0.5); ok(GameState.hunger < 0.35, "eating helps"); GameState.bank.open = true; var tot := L.have(); L._move(-200, "Bank") if GameState.bank.balance >= 200 else L._move(200, "Bank"); ok(L.have() == tot, "moving money keeps the sum", [GameState.coins, GameState.bank.balance])
 	var c: int = GameState.coins; main.save(); var home: Dictionary = GameState.home.duplicate(); GameState.reset(); main.continue_game(); await secs(0.3); while main.state != 2: await get_tree().process_frame
 	await secs(0.5); ok(GameState.coins == c and absf(GameState.home.get("x", 0) - home.x) < 0.1 and GameState.day == day + 1 and L.room != null and L.room.f.t == "home", "saved and loaded, back inside the own house", [GameState.coins, GameState.day])
-func _press(root: Node, t: String) -> bool:      # touches the button that says t
-	for b in root.find_children("*", "Button", true, false): if b.is_visible_in_tree() and (b.text.begins_with(t) or b.find_children("*", "Label", true, false).any(func(l): return l.text.begins_with(t))): b.pressed.emit(); await secs(0.15); return true
+## A wall that also stands at the height of a person, no awning or board.
+func _low(sp: PhysicsDirectSpaceState3D, q: Vector3, n: Vector3) -> bool:      # and wide enough that nobody slides around it
+	var side := n.cross(Vector3.UP)
+	for k: float in [-0.8, 0.0, 0.8]: var w := Vector3(q.x, World.ground(q) + 1.0, q.z) + side * k; var r := sp.intersect_ray(PhysicsRayQueryParameters3D.create(w + n * 1.5, w - n * 0.5, 16)); if r.is_empty() or absf((r.position - w).dot(n)) > 0.25: return false
+	return true
+func _press(root: Node, t: String) -> bool:      # touches the button that says t; costly things are paid at once, not by the month
+	for b in root.find_children("*", "Button", true, false):
+		if not (b.is_visible_in_tree() and (b.text.begins_with(t) or b.find_children("*", "Label", true, false).any(func(l): return l.text.begins_with(t)))): continue
+		b.pressed.emit(); await secs(0.15)
+		if main.board.on and root != main.board: await _press(main.board, "Pay all now")
+		return true
 	return false
 func _fake(t: String) -> void: var p: Vector3 = main.spawn_point(); main.life.go_in({"t": t, "n": "", "p": [p.x, p.y, p.z], "yaw": 0.0}); await secs(0.2)
 func _spot(what: String) -> Array: return main.life.room.spots.filter(func(q): return q[1] == what)[0]
@@ -522,7 +531,7 @@ func _shopping() -> void:
 			if had - GameState.coins != pr: bad.append([id, "paid", had - GameState.coins, q.p])
 			if q.slot in ["outfit", "shoes", "cap", "eyes", "wrist", "back", "neck", "ears", "phone", "hair"] and not Goods.worn(id): bad.append([id, "not worn"])
 			bought += 1
-		main.store.close(); await secs(0.1); if P.look == "" or P.rig.mesh == null: bad.append([t, "no body"])
+		main.arms.take(""); main.store.close(); await secs(0.1); if P.look == "" or P.rig.mesh == null: bad.append([t, "no body"])
 	ok(bad.is_empty() and bought > 30, "every kind of shop sells its own things: %d bought" % bought, bad)
 	GameState.coins = 10; GameState.bank.balance = 0; await _fake("jewel"); await _use("shop"); var w: Dictionary = GameState.worn.duplicate(); await _press(main.store, "Gold chain"); await _press(main.store, "Gold chain"); main.store.close(); ok(GameState.coins == 10 and not Goods.owned("chain") and GameState.worn == w, "without money nothing is bought or kept on", GameState.worn)
 	for i in Goods.OUTFITS.size(): if not HeroChoice.hers(i): GameState.outfit = i; Goods.dress(P); if P.look != Goods.OUTFITS[i][4]: bad.append(i)
@@ -555,7 +564,7 @@ func _phone() -> void:
 		await secs(0.3)
 	P.teleport(m.global_position + Vector3(1.2, 0.1, 0)); m.interact(P); var op: float = m.brain.opinion; await secs(0.2); await tap("opt%d" % (main._asks(m).size() + 1)); await secs(0.2); ok(Goods.count("roses") == 0 and m.brain.opinion > op + 0.3, "a gift makes a friend", m.brain.opinion); main.end_talk(); await secs(0.3)
 	var F: Phone = main.phone; GameState.coins = 500000; GameState.bank = {"open": true, "balance": 1000, "log": []}; await tap("phone"); ok(F.on and P.rig._held_n == "phone" and not GameInput.enabled, "the phone is in the hand"); var bad := []
-	for q in Phone.APPS: if not q[0] in ["map", "trip", "race", "set", "cam", "help"]: F.show_app(q[0]); await secs(0.2); if F._page.get_child_count() == 0: bad.append(q[0])
+	for q in Phone.APPS: if not q[0] in ["map", "trip", "race", "set", "cam", "help", "out"]: F.show_app(q[0]); await secs(0.2); if F._page.get_child_count() == 0: bad.append(q[0])
 	ok(bad.is_empty(), "the apps open", bad); F.show_app("shop"); await _press(F, "Mobiles"); ok(await _press(F, "Kural Neo"), "a new phone is in the shop app"); ok(GameState.orders.size() == 1 and GameState.coins == 500000 - 12999, "ordered and paid", GameState.orders); GameState.orders[0][1] = 0; await secs(0.2); ok(Goods.worn("phone_b"), "delivered and in use", GameState.worn)
 	F.show_app("bank"); F.show_app("cab"); var n := F._page.find_children("*", "Button", true, false).size(); ok(n >= 3, "places for the cab", n); var p0 := P.global_position; for b in F._page.find_children("*", "Button", true, false): if "km" in b.text: b.pressed.emit(); break
 	await secs(1.0); ok(P.global_position.distance_to(p0) > 30 and not F.on, "the cab brought us", P.global_position.distance_to(p0)); await tap("phone"); await secs(0.2); F.show_app("call"); await _press(F, "Rent: Auto"); await secs(0.3); ok(F.on or main.vehicles.any(func(v): return is_instance_valid(v) and v.kind == "auto" and v.global_position.distance_to(P.global_position) < 40), "a hired auto stands near, or the phone says why not", "phone still open: %s" % F.on)

@@ -86,6 +86,8 @@ func held(a: String) -> bool:
 	if Input.is_action_pressed(a) and (keys_live() or a == "pause"): return true
 	return body_live() and BodySync.held.get(a, false)
 
+## Looks without using the press up: the next who asks still gets it.
+func will(a: String) -> bool: return enabled and (virtual.has(a + "!") or Input.is_action_just_pressed(a) and keys_live() or body_live() and _cam_edges.has(a))
 func just(a: String) -> bool:
 	if not enabled: return false
 	if virtual.has(a + "!"): virtual.erase(a + "!"); return true

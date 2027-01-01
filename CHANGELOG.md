@@ -28,6 +28,8 @@ Fixed: the corners of the flat roof of the white monument stood out into the air
 - Fixed: three sets of clothes had a hole between shirt and jeans. All 64 sets are measured now, front and back.
 - Fixed: the strap of the shoulder bag sank into thick hoodies. It is now a flat band that lies on the cloth of every top.
 - People who pray bow with joined hands.
+- Fixed: people who wanted to get into a bus walked around it until it left. They took the bus itself for something in their way.
+- Fixed: the question for five stars stopped you from getting into a vehicle. Now F and the jump key put it away and do their own work; it also goes after two steps or nine seconds.
 - Fixed: some figures were drawn twice when they had no distance limit.
 
 ## 0.18.2
