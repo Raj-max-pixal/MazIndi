@@ -1324,3 +1324,31 @@ World:
 Sources you sent (only what is free and allowed in a game; each one is noted with its licence):
 - [ ] cgtrader.com, blendswap.com, opengamehq/game-character-database, store.godotengine.org (kobo town buildings, SimplexTerrain, Road Generator, Sky3D, Terrain3D), three people from pixabay.com; lastinkerala.com as an idea
 - [ ] Your next videos on GitHub
+
+## Uploads of 2 January 2027, 02:42 to 02:53 (five videos, a text, two descriptions)
+From the text in "Reference text for development":
+- [ ] More places in Chennai, and its main roads; the middle of Chennai looks like a modern big city, villages stay villages
+- [ ] More dresses for the people and for the player
+- [~] Every person decides for themselves **each one has a job, a day plan, a temper, a memory of you and a family; more kinds of things to do come**
+- [ ] When you call your girlfriend she really comes, on a bike taxi
+- [ ] More tourist places of India
+- [ ] More weapons
+- [ ] Free models from cgtrader for trees, people, clothes, bikes and vehicles (only those whose licence allows a game)
+From the descriptions:
+- [ ] Places like in the video of 02:51 (a city in autumn light: metro, wet night streets, park)
+- [ ] The README shows moving pictures (GIF) of every update, not only still ones
+- [ ] A premium video with a voice for YouTube
+- [ ] The new year video as an idea: everything in it, but in high quality
+Seen in the videos (ideas only, nothing is copied):
+- [ ] Ride inside the metro: hall with a picture wall, stairs, people who stand and hold the loops
+- [ ] A green road board at the top that tells the way and the minutes on foot, by car and by metro
+- [ ] A board game with the family on a carpet in the park, and football with the children there
+- [ ] A name plate of the street under the small map
+- [ ] Wet night streets: long red and white lights on the tar
+- [ ] A walk at the water with a giant wheel, a drop tower, two floors of shops, a snow hall and a speed boat
+- [ ] The black lifting bridge of the harbour
+- [ ] A temple festival with a row of decorated elephants, umbrellas that change colour, bananas for the elephants
+- [ ] A temple in the middle of a lake, a red fort at the sea with a lighthouse, a tower with a clock, a house boat you can ride
+- [ ] A fair at night with flags and light chains over the sand road, and a temple tower drawn in lights
+- [ ] A ride at dusk: the train passes beside you, palms, lamps mirrored in the water
+

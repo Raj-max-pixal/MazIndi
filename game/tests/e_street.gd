@@ -1428,10 +1428,103 @@ func v9_upright() -> void:
 		w._t = minf(w._t, 1.0); var t := 0.0; var was := w.global_position
 		while t < 9.0:
 			await secs(0.1); t += 0.1; if not is_instance_valid(w): break
-			if w.rig.rag: was = w.global_position; continue
+			if w.rig.rag or w.state == "down": was = Vector3.INF; continue
+			if was == Vector3.INF: was = w.global_position; continue
 			var v := w.global_position.distance_to(was) / 0.1; was = w.global_position; n += 1; if v > 0.6 and w.state != "down" and (absf(w.rig.rotation.x) > 0.55 or w.rig.position.y < -0.25): bad += 1
 	ok(n > 50 and bad == 0, "who was beaten stands up first and then goes", [bad, n, seen.size()])
 func v9_nobill() -> void:
 	await town("nagercoil"); var was: Dictionary = GameState.home; GameState.home = {}; var B := House.book(); B.owe = 120; B.bill_day = GameState.day - 9; B.kwh = 30.0; main.house._morning(); ok(int(B.owe) == 0 and not B.off, "no house, no bill", B.owe)
 	GameState.home = {"place": World.P.id, "x": 0.0, "z": 0.0, "rent": 100, "owned": true, "due": 99}; B.bill_day = GameState.day - 9; B.kwh = 30.0; main.house._morning(); ok(int(B.owe) > 0, "with a house there is one", B.owe); GameState.home = was
+
+func v9_closet() -> void:
+	await town("nagercoil"); var P: Player = main.player; GameState.more.erase("legs"); GameState.more.erase("trousers"); GameState.wardrobe = [0, 1]; GameState.worn.erase("hair"); Closet.whole(0); Goods.dress(P); await secs(0.5)
+	var col := func(n: String) -> Color:
+		for i in P.rig.mesh.mesh.get_surface_count(): if P.rig.mesh.mesh.surface_get_material(i).resource_name == n: return (P.rig.mesh.get_surface_override_material(i) as StandardMaterial3D).albedo_color
+		return Color(9, 9, 9)
+	var b0: Color = col.call("bottom"); var t0: Color = col.call("top"); Goods.use("o1", P); await secs(0.3)
+	ok(col.call("bottom") == b0 and col.call("top") != t0, "a new shirt leaves the trousers on", [b0, col.call("bottom"), t0, col.call("top")])
+	Closet.pull(1); Goods.dress(P); ok(col.call("bottom") != b0 and GameState.outfit == 1, "the trousers change alone", col.call("bottom"))
+	var bad := []; var n := 0; for i in Goods.OUTFITS.size(): if Closet.two(i): n += 1; Closet.whole(i); Closet.pull(0 if i != 0 else 1); Goods.dress(P); if col.call("bottom") == Color(9, 9, 9) or col.call("top") == Color(9, 9, 9): bad.append(i)
+	ok(n > 40 and bad.is_empty(), "every shirt goes with other trousers", [n, bad]); bad = []; Closet.whole(0); var pr := Closet.pairs(false); for i in pr: Closet.pull(i); Goods.dress(P); if col.call("bottom") == Color(9, 9, 9): bad.append(i)
+	ok(pr.size() > 20 and bad.is_empty(), "every pair of trousers can be worn", [pr.size(), bad]); var names := {}; for i in pr: names[Closet.name_of(i)] = names.get(Closet.name_of(i), 0) + 1
+	print("NOTE trousers ", names); Closet.whole(0); Goods.dress(P); var S: Store = main.store; GameState.coins = 9000; var free: int = pr.filter(func(i): return not Closet.has(i))[3]; S.open(["clothes"], "Cloth shop"); S._kind = "Trousers"; S.fill(); S._touch("t%d" % free); await secs(0.2)
+	ok(Closet.legs() == free and GameState.coins == 9000, "trousers can be tried on in the shop", [Closet.legs(), free]); S.close(); ok(Closet.legs() == 0, "not paid for, not worn", Closet.legs()); S.open(["clothes"], "Cloth shop"); S._kind = "Trousers"; S.fill(); S._touch("t%d" % free); S._touch("t%d" % free); await secs(0.2)
+	ok(Closet.legs() == free and GameState.coins < 9000 and Closet.has(free), "and bought", [GameState.coins]); S.close()
+	main.life._wardrobe(); await secs(0.3); ok(S.on and S._t == "closet", "the wardrobe at home opens", S._t); var all := true
+	for t in Closet.TABS: Closet.tab = t[0]; S.fill(); await secs(0.1); var c := S._list.find_children("*", "Button", true, false).size(); print("NOTE ", t[0], " ", c); if c < (8 if t[0] == "face" else 9): all = false
+	ok(all, "every page has something in it", ""); var c0 := GameState.coins; GameState.more["beard"] = "short"; GameState.more["beard_c"] = "henna"; Salon._dye("hair_brown"); Goods.dress(P); var m: StandardMaterial3D
+	for i in P.rig.mesh.mesh.get_surface_count(): if P.rig.mesh.mesh.surface_get_material(i).resource_name == "skin": m = P.rig.mesh.get_surface_override_material(i)
+	ok(m.detail_albedo is ImageTexture and GameState.coins == c0, "the beard has its own colour, at home it is free", m.detail_albedo); S.close(); GameState.more["beard"] = ""; GameState.more["beard_c"] = ""; Closet.whole(0); Goods.dress(P)
+
+
+func v9_find() -> void:
+	await town("nagercoil"); GameState.bag["watch"] = 1; GameState.bag["cap_red"] = 1; GameState.bag["novel"] = 1; GameState.bag["puff"] = 2; var F: Node = main.phone; F.open("things"); await secs(1.2); var f: LineEdit = F._page.find_child("find", true, false); ok(f != null, "My things has a search field", ""); if f == null: return
+	var n := func() -> int: return f.get_parent().get_children().filter(func(b): return b is Button and b.visible).size()
+	var a: int = n.call(); f.text = "cap"; f.text_changed.emit("cap"); var b: int = n.call(); f.text_changed.emit("zzz"); var c: int = n.call(); f.text_changed.emit(""); ok(a > b and b >= 1 and c == 0 and n.call() == a, "it finds what you type", [a, b, c]); f.grab_focus(); var e := InputEventAction.new(); e.action = "phone"; e.pressed = true; Input.parse_input_event(e); await secs(0.3); ok(F.on, "typing a letter does not put the phone away", F.on); f.release_focus(); F.close()
+
+func v9_plunge() -> void:
+	await town("nagercoil"); var P: Player = main.player; var B: BankRail = main.bank_rail; var at := Vector3.INF; var go := Vector3.ZERO
+	for q in B.rows:
+		for k in 16: var v := Vector3(sin(k * TAU / 16), 0, cos(k * TAU / 16)); if at == Vector3.INF and Sea.depth(q[0] + v * 8.0) > 1.2 and Sea.depth(q[0] + v * 16.0) > 1.6 and Sea.depth(q[0] + v * 24.0) > 1.6: at = q[0] + v * 3.0; go = v
+		if at != Vector3.INF: break
+	ok(at != Vector3.INF, "a bank with deep water", at); await to(at - go * 6.0); var c := Vehicle.make("car", Transform3D(Basis(Vector3.UP, atan2(go.x, go.z)), at + Vector3.UP * 0.3), Color(0.6, 0.1, 0.1)); main.add_child(c); main.vehicles.append(c); await secs(0.3); P.enter_vehicle(c); c.speed = 14.0; var n: int = main.plunge.stats.splashes
+	var lo := INF; var hi := -INF; var wet := 0.0; var out := -1.0; var t := 0.0; var y1 := 0.0
+	while t < 34.0:
+		await secs(0.25); t += 0.25; if c.has_meta("float"): var d := Sea.height(c.global_position) - c.global_position.y; if t < 4.0: wet = maxf(wet, d); if t > 2.0 and t < 3.9: lo = minf(lo, d); hi = maxf(hi, d)
+		if P.vehicle == null and out < 0.0: out = t
+	y1 = Sea.height(c.global_position) - c.global_position.y; ok(main.plunge.stats.splashes > n and main.plunge.stats.cars > 0, "it goes in with a splash", main.plunge.stats); ok(lo > 0.3 and hi < 1.25, "first it floats", [lo, hi]); ok(out > 3.0 and out < 33.0, "it fills and the driver gets out", out); ok(y1 > minf(1.3, Sea.depth(c.global_position) - 0.25), "then it goes down", [y1, Sea.depth(c.global_position)])
+	ok(GameState.health > 20 and P.global_position.distance_to(c.global_position) < 30.0, "the driver swims", [GameState.health, Sea.height(P.global_position) - P.global_position.y, P._swim]); P.enter_vehicle(c); ok(P.vehicle == null, "nobody drives a sunk car", "")
+	n = main.plunge.stats.splashes; P.teleport(c.global_position + Vector3.UP * 7.0, 0.0); for i in 10: await secs(0.2); print("NOTE y ", P.global_position.y - Sea.height(P.global_position), " ", P.velocity.y, " ", main.plunge._under, " ", P.rig.rag != null, " ", P.is_physics_processing(), " ", main.life.busy, P.over.on if "on" in P.over else "")
+	ok(main.plunge.stats.splashes > n, "a jump into the water splashes", main.plunge.stats); var b := Vehicle.make("bike", Transform3D(Basis(Vector3.UP, atan2(go.x, go.z)), at + Vector3.UP * 0.3), Color(0.1, 0.1, 0.1)); main.add_child(b); P.teleport(at - go * 3.0, 0.0); await secs(0.5); P.enter_vehicle(b); b.speed = 12.0; await secs(4.0); ok(P.vehicle == null, "a bike goes down at once", b.has_meta("float"))
+
+## Every temple, hall and house that the game sets into a town stands on the ground: no slit between it and the earth.
+func v9_sitegap() -> void:
+	var bad := []; var n := 0; var ids: Array = Place.index().keys(); ids.sort(); var part := OS.get_environment("HALF"); if part != "": ids = range(ids.size()).filter(func(i): return i % 4 == int(part)).map(func(i): return ids[i])
+	for id in ids:
+		await town(id); var P := World.P; var sp: PhysicsDirectSpaceState3D = main.player.get_world_3d().direct_space_state; var L := []; for s in main.fair.sites: L.append([s.kind, s.global_position, s.r])
+		for l in P.head.landmarks: if l.has("p"): L.append([l.type, Vector3(l.p[0], 0, l.p[-1]), 22.0])
+		for q in L:
+			var c := 0; var g := 0; var w := 0.0; var at := Vector3.ZERO; n += 1; var ray := func(a: Vector3, b: Vector3) -> Dictionary: return sp.intersect_ray(PhysicsRayQueryParameters3D.create(a, b, 16))
+			for k in 48:      # from all sides, along the ground: what is hit higher up must also be hit right above the earth
+				var v := Vector3(sin(k * TAU / 48), 0, cos(k * TAU / 48)); var c0 := Vector3(q[1].x, 0, q[1].z); var a: Vector3 = c0 + v * (q[2] + 3.0); var ty: float = q[1].y + 0.4; a.y = ty; c0.y = ty; var h: Dictionary = ray.call(a, c0); if h.is_empty(): h = ray.call(a + Vector3.UP * 0.9, c0 + Vector3.UP * 0.9)
+				if h.is_empty() or h.normal.y > 0.3: continue
+				var e: Vector3 = h.position + v * 0.05; var y := P.height(e.x, e.z); if e.y - y < 0.25 or e.y - y > 6.0: continue
+				c += 1; var lo := Vector3(e.x, y + 0.10, e.z); var h2: Dictionary = ray.call(lo + v * 0.5, lo - v * 0.6); if h2.is_empty() and P.height(e.x - v.x * 0.6, e.z - v.z * 0.6) < y + 0.08: g += 1; w = maxf(w, e.y - y); at = e
+			if g > 2: bad.append([id, q[0], g, c, snappedf(w, 0.1), at.snapped(Vector3.ONE * 0.1)]); print("NOTE gap ", bad[-1])
+	ok(bad.is_empty(), "nothing hangs over the ground", [n, bad])
+
+
+static func _into(a: Node3D, b: Node3D, sa: Vector3, sb: Vector3) -> float:      # how deep two boxes stand in each other on the ground, 0 = not
+	var d := b.global_position - a.global_position; if absf(d.y) > 2.0: return 0.0
+	d.y = 0; var least := INF
+	for q in [a.rotation.y, a.rotation.y + PI / 2, b.rotation.y, b.rotation.y + PI / 2]:
+		var n := Vector3(sin(q), 0, cos(q)); var r := 0.0; for k in [[a, sa], [b, sb]]: var f := Vector3(sin(k[0].rotation.y), 0, cos(k[0].rotation.y)); r += absf(f.dot(n)) * k[1].z / 2 + absf(f.cross(Vector3.UP).dot(n)) * k[1].x / 2
+		var gap := r - absf(d.dot(n)); if gap <= 0.0: return 0.0
+		least = minf(least, gap)
+	return least
+## Nobody drives into another vehicle: all pairs in the street, for a minute in five towns.
+func v9_apart() -> void:
+	var tot := 0; var secs_ := 0; var ex := {}; var moved := 0.0; var still := 0
+	for id in ["nagercoil", "chennai", "mumbai", "delhi", "munnar"]:
+		await town(id); Settings.v.npcs = 10; Settings.v.traffic = 24; var T: Traffic = main.traffic; GameState.hour = 9.5; await secs(6.0); var long := {}
+		for i in 60:
+			await secs(1.0); secs_ += 1; var L := []; for c in T.cars: L.append([c, c.size, "T"]); moved += absf(c.speed); still += int(absf(c.speed) < 0.2)
+			for g in ["drivable"]: for c in get_tree().get_nodes_in_group(g): if c is Vehicle and not c.water_() and c.is_visible_in_tree() and c.global_position.distance_to(main.player.global_position) < 200.0: L.append([c, c.size, "V"])
+			for x in L.size(): for y in range(x + 1, L.size()):
+				if L[x][2] == "V" and L[y][2] == "V" or L[x][0].global_position.distance_to(L[y][0].global_position) > 16.0: continue
+				var d := _into(L[x][0], L[y][0], L[x][1], L[y][1]); if d < 0.18: continue
+				tot += 1; var k := "%s%s %s%s" % [L[x][2], L[x][0].kind, L[y][2], L[y][0].kind]; var u := "%d %d" % [L[x][0].get_instance_id(), L[y][0].get_instance_id()]; long[u] = long.get(u, 0) + 1
+				if long[u] == 1: ex[id] = ex.get(id, []) + [[i, k, snappedf(d, 0.01), snappedf(L[x][0].speed, 0.1), snappedf(L[y][0].speed, 0.1), L[x][0].e if L[x][2] == "T" else -1, L[y][0].e if L[y][2] == "T" else -1, L[x][0]._curve.size() if L[x][2] == "T" else -1, L[y][0]._curve.size() if L[y][2] == "T" else -1]]
+		print("NOTE ", id, " cars ", T.cars.size(), " longest ", long.values().max() if long.size() > 0 else 0, " pairs ", long.size(), " ", ex.get(id, []).slice(0, 9))
+	ok(tot < 12, "vehicles do not stand in each other", [tot, secs_]); ok(moved > 600.0, "and the traffic flows", [int(moved), still])
+
+## A seat in a real bus of the street, and the driver's seat as a job.
+func v9_busride() -> void:
+	await town("nagercoil"); var T: Traffic = main.traffic; var P: Player = main.player; var R := World.P; var e := -1; for i in R.elen.size(): if R.ecls(i) <= 4 and R.ewidth(i) >= 8.0 and R.elen[i] > 110.0 and not R.ebridge(i) and not R.eoneway(i): e = i; break
+	for o in T.cars.duplicate(): T.cars.erase(o); o.queue_free()
+	P.teleport(R.along(e, R.elen[e] * 0.3)[0] + Vector3.UP * 0.3, 0.0); var c := TrafficCar.make("bus", Brain.make(7, R.head.state, "driver")); c.mgr = T; T.add_child(c); c.start(e, 1, 0.3); T.cars.append(c); await secs(1.0); c.halted = 6.0; await secs(1.0); P.teleport(c.to_global(Vector3(c.size.x / 2 + 0.9, 0.2, 2.0)), 0.0); await secs(0.5); var o := main.busride.offer() as Dictionary; ok(not o.is_empty(), "a standing bus can be entered", [c.speed, o.get("label", "")]); if o.is_empty(): return
+	GameState.coins = 100; o.call.call(); var a := P.global_position; await secs(12.0); var gone := a.distance_to(P.global_position); ok(main.busride.on() and gone > 15.0 and GameState.coins == 90, "you sit in it and it drives", [snappedf(gone, 0.1), GameState.coins]); var q: Vector3 = c.to_local(P.global_position); ok(absf(q.x) < 1.2 and absf(q.z) < 4.5, "the seat stays in the bus", q)
+	main.busride.rung = true; for i in 20: await secs(0.5); if not main.busride.on(): break
+	ok(not main.busride.on() and absf(P.global_position.y - World.ground(P.global_position)) < 0.6 and P.riding == null, "the bell stops it and you stand beside it", P.global_position); var h := P.global_position; GameInput.virtual = {"forward": 1.0}; await secs(1.0); GameInput.virtual = {}; ok(h.distance_to(P.global_position) > 0.8, "and walk away", h.distance_to(P.global_position))
+	main.busride.drive(); await secs(1.5); ok(main.life.shift.get("id", "") == "bus" and P.vehicle != null and P.vehicle.kind == "bus", "work as the driver: you sit at the wheel", main.life.shift.get("of", 0))
 

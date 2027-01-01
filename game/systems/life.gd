@@ -349,8 +349,8 @@ func _shop(q: Array) -> void:
 func _hotel(f: Dictionary) -> void: main.dwell.desk(f)
 func _hotel_old(f: Dictionary) -> void: if pay(600, "Hotel room"): close(); _rest(); main.living.after_bath(); GameState.toast.emit(title(f), "A soft bed, hot water, and it is morning.")
 func _rest() -> void: skip(fposmod(6.5 - GameState.hour, 24.0), true); GameState.energy = 1.0; main.living.heal(100); _blink(); player.stamina = 1
-func wear(i: int) -> void: GameState.outfit = i; Goods.dress(player)
-func _wardrobe() -> void: _list("Wardrobe", "What will you wear?", HeroChoice.closet().map(func(i): return [Goods.OUTFITS[int(i)][0], wear.bind(int(i))]) + HeroChoice.WHO.filter(func(q): return q[0] != HeroChoice.now()).map(func(q): return ["Be " + q[1], func(): close(); HeroChoice.be(q[0], player)]))
+func wear(i: int) -> void: Closet.on(i); Goods.dress(player)
+func _wardrobe() -> void: Closet.tab = "top"; main.store.open(["closet"], "Your wardrobe")
 
 # --- hospital --------------------------------------------------------------------------
 func hospital(why: String) -> void:
@@ -564,6 +564,7 @@ func _town_bus() -> void:
 		if not f.is_empty() and Vector2(f.p[0] - p.x, f.p[2] - p.z).length() > 150: o.append(["Home" if t == "home" else title(f), _ride_to.bind(f, 10, 0.25)]); seen[title(f)] = true
 	for q in World.P.head.stops: var n: String = str(q[4]); if n != "" and not seen.has(n) and Vector2(q[0] - p.x, q[2] - p.z).length() > 200: seen[n] = true; o.append([n, _ride_to.bind({"t": "bus", "n": n, "p": [q[0], q[1], q[2]], "yaw": q[3]}, 10, 0.2)])
 	o.push_front(["A share auto with others", main.customs.share_menu])
+	o.push_front(["Be the driver today · ₹%d a shift" % wage("bus"), main.busride.drive])
 	if o.size() < 2: GameState.toast.emit("No bus now", "This stop has no other service."); return
 	_list("Town bus", "Where to? ₹10 anywhere in town.", o)
 ## Called when a place opens: stand at the right station, terminal or pin.

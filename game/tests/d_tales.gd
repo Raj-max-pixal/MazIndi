@@ -509,3 +509,35 @@ func p_bankrail() -> void:
 		if n > bl and World.P.nearest(B.rows[i][0], 7, 1)[0] >= 0: bl = n; best = i
 	var r: Array = B.rows[best]; var f: Vector3 = (r[1] - r[0]).normalized(); P.teleport(r[0] - r[2] * 2.2 + Vector3.UP * 0.3, atan2(f.x, f.z)); await _w(9.0); _look(r[0] - r[2] * 2.6 - f * 7.0 + Vector3.UP * 1.7, r[0] + f * 9.0 + r[2] * 1.0, 62); await _w(1.0); await shot("d_rail1")
 	GameState.hour = 3.5; await _w(2.0); var v := Vehicle.make("car", Transform3D(Basis(Vector3.UP, atan2(f.x, f.z)), r[0] - r[2] * 2.6 - f * 3.0 + Vector3.UP * 0.6), Color(0.7, 0.1, 0.1)); main.add_child(v); main.vehicles.append(v); await _w(1.0); P.enter_vehicle(v); await _w(2.0); _look(r[0] - r[2] * 3.4 - f * 9.0 + Vector3.UP * 2.3, r[0] + f * 9.0, 62); await _w(1.0); await shot("d_rail2")
+
+func p_closet() -> void:
+	await _start("nagercoil", 9.5); var P: Player = main.player; GameState.wardrobe = HeroChoice.closet() + [1, 3, 9, 14, 20, 22, 30, 36]; Closet.whole(1); Closet.pull(0); Goods.dress(P); await _w(3.0); main.life._wardrobe(); await _w(1.5); await shot("d_closet1")
+	Closet.tab = "legs"; Closet.on(3); Closet.pull(20); Goods.dress(P); main.store.fill(); await _w(1.0); await shot("d_closet2")
+	Closet.tab = "beard"; GameState.more["beard"] = "short"; GameState.more["beard_c"] = "henna"; Salon._dye("hair_brown"); Goods.dress(P); main.store.fill(); await _w(1.0); await shot("d_closet3"); main.store.close()
+
+func p_lake() -> void:
+	await _start("nagercoil", 9.5); var P := World.P; main.hud.visible = false; main.player.teleport(Vector3(-291, 11, 312), 0.0)
+	var B: BankRail = main.bank_rail; await _w(5.0); var best := Vector3.INF; var bd := Vector3.ZERO
+	for q in B.rows: 
+		var n := 0; var dir := Vector3.ZERO; for k in 8: var v := Vector3(sin(k * TAU / 8), 0, cos(k * TAU / 8)); if Sea.depth(q[0] + v * 25.0) > 0.4: n += 1; dir += v
+		if n >= 3 and n <= 5 and best == Vector3.INF and dir.length() > 1.5: best = q[0]; bd = dir.normalized()
+	if best == Vector3.INF: print("FAIL no lake"); return
+	main.player.teleport(best - bd * 1.0 + Vector3.UP, 0.0); await _w(9.0); best.y = Sea.height(best + bd * 20.0); main.player.visible = false
+	_look(best + Vector3(0, 2.6, 0) - bd * 2.0, best + bd * 40.0, 62); await _w(1.5); await shot("d_lake1")
+	GameState.hour = 18.9; await _w(2.0); await shot("d_lake2"); GameState.hour = 2.6; await _w(3.0); await shot("d_lake3")
+	GameState.hour = 9.5; await _w(1.0); var c := Vehicle.make("car", Transform3D(Basis(Vector3.UP, atan2(bd.x, bd.z)), best + bd * 4.0), Color(0.7, 0.12, 0.08)); main.add_child(c); c.speed = 15.0; _look(best + Vector3(0, 3.0, 0) + bd.cross(Vector3.UP) * 5.0, best + bd * 12.0 - Vector3(0, 0.5, 0), 58)
+	var n: int = main.plunge.stats.cars; for i in 200: await get_tree().process_frame; if main.plunge.stats.cars > n: break
+	await _w(0.4); await shot("d_lake4"); await _w(5.0); await shot("d_lake5")
+
+func p_gaps() -> void:
+	var k := 0
+	for q in [["arumanai", "kulam"], ["arumanai", "tharavad"], ["arumanai", "standeat"], ["arumanai", "mist"]]:
+		await _start(q[0], 9.5); main.hud.visible = false; var s: Node3D = null; for o in main.fair.sites: if o.kind == q[1]: s = o
+		if s == null: print("FAIL none"); continue
+		var P := World.P; var low := Vector3.ZERO; var y := INF; for i in 24: var v := Vector3(sin(i * TAU / 24), 0, cos(i * TAU / 24)); var p: Vector3 = s.global_position + v * (s.r + 2.0); if P.height(p.x, p.z) < y: y = P.height(p.x, p.z); low = v
+		var c: Vector3 = s.global_position + low * (s.r + 9.0); c.y = P.height(c.x, c.z); main.player.visible = false; main.player.teleport(c + Vector3.UP, 0.0); await _w(7.0); _look(c + Vector3(0, 1.5, 0), s.global_position + Vector3(0, 1.0, 0), 70); await _w(1.0); k += 1; await shot("d_gap%d" % k)
+
+func p_busride() -> void:
+	await _start("nagercoil", 9.5); var T: Traffic = main.traffic; var P: Player = main.player; var R := World.P; var e := -1; for i in R.elen.size(): if R.ecls(i) <= 4 and R.ewidth(i) >= 8.0 and R.elen[i] > 110.0 and not R.ebridge(i) and not R.eoneway(i): e = i; break
+	P.teleport(R.along(e, R.elen[e] * 0.3)[0] + Vector3.UP * 0.3, 0.0); await _w(6.0); var c := TrafficCar.make("bus", Brain.make(7, R.head.state, "driver")); c.mgr = T; T.add_child(c); c.start(e, 1, 0.3); T.cars.append(c); await _w(0.5); c.halted = 6.0; GameState.coins = 500; main.busride.board(c); await _w(3.0); await shot("d_bus1"); c.halted = 0.0; await _w(4.0); P.cam.yaw = c.rotation.y + PI / 2 + 0.3; P.cam._want = 5.0; await _w(0.8); await shot("d_bus2"); P.cam.view = 2; P.cam.yaw = c.rotation.y + PI + 0.7; await _w(1.0); await shot("d_bus3")
+

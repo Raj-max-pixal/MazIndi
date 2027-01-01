@@ -137,11 +137,20 @@ func bus_at(c: TrafficCar, at: Vector3) -> void:
 	for o in people.duplicate(): if o.named == "" and o.state == "act" and o.action == "bus_wait" and o.global_position.distance_to(at) < 14: o._leave(); o.ride = c; o.state = "board"
 	if people.size() < Settings.v.npcs and at.distance_to(player.global_position) < 80: for i in 30: var b: Brain = residents[_rng.randi() % residents.size()]; if not b.away() and not b.job in ["street vendor", "police"]: b.visitor = false; _step_out(b, c); break
 func _step_out(b: Brain, c: TrafficCar) -> void: var n := Npc.make(b); n.mgr = self; n.player = player; add_child(n); var p := Nav.free_(World.P, c.door(c.global_position)); p.y = World.ground(p) + 0.1; n.global_position = p; n._resume(); people.append(n); n.acted.connect(func(a): stats[a] = stats.get(a, 0) + 1); stats["got_off"] = stats.get("got_off", 0) + 1
+## How deep two vehicles stand in each other, seen from above, in metres. 0: they do not touch.
+static func into(pa: Vector3, ya: float, sa: Vector3, pb: Vector3, yb: float, sb: Vector3) -> float:
+	var dx := pb.x - pa.x; var dz := pb.z - pa.z; if absf(pb.y - pa.y) > 2.2 or dx * dx + dz * dz > pow(sa.z + sb.z + sa.x + sb.x, 2.0) * 0.25: return 0.0
+	var least := INF
+	for q in [ya, ya + PI / 2, yb, yb + PI / 2]:
+		var nx := sin(q); var nz := cos(q); var ca := absf(cos(ya - q)); var sa_ := absf(sin(ya - q)); var cb := absf(cos(yb - q)); var sb_ := absf(sin(yb - q))
+		var gap := (ca * sa.z + sa_ * sa.x + cb * sb.z + sb_ * sb.x) * 0.5 - absf(dx * nx + dz * nz); if gap <= 0.0: return 0.0
+		least = minf(least, gap)
+	return least
 func gap_ahead(c: Node3D, f: Vector3, shift := 0.0) -> float:
 	var sd := f.cross(Vector3.UP); var best := 99.0; var p := c.global_position + sd * shift; var hz: float = c.size.z / 2; var hx: float = c.size.x / 2
 	var chk := func(q: Vector3, l: float, w: float) -> float: var d := q - p; var z := d.dot(f); return z - hz - l if z > 0 and z < 30 and absf(d.dot(sd)) < hx + w and absf(d.y) < 4 else 99.0
 	for o in cars: if o != c: var same := absf(f.dot(Vector3(sin(o.rotation.y), 0, cos(o.rotation.y)))); best = minf(best, chk.call(o.global_position, lerpf(o.size.x, o.size.z, same) / 2, lerpf(o.size.z, o.size.x, same) / 2 + 0.2))
-	if player.vehicle == null and not (c is Errand and c.mine): best = minf(best, chk.call(player.global_position, 0.8, 0.6))
+	if player.vehicle == null and not player.has_meta("aboard") and not (c is Errand and c.mine): best = minf(best, chk.call(player.global_position, 0.8, 0.6))
 	for o in get_tree().get_nodes_in_group("drivable"): if o.global_position.distance_squared_to(p) < 1200: best = minf(best, chk.call(o.global_position, o.size.z / 2, o.size.x / 2))
 	for o in get_tree().get_nodes_in_group("animals"): if o.global_position.distance_squared_to(p) < 900: best = minf(best, chk.call(o.global_position, o.half, 0.35))
 	var wk: Node3D = get_parent().fair.works if get_parent().get("fair") else null; if wk and is_instance_valid(wk): best = minf(best, chk.call(wk.global_position, 5.0, 1.1))

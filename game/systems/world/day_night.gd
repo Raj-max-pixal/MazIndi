@@ -56,6 +56,7 @@ func update() -> void:
 	var R := maxf(Weather.rain, Weather.gathering() * 0.75); hor = hor.lerp(Color(0.46, 0.50, 0.54).lerp(Color(0.235, 0.265, 0.31), smoothstep(0.6, 1.0, R)) * lerpf(0.16, 1.0, day), minf(1.0, R * 0.95)); sun.light_energy *= 1.0 - 0.72 * R * day; hor += Color(0.10, 0.075, 0.055) * R * (1.0 - day)
 	if absf(h - _sky_h) > 0.05 or absf(R - _gloom) > 0.06:       # the sky image and its ambient light refresh a few times a minute, not every frame
 		_sky_h = h; _gloom = R; for q in [["gloom", R], ["day", day], ["warm", warm], ["dusk", tw], ["sun_dir", Vector3(cos(a), el, 0.42).normalized()], ["horizon", hor], ["haze", 0.55]]: sky.set_shader_parameter(q[0], q[1])
+		StillWater.light(hor, day, Vector3(cos(a), maxf(el, 0.05), 0.42).normalized(), sun.light_color * sun.light_energy * 0.5)
 		var az := atan2(dir.x, -dir.z) / TAU; sky.set_shader_parameter("ru", 0.604 - az); sky.set_shader_parameter("eu", 0.582 - az)
 	if rich() and up: sun.light_energy *= 1.45      # bounced light is computed here, so the direct sun can be stronger
 	var eye := get_viewport().get_camera_3d(); var thin := 1.0 if not eye or not World.P else lerpf(1.0, 0.42, smoothstep(60.0, 450.0, eye.global_position.y - World.P.height(eye.global_position.x, eye.global_position.z)))      # clearer air from high up

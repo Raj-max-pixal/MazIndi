@@ -174,6 +174,7 @@ func _ready() -> void:
 
 func _physics_process(dt: float) -> void:
 	_hit_cd = maxf(0, _hit_cd - dt)
+	if Sea.kind > 0 and not water_() and not self is Horse and (has_meta("float") or absf(speed) > 0.3 or push.length() > 0.3) and Plunge.now and Plunge.now.carry(self, dt): return
 	if not driver and absf(speed) < 0.05 and push.length() < 0.05 and absf(spin_) < 0.05 and absf(_roll_over - absf(tipped)) < 0.01:
 		if _engine.playing: _engine.stop(); _lamp.visible = false
 		return

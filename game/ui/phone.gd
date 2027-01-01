@@ -72,6 +72,9 @@ func _process(dt: float) -> void:
 	_bar.text = "%02d:%02d          %s          5G   %d%%" % [int(GameState.hour), int(fmod(GameState.hour, 1) * 60), World.P.head.name.left(12), 100]
 	if shooting: _shoot_keys(); return
 	if Engine.get_process_frames() - _since < 2: return      # the key that took it out must not put it away again
+	if get_viewport().gui_get_focus_owner() is LineEdit:      # typing: the letters are words, not keys
+		if Input.is_physical_key_pressed(KEY_ESCAPE): get_viewport().gui_get_focus_owner().release_focus(); _since = Engine.get_process_frames() + 20
+		return
 	if Input.is_action_just_pressed("pause"): _back()
 	elif Input.is_action_just_pressed("phone"): close()
 	elif app == "snake": _snake(dt)
@@ -277,7 +280,16 @@ func _bring(k: String, fee: int) -> void:
 func _app_things() -> void:
 	var v := _title("My things", "Touch to wear, eat or read."); var l := []; for s in ["phone", "shoes", "cap", "eyes", "wrist", "back", "neck", "ears", "food", "cook", "gift", "read", "home"]: for id in Goods.ITEMS: if Goods.ITEMS[id].slot == s and Goods.owned(id): l.append(id)
 	_text(v, "Clothes hang in the wardrobe at home, and under Shop, Dress.", 13, Style.DIM); Store.rows(v, l, func(id): GameState.toast.emit(Goods.info(id).n, Goods.use(id, main.player)); _hand(true); show_app("things"), true)
+	var f := LineEdit.new(); f.placeholder_text = "Search my things"; f.name = "find"; f.custom_minimum_size = Vector2(0, 42); f.clear_button_enabled = true; f.add_theme_font_size_override("font_size", 18); v.add_child(f); v.move_child(f, 0); var none := Style.label("Nothing of that name.", 16, Style.DIM); none.hide(); v.add_child(none)
+	f.text_changed.connect(func(t: String): none.visible = not find_in(v, t))
 	for b in v.find_children("*", "Button", true, false): var id: String = b.get_meta("id", ""); if id != "" and not Goods.one_time(id): (b.get_child(b.get_child_count() - 1) as Label).text = "x%d" % Goods.count(id)
+## Shows only the rows whose name, kind or description holds the words. True when something is left.
+static func find_in(v: Control, t: String) -> bool:
+	var any := false; var w := t.strip_edges().to_lower().split(" ", false)
+	for b in v.get_children():
+		if not (b is Button and b.has_meta("id")): continue
+		var q := Goods.info(String(b.get_meta("id"))); var s := ("%s %s %s %s" % [q.get("n", ""), q.get("slot", ""), q.get("d", ""), {"cap": "hat head", "eyes": "glasses", "wrist": "watch band", "neck": "chain", "back": "bag", "food": "eat", "cook": "kitchen", "read": "book"}.get(q.get("slot", ""), "")]).to_lower(); b.visible = Array(w).all(func(x): return s.contains(x)); any = any or b.visible
+	return any
 func _app_jobs() -> void:
 	var L: Life = main.life; var v := _title("Jobs", "%d of 3 shifts done today. Touch one for the way there." % GameState.shifts); if not main.tasks.busy(): _btn(v, "Lunch-box run    up to ₹450", func(): close(); if not main.lunch.begin(): GameState.toast.emit("Lunch box kitchen", "Nobody near here has ordered."), "Four doors, best medal: %s" % ["none yet", "bronze", "silver", "gold"][int(LunchRun.book().best)])
 	for k in L.jobs.jobs:

@@ -136,7 +136,7 @@ func _physics_process(dt: float) -> void:
 	if _dodge > 0: _dodge -= dt; h = _dodge_dir * 7.5
 	elif grip != "" or rig.wind > 0.3: h = h.move_toward(Vector3.ZERO, 22.0 * dt)
 	else: h = h.move_toward(dir * top, (22.0 if is_on_floor() else 6.0) * dt)
-	var wet := Sea.bath(global_position) - global_position.y; var dive := wet > 1.15 and g.held("crouch"); if wet > 1.15 and _swim < 0.1 and velocity.y < -3: Sfx.play("splash", -4)
+	var wet := Sea.bath(global_position) - global_position.y; var dive := wet > 1.15 and g.held("crouch");
 	_swim = move_toward(_swim, 1.0 if wet > 1.15 else 0.0, dt * 3); if wet > 0.5: var k := 1.9 if sprinting else 1.5; h = h.limit_length(lerpf(3.6, k, clampf(wet - 0.5, 0, 1)))
 	velocity.x = h.x; velocity.z = h.z
 	var jump_ := g.just("jump"); if grip == "" and not carrying and wet < 0.4 and (jump_ or not is_on_floor() and g.held("jump") and velocity.y < 4.0 and Engine.get_physics_frames() % 4 == 0) and over.start(self, Vector3(h.x, 0, h.z)): return      # in the air the hands catch an edge as long as the key is held
@@ -252,7 +252,7 @@ var riding: Node3D = null          # something else moves the player for a while
 var over := Vaulter.new()          # the hand on a low wall and the jump over it
 var _falling := false              # set by whatever hurts by falling or crashing
 func damage(n: float) -> void:
-	if DayNight.indoors: return
+	if DayNight.indoors or has_meta("aboard"): return
 	if _hurt > 4.4 or n <= 0: return
 	if arms: arms.from_front = not _falling and vehicle == null; n = arms.absorb(n)
 	n *= [0.55, 1.0, 1.35][Settings.v.life]
@@ -267,6 +267,7 @@ var want_out := false      # asked to get out: the vehicle brakes first. Set in 
 func heft() -> float: return (1.0 if load_kg >= 20 else 0.45) if carrying else 0.0
 var load_kg := 6.0
 func enter_vehicle(v: Vehicle) -> void:
+	if v and v.has_meta("float"): GameState.toast.emit("Under water", "This one does not drive any more. A mechanic or the insurance can help."); return
 	if rig.rag: _get_up()
 	if v.tipped != 0.0: v.set_right(); v._roll_over = maxf(v._roll_over, 0.01); GameState.toast.emit("Heave!", "It is back on its wheels, and you are in.")
 	if carrying and v.kind == "scooter": GameState.toast.emit("Hands full", "You can't ride the scooter with a parcel. Take the auto."); return

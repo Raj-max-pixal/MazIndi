@@ -78,6 +78,7 @@ var company := Company.new()
 var rays := SunRays.new()
 var sway := Sway.new()
 var surf_trip := SurfTrip.new()
+var plunge := Plunge.new()           # splashes, and vehicles in the water
 var bank_rail := BankRail.new()      # the steel rail between a street and deep water
 var hill_road := HillRoad.new()      # the elephant on the forest road, and the tea pickers who want a picture
 var hill_tour := HillTour.new()      # jeep with guests to the view points of the hill towns
@@ -144,6 +145,7 @@ var rate := Rate.new()                  # stars both ways
 var petcare := PetCare.new()            # the pet key, its corner at home
 var sealife := SeaLife.new()            # fish to see, catch, grill and sell
 var morning := Morning.new()            # exercise in the open
+var busride := BusRide.new()            # a seat in the buses of the street
 var busrun := BusRun.new()              # passengers of the bus you drive
 var feast := Feast.new()                # the wedding meal
 var culture := Culture.new()            # calls, meetings, temples, restaurants (systems/culture)
@@ -178,7 +180,7 @@ func _ready() -> void:
 	for n in [reel, play, journey, work, heist, fair, civic, dwell, shows, trade, motors, mirror, learn, kin, kids, vault, town, identity, season, street, broker, flagday, chatter, signposts, look, soak, jam, sway, bridge_stop, crime_wave, functions, valet, birds, marks, club_night, quarry, shore_walk, free_, stowaway, patrol, crowd_scenes, night_shop, team_bus, pan_cook, get_away, impact, faces, rays, kite_wing, drone, dare_ride, hunted, surf_trip, hill_tour, shore_nets, pylons, holy, gate, fare_talk, mundu, myplace, recorder, board]: n.main = self
 	for n in [reel, civic, dwell, shows, trade, motors, mirror, learn, kin, kids, vault, town, identity, season, street, broker, flagday, chatter, signposts, look, soak, jam, sway, bridge_stop, crime_wave, functions, valet, birds, marks, club_night, quarry, shore_walk, stowaway, patrol, crowd_scenes, night_shop, team_bus, pan_cook, get_away, impact, faces, rays, kite_wing, drone, dare_ride, hunted, surf_trip, hill_tour, shore_nets, pylons, holy, gate, fare_talk, mundu, myplace]: n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
 	add_child(board); add_child(photo); add_child(recorder); dive.main = self; dive.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(dive)
-	for n in [feed, times, herald, seen, shade, pairs, buddy, company, bike_taxi, soft, rounds, politics, whispers, customs, credit, around, fight, aid, scenes, street_life, again, sea_folk, hill_road, bank_rail, palm, finds, heaps, signs, lunch, ventures, wild, monsoon, storm, shoot, forest, haul]: n.main = self; n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
+	for n in [feed, times, herald, seen, shade, pairs, buddy, company, bike_taxi, soft, rounds, politics, whispers, customs, credit, around, fight, aid, scenes, street_life, again, sea_folk, plunge, hill_road, bank_rail, palm, finds, heaps, signs, lunch, ventures, wild, monsoon, storm, shoot, forest, haul]: n.main = self; n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
 	outdoors.main = self; outdoors.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(outdoors); sport.main = self; add_child(sport); contest.main = self; add_child(contest); social.main = self; add_child(social); firms.main = self; add_child(firms); tutor.main = self; add_child(tutor); film.main = self; add_child(film); growth.main = self; add_child(growth)
 	living.main = self; living.process_mode = Node.PROCESS_MODE_PAUSABLE; player.living = living; add_child(living); house.main = self; house.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(house)
 	for n in [arms, force, garage, cabin, body, play, journey, work, heist, fair]: n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
@@ -187,7 +189,7 @@ func _ready() -> void:
 	arrive.main = self; guide.main = self; warm.main = self; arrive.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(arrive); add_child(guide); add_child(warm)
 	add_child(reply); bag.main = self; typing.main = self; add_child(bag); add_child(typing); Profiles.use()
 	picture = Picture.new(); var pict := picture; pict.main = self; add_child(pict); var air_ := Air.new(); air_.main = self; sky_wheel.main = self; add_child(sky_wheel); air_.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(air_); var spr := Spray.new(); spr.main = self; spr.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(spr); spray = spr; add_child(maker); player.sky = sky_dive; var ls := Loose.new(self); ls.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(ls); player.loose = ls; wreck = Wreck.new(self); wreck.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(wreck); weather.sky = sky; add_child(weather)
-	hud.main = self; menu.main = self; add_child(hud); add_child(menu); for n in [rate, petcare, sealife, morning, feast, busrun]: n.main = self; n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
+	hud.main = self; menu.main = self; add_child(hud); add_child(menu); for n in [rate, petcare, sealife, morning, feast, busrun, busride]: n.main = self; n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
 	culture.main = self; add_child(culture); tales.main = self; tales.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(tales); nav.main = self; nav.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(nav); plates.main = self; plates.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(plates); store.main = self; phone.main = self; add_child(store); add_child(phone); touch.main = self; add_child(touch); helper.main = self; add_child(helper); helper.ui = HelperUi.new(helper); add_child(helper.ui)
 	Settings.picked.connect(func(p): hud.toast("Graphics: " + p.capitalize(), "Chosen by itself for this computer. Settings, Graphics can switch that off.")); missions.objective.connect(hud.set_objective); missions.dialogue.connect(hud.set_dialogue); missions.dialogue.connect(_speak); missions.completed.connect(hud.mission_done); GameState.toast.connect(hud.toast)
 	traffic.law.changed.connect(hud.set_stars); if GameState.has_save(): GameState.load_game()
@@ -210,7 +212,7 @@ func _load_then(f: Callable) -> void:
 	if not World.P or World.P.id != GameState.place:
 		for v in vehicles: if is_instance_valid(v): v.queue_free()
 		tasks.leave(); vehicles.clear(); traffic.clear(); force.clear(); world.open(GameState.place); Venues.add(World.P, life); Shops.find(World.P); hubs.open(World.P); gates.open(hubs); fair.open(World.P); kerb.arrive(); holes.arrive(); petrol.arrive(); own.open(World.P); identity.open(World.P); morning.open(World.P); haul.open(World.P); quarry.open(World.P); stands.open(World.P); carts.clear(); carts.gone.clear(); traffic.settle(World.P); _park(); missions.people_here()
-	life.arrive(); look.arrive(); finds.arrive(); heaps.arrive(); signs.arrive(); jam.arrive(); bike_taxi.arrive(); soft.arrive(); town.arrive(); season.arrive(); street.arrive(); civic.arrive(); flagday.arrive(); growth.arrive(); outdoors.arrive(); shade.arrive(); pairs.arrive(); buddy.arrive(); rounds.arrive(); politics.arrive(); whispers.arrive(); customs.arrive(); around.arrive(); ventures.arrive(); street_life.arrive(); again.arrive(); sea_folk.arrive(); bank_rail.arrive(); hill_road.arrive(); wild.arrive(); forest.stop(); culture.arrive(); tales.arrive(); FishFarm.place(fair); Grove.place(fair); TileHouse.place(fair); shore_nets.arrive(); birds.arrive(); marks.arrive(); shore_walk.arrive(); crime_wave.arrive(); functions.arrive(); valet.arrive(); bridge_stop.arrive(); surf_trip.arrive(); NightStreet.place(fair); GardenWedding.place(fair); stowaway.place(tales.river); patrol.arrive(); crowd_scenes.arrive(); night_shop.arrive(); HouseKinds.place(fair); fair.settle(); pylons.arrive(); holy.arrive(); gate.arrive(); hill_tour.arrive(); if go_to != Vector2.INF: _at_pin()
+	plunge.leave(); life.arrive(); look.arrive(); finds.arrive(); heaps.arrive(); signs.arrive(); jam.arrive(); bike_taxi.arrive(); soft.arrive(); town.arrive(); season.arrive(); street.arrive(); civic.arrive(); flagday.arrive(); growth.arrive(); outdoors.arrive(); shade.arrive(); pairs.arrive(); buddy.arrive(); rounds.arrive(); politics.arrive(); whispers.arrive(); customs.arrive(); around.arrive(); ventures.arrive(); street_life.arrive(); again.arrive(); sea_folk.arrive(); bank_rail.arrive(); hill_road.arrive(); wild.arrive(); forest.stop(); culture.arrive(); tales.arrive(); FishFarm.place(fair); Grove.place(fair); TileHouse.place(fair); shore_nets.arrive(); birds.arrive(); marks.arrive(); shore_walk.arrive(); crime_wave.arrive(); functions.arrive(); valet.arrive(); bridge_stop.arrive(); surf_trip.arrive(); NightStreet.place(fair); GardenWedding.place(fair); stowaway.place(tales.river); patrol.arrive(); crowd_scenes.arrive(); night_shop.arrive(); HouseKinds.place(fair); fair.settle(); pylons.arrive(); holy.arrive(); gate.arrive(); hill_tour.arrive(); if go_to != Vector2.INF: _at_pin()
 	if GameState.position == Vector3.ZERO: GameState.position = spawn_point(); GameState.yaw = PI - deg_to_rad(World.P.head.look)
 	player.respawn = spawn_point(); player.teleport(GameState.position, GameState.yaw); focus.position = GameState.position; world.focus = focus; _t = 0; traffic.fresh = 2.5; _after_load = f
 var touch := Touch.new()
@@ -378,6 +380,7 @@ func _interact() -> void:
 		if GameInput.just("interact") or GameInput.just("punch"): missions.advance()
 	elif fly.on:
 		hud.set_prompt("Step out here", ""); if GameInput.just("interact") or GameInput.just("vehicle"): land()
+	elif busride.tick(): pass
 	elif partner: _talk()
 	elif player.air: hud.set_prompt("", ""); _air_prompt()
 	elif race.active(): hud.set_prompt("")
@@ -393,6 +396,7 @@ func _interact() -> void:
 		var best := 2.0; _near = null; var p := player.global_position; var offer := {}
 		for n in get_tree().get_nodes_in_group("interactable"): var d: float = n.global_position.distance_to(p); if d < best and n.prompt() != "": best = d; _near = n
 		if not _near: offer = petrol.offer(); if offer.is_empty(): offer = sealife.offer()
+		if not _near and offer.is_empty(): offer = busride.offer()
 		if not _near and offer.is_empty():
 			for q in World.spots: if q[0] in ["tea", "stall", "shop", "trade", "bench"] and q[1].distance_to(p) < 1.7: offer = _offer(q); break
 			if offer.is_empty(): offer = monsoon.offer()

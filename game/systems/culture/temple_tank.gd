@@ -43,8 +43,8 @@ func at(x: float, y: float, z: float) -> Vector3: return global_transform * Vect
 func _build() -> void:
 	Watchdog.mark("temple tank"); var P := World.P; var o := s.position; var e := P.nearest(o, 8, 3); if e[0] >= 0: var q: Vector3 = P.along(e[0], e[1])[0]; rotation.y = atan2(q.x - o.x, q.z - o.z)
 	var B := Basis(Vector3.UP, rotation.y); var g := func(x: float, z: float) -> float: var v := B * Vector3(x, 0, z); return P.height(o.x + v.x, o.z + v.z) - o.y
-	var hi := -INF; for x in range(-16, 17, 4): for z in range(-16, 17, 4): hi = maxf(hi, g.call(x, z))
-	position.y = hi + RAISE; s.name_ = "The temple tank"; var S := Tales.body(self, 17); var b := MeshBuilder.new(); var st := Color(0.74, 0.68, 0.60); var deep := 3.6
+	var hi := -INF; var lo := INF; for x in range(-16, 17, 4): for z in range(-16, 17, 4): hi = maxf(hi, g.call(x, z)); lo = minf(lo, g.call(x, z))
+	position.y = hi + RAISE; s.name_ = "The temple tank"; var S := Tales.body(self, 17); var b := MeshBuilder.new(); var st := Color(0.74, 0.68, 0.60); var deep := maxf(3.6, hi - lo + RAISE + 1.0)      # the walls reach the lowest ground round it
 	# --- the floor round the pond, the pond, and the wall in the red and white of the south
 	var x0 := PX - PW.x; var x1 := PX + PW.x; var zz := PW.y
 	for q in [[-E, x0, -E, E], [x1, E, -E, E], [x0, x1, -E, -zz], [x0, x1, zz, E]]:
@@ -67,7 +67,7 @@ func _build() -> void:
 	# --- steps before both gates
 	for k in [1.0, -1.0]:
 		var n := 0; var z := E + 0.17; var y := 0.0
-		while n < 24 and y > g.call(0.0, k * (z + 0.3)) - position.y + 0.02: y -= 0.17; n += 1; b.box("templestone", Vector3(0, y - 0.8, k * (z + 0.17)), Vector3(6.4, 1.6, 0.34), st.lightened(0.12 if n % 2 else 0.05), "fblrt"); z += 0.34
+		while n < 60 and y > g.call(0.0, k * (z + 0.3)) - position.y + 0.02: y -= 0.17; n += 1; b.box("templestone", Vector3(0, y - 1.1, k * (z + 0.17)), Vector3(6.4, 2.2, 0.34), st.lightened(0.12 if n % 2 else 0.05), "fblrt"); z += 0.34
 		if k > 0: down = z - E
 		if n > 0: RiverSteps._ramp(S, Vector3(0, 0, k * (E + 0.10)), Vector3(0, y, k * z), 6.4)
 		for sd in [-1.0, 1.0]: b.box("templestone", Vector3(sd * 3.45, y / 2 - 0.75, k * (E + 0.17 + (z - E) / 2)), Vector3(0.5, -y + 1.5, z - E), st, "fblrt")

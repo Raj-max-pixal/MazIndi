@@ -9,7 +9,7 @@ static var pic: Image                  # the face from the photo, only in memory
 static var says := ""
 static var _run := false
 static var _ask: FileDialog
-static func book() -> Dictionary: return {"dye": String(GameState.worn.get("hair", "")), "face": (GameState.more.get("face", {}) as Dictionary).duplicate(), "cut": String(GameState.more.get("cut", "")), "beard": String(GameState.more.get("beard", "")), "ink": Ink.book().duplicate()}
+static func book() -> Dictionary: return {"dye": String(GameState.worn.get("hair", "")), "face": (GameState.more.get("face", {}) as Dictionary).duplicate(), "cut": String(GameState.more.get("cut", "")), "beard": String(GameState.more.get("beard", "")), "beard_c": String(GameState.more.get("beard_c", "")), "ink": Ink.book().duplicate()}
 static func start() -> void: was = book(); tab = "face"; says = ""; pic = null; if PhotoFace.kept(): pic = Image.load_from_file(PhotoFace.COPY)
 ## Sets the whole face at once from numbers: unknown names are left out, all others are kept between -1 and 1.
 static func put(d: Dictionary, P: Player = null) -> void:
@@ -20,12 +20,12 @@ static func put(d: Dictionary, P: Player = null) -> void:
 static func changed() -> int:      # what it costs
 	var n := book(); var c := 0; if n.face.hash() != was.face.hash(): c += PRICE.face
 	if n.cut != was.cut or n.dye != was.dye: c += PRICE.hair
-	if n.beard != was.beard: c += PRICE.beard
+	if n.beard != was.beard or n.beard_c != was.beard_c: c += PRICE.beard
 	for k in Ink.PLACES: if n.ink.get(k, "") != was.ink.get(k, ""): c += PRICE.ink      # taking one off costs the same as putting one on
 	return c
 static func back(P: Player) -> void:
 	if was.is_empty(): return
-	var same := changed() == 0; GameState.more["face"] = was.face.duplicate(); GameState.more["cut"] = was.cut; GameState.more["beard"] = was.beard; _dye(was.dye); GameState.more["ink"] = was.ink.duplicate(); if not same: Goods.dress(P)
+	var same := changed() == 0; GameState.more["face"] = was.face.duplicate(); GameState.more["cut"] = was.cut; GameState.more["beard"] = was.beard; GameState.more["beard_c"] = was.beard_c; _dye(was.dye); GameState.more["ink"] = was.ink.duplicate(); if not same: Goods.dress(P)
 static func _dye(id: String) -> void:
 	if id == "": GameState.worn.erase("hair")
 	else: GameState.worn["hair"] = id
@@ -75,7 +75,9 @@ static func fill(S: Store, v: VBoxContainer) -> void:
 			for k in ["", "hair_brown", "hair_red", "hair_blond", "hair_grey", "hair_green", "hair_blue", "hair_pink", "hair_orange"]:
 				var b := Style.button(Goods.info(k).n if k != "" else "Black", 16, func(): _dye(k); Goods.dress(P); S.fill()); g.add_child(b); if book().dye == k or k == "" and book().dye == "hair_black": b.add_theme_stylebox_override("normal", Style.box(Style.VERM, 5, 12))
 		"ink": _ink(v, P, S)
-		"beard": for k in Wardrobe.BEARDS: _pick(v, Wardrobe.BEARDS[k], "beard", k, P, S)
+		"beard":
+			for k in Wardrobe.BEARDS: _pick(v, Wardrobe.BEARDS[k], "beard", k, P, S)
+			v.add_child(Style.label("Colour", 16, Style.DIM)); var g := HFlowContainer.new(); v.add_child(g); for k in Closet.BEARD: var b := Style.button(Closet.BEARD[k][0], 16, func(): GameState.more["beard_c"] = k; Goods.dress(P); S.fill()); g.add_child(b); if String(GameState.more.get("beard_c", "")) == k: b.add_theme_stylebox_override("normal", Style.box(Style.VERM, 5, 12))
 	var c := changed(); if c > 0: var b := Style.button("Keep it · ₹%d" % c, 20, func(): keep(S)); b.name = "keep"; v.add_child(b); v.move_child(b, 1); v.add_child(Style.button("Back as it was", 16, func(): back(P); S.fill()))
 static func keep(S: Store) -> bool:
 	var c := changed(); if c <= 0: return true

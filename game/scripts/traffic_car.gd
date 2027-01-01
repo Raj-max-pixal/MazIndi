@@ -149,10 +149,15 @@ func _physics_process(dt: float) -> void:
 		if left <= 0.2 and not red and (P.nodes[node].size() <= 2 or mgr.claim(node, self)):
 			var p0 := global_position; var w: Array = _bend(nxt) if size.z > 5.0 else SWING[0]; e = nxt / 2; dirn = 1 if nxt % 2 == 0 else -1; s = _trim(); var a := at(s); var L := p0.distance_to(a[0]); _curve = [p0, p0 + f * L * w[0], a[0] - a[1] * L * w[1], a[0], node]; _len = maxf(L * 1.1, 0.5); _u = 0; lat = 0; _lat_to = 0
 	else: want = minf(want, 5.0)
-	speed = move_toward(speed, want, (9.0 if want < speed else 2.6) * dt); var mv := speed * dt; var before := global_position; var d := f
+	_aside -= dt
+	if _back_t > 0.0: want = 0.0; speed = 0.0
+	speed = move_toward(speed, want, (9.0 if want < speed else 2.6) * dt); var mv := speed * dt; var before := global_position; var d := f; var s0 := s; var u0 := _u
+	if _back_t > 0.0: _back_t -= dt; mv = -1.1 * dt if (s > 1.0 if _curve.is_empty() else _u > 0.05) else 0.0
 	if _curve.is_empty(): s += mv; var a := at(s); global_position = a[0]; d = a[1] + Vector3.UP.cross(a[1]) * clampf((lat - was) / maxf(mv, 0.02), -0.35, 0.35)
 	else:
 		_u += mv / _len; var u := minf(_u, 1.0); global_position = _bez(u); d = _bez(u + 0.03) - _bez(u - 0.03)
+	if mv != 0.0 and _clash(before, d, dt): s = s0; _u = u0; lat = was; global_position = before; d = f; mv = 0.0; speed = 0.0
+	if not _curve.is_empty():
 		if _u >= 1: mgr.release(_curve[4], self); _curve = []; _pick()
 	global_position.y = World.ride(before.y, global_position, speed, dt, _curve.is_empty() and P.ebridge(e))
 	if Vector2(d.x, d.z).length() > 0.001: rotation.y = lerp_angle(rotation.y, atan2(d.x, d.z), 1 - exp(-10 * dt))
@@ -162,6 +167,26 @@ func _physics_process(dt: float) -> void:
 	stuck = stuck + dt if speed < 0.3 and not waiting and halted <= 0 else 0.0; if stuck > 2.5 - brain.temper and stuck < 2.6 - brain.temper + dt * 1.5 and _rng.randf() < 0.3 + brain.temper * 0.6: mgr.honk(self); _shout()
 	if stuck > 1.6 and _gap < 3.5 and _tick % 40 == 0: mgr.make_way(self, f)
 	if stuck > 7: stuck = 0.0 if halted <= 0 and _curve.is_empty() and gap > 3 else stuck
+var _by: Array = []            # who stands or drives within reach
+var _held := 0.0              # how long another vehicle has been in the way
+var _aside := 0.0
+var _back_t := 0.0            # a little back, to let the other one go
+## Would this step put the body into another vehicle? One that is already touching may always move away.
+func _clash(before: Vector3, d: Vector3, dt: float) -> bool:
+	if _tick % 6 == 0 or _by.is_empty() and _tick % 2 == 0:
+		_by.clear(); for o in mgr.cars: if o != self and is_instance_valid(o) and o.global_position.distance_squared_to(before) < pow(size.z + o.size.z, 2.0) * 0.5 + 16.0: _by.append(o)
+		for o in get_tree().get_nodes_in_group("drivable"): if o is Vehicle and not o.water_() and not o is Horse and o.visible and o.global_position.distance_squared_to(before) < pow(size.z + o.size.z, 2.0) * 0.5 + 16.0: _by.append(o)
+	if _by.is_empty(): _held = 0.0; return false
+	var yaw := lerp_angle(rotation.y, atan2(d.x, d.z), 1 - exp(-10 * dt)) if Vector2(d.x, d.z).length() > 0.001 else rotation.y
+	for o in _by:
+		if not is_instance_valid(o): continue
+		var n := Traffic.into(global_position, yaw, size, o.global_position, o.rotation.y, o.size); if n <= 0.06: continue
+		if n <= Traffic.into(before, rotation.y, size, o.global_position, o.rotation.y, o.size) + 0.0005: continue
+		if _curve.is_empty() and _aside <= 0.0 and _held > 0.5:      # something stands in the way, half on the street: round it
+			var w := World.P.ewidth(e); var side := signf((o.global_position - before).dot(Vector3.UP.cross(d.normalized()))); _aside = 7.0; _lat_to = clampf(lat - side * 0.8, -(Boulevard.room(World.P, e) + w * 0.25 - 0.4) if not World.P.eoneway(e) else -w / 2, 1.0); _back_t = 1.0
+		_held += dt; _gap = minf(_gap, 0.0); if _held > 2.2 and _back_t <= 0.0 and (not o is TrafficCar or get_instance_id() > o.get_instance_id() or _held > 6.0): _back_t = 1.6; _held = 0.0
+		return true
+	_held = maxf(0.0, _held - dt); return false
 var _kv := Vector3.ZERO        # still sliding from a blow
 var _ks := 0.0
 var wrecked := false           # does not drive on by itself
@@ -219,7 +244,7 @@ func _siren(dt: float, f: Vector3) -> void:
 			yielding = 1.6; if _curve.is_empty() and kind != "bus": var w := World.P.ewidth(e); _lat_to = clampf(w / 2 - size.x / 2 - 0.15 - minf(w * 0.25, w / 2 - size.x / 2 - 0.2), 0.0, 1.6)      # as far left as the street allows
 			return
 func _choose_lane(f: Vector3, want: float, left: float) -> void:
-	if yielding > 0: return
+	if yielding > 0 or _aside > 0.0: return
 	var P := World.P; var w := P.ewidth(e); var small := HALF.has(kind); if kind == "bus" or left < (7.0 if small else 24.0) and lat == 0.0: return
 	var base: float = minf(_mine(w), w / 2 - size.x / 2 - 0.2)      # metres left of the middle
 	if lat == 0.0 and (_gap > 9.0 or speed > want + 0.5 and _gap > 6.0 or halted > 0): return

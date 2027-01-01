@@ -36,13 +36,16 @@ const HELLO := {"clothes": "New stock today. Try anything on.", "shoes": "Tell m
 static func ids(t: String) -> Array: return range(OUTFITS.size()).filter(HeroChoice.fits).map(func(i): return "o%d" % i) if t == "clothes" else SOLD.get(t, [])
 static func info(id: String) -> Dictionary:
 	if id.begins_with("o") and id.substr(1).is_valid_int(): var o: Array = OUTFITS[clampi(int(id.substr(1)), 0, OUTFITS.size() - 1)]; return {"n": o[0], "p": o[3], "slot": "outfit", "c": o[1], "c2": o[2], "m": o[4]}
+	if id.begins_with("t") and id.substr(1).is_valid_int(): var i := clampi(int(id.substr(1)), 0, OUTFITS.size() - 1); return {"n": Closet.name_of(i), "p": Closet.price(i), "slot": "legs", "c": OUTFITS[i][2]}
 	return ITEMS.get(id, {})
-static func one_time(id: String) -> bool: return info(id).get("slot", "") in ["weapon", "hands", "swim", "paper", "outfit", "shoes", "cap", "eyes", "wrist", "back", "neck", "ears", "phone", "home", "computer"]
+static func one_time(id: String) -> bool: return info(id).get("slot", "") in ["weapon", "hands", "swim", "paper", "outfit", "legs", "shoes", "cap", "eyes", "wrist", "back", "neck", "ears", "phone", "home", "computer"]
 static func owned(id: String) -> bool:
 	var q := info(id); if q.get("slot", "") == "outfit": return int(id.substr(1)) in GameState.wardrobe
+	if q.get("slot", "") == "legs": return Closet.has(int(id.substr(1)))
 	return q.get("p", 1) == 0 or int(GameState.bag.get(id, 0)) > 0
 static func worn(id: String) -> bool:
 	var q := info(id); if q.get("slot", "") == "outfit": return GameState.outfit == int(id.substr(1))
+	if q.get("slot", "") == "legs": return Closet.legs() >= 0 and Closet._look(Closet.legs()) == Closet._look(int(id.substr(1)))
 	return GameState.worn.get(q.get("slot", "-"), {"shoes": "sneaker", "phone": "phone_a", "hair": "hair_black"}.get(q.get("slot", ""), "")) == id
 static func count(id: String) -> int: return int(GameState.bag.get(id, 0))
 static func take(id: String, n := 1) -> void:
@@ -53,12 +56,14 @@ static func give(id: String, n := 1) -> void:
 	var q := info(id)
 	if q.slot == "outfit":
 		if not int(id.substr(1)) in GameState.wardrobe: GameState.wardrobe.append(int(id.substr(1)))
+	elif q.slot == "legs": (GameState.more.get_or_add("trousers", []) as Array).append(int(id.substr(1)))
 	elif q.slot != "hair": GameState.bag[id] = count(id) + int(q.get("uses", 1))
 ## Wears, eats or reads something you have. Returns what happened, in words.
 static func use(id: String, player: Player) -> String:
 	var q := info(id)
 	match q.get("slot", ""):
-		"outfit": GameState.outfit = int(id.substr(1)); dress(player); return "You are wearing it."
+		"outfit": Closet.on(int(id.substr(1))); dress(player); return "You are wearing it."
+		"legs": Closet.pull(int(id.substr(1))); dress(player); return "You are wearing them."
 		"shoes", "cap", "eyes", "wrist", "back", "neck", "ears", "hair", "phone":
 			if worn(id) and not q.slot in ["shoes", "hair", "phone"]: GameState.worn.erase(q.slot); dress(player); return "Taken off."
 			GameState.worn[q.slot] = id; dress(player); return "Your number and photos are on the new phone." if q.slot == "phone" else ("Looking good." if q.slot == "hair" else "You are wearing it.")
@@ -85,7 +90,7 @@ static func use(id: String, player: Player) -> String:
 static func dress(player: Player) -> void:
 	if HeroChoice.woman(): HeroChoice.dress(player); return
 	if HeroChoice.hers(GameState.outfit): GameState.outfit = 0
-	var o: Array = OUTFITS[clampi(GameState.outfit, 0, OUTFITS.size() - 1)]; var R: Dictionary = o[5] if o.size() > 5 else {}; if Mundu.up(): R = R.merged({"fold": 1, "bare": 1, "grow": R.get("grow", 0.012)})
+	var o: Array = Closet.row(); var R: Dictionary = o[5] if o.size() > 5 else {}; if Mundu.up(): R = R.merged({"fold": 1, "bare": 1, "grow": R.get("grow", 0.012)})
 	var skin: Color = Wardrobe.tone(); var tint := {"skin": skin, "feet": skin, "top": o[1], "bottom": o[2], "accent": Color(0.80, 0.62, 0.25)}
 	if o[4] == "hero_formal": tint.accent = Color(0.10, 0.07, 0.05)      # the belt
 	var hc: Color = ITEMS.get(GameState.worn.get("hair", "hair_black"), ITEMS.hair_black).c; hc = Ageing.hair(hc); tint["hair"] = hc; tint["brow"] = hc if hc.r < 5 else Color(2, 1.5, 1.2)

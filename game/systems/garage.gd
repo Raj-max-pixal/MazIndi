@@ -186,7 +186,7 @@ func trunk(v: Vehicle) -> void:
 	var s := state(v); if part(v, "boot") and not open_(v, "boot") and player.vehicle == null: toggle(v, "boot")
 	var o := []; for id in s.trunk: o.append(["Take out: %s × %d" % [Goods.info(id).n, s.trunk[id]], func(): GameState.bag[id] = Goods.count(id) + int(s.trunk[id]); s.trunk.erase(id); trunk(v)])
 	for id in GameState.bag: if Goods.count(id) > 0: o.append(["Put in: %s × %d" % [Goods.info(id).n, Goods.count(id)], func(): s.trunk[id] = int(s.trunk.get(id, 0)) + Goods.count(id); GameState.bag.erase(id); if main.arms.id == id: main.arms.take(""); trunk(v)])
-	for i in s.clothes: o.append(["Change into: " + Goods.OUTFITS[int(i)][0], func(): main.life.wear(int(i)); GameState.toast.emit("Changed", "Different clothes from the bag in the vehicle.")])
+	for i in s.clothes: o.append(["Change into: " + Goods.OUTFITS[int(i)][0], func(): Closet.whole(int(i)); main.life.wear(int(i)); GameState.toast.emit("Changed", "Different clothes from the bag in the vehicle.")])
 	if not GameState.outfit in s.clothes: o.append(["Leave a set of these clothes here", func(): s.clothes.append(GameState.outfit); trunk(v)])
 	main.life._list("Luggage", "What goes where?", o)
 ## At a fuel station or the workshop.

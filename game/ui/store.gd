@@ -19,10 +19,11 @@ func _ready() -> void:
 	layer = 6; process_mode = Node.PROCESS_MODE_ALWAYS; add_child(_root); _root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); _root.hide(); _root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var p := PanelContainer.new(); p.add_theme_stylebox_override("panel", Style.box(Color(Style.INK, 0.97), 0, 26)); _root.add_child(p); p.anchor_bottom = 1; p.offset_right = 560; var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 5); p.add_child(v)
 	v.add_child(_head); _sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(_sub); v.add_child(_cash); var sc := ScrollContainer.new(); sc.size_flags_vertical = Control.SIZE_EXPAND_FILL; sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; sc.follow_focus = true; v.add_child(sc); _list.size_flags_horizontal = Control.SIZE_EXPAND_FILL; _list.add_theme_constant_override("separation", 6); sc.add_child(_list)
-	var b := Style.button("Leave the counter", 20, close); v.add_child(b)
+	_out = Style.button("Leave the counter", 20, close); v.add_child(_out)
+var _out: Button
 var _bought := 0
 func open(types: Array, name_: String) -> void:
-	_bought = 0; _types = types.duplicate(); _t = types[0]; _head.text = name_; on = true; _root.show(); main.busy(true); _was = {"outfit": GameState.outfit, "worn": GameState.worn.duplicate()}; _try = ""; if _t == "salon": Salon.start()
+	_bought = 0; _types = types.duplicate(); _t = types[0]; _head.text = name_; _out.text = "Close the wardrobe" if _t == "closet" else "Leave the counter"; on = true; _root.show(); main.busy(true); _was = {"outfit": GameState.outfit, "legs": GameState.more.get("legs", -1), "worn": GameState.worn.duplicate()}; _try = ""; if _t == "salon": Salon.start()
 	fill()
 	var P: Player = main.player; _view = P.cam.view; P.cam.view = 0; _spin = 0.0; _back = P.heading; if P.vehicle == null: P.heading = P.cam.free_side(P.heading, 2.6); P.posing = true; P.cam.yaw = P.heading; _look()
 var _back := 0.0
@@ -42,7 +43,7 @@ func close() -> void:
 	main.player.posing = false; main.player.cam.pose_off(); main.player.rig.rotation.y = main.player.heading; main.player.cam.view = _view; main.player.cam.yaw = main.player.heading + PI; main.player.cam.pitch = -0.1; main.player.cam.side = 0.42; main.player.cam._want = main.life._reach() if main.life.room else 3.4; main.busy(false)
 func _untry() -> void:
 	if _try == "": return
-	GameState.outfit = _was.outfit; GameState.worn = _was.worn.duplicate(); _try = ""; Goods.dress(main.player)
+	GameState.outfit = _was.outfit; GameState.more["legs"] = _was.legs; GameState.worn = _was.worn.duplicate(); _try = ""; Goods.dress(main.player)
 func _process(dt: float) -> void:
 	if _lent and not on and not main.board.on: _again()
 	if not on or Salon.choosing(): return
@@ -71,14 +72,16 @@ func fill() -> void:
 	for c in _list.get_children(): _list.remove_child(c); c.queue_free()
 	_sub.text = Goods.HELLO.get(_t, GoodsNew.HELLO.get(_t, "")); _cash.text = main.trade.line() if main.trade.on else "₹%s in hand,  ₹%s in the bank" % [money(GameState.coins), money(GameState.bank.balance)]
 	if _t == "salon": Salon.fill(self, _list); return
+	if _t == "closet": Closet.page(self, _list); return
 	if _types.any(func(t): return t in BUYS) and not "sell" in _types: _types = _types + ["sell"]
 	if _types.size() > 1:
 		var h := HFlowContainer.new(); _list.add_child(h); for t in _types: var b := Style.button("Mirror" if t == "salon" else Goods.LABEL.get(t, GoodsNew.LABEL.get(t, "Sell from your bag" if t == "sell" else t)), 17, func(): _t = t; _untry(); fill()); h.add_child(b); if t == _t: b.add_theme_stylebox_override("normal", Style.box(Style.VERM, 5, 14))
 	if _t == "sell": _selling(); return
 	var L: Array = Goods.ids(_t)
 	if _t == "clothes":      # a wall of clothes: one kind at a time
-		var h := HFlowContainer.new(); _list.add_child(h); for t in Wardrobe.kinds(): var b := Style.button(t, 15, func(): _kind = t; _untry(); fill()); h.add_child(b); if t == _kind: b.add_theme_stylebox_override("normal", Style.box(Style.VERM, 5, 10))
-		L = L.filter(func(id): return Wardrobe.kind(int(id.substr(1))) == _kind)
+		var h := HFlowContainer.new(); _list.add_child(h); for t in Wardrobe.kinds() + ([] if HeroChoice.woman() else ["Trousers"]): var b := Style.button(t, 15, func(): _kind = t; _untry(); fill()); h.add_child(b); if t == _kind: b.add_theme_stylebox_override("normal", Style.box(Style.VERM, 5, 10))
+		L = L.filter(func(id): return Wardrobe.kind(int(id.substr(1))) == _kind) if _kind != "Trousers" else Closet.pairs(false).map(func(i): return "t%d" % i)
+		if _kind == "Trousers" and Closet.legs() < 0: _sub.text = "You wear clothes of one piece. Trousers show on you only with a shirt."
 	rows(_list, L, _touch); for c in _list.find_children("*", "Button", true, false): c.grab_focus(); break
 ## Fish shops, meat shops and markets also buy: your catch at its full price, other fresh things at half.
 const BUYS := {"fishshop": ["f_"], "meat": ["m_"], "market": ["f_", "m_"]}
@@ -125,7 +128,7 @@ func _credit(id: String) -> void: _root.hide(); on = false; _lent = true; main.c
 func _cash_for(id: String) -> void: _again(); _pick(id, false, true)
 func _signed(id: String) -> void:
 	_again(); _untry(); if Goods.info(id).slot != "home": Goods.use(id, main.player)
-	_was = {"outfit": GameState.outfit, "worn": GameState.worn.duplicate()}; _bought += 1; fill()
+	_was = {"outfit": GameState.outfit, "legs": GameState.more.get("legs", -1), "worn": GameState.worn.duplicate()}; _bought += 1; fill()
 var _lent := false                    # the counter waits while you read the papers of the bank
 func _again() -> void: _lent = false; on = true; _root.show(); main.busy(true); fill()
 func _pick(id: String, parcel := false, cash := false) -> void:
@@ -133,10 +136,11 @@ func _pick(id: String, parcel := false, cash := false) -> void:
 	if own:
 		_untry()
 		if q.slot != "home": main.hud.toast(q.n, Goods.use(id, main.player))
-		_was = {"outfit": GameState.outfit, "worn": GameState.worn.duplicate()}; fill(); return
+		_was = {"outfit": GameState.outfit, "legs": GameState.more.get("legs", -1), "worn": GameState.worn.duplicate()}; fill(); return
 	if Goods.one_time(id) and q.slot != "home" and q.slot != "phone" or q.slot == "hair":
 		if _try != id:
-			_untry(); _try = id; if q.slot == "outfit": GameState.outfit = int(id.substr(1))
+			_untry(); _try = id; if q.slot == "outfit": Closet.on(int(id.substr(1)))
+			elif q.slot == "legs": Closet.pull(int(id.substr(1)))
 			else: GameState.worn[q.slot] = id
 			Goods.dress(main.player); fill(); _sub.text = "This is how it looks. Press it again to buy for ₹%s. A and D turn you round." % money(Trade.price(id)); for b in _list.find_children("*", "Button", true, false): if b.get_meta("id", "") == id: b.add_theme_stylebox_override("normal", Style.box(Style.VERM, 6, 12)); b.grab_focus()
 			return
@@ -151,4 +155,4 @@ func _pick(id: String, parcel := false, cash := false) -> void:
 		main.hud.toast(q.n, "   ".join(say) if say.size() > 0 else "You were full already.")
 	elif trying or q.slot == "phone": main.hud.toast(q.n, Goods.use(id, main.player))
 	else: main.hud.toast("Bought: " + q.n, {"gift": "Give it to somebody while you talk.", "cook": "Cook it in your kitchen.", "read": "Read it from My things on your phone.", "home": "It will be standing in your hall."}.get(q.slot, "It is in My things on your phone."))
-	_was = {"outfit": GameState.outfit, "worn": GameState.worn.duplicate()}; fill()
+	_was = {"outfit": GameState.outfit, "legs": GameState.more.get("legs", -1), "worn": GameState.worn.duplicate()}; fill()
