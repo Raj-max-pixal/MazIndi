@@ -477,14 +477,18 @@ func _talk() -> void:
 			_reply(n, {"friend": Reply.befriend, "number": Reply.number, "flirt": Reply.flirt}[L[i][0]].call(n.brain))
 			if int(Reply.memory(n.brain).get("fond", 0)) > 0: kin.fond(n.brain)
 			return
+		elif L[i][0] in ["helpout", "comfort"]: told_.erase(n.brain.id); _reply(n, n.brain.mind.kindness(n.brain, L[i][0])); return
+		elif L[i][0] == "chat" and n.brain.mind.says(n.brain) != "": told_[n.brain.id] = GameState.day; n.rig.act = {"joy": "laugh", "worry": "talk", "anger": "argue", "sad": "talk"}.get(n.brain.mind.top(), "talk"); _said(n.brain.mind.says(n.brain)); _choices(); return
 		else: _said(Talk.reply(n.brain, L[i][0])); n.rig.act = {"rude": "argue", "kind": "greet"}.get(L[i][0], "talk")
 		if L[i][0] == "rude": Reply.memory(n.brain)["quarrel"] = GameState.day
 		if L[i][0] == "rude" and _angry(n): return
 		_choices(); return
 const PRAISE := ["That colour looks made for you.", "You have a very nice smile.", "I took the long way round just to say hello.", "Is the whole street this bright, or only where you stand?"]
+var told_ := {}                      # who has told you today what is on the mind
 func _asks(n: Npc) -> Array:
 	var m := Reply.memory(n.brain); var o: Array = Talk.ASK.duplicate(); o.append(["number", "Can I have your number?"] if m.get("friend", false) and not m.get("phone", false) else ["friend", "Let us be friends"]); o.append(["type", "Say something of my own..."]); if Reply.can_flirt(n.brain): o.append(["flirt", "Pay a compliment"])
 	var x := social.option(n); if x.size() > 0: o[5] = x
+	if told_.get(n.brain.id, -1) == GameState.day: var h := n.brain.mind.answer(n.brain); if h.size() > 0: o[5] = h
 	if _pair(n): o[0] = ["pair", "You two look good together!" if Reply.woman(n.brain) != Reply.woman(n.mate.brain) else "What are you two talking about?"]
 	return o
 func _pair(n: Npc) -> bool: return is_instance_valid(n.mate) and not n.mate.dead and n.mate.global_position.distance_to(n.global_position) < 6.0

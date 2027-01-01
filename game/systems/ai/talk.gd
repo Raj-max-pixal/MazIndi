@@ -91,7 +91,7 @@ static func reply(b: Brain, k: String) -> String:
 			if not n.is_empty(): return n.text
 			return fill(_fresh(["Nothing much. For {place}, that is good news.", "They are digging {street} again. Nobody knows why.", "Crowd is more near {spot} today.", "The bus is late, the tea is hot. Same as yesterday."], r), b, null, r)
 		"kind":
-			var up := 0.18 * (1.0 if b.opinion > -0.4 else 0.4); b.opinion = minf(1, b.opinion + up)
+			var up := 0.18 * (1.0 if b.opinion > -0.4 else 0.4); b.opinion = minf(1, b.opinion + up); b.mind.stir("joy", 0.3, "Somebody said such a nice thing to me. Just like that!")
 			return b.pick(["Ha! You want money or what?", "Hm. Words are easy."]) if b.opinion < -0.2 else b.pick(["That made my day, thank you!", "Ayyo, stop it. But say it once more.", "You speak well. Where are you from?", "Such good words so early! Bless you."] if b.kind > 0.4 else ["Okay, okay. Thanks.", "Fine. What do you need?"])
 		"rude":
 			b.opinion = maxf(-1, b.opinion - 0.35); b.learn({"what": "were rude for no reason", "text": "Somebody here has a very dirty tongue.", "you": true, "bad": true, "seen": true, "t": clock})

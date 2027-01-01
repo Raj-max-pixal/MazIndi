@@ -342,7 +342,7 @@ func _physics_process(dt: float) -> void:
 						if script_.size() > 0:
 							turn_t -= dt
 							if turn_t <= 0:
-								if turn >= script_.size(): Talk.shared(brain, partner.brain); acted.emit("talked"); script_ = []; mood = ""; partner.mood = ""; partner._t = 0; _t = 0
+								if turn >= script_.size(): Talk.shared(brain, partner.brain); Mind.share(brain, partner.brain); acted.emit("talked"); script_ = []; mood = ""; partner.mood = ""; partner._t = 0; _t = 0
 								else:
 									var l: Array = script_[turn]; var sp: Npc = self if l[0] == 0 else partner; var ot: Npc = partner if l[0] == 0 else self; turn += 1; sp.mood = l[2]; ot.mood = ""; if ot._say: ot._say.visible = false
 									turn_t = 1.1 + 0.05 * str(l[1]).get_slice("|", 0).length() + (0.5 if str(l[1]).contains("|") else 0.0); if d < 600 and mgr.speaker(self): sp.bark(l[1], turn_t + 0.2)
@@ -371,11 +371,11 @@ func _physics_process(dt: float) -> void:
 				if q.length() < 0.7: ride.take(self); return
 		"go":
 			if to.length() < 0.35: state = "act"; global_position.x = goal.x; global_position.z = goal.z; rig.act = Brain.DO[action][0]
-			else: v = speed; face = atan2(to.x, to.z) + _avoid(pp)
+			else: v = speed * brain.mind.pace(); face = atan2(to.x, to.z) + _avoid(pp)
 			if _t < -25: _resume()
 		"commute":
 			if (_lod / every) % 3 == 0: _wait = mgr.car_near(global_position + to.normalized() * 3.0)
-			v = 0.0 if _wait else speed * 1.15; face = atan2(to.x, to.z) + _avoid(pp)
+			v = 0.0 if _wait else speed * 1.15 * brain.mind.pace(); face = atan2(to.x, to.z) + _avoid(pp)
 			if brain.needs.social > 0.30 and _rng.randf() < dt * 0.22 * brain.social: var pal := _pal(); if pal: _do("chat", {}, pal); return      # stops for a word on the way
 			if to.length() < 0.7:
 				_more(); if legs.is_empty(): mgr.at_work(self); return

@@ -1145,7 +1145,7 @@ Films of other people again, used only as ideas: no names, logos, figures or pic
 - [x] Bank robbery; shop robberies by others while you shop; you can rob too
 - [x] Stars: robbing a shop 1, hitting police 1, hitting ten people 1, then more by crimes
 - [x] Some drivers do not give the car away: they fight or shoot
-- [ ] New way of thinking for people, more like real ones
+- [x] New way of thinking for people, more like real ones **feelings with a reason (joy, worry, anger, sadness) and a wish for the day; they change what people do, how fast they walk and what they answer, and go over from one to the other. Ask how the day is, and help or comfort**
 
 **Things to do**
 - [x] U on foot: dance, sit (on the road too), folded arms and more **Arms folded, hands on the hips, in the pockets, on the ground, through the hair, collar, salute, thinking, dance**

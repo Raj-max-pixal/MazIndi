@@ -550,3 +550,21 @@ func v9_basin() -> void:
 	var F: Array = L.facilities("metro").filter(func(f): return f.n != ""); L.go_in(F[0]); await secs(0.5); var h: Array = L.room._halts(); ok(h.size() > 0 and not F[0].n in h, "the board of the metro names its own stations", h)
 	var room := {}; for k in ["study"]: room[k] = 1
 	Goods.give("laptop_b"); L.go_out(o); await secs(0.4); L.go_in({"t": "home", "n": "", "p": [o.x, o.y, o.z], "yaw": 0.0}); await secs(0.6); var d = L.room.desk_seat(Vector3.ZERO); ok(d.size() > 0, "a place at the desk"); L.busy = {"act": "type", "left": 99.0, "line": ""}; L.at_desk("type"); await secs(0.5); var bags := P.rig.skel.get_children().filter(func(a): return a.has_meta("worn") and str(a.get_meta("worn")) in ["messenger", "sling"]); ok(bags.all(func(a): return not a.visible), "the bag is put aside while you sit", bags.size()); L._stop_busy(); ok(bags.all(func(a): return a.visible), "and on again afterwards")
+func v9_mind() -> void:
+	await town("chennai"); Settings.v.npcs = 0; main.functions.auto = false; main.crime_wave.auto = false; var with := 0; var tops := {}; for i in 400: var b := Brain.make(1000 + i, "Tamil Nadu"); b.tick(1.0); with += int(b.mind.wish != ""); var t := b.mind.top(); tops[t] = tops.get(t, 0) + 1
+	ok(with > 140 and with < 300, "about half have something on the mind", with); ok(tops.size() == 5, "all four feelings and quiet hearts", tops)
+	# the same person, once with a quiet heart, once glad, once sad: other things are done
+	var cnt := {}; for m in ["", "joy", "sad", "worry", "anger"]:
+		var n := {}
+		for i in 300:
+			var b := Brain.make(5000 + i, "Tamil Nadu", "home maker"); b.mind._day = GameState.day; b.mind.wish = ""; if m != "": b.mind.feel[m] = 0.9
+			var a := b.choose({"bench": 1, "tea": 1, "temple": 1, "shop": 1}, true); n[a] = n.get(a, 0) + 1
+		cnt[m] = n
+	var g := func(m: String, L: Array) -> int: return L.reduce(func(q, a): return q + int(cnt[m].get(a, 0)), 0)
+	print("MIND ", cnt); ok(g.call("sad", ["sit_bench", "sit_ground", "pray", "tea"]) > g.call("", ["sit_bench", "sit_ground", "pray", "tea"]) * 1.15, "a sad one sits down"); ok(g.call("anger", ["argue"]) > g.call("", ["argue"]) + 5, "an angry one argues", [g.call("anger", ["argue"]), g.call("", ["argue"])]); ok(g.call("worry", ["phone_call", "pray", "phone_walk", "check_time"]) > g.call("", ["phone_call", "pray", "phone_walk", "check_time"]) * 1.2, "a worried one calls or prays")
+	# talking shares it, and money helps
+	var a1 := Brain.make(71, "Tamil Nadu"); var b1 := Brain.make(72, "Tamil Nadu"); for q in [a1, b1]: q.mind._day = GameState.day; q.mind.wish = ""; q.mind.feel = {"joy": 0.0, "worry": 0.0, "anger": 0.0, "sad": 0.0}
+	a1.mind.feel.worry = 0.9; Mind.share(a1, b1); ok(a1.mind.feel.worry < 0.8 and b1.mind.feel.worry > 0.04, "a worry told is lighter", [a1.mind.feel.worry, b1.mind.feel.worry])
+	var b := Brain.make(4711, "Tamil Nadu", "home maker"); var n := Npc.make(b); main.force.step_out(b, P.global_position + Vector3(0, 0, 1.2)); n.free(); var N: Npc = main.traffic.people.filter(func(x): return is_instance_valid(x) and x.brain == b)[0]; N.set_meta("keep", true); b.mind._day = GameState.day; b.mind.wish = "medicine"; b.mind.done = false; b.mind.stir("worry", 0.75, Mind.WISH.medicine[2]); b.opinion = 0.0; GameState.coins = 1000
+	N._leave(); N.state = "talk"; N._t = 90.0; main.converse(N); await secs(0.3); await tap("opt1"); await secs(0.2); var A: Array = main._asks(N); ok(A.any(func(x): return x[0] == "helpout"), "after the worry is told you can help", A.map(func(x): return x[1])); var k: int = A.map(func(x): return x[0]).find("helpout") + 1
+	await tap("opt%d" % k); await secs(0.2); ok(GameState.coins == 700 and b.opinion > 0.4 and b.mind.top() == "joy", "300 rupees, and a friend for life", [GameState.coins, b.opinion, b.mind.top()]); main.end_talk(); ok(b.mind.says(b) != "" and b.line() != "", "and tells it on", b.mind.says(b))

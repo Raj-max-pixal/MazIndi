@@ -84,6 +84,7 @@ var gone := false                    # dead, or locked up
 func away() -> bool: return gone or is_instance_valid(npc) or is_instance_valid(cab)      # somebody else moves them now
 var needs := {"hunger": 0.3, "thirst": 0.3, "tired": 0.2, "social": 0.3, "fun": 0.3, "faith": 0.2}
 var last: Array[String] = []
+var mind := Mind.new()               # feelings and the wish of the day
 var news: Array = []                 # what this person saw or was told: {what, text, you, bad, seen, t}
 var friends := {}                    # other people's id -> how well known, 0..1
 var r := RandomNumberGenerator.new()
@@ -107,7 +108,8 @@ static func make(seed_: int, state: String, job_ := "") -> Brain:
 	elif b.look == "man_shirt" and b.job in ["labourer", "street vendor", "farmer", "fisher", "driver"] and k3 < (30 if state in ["Tamil Nadu", "Kerala"] else 8): b.look = "man_lungi"
 	elif b.look == "man_shirt" and k3 > (70 if hindi or state in ["Telangana", "Maharashtra"] else 90): b.look = "man_kurta"
 	var n: Array = NAMES.get(state, NORTH[REGION.get(state, 0)]); b.name = n[[3, 4, 5, 7, 9][b.r.randi() % 5] if fem else [0, 1, 2, 6, 8][b.r.randi() % 5]]; Folk.settle(b, state); return b
-func tick(dt: float) -> void: for k in needs: needs[k] = minf(1.0, needs[k] + dt * {"hunger": 0.0030, "thirst": 0.0050, "tired": 0.0040, "social": 0.0050, "fun": 0.0050, "faith": 0.0015}[k])
+func tick(dt: float) -> void:
+	mind.tick(self, dt); for k in needs: needs[k] = minf(1.0, needs[k] + dt * {"hunger": 0.0030, "thirst": 0.0050, "tired": 0.0040, "social": 0.0050, "fun": 0.0050, "faith": 0.0015}[k])
 
 ## Everything this person could do now, scored. Only real places nearby are offered.
 func options(spots: Dictionary, partner: bool) -> Array:
@@ -130,6 +132,7 @@ func options(spots: Dictionary, partner: bool) -> Array:
 			"sit_ground", "sit_bench": s *= 1.3 if h > 11.5 and h < 15.5 else 1.0
 			"pray": s *= 2.0 if h < 9 or h > 17.5 and h < 20 else 0.8
 		if a in last: s *= 0.15
+		s *= mind.weight(a)
 		if s > 0.001: o.append([a, s * r.randf_range(0.75, 1.25)])
 	o.sort_custom(func(x, y): return x[1] > y[1]); return o
 func choose(spots: Dictionary, partner: bool) -> String:
@@ -139,7 +142,8 @@ func choose(spots: Dictionary, partner: bool) -> String:
 	for i in top: t -= o[i][1]; if t <= 0: a = o[i][0]; break
 	last.append(a); if last.size() > 3: last.pop_front()
 	return a
-func satisfied(a: String) -> void: var d: Array = DO.get(a, []); if d.size() > 0 and d[6] != "": needs[d[6]] = maxf(0.0, needs[d[6]] - d[7])
+func satisfied(a: String) -> void:
+	mind.did(self, a); var d: Array = DO.get(a, []); if d.size() > 0 and d[6] != "": needs[d[6]] = maxf(0.0, needs[d[6]] - d[7])
 
 ## What to do about something that just happened. ev: punch, crash, theft, scream, fight, horn, hurt
 ## Not everybody runs: about half the men and a third of the women hit back when somebody hits them.
@@ -185,6 +189,7 @@ func know(o: Brain) -> float: return friends.get(o.id, 0.45 if (id * 7 + o.id * 
 func learn(n: Dictionary) -> void:
 	for q in news: if q.text == n.text: return
 	var c := n.duplicate(); news.append(c); if news.size() > 4: news.pop_front()
+	mind.heard(n)
 	if n.you and not n.seen: opinion = clampf(opinion + (-0.2 if n.bad else 0.15), -1, 1)      # hearing it is weaker than seeing it
 ## The latest thing this person knows and o does not. News older than ten minutes is not news.
 func news_for(o: Brain) -> Dictionary:

@@ -9,6 +9,29 @@ New: four kinds of houses to knock at (white with two floors, car porch, glass h
 New: a large garden wedding with a buffet you can run over.
 New: bad food turns the world green, and the cook defends the kitchen with an iron pan.
 New: a way out of a car chase: through a house and away behind a friend on the motorbike.
+New: a walk by the sea with two friends, side by side. What you all type stands beside you as message bubbles, a cargo ship passes, then a ride on the yellow scooter along the sea road.
+New: people have feelings and a wish for the day: medicine for the mother, an exam, a lost cat, a salary. It changes what they do and say. Ask how their day is, then help or comfort; they remember it.
+New: a wave of crime after you have been away or asleep long: thieves, fights, robbed shops. Help, call the police, or look away.
+New: family functions: wedding, mehendi evening, house warming, big family feast. Be a guest, bring a gift, eat. Your own wedding and your own house warming too.
+New: a stone quarry by day (break stones, drive loads), and hill cutters by night: drive for them or call the police and block the lorry.
+New: be the DJ of a night club for one shift, join the dance group, or ask for a song.
+New: the bullock cart. Borrow it at the farm; the two bulls trot as well as walk.
+New: new street animals and birds, water birds at the lakes, and binoculars to look at them.
+New: footprints in sand and mud, marks where something was hit.
+New: a valet parks your car and brings it back. Burnouts with smoke. Poses for photos.
+New: houses stand on platforms with steps, and verandas have posts down to the ground.
+New: the boot of a car opens with E when you stand behind it.
+New: your own laptop stands on your desk with our logo, and you sit at the table to study and work.
+New: a wash basin in every eating house.
+New: "Measure FPS.bat" drives through the game for a while and writes MAZINDI-FPS.txt.
+Better: a new main menu, the picture fills the screen; a new map view.
+Better: weddings, clubs, radio and temples play the songs of the state you are in.
+Better: ear-rings swing when the head turns; the shoulder bag is put aside when you sit down.
+Better: the board of a metro station shows the metro's own stations.
+Better: blur at high speed can be switched off in the settings.
+Fixed: the game could stand still with no key working. A game that stopped is now noticed after 4 seconds and starts itself again; dead keys come back by themselves; what happened is written to a file.
+Fixed: somebody who had just stepped aside for a car stood half upright on the back seat of a scooter.
+Fixed: legs went through tables and chairs in some rooms.
 New: hard blows and crashes are felt: a tiny stop of the picture and a push of the camera (off with Quiet camera).
 Better: each time of day has its own colours, golden in the evening, pale in the rain.
 Fixed: after a hard knock a spinning car could now and then put its nose through a house wall.

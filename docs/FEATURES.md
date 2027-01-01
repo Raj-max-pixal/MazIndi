@@ -95,7 +95,7 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 - railway platforms with name boards in three languages, platform numbers, benches and water taps.
 - lightning with late thunder, rainbows, dust wind; wet roads make braking longer.
 - the player grows older, at a pace you choose. Gates, dividers and arrows on the roads.
-- real shop names. 32,812 names from the open map in 65 towns stand on the street boards near their true spots, offices on small flag boards. Own letters, no logos.
+- real shop names. 32,812 names from the open map in 67 towns stand on the street boards near their true spots, offices on small flag boards. Own letters, no logos.
 - cloth banners in the language of the state hang across some roads.
 - an iron footbridge over the tracks at stations; five small shrines with lamps in the temple.
 - trail bike Kaadu and sand buggy Manal, in the showrooms and for hire in the dunes.
