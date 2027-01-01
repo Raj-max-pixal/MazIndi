@@ -1214,3 +1214,6 @@ Looked at in a real browser. Only ideas are taken; no picture, model, text or co
 - [x] Some more guns **0.19: six more, and all 13 drawn anew**
 - [x] A college campus like the one in the uploaded clip: brick buildings with arcades, green gate, red walls along the road, student march with an invented party **0.19: brick arcades, green gate, march, election; in every large town**
 **Tools looked at:** Claude Code Game Studios (MIT, for browser games), claude-skill (for websites), ActionMesh 2 (licence forbids use in products and it needs a strong graphics card: not used), Nobody (MIT, a face drawn by code for WebGPU), Godogen (MIT, Godot skill: its list of silent traps is useful)
+
+## The three videos of "Reference text for development"
+- [~] Look at the three YouTube videos and take ideas from them **YouTube shows programs only a robot check, so the videos themselves could not be seen; the wishes written beside them were used. Clips uploaded to this repository can be looked at.**
