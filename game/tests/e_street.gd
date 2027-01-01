@@ -792,3 +792,17 @@ func v9_surfjump() -> void:
 	GameInput.virtual = {}; if P.vehicle != b: main.begin_event("surf"); await secs(0.5); b = P.vehicle
 	b.riding = true; b.ride_t = 3.0; b._wipe(); ok(P.vehicle == null and P.rolled > 0.9, "thrown off"); await secs(0.9); var low := P.rig.position.y; var roll := P.rig.basis.y.y; await secs(2.2)
 	ok(low < -0.7, "under the water", low); ok(P.rolled == 0.0 and P.rig.position.y > -0.1 and GameState.health > 20.0, "comes up again", "%s, turned %.2f" % [P.rig.position, roll])
+
+## Water coolers stand before houses where the heat is dry, never in the south; they have a body and touch the ground.
+class Coolers extends ChunkBuilder:
+	var at_ := []
+	func _cooler(q: Vector3, sd: int) -> void: var n := solids.size(); super(q, sd); at_.append([detail.xf * q + O, solids.size() - n])
+func v9_coolers() -> void:
+	for id in ["delhi", "chennai"]:
+		await town(id); var W := World.P; var c: Vector3 = main.spawn_point(); var k0 := Vector2i(floori(c.x / World.TILE), floori(c.z / World.TILE)); var all := []
+		for x in range(-2, 3): for z in range(-2, 3): var b := Coolers.new(); b.build(W, k0 + Vector2i(x, z)); all += b.at_
+		if id == "chennai": ok(all.is_empty(), "no coolers in Chennai", all.size()); continue
+		ok(all.size() > 3, "coolers before houses in Delhi", all.size()); var off := 0.0; var bare := 0
+		for q in all: off = maxf(off, absf(q[0].y - World.ground(q[0]))); bare += int(q[1] != 1)
+		printerr("GAPS ", all.map(func(q): return snappedf(q[0].y - World.ground(q[0]), 0.01)))
+		ok(bare == 0, "each has a body", bare); ok(off < 0.17, "each stands on the ground", off)

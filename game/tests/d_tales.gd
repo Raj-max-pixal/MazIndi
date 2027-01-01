@@ -123,3 +123,16 @@ func p_run() -> void:
 	for i in 45: await get_tree().physics_frame; for b in C.bikes: C._fall(b, 1.0 / 60.0)
 	await shot("d_run_crash"); for i in 170: await get_tree().physics_frame; for b in C.bikes: C._fall(b, 1.0 / 60.0)
 	await shot("d_run_lie")
+## The picture of the white monument behind the river, taken from our own model: seen from the window of the train to Agra.
+func p_monument() -> void:
+	await _start("agra", 9.0); var l: Dictionary = {}; for q in World.P.head.landmarks: if q.type == "taj": l = q
+	var v := SubViewport.new(); v.size = Vector2i(1024, 512); v.transparent_bg = true; v.own_world_3d = true; v.msaa_3d = Viewport.MSAA_4X; v.render_target_update_mode = SubViewport.UPDATE_ALWAYS; add_child(v)
+	var b := ChunkBuilder.new(); b.P = World.P; b.O = Vector3.ZERO; Landmarks._taj(b, l); for q in [b.base, b.detail]: if not q.surfs.is_empty(): var m := MeshInstance3D.new(); m.mesh = q.commit(); v.add_child(m)
+	var sun := DirectionalLight3D.new(); sun.rotation = Vector3(-0.7, 0.75, 0); sun.light_energy = 1.0; sun.light_color = Color(1.0, 0.93, 0.82); v.add_child(sun); var e := WorldEnvironment.new(); e.environment = Environment.new(); e.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.environment.ambient_light_color = Color(0.72, 0.80, 0.92); e.environment.ambient_light_energy = 0.55; v.add_child(e)
+	var c := Camera3D.new(); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = 75.0; c.far = 900.0; v.add_child(c); c.look_at_from_position(Vector3(0, 46, 300), Vector3(0, 36.5, 0), Vector3.UP); c.current = true; await _w(2.0)
+	var i := v.get_texture().get_image(); print("NOTE ", i.get_size(), " ", i.get_used_rect()); i.save_png("/tmp/claude-0/s/625934339895/scratchpad/shots/n_mon.png"); i.resize(512, 256, Image.INTERPOLATE_LANCZOS); i.save_png("res://assets/monument.png")
+func p_window() -> void:
+	await _start("delhi", 15.5); var P: Player = main.player; var L: Life = main.life; var J: Journey = main.journey; J._begin("coach", "Agra", 100, 90.0, "GEN", true, func(): pass); J.checked = true; J._call = 999.0; J._halted = true; await _w(1.0); L.close()
+	var o: Vector3 = L.room.position; P.teleport(o + Vector3(0.9, 0.05, 0.5), 0.0); P.rig.hide(); main.cam.cam.look_at(o + Vector3(3, 1.4, 0.5)); _look(o + Vector3(0.1, 1.5, 0.5), o + Vector3(1.6, 1.35, 0.5), 60); var n := 0; await _w(0.5)
+	J.speed = 1.4; J.t = 90.0 * 0.72; for i in 60: await _w(0.25); if J._riv > 0.97 and absf(J._mon - (J._side * 0.5 * (Interior.SIZE[L.room.kind].z - 1.2) / 4.0 + 0.125)) < 0.09: n += 1; print("NOTE mon ", J._mon, " side ", J._side); await shot("d_window%d" % n); if n == 2: break
+	print("NOTE end ", J._riv, " ", J._mon, " ", J._side, " ", J.t)

@@ -131,3 +131,11 @@ func v9_riverrun() -> void:
 	await to(R.at(R.low.x + 3, R.low.y + 0.1, R.low.z)); await secs(1.0); _at_step(2, "out of the water"); await _said(); await secs(1.0); await _finish("035"); ok("035" in GameState.done, "mission done")
 	await mission_("035", 1); await to(C.spot("")); P.enter_vehicle(C.scooter); await secs(0.3); for i in 20: await secs(0.5); if C.stats.caught > 0: break
 	ok(C.stats.caught == 1 and P.vehicle == null and GameState.step == 1, "standing still: they have you", [C.stats, GameState.step])
+
+## The ride to Agra: the river and the white monument come, and go again before the train arrives.
+func v9_monument() -> void:
+	await town("delhi"); var L: Life = main.life; var J: Journey = main.journey; J._begin("coach", "Agra", 100, 90.0, "GEN", true, func(): pass); J.checked = true; J._call = 999.0; J._halted = true; await secs(0.6); L.close(); ok(J._riv == 0.0 and J._mon < -90.0, "no river at the start"); J.speed = 1.4; J.t = 90.0 * 0.72; await secs(4.0)
+	ok(J._riv > 0.95 and "monument" in J.log_, "the river lies outside", J._riv); var a := J._mon; await secs(2.0); ok(J._mon < a - 0.05, "the monument passes by", a - J._mon); var sides := 0
+	for m in (L.room as RoomsMore).view: if float(m.get_shader_parameter("mon")) > -90.0: sides += 1
+	ok(sides == 1, "on one side only", sides); J.t = 90.0 * 0.975; J.length = 200.0; J.t = 198.0 * 0.985; await secs(3.5); ok(J._riv < 0.2, "the river is gone before the station", J._riv); J.stop()
+	var T := Train.make({"len": 900.0, "halts": [], "k": "rail"}, "rail", 1); ok(Train.long_(T.L, "rail") >= 3, "a train has an engine and coaches"); T._snd.free(); T.free()

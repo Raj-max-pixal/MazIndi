@@ -3,6 +3,7 @@
 ## 0.18.3
 New: mission 35, "The River Run". A red scooter in Varanasi, two police bikes with two riders each on your left and right, a fruit seller who waves in slow motion, and at the end the stone steps. The bikes fall, you fly into the river.
 New: surfing has jumps. Ride up the face and the crest throws you into the air. Land sideways and you roll under the water and come up again. The camera stands far away when you catch the wave and comes close after that.
+New: water coolers on iron stands with water cans below them before the doors of Delhi, Rajasthan, Uttar Pradesh and other hot, dry states.
 Fixed: in "The Yellow Box" and the train race in Mumbai the second coach stood outside the line; whoever jumped into its door was thrown off at once.
 
 ## 0.18.2

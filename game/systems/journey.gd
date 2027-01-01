@@ -45,7 +45,7 @@ func far(id: String, k: String, fare_: int, h: float) -> void:
 		L.ask("Airline counter", "To %s. A window seat?" % nm, [["Economy · ₹%d" % fare_, go.bind("ECO", fare_)], ["Business · ₹%d" % (fare_ * 3), go.bind("BUS", fare_ * 3)], ["Watch the take-off from outside instead · ₹%d" % fare_, L._go_seen.bind(id, k, fare_, h)], ["Not today", L.close]])
 func _begin(k: String, nm: String, fare_: int, secs: float, c: String, paid_: bool, fin: Callable) -> void:
 	var L: Life = main.life; if L.room: L.go_out()
-	main.end_talk(); kind = k; to_name = nm; fare = fare_; length = secs; cls = c; paid = paid_; checked = false; t = 0; speed = 0; sat = false; _stage = 0; _call = 9.0; _fin = fin; _tun = 0.0; _halt = 0.0; _halted = false; _shouted = false; log_.clear(); var p: Vector3 = main.player.global_position
+	main.end_talk(); kind = k; to_name = nm; fare = fare_; length = secs; cls = c; paid = paid_; checked = false; t = 0; speed = 0; sat = false; _stage = 0; _call = 9.0; _fin = fin; _tun = 0.0; _halt = 0.0; _halted = false; _shouted = false; _riv = 0.0; _mon = -99.0; log_.clear(); var p: Vector3 = main.player.global_position
 	L.go_in({"t": "ride_" + {"bus": "bus", "coach": "train", "plane": "plane", "metro": "metro"}[k], "n": "", "p": [p.x, p.y, p.z], "yaw": main.player.heading, "cls": c, "ride": true}); on = true; _snd.stream = Sfx.stream({"bus": "engine_bus", "coach": "train", "plane": "engine_jet", "metro": "train"}[k]); _snd.play()
 	var S: Vector3 = Interior.SIZE[L.room.kind]; main.player.teleport(L.room.position + Vector3(0.0 if k != "coach" else 0.95, 0.05, S.z / 2 - 1.2), PI); GameState.toast.emit("On the way to " + nm, "Walk inside. Sit where there is place, or stand and hold on.")
 	if k == "coach" and c != "GEN" and paid_:      # a sleeper ticket is a berth: you lie on it from the start
@@ -64,10 +64,21 @@ func _physics_process(dt: float) -> void:
 	if kind == "metro": metro.step(dt); return
 	t += dt; _extras(dt); var halt: bool = kind == "coach" and _halt > 0.0; var top: float = {"bus": 0.55, "coach": 1.4, "plane": 0.35}[kind]; var stopping: bool = kind == "bus" and fmod(t, 16.0) > 13.5 or t > length - 4.0 or halt; speed = move_toward(speed, 0.0 if stopping or t < 2.5 else top, dt * top * 0.5); _way += speed * dt
 	for m in (L.room as RoomsMore).view: m.set_shader_parameter("way", _way); m.set_shader_parameter("tun", _tun)
+	if kind == "coach": _river(L, dt)
 	_snd.pitch_scale = 0.75 + 0.45 * speed / top if kind == "bus" else (0.7 + 0.3 * speed / top); _snd.volume_db = -16 + 5 * speed / top
 	main.cam.cam.h_offset = sin(_way * 19.0) * 0.006 * speed / top; main.cam.cam.v_offset = sin(_way * 31.0) * 0.008 * speed / top
 	_call -= dt; if _call <= 0 and staff_ and not L.asking(): _next()
 	if t >= length: _arrive()
+## Near Agra the line follows the river, and the white monument stands on the other bank: on the side where you look out.
+var _riv := 0.0
+var _mon := -99.0
+func _river(L: Life, dt: float) -> void:
+	var u := t / length; var near := to_name == "Agra" and u > 0.72 and u < 0.97 or World.P and World.P.id == "agra" and u > 0.05 and u < 0.23; _riv = move_toward(_riv, 1.0 if near else 0.0, dt * 0.35); var p: Vector3 = main.player.global_position - L.room.position; var k: float = (Interior.SIZE[L.room.kind].z - 1.2) / 4.0
+	if near and _mon < -90.0: var d: float = -main.cam.cam.global_basis.z.x; _side = 1.0 if (d if absf(d) > 0.3 else p.x) >= 0.0 else -1.0; _mon = _side * 0.5 * k + p.z / 4.0 + 0.30; log_.append("monument"); GameState.toast.emit("The river", "Everybody comes to the windows. There it stands, white like milk.")
+	elif not near and _riv == 0.0: _mon = -99.0
+	_mon -= speed * dt * 0.06
+	for m in (L.room as RoomsMore).view: m.set_shader_parameter("riv", _riv); m.set_shader_parameter("mon", _mon if signf(float(m.get_shader_parameter("side"))) == _side else -99.0)
+var _side := 1.0
 ## A long train ride has a tunnel, and a small station where everybody buys something through the window.
 const PLATFORM := [["Banana leaf curd rice", 40, 0.45, "food"], ["Hot vada, two pieces", 25, 0.30, "food"], ["Station tea in a clay cup", 12, 0.05, "glass"], ["Cold buttermilk", 15, 0.06, "bottle"]]
 var _tun := 0.0

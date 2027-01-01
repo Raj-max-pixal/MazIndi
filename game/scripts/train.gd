@@ -20,7 +20,8 @@ func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; add_to_group("trains"); top = 15.0 if k == "metro" else 19.0
 	var n := long_(L, k); var d := 0.0
 	for i in n:
-		var t := "metro" if k == "metro" else ("loco" if i == 0 else "coach"); var ln: float = {"loco": 17.6, "coach": 21.4, "metro": 20.2}[t]; var c := Node3D.new(); var m := MeshInstance3D.new(); m.mesh = car(t); m.visibility_range_end = 1500; c.add_child(m); if t == "coach": _letters(c, i, n); add_child(c); cars.append(c); gap.append(d + ln / 2); d += ln + 0.6
+		var t := "metro" if k == "metro" else ("loco" if i == 0 else "coach"); var ln: float = {"loco": 17.6, "coach": 21.4, "metro": 20.2}[t]; var c := Node3D.new(); var m := MeshInstance3D.new(); m.mesh = car(t); m.visibility_range_end = 1500; c.add_child(m); add_child(c); cars.append(c); gap.append(d + ln / 2); d += ln + 0.6
+		if t == "coach": _letters(c, i, n)
 		var b := AnimatableBody3D.new(); b.sync_to_physics = false; b.collision_layer = 16; b.collision_mask = 0; var cs := CollisionShape3D.new(); var x := BoxShape3D.new(); x.size = Vector3(3.0, 3.6, ln - 0.3); cs.shape = x; cs.position.y = 2.3; b.add_child(cs); c.add_child(b)
 	total = d; if s <= 0.0: speed = top * 0.8
 	_snd.stream = Sfx.stream("train"); _snd.unit_size = 14; _snd.max_distance = 260; _snd.volume_db = -6; cars[0].add_child(_snd); _snd.play(); _place()

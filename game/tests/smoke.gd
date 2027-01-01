@@ -44,6 +44,7 @@ func _ready() -> void:
 	if part.begins_with("fleet"): await _fleet(int(part.trim_prefix("fleet")))
 	if part == "live": await _live()
 	for q in part.split(","): if has_method("v9_" + q): await call("v9_" + q)
+	if total <= 1 and part not in ["cost", "live"]: ok(false, "the part '%s' checked nothing: wrong name, or it stopped with an error" % part)
 	printerr("RESULT %d/%d passed" % [total - fails, total]); get_tree().quit(1 if fails else 0)
 
 func _move() -> void:
