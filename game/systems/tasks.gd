@@ -65,11 +65,12 @@ func _physics_process(dt: float) -> void:
 	elif _calm(): _next -= dt; if _next <= 0: _next = 6.0; _find_asker()
 	if player.vehicle and not player.vehicle is Boat and GameInput.just("duty"): toggle()
 func _calm() -> bool: return player.vehicle == null and not player.air and not main.race.active() and not main.fly.on and not main.life.room and main.life.shift.is_empty() and main.traffic.law.stars() == 0 and not main.missions._on and not main.missions.talking() and not is_instance_valid(asker)
+const FRAGILE := ["fare", "lift", "lunch", "headtea", "hills"]      # jobs that count the bumps themselves
 func _meter(dt: float) -> void:
 	var p := player.global_position; if _last == Vector3.INF or main.life.room or player.air or player.rig.rag: _last = p; return
 	var d := Vector2(p.x - _last.x, p.z - _last.z).length(); _last = p; if d > 60 * dt + 1 : return
 	if player.vehicle == null: _walk += d
-	elif not player.vehicle is Aeroplane: _drive += d; if player.vehicle.get("bumped_") == true: player.vehicle.bumped_ = false; GameState.tally["clean"] = 0.0
+	elif not player.vehicle is Aeroplane: _drive += d; if player.vehicle.get("bumped_") == true: GameState.tally["clean"] = 0.0; if not job.get("k", "") in FRAGILE: player.vehicle.bumped_ = false
 	if _walk > 50: GameState.count("walk", _walk); _walk = 0
 	if _drive > 100: GameState.count("drive", _drive / 1000); GameState.tally["clean"] = float(GameState.tally.get("clean", 0)) + _drive / 1000; if GameState.tally.clean >= 1.0: GameState.tally["clean"] = 0.0; GameState.count("whole")
 	if _drive > 100: _drive = 0
@@ -173,6 +174,7 @@ func _work(dt: float) -> void:
 		"pancook": main.pan_cook.work(dt)
 		"away": main.get_away.work(dt)
 		"surfboat": main.surf_trip.work(dt)
+		"hills": main.hill_tour.work(dt)
 ## Passengers: stop beside them, wait until they sit, drive with care, stop at the door.
 func _lift(n: Npc) -> void:
 	var v := player.vehicle

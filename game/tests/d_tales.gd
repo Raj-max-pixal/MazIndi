@@ -32,3 +32,8 @@ func p_take() -> void:
 			if C._ft > RedChase.SHOT * (k + 0.5) or C._lens == null: break
 			C._run(0.03); await get_tree().process_frame
 		await shot("e_take%d" % k)
+func p_hills() -> void:
+	for id in ["munnar", "ooty"]:
+		await _start(id, 9.5); var H: HillTour = main.hill_tour; var P: Player = main.player; H.plan(); var B := Basis(Vector3.UP, H._yaw); P.teleport(H.stand + B * Vector3(-0.8, 0.1, 3.4), 0.0); main.cam.yaw = H._yaw; await _w(3.0); await shot("e_%s_stand" % id)
+		H.begin(); await _w(1.5); main.cam.yaw = H.car.rotation.y + PI * 0.8; await _w(1.0); await shot("e_%s_jeep" % id)
+		for k in 2 if id == "munnar" else 1: H.at = k; H.car.global_position = H.points[k][0] + Vector3.UP * 0.3; await _w(3.0); H._film(); H._ft = 3.0; H._run(0.0); H.set_process(false); main.tasks.process_mode = Node.PROCESS_MODE_DISABLED; await _w(2.0); await shot("e_%s_view%d" % [id, k]); main.tasks.process_mode = Node.PROCESS_MODE_INHERIT; H._film_end()

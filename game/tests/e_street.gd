@@ -119,7 +119,7 @@ func v9_stuck() -> void:      # walks and drives along many streets and writes d
 					P.cam.yaw = atan2(-q.x, -q.z); GameState.energy = 1.0; GameState.hunger = 0.0; GameState.health = 100.0; await secs(0.25); t += 0.25; var m := Vector2(P.global_position.x - last.x, P.global_position.z - last.z).length(); total += m; last = P.global_position; still = still + 0.25 if m < 0.25 else 0.0
 					if P.rig.rag: still = 0.0
 					if still >= 1.0:
-						bad += 1; skips += 1; var hit := []; for z in P.get_slide_collision_count(): var c := P.get_slide_collision(z); var o: Object = c.get_collider(); hit.append([o.name if o is Node else o, o.get_parent().name if o is Node else "", c.get_normal().snapped(Vector3.ONE * 0.01)])
+						bad += 1; skips += 1; var hit := []; for z in P.get_slide_collision_count(): var c := P.get_slide_collision(z); var o: Object = c.get_collider(); hit.append([o.name if o is Node else o, str(o.get("kind")) + " " + str(o.get("model")) + " " + (o.get_script().get_global_name() if o.get_script() else ""), o.get_parent().name if o is Node else "", c.get_normal().snapped(Vector3.ONE * 0.01)])
 						if not W.on_road(P.global_position, 0.0): bad -= 1
 						print("STUCK ", id, " walk side ", side, " at ", P.global_position.snapped(Vector3.ONE * 0.1), " road ", W.on_road(P.global_position, 0.0), " state ", [main.state, main.life.busy.size(), main.life.asking(), P.rig.act], " ", hit); still = 0.0; i += 1; if i < way.size(): await to(way[i - 1]); last = P.global_position
 				GameInput.virtual = {}
@@ -692,3 +692,14 @@ func v9_race() -> void:
 		if how != "none": main.fair.settle()
 		await get_tree().process_frame
 	ok(n > 30, "streets built again", n)
+func v9_hills() -> void:
+	for id in ["munnar", "ooty"]:
+		await town(id); Settings.v.npcs = 0; Settings.v.traffic = 0; GameState.hour = 10.0; main.life.close(); var H: HillTour = main.hill_tour; var W: Place = World.P; await secs(0.5)
+		ok(H.stand != Vector3.INF and H.stand.distance_to(main.spawn_point()) < 220.0, id + ": a jeep stand", H.stand.distance_to(main.spawn_point())); var t0 := Time.get_ticks_msec(); var L := H.plan(); ok(L.size() == 3, "three view points", [L.map(func(q): return [q[2], roundi(q[0].distance_to(H.stand)), snappedf(HillTour.view(W, q[0])[0], 0.01)]), Time.get_ticks_msec() - t0])
+		await to(H.stand + Basis(Vector3.UP, H._yaw) * Vector3(0.45, 0.05, 1.6)); await secs(0.6); await tap("interact"); await secs(0.3); ok(main.life.asking(), "the owner asks"); main.life.close(); ok(H.begin(), "it starts"); await secs(0.3); ok(P.vehicle == H.car and H.car.find_children("*", "CharacterRig", true, false).size() >= 3, "three guests in the jeep"); ok(main.way.size() > 1, "the way is shown", main.way.size())
+		for k in L.size():
+			H.car.global_position = L[k][0] + Vector3.UP * 0.3; H.car.speed = 0.0; H.car.velocity = Vector3.ZERO; var seen := false; for i in 40: await secs(0.1); seen = seen or H._lens != null and not main.hud.visible; if seen: break
+			ok(seen, "view %d is shown" % k); if k == 0: await secs(1.0); await tap("interact")
+			for i in 90: await secs(0.1); if H._lens == null: break
+			ok(H._lens == null and main.cam.cam.current and GameInput.enabled and H.at == k + 1 and P.vehicle == H.car, "and on we go", H.at)
+		H.car.bumped_ = true; await secs(0.2); ok(H.bumps == 1, "they feel a bump"); var c0 := GameState.coins; H.car.global_position = H._road + Vector3.UP * 0.3; H.car.speed = 0.0; await secs(1.6); ok(H.tours == 1 + int(id == "ooty") and GameState.coins - c0 > 400, "paid at the stand", GameState.coins - c0); ok(H._guests.is_empty() and not main.tasks.busy() and P.vehicle != null, "the guests are out, the jeep is still yours for a while"); P.leave_vehicle(); await secs(0.5)
