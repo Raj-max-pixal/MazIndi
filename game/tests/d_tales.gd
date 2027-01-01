@@ -470,3 +470,21 @@ func p_wide() -> void:
 			if k < 3: await _look(a[0] - a[1] * 4.0 + Vector3.UP * 5.5, a[0] + a[1] * 40.0 + Vector3.UP * 1.0, 62.0)
 			else: var g: Vector3 = a[0] + n * 32.0 - a[1] * 30.0; g.y = World.ground(g) + 3.0; await _look(g, a[0] + a[1] * 12.0, 62.0)
 			await shot("d_wide_%s%d" % [id, k])
+func p_searoad() -> void:
+	await _start("mumbai", 18.2); var P := World.P; var r: Array = P.shore[447][0]; var s := 320.0; var a := P.along(447, s); var t: Vector3 = a[1]; var n: Vector3 = t.cross(Vector3.UP).normalized() * float(r[0]); var w := P.ewidth(447) / 2
+	main.player.teleport(a[0] + n * (w + 5.0) + Vector3.UP * 0.8, 0.0); await _w(14.0); var o: Vector3 = a[0] + Vector3.UP * 0.2
+	_look(o + n * (w + 4.5) + Vector3.UP * 2.0, o + n * (w + 11.0) + t * 16.0 + Vector3.UP * 0.4, 62); await _w(1.5); await shot("d_sea1")
+	_look(o + n * (w + 6.0) + Vector3.UP * 2.4, o + n * (w + 2.0) - t * 30.0 + Vector3.UP * 1.5, 62); await _w(1.5); await shot("d_sea2")
+	_look(o + n * (w + 30.0) + Vector3.UP * 6.0, o + t * 30.0 + Vector3.UP * 1.0, 62); await _w(1.5); await shot("d_sea3")
+func p_oldterm() -> void:
+	await _start("mumbai", 3.0 if OS.get_environment("N") != "" else 17.3); var P := World.P; var c := Vector3(670.7, P.height(658, -869), -869); main.player.teleport(Vector3(617, P.height(617, -850) + 0.6, -850), 0.0); await _w(14.0)
+	_look(Vector3(604, c.y + 5.0, -838), c + Vector3(-6, 14, 4), 70); await _w(1.5); await shot("d_term1")
+	_look(Vector3(636, c.y + 2.5, -868), c + Vector3(0, 15, 0), 75); await _w(1.5); await shot("d_term2")
+	_look(Vector3(560, c.y + 45.0, -800), c, 60); await _w(1.5); await shot("d_term3"); _look(Vector3(648, c.y + 2.0, -872), c + Vector3(0, 5, 0), 75); await _w(1.0)
+	GameState.hour = 3.0; await _w(3.0); _look(Vector3(604, c.y + 5.0, -850), c + Vector3(-6, 14, 0), 70); await _w(1.5); await shot("d_term4")
+func p_again() -> void:
+	await _start("nagercoil", 11.0); var A: Again = main.again; var R: Array = main.traffic.residents.filter(func(b): return Npc.LOOKS.has(b.look) and b.look.begins_with("man") and not b.job in ["police", "traffic police"]); Again.note("hit", R[1]); GameState.day += 1
+	for i in 20: if A.water_gate(): break
+	var p: Vector3 = A.amma.global_position; var f := Vector3(sin(A.amma.yaw), 0, cos(A.amma.yaw)); main.player.teleport(p + f * 1.6 + Vector3.UP * 0.3, A.amma.yaw + PI); await _w(8.0); A.water(); await _w(1.0); _look(p + f * 2.6 + f.cross(Vector3.UP) * 1.9 + Vector3.UP * 1.7, p + Vector3.UP * 1.1, 55); await _w(1.0); await shot("d_again1"); main.life.close()
+	for i in 20: if A.meet(A.due()): break
+	p = A.who.global_position; main.player.teleport(p + Vector3(2.2, 0.3, 0.6), 0.0); await _w(6.0); A.talk(); _look(p + Vector3(2.6, 1.7, -1.6), p + Vector3.UP * 1.3, 50); await _w(1.0); await shot("d_again2")

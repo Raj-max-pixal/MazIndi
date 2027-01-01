@@ -46,3 +46,49 @@ func v9_roads() -> void:
 			n += 1; km += P.elen[e] / 1000.0; for k in 9:
 				var a: Vector3 = P.along(e, P.elen[e] * k / 8.0)[0]; var h := a.y - P.height(a.x, a.z); if h > hi and P.ecls(e) < 9: hi = h; at = e
 		print("NOTE R ", id, " bridges ", n, " km ", snappedf(km, 0.1), " highest ", snappedf(hi, 0.1), " at ", P.along(at, P.elen[at] / 2)[0].round() if at >= 0 else Vector3.ZERO, " wide ", w)
+func v9_mumbai() -> void:
+	await town("mumbai"); var P := World.P; print("NOTE lm ", P.head.landmarks.map(func(l): return [l.get("kind", l.get("t", "")), l.get("n", l.get("name", "")), l.p])); print("NOTE sea ", P.head.sea)
+	var n := {}; for e in P.elen.size(): var q := P.ename(e).to_lower(); if q.contains("marine") or q.contains("subhash") or q.contains("naoroji") or q.contains("terminus"): if not n.has(q): n[q] = []
+	for e in P.elen.size(): var q := P.ename(e).to_lower(); if n.has(q): n[q].append([e, P.ecls(e), snappedf(P.ewidth(e), 0.1), snapped(P.along(e, 0.0)[0], Vector3.ONE), snapped(P.along(e, P.elen[e])[0], Vector3.ONE), P.eoneway(e)])
+	for k in n: print("NOTE ", k, " ", n[k])
+	for f in P.head.facilities: if f.t == "rail": print("NOTE rail ", f)
+	print("NOTE stops ", P.head.get("stations", [])); ok(true, "x")
+func v9_mumbai2() -> void:
+	await town("mumbai"); var P := World.P
+	for q in [[447, 60.0], [447, 300.0], [447, 520.0], [457, 60.0], [457, 250.0], [332, 100.0], [341, 8.0], [255, 120.0], [118, 200.0]]:
+		var a := P.along(q[0], q[1]); var n: Vector3 = (a[1] as Vector3).cross(Vector3.UP).normalized(); var o := []
+		for d in range(-4, -80, -4): var p: Vector3 = a[0] + n * d; o.append([d, snappedf(P.height(p.x, p.z), 0.1), P.land_at(p.x, p.z), "B" if Nav.at(P, p) >= 0 else ""])
+		print("NOTE ", q, " ", snapped(a[0], Vector3.ONE), " w ", P.ewidth(q[0]), " mid ", Boulevard.at(P, q[0], q[1]), " ", o)
+	for i in P.bi.size() / 6:
+		var c := Vector2.ZERO; var m: int = P.bi[i * 6 + 1]; for k in m: c += P.bv[P.bi[i * 6] + k]
+		c /= m; if c.distance_to(Vector2(690, -900)) < 130.0: var r := Rect2(P.bv[P.bi[i * 6]], Vector2.ZERO); for k in m: r = r.expand(P.bv[P.bi[i * 6] + k])
+		if c.distance_to(Vector2(690, -900)) < 130.0: print("NOTE bld ", i, " ", c, " n ", m, " ", Array(P.bi.slice(i * 6, i * 6 + 6)), " h ", Array(P.bf.slice(i * 4, i * 4 + 4)), " first ", P.bv[P.bi[i * 6]], " pts ", Array(P.bv.slice(P.bi[i * 6], P.bi[i * 6] + mini(m, 14))))
+	ok(true, "x")
+func v9_mumbai3() -> void:
+	await town("mumbai"); var P := World.P
+	for z in range(-1010, -760, 10):
+		var l := ""
+		for x in range(570, 800, 6):
+			var p := Vector3(x, 0, z); var c := "."
+			if P.on_road(p, 0.5): c = "#"
+			elif Nav.at(P, p) >= 0: c = "B"
+			elif P.paved(p): c = "+"
+			elif P.head.rails.any(func(r): return _near(r, p)): c = "="
+			l += c
+		print("NOTE %5d %s %s" % [z, l, snappedf(P.height(650, z), 0.1)])
+	print("NOTE rails ", typeof(P.head.rails), " ", str(P.head.rails).left(300)); ok(true, "x")
+func _near(r, p: Vector3) -> bool:
+	if r.k != "rail": return false
+	var L = r.p; for i in range(3, L.size() - 2, 3): if Geometry3D.get_closest_point_to_segment(Vector3(p.x, 0, p.z), Vector3(L[i - 3], 0, L[i - 1]), Vector3(L[i], 0, L[i + 2])).distance_to(Vector3(p.x, 0, p.z)) < 3.0: return true
+	return false
+func v9_mumbai4() -> void:
+	await town("mumbai"); var P := World.P; var got := {}
+	for q in [Vector3(660, 0, -860), Vector3(650, 0, -920), Vector3(690, 0, -935), Vector3(640, 0, -838), Vector3(700, 0, -885), Vector3(720, 0, -950), Vector3(520, 0, -700), Vector3(560, 0, -985)]: got[Nav.at(P, q)] = q
+	for i in got: if i >= 0: print("NOTE bld ", i, " ", got[i], " ", Array(P.bi.slice(i * 6, i * 6 + 6)), " h ", Array(P.bf.slice(i * 4, i * 4 + 4)), " be ", P.be[i] if i < P.be.size() else "", " pts ", Array(P.bv.slice(P.bi[i * 6], P.bi[i * 6] + P.bi[i * 6 + 1])).map(func(v): return [snappedf(v.x, 0.1), snappedf(v.y, 0.1)]))
+	ok(true, "x")
+func v9_mumbai5() -> void:
+	await town("mumbai"); var P := World.P; for e in P.shore: print("NOTE ", e, " ", P.ename(e), " ", P.shore[e], " of ", P.elen[e])
+	for s in range(2, 600, 30):
+		var a := P.along(447, s); var n: Vector3 = (a[1] as Vector3).cross(Vector3.UP).normalized() * -1.0; var o := []; for d in [3.35, 6.0, 9.6, 27.0]: var p: Vector3 = a[0] + n * (6.5 + d); o.append([snappedf(P.height(p.x, p.z), 0.1), Nav.at(P, p), P.on_road(p, 0.6, 447)])
+		print("NOTE ", s, " ", snappedf(P.height(a[0].x, a[0].z), 0.1), " ", o)
+	print("NOTE civ ", P.head.get("civic", []).map(func(b): return [int(b[0]), int(b[2]), int(b[5]), int(b[6])]), " own ", P.head.get("own", []).map(func(b): return [int(b[0]), int(b[2]), int(b[5]), int(b[6])])); ok(true, "x")

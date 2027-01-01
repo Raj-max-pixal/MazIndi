@@ -89,6 +89,7 @@ func _end(ok: bool, why: String) -> void:
 	if ok and j.k == "fare" and j.has("full"): j.pay = int(j.pay) + main.rate.ridden(j.who.name, int(j.pay), int(j.get("bumps", 0)), clampf(float(j.left) / maxf(1.0, float(j.full)), 0.0, 1.0))
 	if ok: GameState.coins += int(j.pay); GameState.count("fare" if j.k == "fare" else "favour"); Sfx.play("coin" if j.k == "fare" else "complete", -5); GameState.toast.emit(j.title, "%s   +₹%d" % [why, j.pay])
 	elif why != "": GameState.toast.emit(j.title, why); Sfx.play("fail", -8)
+	if ok and j.get("who") is Brain and j.k != "fare": Again.note(j.k, j.who)
 	if ok and j.get("who") is Brain: j.who.opinion = minf(1.0, j.who.opinion + 0.5); j.who.learn({"what": "helped", "text": "Somebody helped me near %s, just like that. Good people still exist." % World.place_name(player.global_position), "you": true, "bad": false, "seen": true, "t": Talk.clock})
 	main.missions.begin()
 

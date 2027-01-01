@@ -45,6 +45,7 @@ var ix := {}                # section name -> [start, count] per chunk
 var elen: PackedFloat32Array        # length of every street edge
 var nodes := {}             # street node -> [edge * 2 + end...]   end 0: the edge starts here
 var slim := {}               # street -> how far right of its middle it is free
+var shore := {}              # street -> where a walk with a wall lies between it and the sea, see SeaRoad
 var mid := {}                # street -> the planted strip beside it, see Boulevard
 var npos := {}              # street node -> position
 var grid := {}              # 50 m cell -> edges passing through it
@@ -100,7 +101,7 @@ static func load_place(n: String) -> Place:
 	for l in p.head.landmarks: if l.has("axis"):          # an open view: no trees between the garden gate and the monument
 		for i in range(0, p.trees.size(), 5): if absf(p.trees[i] - l.p[0]) < l.axis[0] and p.trees[i + 2] - l.p[2] > 0 and p.trees[i + 2] - l.p[2] < l.axis[1]: p.trees[i + 4] = 0.0
 	for k in ["facilities", "own", "civic", "plots", "ways", "gates"]: if not p.head.has(k): p.head[k] = []      # all rows exist before other threads read this table: a new row while they read can end the game
-	Skyline.raise(p); p._harden(); p._graph(); p._cliff(); p._lift_streets(); p._join_bridges(); Skyline.clear(p); p._low_decks(); BusStand.plan(p); Civic.plan(p); OwnPlaces.plan(p); p.names = Names.of(p); p._old_town(); Boulevard.plan(p); return p
+	OldTerminus.plan(p); Skyline.raise(p); p._harden(); p._graph(); p._cliff(); p._lift_streets(); p._join_bridges(); Skyline.clear(p); p._low_decks(); BusStand.plan(p); Civic.plan(p); OwnPlaces.plan(p); p.names = Names.of(p); p._old_town(); Boulevard.plan(p); SeaRoad.plan(p); return p
 ## The old quarter: where the small houses of the real map stand closest together, not far from the middle. x, z and its radius.
 var old := Vector3.ZERO
 func _old_town() -> void:

@@ -1,7 +1,7 @@
 class_name Landmarks
 ## Original models of famous places, built from code at their surveyed positions and sizes.
 const M := "carving"
-const MORE := ["golden", "howrah", "cable", "konark", "fort", "rockpalace", "whitepalace", "lehpalace", "stupa", "clock", "hall", "stonecar", "stonespire"]      # in landmarks_more.gd
+const MORE := ["golden", "howrah", "cable", "konark", "fort", "rockpalace", "whitepalace", "lehpalace", "stupa", "clock", "hall", "stonecar", "stonespire", "oldterminus"]      # in landmarks_more.gd
 static func build(p: Place) -> Node3D:
 	var root := Node3D.new(); root.name = "Landmarks"
 	for l in p.head.landmarks:

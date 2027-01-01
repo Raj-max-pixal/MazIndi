@@ -1329,3 +1329,36 @@ func v9_boulevard() -> void:
 			var l := P.along(e, b[1]); var off: float = (c.global_position - l[0]).dot((l[1] as Vector3).cross(Vector3.UP).normalized()); var hw: float = c.size.x / 2 if c is TrafficCar else 0.2; seen += 1; if absf(off - float(s[0])) < float(s[1]) + hw: if c is TrafficCar: on += 1
 			else: walk += 1
 	ok(seen > 30, "traffic beside it", seen); ok(on == 0, "no car in the flowers", on); ok(walk < 6, "nobody walks in the strip", walk)
+## The walk beside the sea with its sitting wall: only at real water, nothing on a road or in a house, one can walk there and sit down.
+func v9_searoad() -> void:
+	for id in ["visakhapatnam", "puducherry", "panaji", "mumbai"]:
+		await town(id); var P := World.P; var t := Time.get_ticks_usec(); SeaRoad.plan(P); var ms := (Time.get_ticks_usec() - t) / 1000.0; var m := 0.0; var n := {}; for e in P.shore: for r in P.shore[e]: m += r[2] - r[1]; n[P.ename(e)] = int(n.get(P.ename(e), 0) + r[2] - r[1])
+		print("NOTE ", id, " metres ", int(m), " ms ", ms, " ", n); ok(ms < 250.0, id + ": planned quickly, ms", ms)
+	var P := World.P; ok(P.shore.has(447), "the sea road of Mumbai has it"); if not P.shore.has(447): return
+	var r: Array = P.shore[447][0]; var s: float = (r[1] + r[2]) / 2; var a := P.along(447, s); var nn: Vector3 = (a[1] as Vector3).cross(Vector3.UP).normalized() * float(r[0]); var w := P.ewidth(447) / 2; var y0: float = a[0].y
+	await to(a[0] + nn * (w + 5.0) + Vector3.UP * 0.8); await secs(2.0); var p: Vector3 = main.player.global_position; ok(absf(p.y - y0) < 0.6, "you stand on the walk, not under it", p.y - y0); main.cam.yaw = atan2(nn.x, nn.z) + PI; GameInput.virtual = {"forward": 1.0}; await secs(2.5); GameInput.virtual = {}
+	var d: float = (main.player.global_position - a[0]).dot(nn) - w; ok(d < SeaRoad.OUT + 2.0 and main.player.global_position.y > 0.8, "wall and blocks stop you before the water", d); var c := World.spots.filter(func(q): return q[0] == "bench" and q[1].distance_to(p) < 30.0); ok(c.size() > 2, "places to sit on the wall", c.size()); GameState.hour = 18.0; await secs(6.0); var F: Dictionary = main.sea_folk.sitting; ok(F.size() > 3 and F.size() <= SeaFolk.MOST, "people sit on the wall", F.size())
+	main.player.resting = c[0]; await secs(2.0); ok(absf(main.player.global_position.y - p.y) < 0.9 and main.player.rig.sit > 0.5, "you sit on the wall", main.player.rig.sit)
+## The old terminus of Mumbai stands on its real outline: no street runs into it, it is solid, you can walk up to the porch.
+func v9_oldterm() -> void:
+	var t := Time.get_ticks_usec(); var bb := ChunkBuilder.new(); OldTerminus.build(bb); var ms := (Time.get_ticks_usec() - t) / 1000.0; var tri := 0; for q in [bb.base, bb.detail]: for s in q.surfs.values(): tri += s.v.size() / 2
+	print("NOTE build ms ", ms, " triangles ", tri); ok(ms < 900.0, "built quickly, ms", ms); ok(tri < 90000, "light enough", tri)
+	await town("mumbai"); var P := World.P; var l: Array = P.head.landmarks.filter(func(q): return q.type == "oldterminus"); ok(l.size() == 1, "it is there once"); var o := Transform3D(Basis(Vector3.UP, l[0].yaw), Vector3(l[0].p[0], l[0].p[1], l[0].p[2])); var bad := 0
+	for s in bb.solids:
+		if s[0].origin.y - s[1].y / 2 > 5.0: continue      # that hangs above the lane
+		for x in 9: for z in 9: var p: Vector3 = o * (s[0] * Vector3((x / 8.0 - 0.5) * s[1].x, 0, (z / 8.0 - 0.5) * s[1].z)); if P.on_road(p, -0.5): bad += 1; var e: Array = P.nearest(p, 8, 1); print("NOTE road ", snapped((s[0] as Transform3D) * Vector3((x / 8.0 - 0.5) * s[1].x, 0, (z / 8.0 - 0.5) * s[1].z), Vector3.ONE * 0.1), " ", e, " ", P.ename(e[0]), " ", P.ecls(e[0]), " bridge ", P.ebridge(e[0]), " w ", P.ewidth(e[0]))
+	ok(bad == 0, "no street runs into it", bad); await to(o * Vector3(0, 1.0, 16.0)); await secs(1.5); var y: float = main.player.global_position.y - o.origin.y; ok(absf(y) < 1.6, "the court and the porch are on one level", y)
+	var f := -o.basis.z; main.cam.yaw = atan2(f.x, f.z) + PI; GameInput.virtual = {"forward": 1.0}; await secs(4.5); GameInput.virtual = {}; var z: float = (o.affine_inverse() * main.player.global_position).z; ok(z > 0.3 and z < 3.0, "you walk through the great arch to the door", z)
+## People who remember: a favour and an accident come back the next day, saved as plain data; water at a gate, and the next day she calls you herself.
+func v9_again() -> void:
+	await town("nagercoil"); var A: Again = main.again; GameState.more.erase("again"); GameState.coins = 1000; GameState.hour = 11.0; var R: Array = main.traffic.residents.filter(func(b): return Npc.LOOKS.has(b.look) and not b.job in ["police", "traffic police"])
+	Again.note("photo", R[0]); Again.note("hit", R[1]); ok(Again.book().list.size() == 2 and A.due().is_empty(), "both are noted, nobody comes on the same day"); var s: Variant = JSON.parse_string(JSON.stringify(Again.book())); ok(s is Dictionary and s.list.size() == 2, "fits into a saved game"); GameState.more["again"] = s
+	GameState.day += 1; var q := A.due(); ok(q.size() > 0 and q.k == "photo", "due on the next day", q.get("k")); var got := false; for i in 20: if A.meet(q): got = true; break
+	ok(got, "stands at the street"); if not got: return
+	var p: Vector3 = A.who.global_position; ok(Nav.at(World.P, p) < 0 and not World.P.on_road(p, 0.2), "not on the road, not in a house"); await to(p + Vector3(2.5, 0.5, 0)); await secs(1.5); ok(A._called, "calls out to you"); A.talk(); ok(main.life.asking(), "speaks"); A.answer(Again.WORDS.photo[2][1]); ok(Again.book().list.size() == 1, "said once, then it is over"); await secs(0.5); A._free()
+	q = A.due(); ok(q.k == "hit", "the one you ran over"); for i in 20: if A.meet(q): break
+	var b: Brain = R[1]; b.opinion = -0.6; var c: int = GameState.coins; A.talk(); A.answer(Again.WORDS.hit[2][0]); ok(GameState.coins == c - 300 and b.opinion > 0.0, "you pay the doctor, they forgive", [GameState.coins - c, b.opinion]); A._free()
+	var w := false; for i in 20: if A.water_gate(): w = true; break
+	ok(w, "the gate stands before a house"); if not w: return
+	main.living.book().thirst = 0.9; await to(A.amma.global_position + Vector3(sin(A.amma.yaw), 0.4, cos(A.amma.yaw)) * 1.2); await secs(1.0); ok(not A._amma_called, "the first time you have to ask"); A.water(); A._drink(); ok(Living.thirst() < 0.2, "no more thirst", Living.thirst())
+	GameState.day += 1; A._amma_called = false; await secs(1.0); ok(A._amma_called, "the next day she calls you"); await secs(2.0); ok(main.player._emote == "", "the glass is given back")

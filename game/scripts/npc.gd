@@ -270,7 +270,8 @@ func on_punched(p: Node3D, power := 1.0, down_ := false) -> void:
 	if fi.get("pan", false) and state == "fight" and power < 1.3 and not down_ and fi.get("stun", 0.0) <= 0.0 and (p as Player == null or (p as Player).rig._kick < 0.0): rig.guard = 1.0; Sfx.at("hit", global_position, -2, 2.5); mgr.get_parent().fight._say("Clang!"); return      # the iron pan
 	if state == "fight" and rig.guard > 0.6 and power < 1.7 and not fi.get("pan", false): rig.guard = 1.0; Sfx.at("hit", global_position, -10, 1.3); brain.health -= 3.0 * power; return      # blocked
 	if state == "fight" and _rng.randf() < 0.22 * brain.brave and not down_ and not fi.get("pan", false): rig.guard = 1.0; Sfx.at("hit", global_position, -10, 1.3); return
-	var thief := stolen; brain.health -= (30 + _rng.randf() * 12) * power * (0.5 if state == "fight" and brain.health < 150 else 1.0); _reel(p, power); if p is Player and not thief: brain.opinion = maxf(-1, brain.opinion - 0.6)
+	var thief := stolen; brain.health -= (30 + _rng.randf() * 12) * power * (0.5 if state == "fight" and brain.health < 150 else 1.0); _reel(p, power); if p is Player and not thief and named == "": Again.note("beat", brain)
+	if p is Player and not thief: brain.opinion = maxf(-1, brain.opinion - 0.6)
 	if brain.job == "goon" and not thief:      # nobody calls the police for a bully
 		if brain.health <= 0 or down_: fi["by"] = p; _fall((global_position - p.global_position).normalized() * (1.8 + 1.6 * power), 12.0 if brain.health <= 0 else 2.2)
 		elif state != "fight": _start("fight", p, p.global_position)
@@ -290,7 +291,8 @@ func _reel(p: Node3D, power: float) -> void:
 func struck(from: Vector3, v: float, by: Node3D) -> void:      # hit by a vehicle
 	if state == "down": return
 	if dead: return
-	brain.health -= v * 6; brain.opinion = maxf(-1, brain.opinion - 0.5); Sfx.at("hit", global_position, 0, 0.7); var d := (global_position - from).normalized(); d.y = 0; _fall(d * minf(v, 16) * 0.85 + Vector3.UP * minf(v * 0.22, 3.4), 9 + v); mgr.event("hurt", global_position, by, self); if by is Player: mgr.crime("hit_and_run", by, global_position)
+	brain.health -= v * 6; if by is Player and named == "" and v > 3.0 and brain.health > -45.0: Again.note("hit", brain)
+	brain.opinion = maxf(-1, brain.opinion - 0.5); Sfx.at("hit", global_position, 0, 0.7); var d := (global_position - from).normalized(); d.y = 0; _fall(d * minf(v, 16) * 0.85 + Vector3.UP * minf(v * 0.22, 3.4), 9 + v); mgr.event("hurt", global_position, by, self); if by is Player: mgr.crime("hit_and_run", by, global_position)
 	if brain.health < -45 and named == "": die(by, d)
 func _fall(push: Vector3, t: float) -> void:
 	_leave(); if player and global_position.distance_squared_to(player.global_position) < 3600 and not rig.rag and rig.is_inside_tree(): rig.rotation.x = 0; rig.top_level = true; rig.force_update_transform(); Ragdoll.start(rig, push * 0.55, push * 0.6, 1.25)

@@ -17,6 +17,7 @@ static func sides(b: ChunkBuilder, c: Vector3, w: float, d: float, f: Callable) 
 static func flag(b: ChunkBuilder, p: Vector3, h: float, s: float, col: Color) -> void:
 	b.base.box("rail", p + Vector3(0, h / 2, 0), Vector3(0.12, h, 0.12), Color(0.8, 0.75, 0.5), "fblr"); b.detail.quad("wire", p + Vector3(0, h - s, 0), p + Vector3(s * 1.7, h - s * 0.5, 0), p + Vector3(0, h, 0), p + Vector3(0, h, 0), col)
 
+static func oldterminus(b: ChunkBuilder, _l: Dictionary) -> void: OldTerminus.build(b)
 static func golden(b: ChunkBuilder, l: Dictionary) -> void:      # marble below, gold above, in the middle of the water, with a marble way to the shore
 	var W := Color(0.96, 0.95, 0.91); var G := Color(1.0, 0.78, 0.28); b.base.box("marble", Vector3(0, -1.4, 0), Vector3(27, 4.4, 27), W, "fblrt", true); b.solid(Vector3(0, -1.4, 0), Vector3(27, 4.4, 27))
 	var way: float = l.get("way", 62.0); b.base.box("marble", Vector3(0, -1.4, 13.5 + way / 2), Vector3(6.4, 4.3, way), W, "fblrt"); b.solid(Vector3(0, -1.4, 13.5 + way / 2), Vector3(6.4, 4.3, way))

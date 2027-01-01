@@ -1250,3 +1250,17 @@ Looked at in a real browser. Only ideas are taken; no picture, model, text or co
 - [x] Old open car from the fifties with two colours **After 0.20: Begum Cabriolet 1957, own design: tail fins, chrome, red benches, white-wall tyres; on the street and in the shop (172 vehicles)**
 - [x] Wide roads like in the big games **After 0.20: where a big road has two carriageways (Mumbai 8 km, Delhi 11 km, Bengaluru 6 km, Chennai 2 km), a planted strip with kerb stones, flowers, palms and double lamps divides them; three marked lanes, cars use all three, nobody walks in the middle**
 - [~] High flyovers: those of the real map stand there, up to 17 m high in Vijayawada, but in Bengaluru and Chennai the map part has only low ones
+
+## From the three videos uploaded on 1 January 2027, evening ("Car and mumbai places reference")
+- [x] Mumbai, the sea road: a long low wall where people sit and look at the sea, grey concrete blocks in the water, palms **After 0.20: 2 km in Mumbai, found from the map itself; also pieces in Panaji, Visakhapatnam and Puducherry. You can sit on the wall, looking at the sea or at the street**
+- [x] Mumbai, the great old railway terminus with the dome, pointed windows and turrets **After 0.20: built on its real outline, 21,700 triangles, own ornament. The lane runs through under the porch, lights at night**
+- [~] The row of old sea-side flats with round corners and balconies behind the sea road **our houses there come from the map, but they have no round corners yet**
+- [ ] The second old building opposite the terminus (the town hall with its own dome)
+- [x] People remember: whoever you ran over and left comes back the next day **After 0.20: they stop you. Say sorry and pay the doctor, or not; they judge you by that**
+- [x] Give somebody a lift, and the next day they pay you a tea **After 0.20: lift, photo, packet, wallet, bullies, race, way: each has its own words the day after**
+- [x] Take a photo of somebody, they tell you later how many likes it got **After 0.20**
+- [x] Ask the same thing twice: "the answer did not change" **was there already**
+- [x] Ask for water at a door; the next day the old woman calls you herself **After 0.20: Amma at the gate, in every town**
+- [~] Somebody you gave a lift rings at your home for a tea **they meet you on the street for now**
+- [~] Forget a birthday and the guests are cold **birthdays, cake and guests are there; being cold is not**
+- [~] The car video (a tool that makes cars with sliders, many shapes, wheels that steer) **we have our own car maker that builds all 172 from numbers; doors, interior and wheels move already. Finer bodies for the sports cars come next**
