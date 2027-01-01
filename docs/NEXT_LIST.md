@@ -68,7 +68,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [~] Town buses with destination boards, better bus stands **Boards with number and place. Bus stands still to improve.**
 - [~] Lakeside walk, hills, large statue, village street with small temples **Lake and river banks in inland cities, statues at some places; the hill walk is missing.**
 - [~] Cloudy skies; night with neon and lit bus windows **Neon food corner at night, clouds, and lamps behind the bus windows (checked with a picture)**
-- [~] Better faces, hair, printed clothes and checked shirts **Checked, striped and printed clothes and 800 different looks are there; the faces themselves stay simple**
+- [~] Better faces, hair, printed clothes and checked shirts **Checked, striped and printed clothes in many patterns are there; the faces themselves stay simple**
 
 ## Video 4: Morning in an apartment society (FAVOURITE: the first street to build)
 **Inside the building**
@@ -221,14 +221,14 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 ## Video 9: Peacock-jacket girl (FAVOURITE, looks AI-made)
 - [x] Third playable hero: adult woman, high ponytail with gold band, gold earrings and bangles, black jacket with an embroidered peacock, short black skirt with shorts **Yazhini, chosen in the pause menu; her jacket with the peacock is a set of its own**
 - [~] River steps at sunrise: mist, sun path, boats, umbrellas, small fires, lamps, woman washing clothes, priests **Steps, boats, umbrellas, lamps, bathers, priests in Varanasi.**
-- [ ] A man asks for a photo; then many men come around her; she pushes two away with both arms and runs, they run behind (camera in front)
+- [x] A man asks for a photo; then many men come around her; she pushes two away with both arms and runs, they run behind (camera in front) **0.18.2: after a selfie eight friends can come running with phones; [K] pushes the two nearest over, then run or go through a door**
 - [~] Runs along the platform beside a green train, catches the door, climbs to the roof, walks between people, sits down **Catch the door, climb to the roof, walk, sit down. The train has its own colours.**
 - [~] On the roof: phone in close-up, a scam caller ("your account is stolen, buy gift cards"): cut the call or play along; hair in the wind; everybody ducks under the bridge **Scam calls come on the phone now: hang up, waste their time, or lose money. Ducking under the bridge on the train roof was there. The close-up of the phone is not made.**
 - [~] Dance battle in a ring of people with a strong wrestler in blue shorts: press the right button in time; win or lose, crowd claps or laughs **Arrows at the right moment, win or lose.**
 - [x] Old red motorbike through the market; stretch a leg to push a cycle rider away **0.18.1: [K] on any two-wheeler stretches out the leg; a rider close beside you falls over, gets up again, and it counts as an assault**
 - [~] Passengers get on one by one: man, woman in orange sari, grandmother in purple, a dog; counter 1 to 5; bike becomes slower and wobbles. Children only sit, no crash with them **Mission "Five on One": five adult friends, slower and wobbling. No grandmother, no dog.**
 - [x] Cloth market: rolls of cloth, sacks, cloth hanging over the road, spilled bananas, hand carts, bullock **In the bazaar: lengths of cloth over the lane, rolls, cloth tables, sacks, bananas, hand carts, and a bullock cart at the gate.**
-- [ ] Village men with sticks block the arch, five stars; she raises an arm, they make way; two police riders come on both sides in the dust
+- [~] Village men with sticks block the arch, five stars; she raises an arm, they make way; two police riders come on both sides in the dust **0.18.2: nine men with sticks at the town arch from three stars on; raise the arm or use the horn and they make way. The two police riders beside you in the dust are not a scene of their own**
 
 ## Video 10: Seven games from one post (screen recording, last one, FAVOURITES: rally car, 500 cities, Kyoto opening)
 The post says Opus 5.6 made them. How strong the computers were is not told.

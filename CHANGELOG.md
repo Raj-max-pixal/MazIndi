@@ -1,6 +1,8 @@
 # Changelog
 
 ## 0.18.2
+New: "One more photo!": after a selfie the friends of your fan can come running, and stand all around you. K pushes two away, then run.
+New: in a big police chase men with sticks block the town arch. Raise your arm or use the horn: they know you and make way.
 New: hire a water scooter at the river steps of Varanasi. Red buoys lie on every river and sea: behind them "Out of bounds" counts down, then the police boat comes. At night a ride past the steps brings fireworks.
 Fixed: fireworks were never to be seen. They all went off at the middle of the town on the ground. The same for the flowers at the flag and the smoke of a crashed plane. They are also much richer now.
 Fixed: Diwali fireworks, river lamps, bag snatchers, robbers and night talk still followed the old clock and came in daylight. They come when it is dark now.

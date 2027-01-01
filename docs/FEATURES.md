@@ -1,11 +1,13 @@
 # Everything in MAZINDI
 
-Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 572 points are done, 244 partly done and 66 open.
+Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 573 points are done, 245 partly done and 64 open.
 
 ## By version
 
-<details><summary><b>0.18.2</b>: 3 points</summary>
+<details><summary><b>0.18.2</b>: 5 points</summary>
 
+- "One more photo!": after a selfie the friends of your fan can come running, and stand all around you. K pushes two away, then run.
+- in a big police chase men with sticks block the town arch. Raise your arm or use the horn: they know you and make way.
 - hire a water scooter at the river steps of Varanasi. Red buoys lie on every river and sea: behind them "Out of bounds" counts down, then the police boat comes. At night a ride past the steps brings fireworks.
 - after a bad injury the camera rises over the town and comes down at the hospital, where the ambulance has just arrived. Any key skips it.
 - the cliff of Varkala: a red wall with layers behind the beach, the street runs on its edge.
@@ -478,6 +480,7 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 **Video 9: Peacock-jacket girl (FAVOURITE, looks AI-made)**
 
 - Third playable hero: adult woman, high ponytail with gold band, gold earrings and bangles, black jacket with an embroidered peacock, short black skirt with shorts
+- A man asks for a photo; then many men come around her; she pushes two away with both arms and runs, they run behind (camera in front)
 - Old red motorbike through the market; stretch a leg to push a cycle rider away
 - Cloth market: rolls of cloth, sacks, cloth hanging over the road, spilled bananas, hand carts, bullock
 

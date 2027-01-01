@@ -739,3 +739,18 @@ func v9_patrol() -> void:
 	ok(W.caught == 1 and main.life.have() == had - 200 and not W._past(B.global_position) and Sea.depth(B.global_position) > 0.8, "caught, fined, towed back", [W.caught, t, had - main.life.have()]); ok(P.vehicle == B, "still on board")
 	B.global_position = W._berth; GameState.hour = 3.0; await secs(8.0); ok(W.lights > 1, "fireworks over the steps", [W.lights, World.night]); P.leave_vehicle(); await secs(0.5); ok(W.cop == null and W.out < 0.0, "all quiet")
 	await town("kanyakumari"); ok(main.patrol._buoys.get_child_count() > 10, "buoys in the sea too", main.patrol._buoys.get_child_count()); ok(main.patrol._berth == Vector3.INF, "no scooter stand there")
+func v9_photos() -> void:
+	await town("nagercoil"); Settings.v.npcs = 0; Settings.v.traffic = 0; main.functions.auto = false; main.crime_wave.auto = false; var W: CrowdScenes = main.crowd_scenes; GameState.hour = 11.0; await street(); await secs(0.5); var H: HeroChoice = main.tales.hero; print("NOTE calm ", H.calm(), " near ", H._near(9.0, 16.0), " drawn ", main.arms.drawn(), " busy ", main.life.busy, " st ", W.st); var t := 0.0; while W.st == "" and t < 5.0: W.begin(); await secs(0.1); t += 0.1
+	ok(W.st == "come", "they come running"); t = 0.0; while W.st == "come" and t < 15.0: await secs(0.25); t += 0.25
+	ok(W.st == "ring", "all around you", [W.st, t]); await secs(1.0); var close := 9.0; for m in W.men: for o in W.men: if m != o: close = minf(close, m[0].global_position.distance_to(o[0].global_position))
+	ok(close > 0.3, "nobody inside another", close); GameInput.virtual = {"kick!": 1.0}; await secs(0.1); GameInput.virtual = {}; if W.pushed == 0: W.push()
+	await secs(0.5); ok(W.pushed == 2 and W.st == "run" and W.men.filter(func(m): return m[0].rig.skel.global_transform.basis.y.y < 0.3).size() == 2, "two on their back", [W.pushed, W.st, W.men.map(func(m): return snappedf(m[0].rig.skel.global_transform.basis.y.y, 0.01))]); GameInput.virtual = {"forward": 1.0, "sprint": 1.0}; t = 0.0; 
+	while W.st in ["run", "ring"] and t < 48.0:
+		if W.st == "ring": W.push()
+		await secs(0.25); t += 0.25
+	GameInput.virtual = {}; ok(W.stats.escaped == 1, "they give up", [W.st, t, P.vehicle, main.life.room, P.air, main.state, GameState.health, P.global_position]); await secs(10.0); ok(W.men.is_empty() and W.st == "", "gone")
+func v9_arch() -> void:
+	await town("nagercoil"); Settings.v.npcs = 0; Settings.v.traffic = 0; main.functions.auto = false; main.crime_wave.auto = false; var W: CrowdScenes = main.crowd_scenes; var G: TownGate = main.gate; ok(G.n != null, "an arch"); if G.n == null: return
+	var q := G.n.to_global(Vector3(0, 0, 70.0)); await to(Vector3(q.x, World.ground(q) + 0.3, q.z)); main.traffic.law.heat = 99.0; await secs(0.3); ok(main.traffic.law.stars() >= 3 and W.gate_st == "block" and W.guard.size() == 9, "men with sticks block it", [main.traffic.law.stars(), W.gate_st]); if W.gate_st != "block": return
+	q = G.n.to_global(Vector3(0, 0, 20.0)); await to(Vector3(q.x, World.ground(q) + 0.3, q.z)); GameInput.virtual = {"horn!": 1.0}; await secs(0.1); GameInput.virtual = {}; ok(W.gate_st == "open", "the arm goes up, they make way", W.gate_st); await secs(4.0); var least: float = W.guard.map(func(g): return absf(G.n.to_local(g[0].global_position).x)).min(); ok(least > G.W, "the road is free", [least, G.W])
+	main.traffic.law.clear(); main.force.clear(); var far := main.spawn_point() as Vector3; await to(far); await secs(0.5); ok(W.guard.is_empty(), "they go home", far.distance_to(G.n.global_position))

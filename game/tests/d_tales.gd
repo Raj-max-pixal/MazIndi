@@ -82,3 +82,12 @@ func p_patrol() -> void:
 		for i in 5: main.fair.fireworks(n.global_position + n.global_basis.x * (i * 22.0 - 44.0) - n.global_basis.z * 20.0)
 		await _w(0.45)
 	await shot("e_scoot2"); await _w(0.5); await shot("e_scoot3")
+func p_fans() -> void:
+	await _start("nagercoil", 11.0); var P: Player = main.player; var W: CrowdScenes = main.crowd_scenes; Settings.v.npcs = 0; await _w(3.0); var t := 0.0
+	while W.st == "" and t < 5.0: W.begin(); await _w(0.1); t += 0.1
+	t = 0.0
+	while W.st == "come" and t < 15.0: await _w(0.25); t += 0.25
+	await _w(1.0); main.hud.visible = false; var cam := Camera3D.new(); cam.fov = 55; add_child(cam); main.cam.active = false; cam.current = true; var p := P.global_position; var f := Vector3(sin(P.heading), 0, cos(P.heading)); cam.look_at_from_position(p + f * 4.4 + f.cross(Vector3.UP) * 1.2 + Vector3.UP * 2.3, p + Vector3.UP * 1.1); await _w(0.3); await shot("e_fans0"); print("PASS pushed ", W.push()); await _w(0.9); for m in W.men: print("PASS man ", m[2], " down ", m[0].rig.down, " d ", m[0].global_position.distance_to(P.global_position))
+	await shot("e_fans1")
+	W._clear(); var G: TownGate = main.gate; var q := G.n.to_global(Vector3(0, 0, 60.0)); P.teleport(Vector3(q.x, World.ground(q) + 0.3, q.z), 0.0); await _w(5.0); main.traffic.law.heat = 99.0; await _w(0.3); if W.gate_st == "": W.block()
+	cam.look_at_from_position(G.n.to_global(Vector3(3.0, 2.2, 13.0)), G.n.to_global(Vector3(0, 2.6, 0))); await _w(0.8); await shot("e_arch0"); W.way(); await _w(2.2); await shot("e_arch1")

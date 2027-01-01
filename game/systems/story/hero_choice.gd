@@ -118,6 +118,7 @@ func selfie() -> void:
 func _after() -> void:
 	var r: CharacterRig = main.player.rig; if r._held_n == "phone": r.hold("")
 	if is_instance_valid(_bub): _bub.put(["My mother will never believe this!", "Thank you! You are taller than on television."][randi() % 2], 3.0)
+	if Settings.persist and randf() < 0.45: get_tree().create_timer(4.0, false).timeout.connect(func(): main.crowd_scenes.begin())      # the friends of the friend
 func _fan_off() -> void:
 	if fan and is_instance_valid(fan): fan.queue_free()
 	fan = null
