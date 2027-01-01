@@ -1233,6 +1233,9 @@ Looked at in a real browser. Only ideas are taken; no picture, model, text or co
 - [x] The start shows the town where you are, and on the right side names come in like in a film ("Rayan as ...", "A film by ...") **0.20**
 - [x] The pause menu: the text at the top left must fit the look of the rest **0.20**
 - [~] Not only villages: real big cities with towers, flats, glass, wide roads and lights, as large as the cities of other countries **0.20: glass towers and high flats in 22 cities, 300 in Chennai, 630 in Mumbai BKC. Wider roads and fly-overs are still to come**
-- [~] Look at the videos which the player uploads to GitHub and build places like that **no new video on GitHub yet; I look again and again**
+- [~] Look at the videos which the player uploads to GitHub and build places like that **two videos of 1 January looked at. Built in 0.20: the station hall with light through the roof and a full platform. Only the ideas are taken, nothing of those games**
+- [ ] From the first video: come into town by train, hang at the door, jump down on the platform and walk out into the market
+- [ ] From the first video: one market street that goes from gold to purple to rain and string lights at night
+- [~] From the second video: a real town from the open map, driven with the next turn on the screen **we have both; its fallen leaves and wet night streets are worth a second look**
 - [ ] Installing with the .bat file did not work (the player looks at it)
 

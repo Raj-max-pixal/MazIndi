@@ -10,6 +10,7 @@
 - New: when the game was closed by itself, the next start writes `closed_by_itself.txt` and starts one step lighter. The game saves every 150 seconds.
 - New: big cities. Glass towers and high flats in 22 cities. The heights are ours, the ground plans and streets come from the open map.
 - New: 171 models of 40 invented makers, each with its own sign and grille.
+- New: big station halls with iron trusses and strips of glass in the roof, and people on the platforms: travellers, porters in red, a tea seller. Before, the platforms were empty.
 - New: railway gates with a bell, lamps and a keeper. Cars wait, and driving through a closed gate costs money.
 - New: hit somebody at a wedding, and the family answers.
 - New: your partner lives at home, and you can marry again with everybody.

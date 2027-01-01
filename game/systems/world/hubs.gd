@@ -115,7 +115,7 @@ func _platform(f: Dictionary) -> void:
 			if i % 2 == 0:
 				mb.box("paint", Vector3(on * 1.3, h + 0.44, 1.0), Vector3(0.44, 0.06, 2.0), Color(0.62, 0.64, 0.66), "fblrtd"); mb.box("paint", Vector3(on * 1.52, h + 0.74, 1.0), Vector3(0.05, 0.42, 2.0), Color(0.62, 0.64, 0.66), "fblrt"); for z in [0.2, 1.8]: mb.box("paint", Vector3(on * 1.3, h + 0.2, z), Vector3(0.36, 0.42, 0.06), Color(0.25, 0.25, 0.27), "fblr")
 			mb.box("bulb", Vector3(0, h + py - 0.12, 2.5), Vector3(0.14, 0.06, 1.3), Color(0.95, 0.97, 1.0), "fblrd")
-		elif i % 2 == 0: mb.lathe("paint", Vector3(on * (W / 2 - 0.5), h, 0), [Vector2(0.09, 0), Vector2(0.06, 5.2)], 8, Color(0.55, 0.57, 0.58)); mb.box("bulb", Vector3(on * (W / 2 - 1.2), h + 5.2, 0), Vector3(1.2, 0.08, 0.22), Color(1, 0.95, 0.85), "fblrd")
+		elif not roof and i % 2 == 0: mb.lathe("paint", Vector3(on * (W / 2 - 0.5), h, 0), [Vector2(0.09, 0), Vector2(0.06, 5.2)], 8, Color(0.55, 0.57, 0.58)); mb.box("bulb", Vector3(on * (W / 2 - 1.2), h + 5.2, 0), Vector3(1.2, 0.08, 0.22), Color(1, 0.95, 0.85), "fblrd")
 		if metro: mb.box("glass", Vector3(on * (W / 2 - 0.03), h + 1.0, 0), Vector3(0.05, 1.6, L2 - 0.2), Color(0.45, 0.6, 0.65, 0.2), "lr"); _solid(o + bas * Vector3(on * W / 2, h + 1.0, 0), Vector3(0.12, 2.0, L2), bas)
 		if not metro and i in [0, n - 1]:
 			var ramp := bas * Vector3(0, 0, (-1.0 if i == 0 else 1.0)); var e := o + ramp * L2 / 2; var q := MeshBuilder.new(); var sx := bas.x * W / 2; q.xf.origin = -o; var lo := e + ramp * 5.5 - Vector3.UP * 0.05; var hi := e + Vector3.UP * h; var tri: Array = [hi - sx, hi + sx, lo + sx, lo - sx]; if (tri[1] - tri[0]).cross(tri[2] - tri[0]).y < 0: tri.reverse()
