@@ -110,7 +110,12 @@ static func make(kind: String, tints_ := {}) -> CharacterRig:
 func pieces() -> Array[MeshInstance3D]:
 	var L: Array[MeshInstance3D] = [mesh]; if head: L.append(head); L.append(hair)
 	return L
-func until(d: float) -> void: for q in pieces(): q.visibility_range_end = d
+## Nobody sees this figure from further away than d. Its light stand-in (Lite) takes over on the way there; both at once lie inside one another,
+## cost twice as much and show grey patches on the clothes.
+func until(d: float) -> void:
+	var l: MeshInstance3D = lite if is_instance_valid(lite) else null; var r := Lite.near(true)
+	for q in pieces(): if q != l: q.visibility_range_end = (maxf(r, Lite.WAIT) if l.mesh == Lite._none else minf(d, r)) if l and q in l.get_meta("full", []) else d
+	if l: l.visibility_range_end = d
 func shadows(on: bool) -> void: for q in pieces(): q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if on else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 static var _cache := {}
 

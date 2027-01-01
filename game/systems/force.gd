@@ -37,7 +37,7 @@ func _physics_process(dt: float) -> void:
 		for u in have: if u.global_position.distance_to(player.global_position) < 55 and Engine.get_physics_frames() % 30 == 0 and not Shade.hidden() and _sight(u.global_position + Vector3.UP * 1.6): var lost: bool = law().blind > 6.0; law().sees(true); if lost: main.traffic._dispatch()
 		if Engine.get_physics_frames() % 60 == 0 and law().disguised(player) and not watched(player.global_position, 26): law().heat = maxf(0.0, law().heat - 1.4); law().wears = -1; law()._seen = minf(law()._seen, 1.0); GameState.toast.emit("They lost your description", "Other clothes, and nobody saw you change.")
 	else:
-		for u in units: if is_police(u.kind) and not u.leaving and not u.job.has("case") and not u.job.has("nab") and not u.job.has("report"): u.gone_quiet()
+		for u in units: if is_police(u.kind) and not u.leaving and not u.job.has("case") and not u.job.has("nab") and not u.job.has("report") and not u.job.has("nightshop"): u.gone_quiet()
 		if heli: heli.leaving = true
 	_amb -= dt; if _amb <= 0: _amb = 3.0; _care()
 	for i in range(units.size() - 1, -1, -1): if units[i].there: _on_site(units[i], dt)
@@ -82,6 +82,7 @@ func arrived(u: Responder) -> void:
 			if u.kind == "special": n.brain.health = 180; n.brain.brave = 1.0; n.rig.wear_cap()
 			if u.job.has("nab") and is_instance_valid(u.job.nab): n._start("chase", u.job.nab, u.job.nab.global_position); n._t = 40
 			elif u.job.has("report"): n._start("watch", player, u.goal); n._t = 25; n.rig.hold("paper"); n.rig.act = "read"
+			elif u.job.has("nightshop"): n._start("watch", player, u.goal); n._t = 25; n.rig.hold("paper"); n.bark(["Two men, a scooter, chips. Did you see the number?", "Good that you were there. Go in peace, we stay a while."][i % 2], 4.0)
 			elif u.job.has("case"): n._start("watch", player, u.goal); n._t = 25
 			elif law().stars() > 0: n._start("arrest", player, player.global_position)
 		else: n.state = "task"; n._task = [u.goal, "kneel" if job in ["nurse", "mechanic"] else "spray", "", "extinguisher" if job == "fireman" else "", 60.0, "", 0.0]; n.goal = u.goal + Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)) * (0.8 if job == "nurse" else (1.6 if job == "mechanic" else 2.6)); n._t = 80; n.e = -1; n.speed = 3.0
@@ -96,7 +97,7 @@ func _on_site(u: Responder, dt: float) -> void:
 			if u.job.t > 60.0: done = true
 		"towing": done = u.job.t > 12.0
 		"fire_engine": for f in fires: if f.global_position.distance_to(u.global_position) < 30: f.heat -= dt * 0.09
-		_: done = u.job.t > 26.0 and (u.job.has("case") or u.job.has("nab") or u.job.has("report"))
+		_: done = u.job.t > 26.0 and (u.job.has("case") or u.job.has("nab") or u.job.has("report") or u.job.has("nightshop"))
 	if u.kind == "fire_engine": done = u.job.t > 4 and not fires.any(func(f): return f.global_position.distance_to(u.global_position) < 40)
 	if done:
 		for n in u.out: if is_instance_valid(n) and not n.dead: main.traffic.people.erase(n); n.queue_free()

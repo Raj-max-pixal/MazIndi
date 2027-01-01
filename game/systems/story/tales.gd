@@ -17,10 +17,11 @@ var bus := BusChase.new()             # beside the leaving bus
 var box := BoxRider.new()             # the yellow box: bike, train, sea
 var red := RedChase.new()             # the red car and the jeeps
 var days := DelhiDays.new()           # Delhi: bad food, a white car in the rain, a rented room, the night of lights
+var clouds := CloudHall.new()         # the keeper of the book, above the clouds
 var parts: Array = []
 var _on: Object = null
 func _ready() -> void:
-	parts = [train, local, tower, river, fire, gate, dunes, hero, kings, full, battle, bus, box, red, days]
+	parts = [train, local, tower, river, fire, gate, dunes, hero, kings, full, battle, bus, box, red, days, clouds]
 	for q in parts: q.main = main; add_child(q)
 	train.process_priority = 5
 func arrive() -> void: end_scene(); for q in parts: q.arrive()

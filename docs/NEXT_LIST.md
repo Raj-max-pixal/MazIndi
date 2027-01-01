@@ -196,17 +196,17 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [x] Street food stall: eats, stomach pain, falls; wakes at the hospital in the rain **In the mission "Scammed": the cart, the pain, waking up in the hospital while it rains**
 - [~] The friend comes in a small white car: "get in"; rain drive past round white pillared buildings, wet road, wipers **In "Scammed" the friend waits with the small white car and you drive to the restaurant in the rain with wipers. The round white pillared buildings are missing**
 - [~] Dinner in a costly restaurant: stone walls, copper cups, open kitchen with fire oven, waiter in cream coat, talk with subtitles **Restaurant with a waiter, menu and talk; no open kitchen with a fire oven yet.**
-- [ ] Night: small supermarket, chips and drinks, trouble at the counter, run; police jeep with blue lights
+- [x] Night: small supermarket, chips and drinks, trouble at the counter, run; police jeep with blue lights **0.18.2: after dark two loud men will not pay. Step between, pay, call 100 or stay out of it; the police jeep comes to the door**
 - [~] Chase over the lit cable bridge, escape along the river, "Mission passed: Scammed" **"Scammed" has the chase and the escape from the police; without the cable bridge**
 - [x] Small rented room: fan, flower bed sheet, steel cupboard, lie down and sleep; morning kitchen with tea and flat bread **In "Surviving Delhi": fan, flowered sheet, steel cupboard, sleep, tea and flat bread in the morning**
 - [~] River bath place at dawn: swim out, holy men in orange, flowers, boats. A holy man with a staff wins the fight if attacked **Steps, bathing, boats and lamps; no fight with the holy man.**
-- [ ] Dream hall in the clouds with a giant judge and golden light, then waking among the holy men. Invented figure, treated with respect
+- [x] Dream hall in the clouds with a giant judge and golden light, then waking among the holy men. Invented figure, treated with respect **0.18.2: sit with the holy men at the river steps of Varanasi and close your eyes. The Keeper of the Book is our own invention, no god**
 - [~] Stroke a cow (hand seen close), poor lanes with brick houses, air coolers, water cans, clothes lines **Cows and buffaloes can be stroked and stand still for it. The close view of the hand, air coolers and water cans are missing.**
 - [ ] Run and climb on a blue train, crowded coach inside, people on the roof, large white marble monument across the river
 - [x] Water scooter on the river, "Out of bounds" with police boats or jeeps, evening on the dirty river, then lamps and fireworks at night **0.18.2: hired at the steps of Varanasi; red buoys on every river and sea, "Out of bounds" with a countdown, police boat, fine; at night a ride past the steps brings fireworks**
 - [~] Electronics market at night, take a scooter, handlebar view with working speed dial and mirrors **Missions "Five Hours in Delhi" (scam callers) and "Surviving Delhi" (scooter to the market); handlebar view with speed and mirrors**
 - [x] Festival of lights: fireworks, light chains, marigold, lamps, floor patterns, people dancing in the street, "Mission passed: Surviving Delhi" **Ends the mission "Surviving Delhi": lamps, floor patterns, marigold, dancing, fireworks**
-- [ ] Take a black car, owner shouts "Car thief!", driver's-seat view with hands on the wheel, dashboard, mirrors
+- [x] Take a black car, owner shouts "Car thief!", driver's-seat view with hands on the wheel, dashboard, mirrors **Any car, also a black one: the owner shouts "Thief!", some fight back; [V] shows hands on the wheel, dashboard and mirrors**
 
 ## Video 8: Delivery rider in Tamil Nadu (AI look, a political advert)
 **We take the street and the actions only: no party names, flags, leaders or faces**

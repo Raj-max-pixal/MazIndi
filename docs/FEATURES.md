@@ -1,11 +1,13 @@
 # Everything in MAZINDI
 
-Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 573 points are done, 245 partly done and 64 open.
+Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 576 points are done, 245 partly done and 61 open.
 
 ## By version
 
-<details><summary><b>0.18.2</b>: 5 points</summary>
+<details><summary><b>0.18.2</b>: 7 points</summary>
 
+- sit with the holy men at the river steps of Varanasi and close your eyes. A hall of golden pillars above the clouds, and the Keeper of the Book knows what you did.
+- at night two loud men in the shop do not want to pay. Step between them, pay, call 100 or stay out of it.
 - "One more photo!": after a selfie the friends of your fan can come running, and stand all around you. K pushes two away, then run.
 - in a big police chase men with sticks block the town arch. Raise your arm or use the horn: they know you and make way.
 - hire a water scooter at the river steps of Varanasi. Red buoys lie on every river and sea: behind them "Out of bounds" counts down, then the police boat comes. At night a ride past the steps brings fireworks.
@@ -469,9 +471,12 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 **Video 7: Delhi story (made by Aillusory, AI video): Our own hero and friend: new names, new faces, not the GTA characters**
 
 - Street food stall: eats, stomach pain, falls; wakes at the hospital in the rain
+- Night: small supermarket, chips and drinks, trouble at the counter, run; police jeep with blue lights
 - Small rented room: fan, flower bed sheet, steel cupboard, lie down and sleep; morning kitchen with tea and flat bread
+- Dream hall in the clouds with a giant judge and golden light, then waking among the holy men. Invented figure, treated with respect
 - Water scooter on the river, "Out of bounds" with police boats or jeeps, evening on the dirty river, then lamps and fireworks at night
 - Festival of lights: fireworks, light chains, marigold, lamps, floor patterns, people dancing in the street, "Mission passed: Surviving Delhi"
+- Take a black car, owner shouts "Car thief!", driver's-seat view with hands on the wheel, dashboard, mirrors
 
 **Video 8: Delivery rider in Tamil Nadu (AI look, a political advert): We take the street and the actions only: no party names, flags, leaders or faces**
 

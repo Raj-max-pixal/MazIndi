@@ -754,3 +754,28 @@ func v9_arch() -> void:
 	var q := G.n.to_global(Vector3(0, 0, 70.0)); await to(Vector3(q.x, World.ground(q) + 0.3, q.z)); main.traffic.law.heat = 99.0; await secs(0.3); ok(main.traffic.law.stars() >= 3 and W.gate_st == "block" and W.guard.size() == 9, "men with sticks block it", [main.traffic.law.stars(), W.gate_st]); if W.gate_st != "block": return
 	q = G.n.to_global(Vector3(0, 0, 20.0)); await to(Vector3(q.x, World.ground(q) + 0.3, q.z)); GameInput.virtual = {"horn!": 1.0}; await secs(0.1); GameInput.virtual = {}; ok(W.gate_st == "open", "the arm goes up, they make way", W.gate_st); await secs(4.0); var least: float = W.guard.map(func(g): return absf(G.n.to_local(g[0].global_position).x)).min(); ok(least > G.W, "the road is free", [least, G.W])
 	main.traffic.law.clear(); main.force.clear(); var far := main.spawn_point() as Vector3; await to(far); await secs(0.5); ok(W.guard.is_empty(), "they go home", far.distance_to(G.n.global_position))
+func v9_clouds() -> void:
+	await town("varanasi"); Settings.v.npcs = 0; Settings.v.traffic = 0; main.functions.auto = false; main.crime_wave.auto = false; var C: CloudHall = main.tales.clouds; var R: RiverSteps = main.tales.river; GameState.hour = 10.0; GameState.more.erase("cloudhall"); await to(R.at(-1.9, 0.2, -2.6)); await secs(0.8); var at := P.global_position
+	C.ask(); ok(main.life.asking(), "a holy man speaks"); C.open(); await secs(0.5); ok(C.area != null and P.global_position.y > 2900.0, "above the clouds", P.global_position); var t := 0.0; GameInput.virtual = {"forward": 1.0}; main.cam.yaw = 0.0
+	while C.st == "walk" and t < 40.0: main.cam.yaw = 0.0; await secs(0.2); t += 0.2
+	GameInput.virtual = {}; ok(C.st == "talk" and main.life.asking(), "the keeper asks", [C.st, t, P.global_position]); main.life._dlg[0][1].call(); ok(main.life._dlg.size() == 3, "three answers", main.life._dlg.size()); var r0 := Deeds.respect(); main.life._dlg[0][1].call(); ok(Deeds.respect() == r0 + 4, "it is written down", [r0, Deeds.respect()])
+	await secs(10.5); ok(C.area == null and Arena.now == null and P.global_position.distance_to(at) < 3.0, "you wake where you sat", P.global_position.distance_to(at)); ok(absf(GameState.hour - 10.0) < 0.4, "the clock went on as before", GameState.hour); await secs(2.0); ok(C._veil.color.a < 0.02, "clear eyes", C._veil.color.a); C.ask(); ok(not main.life.asking(), "once a day")
+func v9_nightshop() -> void:
+	await town("nagercoil"); Settings.v.npcs = 0; Settings.v.traffic = 0; main.functions.auto = false; main.crime_wave.auto = false; main.street_life.auto = false; var W: NightShop = main.night_shop; W.auto = false; var F: Array = main.life.facilities("grocery"); ok(F.size() > 0, "a shop"); if F.is_empty(): return
+	GameState.hour = 3.0; GameState.coins = 1000; await to(Life.front(F[0], 1.5)); main.life.go_in(F[0]); await secs(0.8); ok(W.begin(), "two loud men"); var t := 0.0; while not main.life.asking() and t < 20.0: await secs(0.2); t += 0.2
+	ok(main.life.asking() and W.st == "loud", "what do you do", [W.st, t]); var R: Interior = main.life.room; var S: Vector3 = Interior.SIZE[R.kind]; ok(W.men.all(func(m): return absf(m.position.x) < S.x / 2 and absf(m.position.z) < S.z / 2), "inside the walls"); ok(W.men[0].position.distance_to(W.men[1].position) > 0.5, "side by side"); W.call_(); ok(W.st == "out" and W.stats.called == 1, "they run"); ok(main.force.units.any(func(u): return u.job.has("nightshop")), "a jeep starts"); await secs(7.5); ok(W.men.is_empty(), "gone")
+	main.life.go_out(); var came := false; t = 0.0
+	while t < 60.0 and not came: await secs(0.5); t += 0.5; came = main.force.units.any(func(u): return u.job.has("nightshop") and u.there)
+	ok(came, "the jeep is there", [t, main.force.units.size()]); t = 0.0
+	while t < 60.0 and main.force.units.size() > 0: await secs(1.0); t += 1.0
+	ok(main.traffic.law.stars() == 0, "nobody looks for you")
+func v9_double() -> void:
+	# nobody is drawn twice: where the light stand-in begins the full figure ends, also for those placed by hand with until()
+	await town("varanasi"); await secs(6.0); var n := 0; var bad := []; var seen := 0
+	for L in get_tree().root.find_children("lite", "MeshInstance3D", true, false):
+		if not L.visible or L.mesh == Lite._none: continue
+		seen += 1; var full: Array = L.get_meta("full", []); for q in full: if is_instance_valid(q) and q.visible and (q.visibility_range_end <= 0.0 or q.visibility_range_end > L.visibility_range_begin + 0.5): n += 1; bad.append([str(L.get_path()).right(60), q.name, q.visibility_range_end, L.visibility_range_begin]); break
+	ok(seen > 30 and n == 0, "nobody is drawn twice", [seen, n, bad.slice(0, 4)])
+	for late in [false, true]:
+		Lite.later = late; var r := CharacterRig.make("man_veshti", {"top": Color(0.2, 0.3 + 0.1 * float(late), 0.7)}); add_child(r); r.until(75); for i in 40: await secs(0.1); if r.lite.mesh != Lite._none: break
+		ok(r.mesh.visibility_range_end == Lite.near(true) and r.lite.visibility_range_end == 75.0 and r.lite.mesh.get_surface_count() == 1, "made %s" % ("beside the game" if late else "at once"), [r.mesh.visibility_range_end, r.lite.visibility_range_end]); r.queue_free()

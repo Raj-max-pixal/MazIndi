@@ -174,7 +174,7 @@ func _process(dt: float) -> void:
 	_t += dt; var P: Player = main.player; var d := P.global_position.distance_to(n.global_position); var near := d < 170.0; n.visible = d < 750.0; _river(dt, P); if not near: return
 	_slow -= dt; if _slow <= 0:
 		_slow = 0.5; var h := GameState.hour; var dawn := h > 5.2 and h < 8.0; var dusk := h > 0.4 and h < 3.5; _mist.emitting = dawn; _glow.visible = World.night > 0.15 or dusk
-		for i in folk.size(): var w := folk[i]; w.visible = d < 95 and (not DayNight.dark() or dusk) and (dawn or dusk or i % 2 == 0); w.set_process(w.visible)
+		for i in folk.size(): var w := folk[i]; w.visible = d < 95 and (not DayNight.dark() or dusk or dawn) and (dawn or dusk or i % 2 == 0); w.set_process(w.visible)
 		for w in priests: w.act = "aarti" if dawn or dusk else "fold"; _torch(w, dawn or dusk)
 	for i in _boats.size(): var b := _boats[i]; b.position.y = -D + 0.02 + 0.03 * sin(_t * 1.1 + i); b.rotation.z = 0.03 * sin(_t * 0.9 + i * 2.0); if not b.get_meta("tied"): b.position += b.basis.z * 0.35 * dt; if absf(b.position.x) > 42.0: b.rotation.y += PI; b.position.x = signf(b.position.x) * 41.5
 	if Engine.get_process_frames() % 2 == 0: for i in _lp.size(): var q: Vector3 = _lp[i]; if Engine.get_process_frames() % 2 == 0: q.x = q.x + 0.24 * dt if q.x < 30.0 else -30.0; q.z = q.z + 0.10 * dt if q.z < end_z + 34.0 else end_z + 0.5; _lp[i] = q; _lamps.multimesh.set_instance_transform(i, Transform3D(Basis(Vector3.UP, i), Vector3(q.x, -D + 0.02 + 0.015 * sin(_t * 1.7 + i), q.z)))
