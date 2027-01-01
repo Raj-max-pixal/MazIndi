@@ -61,21 +61,50 @@ func at(s_: float) -> Array:
 	q.y += 0.05; return [q, a[1]]
 func _trim() -> float: return minf(World.P.elen[e] * 0.35, 3.0 + World.P.ewidth(e) * 0.5)
 func start(e_: int, d: int, f: float) -> void: e = e_; dirn = d; _lane = 1.0 if _rng.randf() < 0.6 else -1.0; s = lerpf(_trim(), World.P.elen[e] - _trim(), f); _pick(); var a := at(s); global_position = a[0]; rotation.y = atan2(a[1].x, a[1].z)
-## A long vehicle takes only a bend where its corners stay out of the houses.
-func _room_to_turn(q: int) -> bool:
-	var P := World.P; var a := at(P.elen[e] - _trim()); var keep := [e, dirn]; e = q / 2; dirn = 1 if q % 2 == 0 else -1; var b := at(_trim()); var c := at(_trim() + size.z * 0.5); e = keep[0]; dirn = keep[1]
-	var L: float = a[0].distance_to(b[0]); var p: Array = [a[0], a[0] + a[1] * L * 0.45, b[0] - b[1] * L * 0.45, b[0]]; var o: Vector3 = a[0]
-	for i in range(1, 8):
-		var m: Vector3 = p[0].bezier_interpolate(p[1], p[2], p[3], i / 6.0) if i < 7 else c[0]; var d := ((m - o) * Vector3(1, 0, 1)).normalized(); o = m; if d == Vector3.ZERO: continue
-		var n := Vector3(d.z, 0, -d.x); for x in [-0.5, 0.5]: for z in [-0.5, 0.0, 0.5]: if Nav.at(P, m + n * size.x * x + d * size.z * z) >= 0: return false
-	return true
+## How a long vehicle takes the bend into q: early, late or swung wide, whichever keeps its corners out of the houses. Gives the two handles of the curve and how often a corner would still be in a house.
+const SWING := [[0.45, 0.45], [0.62, 0.35], [0.35, 0.62], [0.75, 0.55], [0.55, 0.75], [0.25, 0.25]]
+func _bend(q: int) -> Array:
+	var P := World.P; var a := at(P.elen[e] - _trim()); var keep := [e, dirn, lat]; lat = 0.0; a = at(P.elen[e] - _trim()); e = q / 2; dirn = 1 if q % 2 == 0 else -1; var b := at(_trim()); var c := at(_trim() + size.z * 0.5); e = keep[0]; dirn = keep[1]; lat = keep[2]
+	var L: float = a[0].distance_to(b[0]); var best := [0.45, 0.45, 999]
+	for w in SWING:
+		var p: Array = [a[0], a[0] + a[1] * L * w[0], b[0] - b[1] * L * w[1], b[0]]; var o: Vector3 = a[0]; var hit := 0
+		for i in range(1, 12):
+			var m: Vector3 = p[0].bezier_interpolate(p[1], p[2], p[3], i / 10.0) if i < 11 else c[0]; var d := ((m - o) * Vector3(1, 0, 1)).normalized(); o = m; if d == Vector3.ZERO: continue
+			var n := Vector3(d.z, 0, -d.x)
+			for x in [-0.5, 0.5]:
+				for z in [-0.5, 0.0, 0.5]: hit += int(Nav.at(P, m + n * size.x * x + d * size.z * z) >= 0)
+		if hit < best[2]: best = [w[0], w[1], hit]
+		if hit == 0: break
+	return best
+## Streets that lead nowhere for vehicles of this width: behind them only lanes that are too narrow. Worked out once for each town and width.
+static var _dead := {}
+static func dead(P: Place, k: String) -> Dictionary:
+	var key := "%s %s %s" % [P.id, NEED[k], NEED[k] <= 4.0]; if _dead.has(key): return _dead[key]
+	var out := {}; var left := {}; var todo: Array[int] = []      # left: how many ways on a street still has
+	for e_ in P.elen.size():
+		for q in [e_ * 2, e_ * 2 + 1]:
+			if not usable(P, q, k): continue
+			var n := 0
+			for r in P.nodes[P.enode(e_, 1 - q % 2)]: n += int(r != (q ^ 1) and usable(P, r, k))
+			left[q] = n; if n == 0: todo.append(q)
+	while todo.size() > 0:
+		var q: int = todo.pop_back(); if out.has(q): continue
+		out[q] = true
+		for r in P.nodes[P.enode(q / 2, q % 2)]:       # r leaves where q begins; r ^ 1 arrives there and has one way less
+			var b: int = r ^ 1; if r == q or not left.has(b): continue
+			left[b] -= 1; if left[b] <= 0: todo.append(b)
+	if out.size() > left.size() * 0.6: out = {}      # a town of lanes only: then a long vehicle may turn round
+	_dead[key] = out; return out
+func _room_to_turn(q: int) -> bool: return _bend(q)[2] == 0
 func _pick() -> void:
 	var P := World.P; var o: Array[int] = []; var back := e * 2 + (1 if dirn > 0 else 0); var t: Vector3 = P.along(e, P.elen[e], dirn)[1]
 	for q in P.nodes[P.enode(e, 1 if dirn > 0 else 0)]:
 		if q == back or not usable(P, q, kind): continue
 		o.append(q); var n: Vector3 = P.along(q / 2, 0, 1 if q % 2 == 0 else -1)[1]; if n.dot(t) > 0.8: o.append(q); 
 		if P.ecls(q / 2) <= P.ecls(e): o.append(q)
-	if size.z > 6.0 and line.is_empty() and o.size() > 0:
+	if size.z > 5.0:
+		var D := dead(P, kind); var on := o.filter(func(q): return not D.has(q)); if on.size() > 0: o.assign(on)
+	if size.z > 5.0 and line.is_empty() and o.size() > 0:
 		var ok_ := o.filter(func(q): return _room_to_turn(q))
 		if ok_.size() > 0: o.assign(ok_)
 		else: set_meta("blind", true)      # no bend here is wide enough: it goes out of the game as soon as nobody looks
@@ -84,8 +113,14 @@ func _pick() -> void:
 		if P.enode(e, 1 if dirn > 0 else 0) == hk: set_meta("over", true)
 		else: o.sort_custom(func(a, b): return P.npos[P.enode(a / 2, 1 - a % 2)].distance_to(P.npos[hk]) < P.npos[P.enode(b / 2, 1 - b % 2)].distance_to(P.npos[hk])); nxt = o[0]
 	if line.is_empty() or o.is_empty(): return
-	var at_ := P.enode(e, 1 if dirn > 0 else 0); if at_ == line.nodes[heading_to]: heading_to = 1 - heading_to; BusDress.tell(_model, line.name, line.ends[heading_to]); mgr.stats["terminus"] = mgr.stats.get("terminus", 0) + 1
-	var to: Dictionary = line.to[heading_to]; var bd := INF; for q in o: var d: float = to.get(P.enode(q / 2, 1 - q % 2), INF) + P.elen[q / 2]; if d < bd: bd = d; nxt = q
+	var at_ := P.enode(e, 1 if dirn > 0 else 0); var far: float = line.to[heading_to].get(at_, INF); var go := _toward(o); nxt = go[0]
+	if at_ == line.nodes[heading_to] or far < 160.0 and go[1] >= far:       # the end of the line, or as near as a bus can come
+		heading_to = 1 - heading_to; BusDress.tell(_model, line.name, line.ends[heading_to]); mgr.stats["terminus"] = mgr.stats.get("terminus", 0) + 1; nxt = _toward(o)[0]
+func _toward(o: Array[int]) -> Array:
+	var P := World.P; var to: Dictionary = line.to[heading_to]; var best := [o[0], INF, INF]
+	for q in o:
+		var on: float = to.get(P.enode(q / 2, 1 - q % 2), INF); var d := on + P.elen[q / 2] + (0.0 if _room_to_turn(q) else 250.0); if d < best[2]: best = [q, on, d]      # rather round the block than through a corner house
+	return best
 func _physics_process(dt: float) -> void:
 	if _kv != Vector3.ZERO or wrecked:
 		if _kv != Vector3.ZERO: _knocked(dt)
@@ -106,7 +141,7 @@ func _physics_process(dt: float) -> void:
 		if red: want = minf(want, maxf(0, left - 0.5) * 0.7)
 		if not red and left < 14 and P.nodes[node].size() > 2 and not mgr.claim(node, self): want = minf(want, maxf(0, left - 0.6) * 0.8)
 		if left <= 0.2 and not red and (P.nodes[node].size() <= 2 or mgr.claim(node, self)):
-			var p0 := global_position; e = nxt / 2; dirn = 1 if nxt % 2 == 0 else -1; s = _trim(); var a := at(s); var L := p0.distance_to(a[0]); _curve = [p0, p0 + f * L * 0.45, a[0] - a[1] * L * 0.45, a[0], node]; _len = maxf(L * 1.1, 0.5); _u = 0; lat = 0; _lat_to = 0
+			var p0 := global_position; var w: Array = _bend(nxt) if size.z > 5.0 else SWING[0]; e = nxt / 2; dirn = 1 if nxt % 2 == 0 else -1; s = _trim(); var a := at(s); var L := p0.distance_to(a[0]); _curve = [p0, p0 + f * L * w[0], a[0] - a[1] * L * w[1], a[0], node]; _len = maxf(L * 1.1, 0.5); _u = 0; lat = 0; _lat_to = 0
 	else: want = minf(want, 5.0)
 	speed = move_toward(speed, want, (9.0 if want < speed else 2.6) * dt); var mv := speed * dt; var before := global_position; var d := f
 	if _curve.is_empty(): s += mv; var a := at(s); global_position = a[0]; d = a[1] + Vector3.UP.cross(a[1]) * clampf((lat - was) / maxf(mv, 0.02), -0.35, 0.35)

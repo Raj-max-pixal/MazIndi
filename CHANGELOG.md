@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.18.2
+Fixed: buses and lorries no longer drive into streets that lead nowhere for them, where they turned round through a corner house. In tight bends they swing wide, like real buses.
+
 ## 0.18.1
 New: a jeep for the hills of Munnar and Ooty. Three guests, three view points high on the real roads with their true height above the sea; at each of them you see the whole valley.
 New: with a door camera or a number lock at home, your phone (Homes, Your front door) shows the live picture of your door, who was there, and locks or opens it from far away.

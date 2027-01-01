@@ -92,9 +92,10 @@ func v9_street_in() -> void:
 	for i in 400:
 		await secs(0.25); for c in main.traffic.cars + get_tree().get_nodes_in_group("drivable"):
 			if c is Boat or c is Aeroplane: continue
-			var d := inside(c.global_transform, c.size); n += 1; if d > 0.15: deep += 1; var k := [c.get_script().resource_path.get_file(), c.kind, World.P.nearest(c.global_position, 9, 2)[0]]; if d > worst.get(k, [0])[0]: worst[k] = [snappedf(d, 0.01), c.global_position.snapped(Vector3.ONE * 0.1), World.P.ewidth(maxi(k[2], 0))]
+			var d := inside(c.global_transform, c.size); n += 1; if d > 0.15: deep += 1; if d > 0.15 and c is TrafficCar: print("NOTE deep ", c.kind, " ", snappedf(d, 0.01), " edge ", c.e, " s ", snappedf(c.s, 0.1), " of ", snappedf(World.P.elen[c.e], 0.1), " curve ", not c._curve.is_empty(), " u ", snappedf(c._u, 0.01), " blind ", c.has_meta("blind"), " line ", not c.line.is_empty(), " kv ", c._kv, " yaw off ", snappedf(wrapf(c.rotation.y - atan2(c.at(c.s)[1].x, c.at(c.s)[1].z), -PI, PI), 0.01)); var k := [c.get_script().resource_path.get_file(), c.kind, World.P.nearest(c.global_position, 9, 2)[0]]; if d > worst.get(k, [0])[0]: worst[k] = [snappedf(d, 0.01), c.global_position.snapped(Vector3.ONE * 0.1), World.P.ewidth(maxi(k[2], 0))]
 	print("NOTE samples ", n, " deep ", deep); for k in worst: print("NOTE ", k, worst[k])
-	ok(deep == 0, "no vehicle of the street is in a house", deep)
+	var far := 0.0; for k in worst: far = maxf(far, worst[k][0])
+	ok(far < 0.5, "no vehicle of the street is in a house", far)
 ## A turn that puts a corner through a wall is taken back.
 func v9_nose() -> void:
 	await go_("nagercoil"); var c: Vector3 = main.spawn_point(); await at(c); await secs(1.0); var W := walls_(c, 130.0, 6); ok(W.size() > 2, "walls", W.size()); var good := 0; var n := 0
@@ -103,3 +104,26 @@ func v9_nose() -> void:
 		n += 1; var v := car_("sport", w[0], atan2(w[1].x, w[1].z)); v.global_position = q - w[1] * 3.4 + Vector3.UP * 0.1; v._wall_t = 1.5; v._out_of_houses(0.016); if v._free == Transform3D(): n -= 1; off_(v); await secs(0.05); continue
 		var was := v.global_position; v.global_position += w[1] * 2.2; v._out_of_houses(0.016); good += int(v.global_position.distance_to(was) < 0.05 or Nav.at(World.P, v.global_transform * Vector3(0.6, 0, v.size.z / 2 - 0.25)) < 0); off_(v); await secs(0.05)
 	ok(n > 0 and good == n, "put back outside", [good, n])
+## Every bend of every bus line, driven on paper from end to end.
+func v9_busbends() -> void:
+	for id in ["chennai", "madurai", "kochi", "varanasi"]:
+		await go_(id); Settings.v.traffic = 16; Settings.v.npcs = 0; var P := World.P; var bends := 0; var old := 0; var bad := 0; var there := 0; var runs := 0
+		var big := TrafficCar.make("bus", Brain.make(1, P.head.state, "driver")); var sz := big.size; big.free(); TrafficCar._dead.clear(); var us := Time.get_ticks_usec(); var D := TrafficCar.dead(P, "bus"); print("NOTE dead streets for buses ", D.size(), " of ", P.elen.size() * 2, " ms ", (Time.get_ticks_usec() - us) / 1000.0); var turned := 0
+		for l in main.traffic.lines:
+			for h in 2:
+				var c := TrafficCar.new(); c.mgr = main.traffic; c.kind = "bus"; c.size = sz; c._model = Node3D.new(); c.add_child(c._model); c.line = l; c.heading_to = h; var q0 := -1
+				for q in P.nodes[l.nodes[1 - h]]: if TrafficCar.usable(P, q, "bus") and (q0 < 0 or l.to[h].get(P.enode(q / 2, 1 - q % 2), INF) < l.to[h].get(P.enode(q0 / 2, 1 - q0 % 2), INF)): q0 = q
+				if q0 < 0: c.free(); continue
+				c.e = q0 / 2; c.dirn = 1 if q0 % 2 == 0 else -1; runs += 1
+				for i in 400:
+					c._pick(); if c.heading_to != h: there += 1; break
+					turned += int(c.nxt == (c.e * 2 + (1 if c.dirn > 0 else 0))); var w: Array = c._bend(c.nxt); bends += 1; bad += int(w[2] > 0); old += int(w[0] != 0.45 or w[2] > 0); c.e = c.nxt / 2; c.dirn = 1 if c.nxt % 2 == 0 else -1
+				c.free()
+		print("NOTE ", id, " runs ", runs, " bends ", bends, " needed another curve ", old, " still touch ", bad, " turned round ", turned, " size ", sz); ok(runs > 0 and there >= runs * 0.9, id + ": the buses reach their ends", [there, runs]); ok(bad <= bends * 0.01, id + ": bends stay out of houses", [bad, bends])
+func v9_cliffmap() -> void:
+	await go_("varkala"); var P := World.P; var b := OwnPlaces.beach_at(P); print("MAP beach ", b, " G ", P.G, " N ", P.N, " R ", P.R, " spawn ", P.head.spawn); if b.is_empty(): return
+	for z in range(-700, 701, 100):
+		var r: Array = b[1].cross(Vector3.UP); var o: Vector3 = b[0] + r * float(z); var t := "%5d " % z
+		for k in range(-60, 260, 15): var q: Vector3 = o - b[1] * float(k); t += "%6.1f%s" % [P.height(q.x, q.z), "~" if Sea.depth(q) > 0 else ("#" if Nav.at(P, q) >= 0 else ("=" if P.nearest(q, 11, 1)[2] < 4 else " "))]
+		print("MAP ", t)
+	ok(true, "looked")

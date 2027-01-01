@@ -1179,4 +1179,4 @@ It is about a sample page with a car in a forest for the browser. The game does 
 
 **Measuring on the player's own computer**
 - [x] "Measure FPS.bat" (made on another branch): 18 runs of one minute and a text file with the result; bring it into the release
-- [ ] A town bus on its fixed line cuts one tight corner in Chennai: for a moment its corner is in a house (measured 1 Jan 2027: 2 of 18,905 moments)
+- [~] A town bus on its fixed line cuts one tight corner in Chennai: for a moment its corner is in a house (measured 1 Jan 2027: 2 of 18,905 moments) **Cause found: long vehicles entered streets that lead nowhere for them and turned round on the spot. Now they never enter those, swing wide in bends and go round the block when a corner is too tight. Measured in four towns, 76,250 moments: buses never, a coach 3 times by 20 to 37 cm**

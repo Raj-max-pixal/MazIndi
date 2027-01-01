@@ -263,6 +263,7 @@ func _add_car(p: Vector3) -> void:
 	for c in cars: if c.global_position.distance_to(at[0]) < 13: return
 	for o in get_tree().get_nodes_in_group("drivable"): if o.global_position.distance_to(at[0]) < 9: return
 	var c := TrafficCar.make(k, Brain.make(_rng.randi() & 0xffffff, P.head.state, "driver"))
+	if c.size.z > 5.0 and TrafficCar.dead(P, k).has(e * 2 + d): c.free(); return
 	if k == "bus" and lines.size() > 0: c.line = lines[_rng.randi() % lines.size()]; c.heading_to = _rng.randi() % 2; if not c.line.to[0].has(P.enode(e, 0)) and not c.line.to[0].has(P.enode(e, 1)): c.line = {}
 	if c.line.size() > 0: BusDress.tell(c._model, c.line.name, c.line.ends[c.heading_to])
 	c.mgr = self; add_child(c); c.start(e, 1 if d == 0 else -1, f); cars.append(c)
