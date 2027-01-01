@@ -155,21 +155,23 @@ func _flowers(m: MeshBuilder, x: float, z: float, r: float, n: int) -> void:
 		m.quad("cloth", p + Vector3(-0.09, 0, 0), p + Vector3(0.09, 0, 0), p + Vector3(0.05, h, 0.03), p + Vector3(-0.05, h, 0.03), Color(0.14, 0.34, 0.08)); m.quad("cloth", p + Vector3(0, 0, 0.09), p + Vector3(0, 0, -0.09), p + Vector3(0, h, -0.05), p + Vector3(0, h, 0.05), Color(0.12, 0.30, 0.07)); m.lathe("cloth", p + Vector3(0, h, 0), [Vector2(0.0, -0.02), Vector2(0.075, 0.02), Vector2(0.04, 0.05), Vector2(0, 0.045)], 6, c)
 func _park(s: Fair.Site, w: float, d: float) -> void:
 	var m := MeshBuilder.new(); var green := Color(0.20, 0.36, 0.12); var B := _wall_low(m, w, d, 1.7, Color(0.86, 0.80, 0.66)); _arch(s, m, "park", d, 1.7, Color(0.08, 0.30, 0.18)); for x in [-1.95, 1.95]: B.append([Vector3(x, 1.7, d), Vector3(0.5, 3.4, 0.5)])
-	m.box("flat", Vector3(0, 0.0, 0), Vector3(w * 2 - 0.3, 0.05, d * 2 - 0.3), green, "t"); for q in [[0, d * 0.62, 1.7, d * 0.76], [0, -d * 0.62, 1.4, d * 0.7], [-w * 0.55, 0, w * 0.7, 1.3], [w * 0.55, 0, w * 0.7, 1.3]]: m.box("paving", Vector3(q[0], 0.03, q[1]), Vector3(q[2], 0.05, q[3]), Color(0.74, 0.56, 0.44), "fblrt")
+	m.box("lawn", Vector3(0, 0.0, 0), Vector3(w * 2 - 0.3, 0.05, d * 2 - 0.3), green, "t"); for q in [[0, d * 0.62, 1.7, d * 0.76], [0, -d * 0.62, 1.4, d * 0.7], [-w * 0.55, 0, w * 0.7, 1.3], [w * 0.55, 0, w * 0.7, 1.3]]: m.box("paving", Vector3(q[0], 0.03, q[1]), Vector3(q[2], 0.05, q[3]), Color(0.74, 0.56, 0.44), "fblrt")
 	m.lathe("paving", Vector3.ZERO, [Vector2(3.3, 0.02), Vector2(3.3, 0.06), Vector2(0, 0.06)], 28, Color(0.72, 0.58, 0.46)); m.lathe("marble", Vector3.ZERO, [Vector2(1.55, 0.05), Vector2(1.55, 0.5), Vector2(1.7, 0.56), Vector2(1.7, 0.62), Vector2(1.4, 0.62), Vector2(1.38, 0.2), Vector2(0.3, 0.2), Vector2(0.18, 1.1), Vector2(0.7, 1.25), Vector2(0.74, 1.36), Vector2(0.12, 1.3), Vector2(0.09, 1.8), Vector2(0, 1.86)], 24, Color(0.90, 0.88, 0.82)); B.append([Vector3(0, 0.5, 0), Vector3(2.6, 1.0, 2.6)])
 	m.lathe("glass", Vector3.ZERO, [Vector2(1.38, 0.50), Vector2(0, 0.50)], 24, Color(0.20, 0.45, 0.52, 0.7)); var j := CPUParticles3D.new(); j.amount = 40; j.lifetime = 0.9; j.position = Vector3(0, 1.85, 0); j.direction = Vector3.UP; j.spread = 26; j.initial_velocity_min = 2.0; j.initial_velocity_max = 2.8; j.gravity = Vector3(0, -8, 0); var jm := QuadMesh.new(); jm.size = Vector2(0.05, 0.12); var jt := StandardMaterial3D.new(); jt.albedo_color = Color(0.8, 0.92, 1.0, 0.6); jt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; jt.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES; jt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; jm.material = jt; j.mesh = jm; j.visibility_range_end = 60; s.add_child(j)
-	for q in [[-w * 0.5, d * 0.5], [w * 0.5, d * 0.5], [w * 0.52, -d * 0.52]]: _flowers(m, q[0], q[1], minf(1.5, d * 0.17), 26)
+	for q in [[-w * 0.5, d * 0.5], [w * 0.5, d * 0.5], [w * 0.86, -d * 0.30]]: _flowers(m, q[0], q[1], minf(1.5, d * 0.17), 26)
 	bench(s, m, -2.9, 2.9, PI * 0.75); bench(s, m, 2.9, 2.9, -PI * 0.75); bench(s, m, 2.9, -2.9, -PI * 0.25); bench(s, m, -w + 1.4, 0, PI / 2); put(s, m); solid(s, B)
 	if not await _breath(s): return
 	for q in [["neem", -w + 2.0, -d + 2.0, 0.75], ["rain", w - 2.2, -d + 2.2, 0.55], ["bougain", w - 1.6, d - 1.8, 0.9], ["palm", -w + 1.5, d - 1.6, 0.8]]: tree(s, q[0], q[1], q[2], q[3])
 	if w > 10: Around._play_ground(main.fair, s, 0.0)
 	if not await _breath(s): return
-	man(s, w * 0.42, -d * 0.35, 0.6, "woman_kurta", "yoga"); man(s, w * 0.62, -d * 0.28, 0.6, "man_tee", "stretch")
+	man(s, w * 0.26, d * 0.30, 0.6, "woman_kurta", "yoga"); man(s, w * 0.26, d * 0.62, 0.6, "man_tee", "stretch")
+	if not await _breath(s): return
+	if w > 9.0: ParkDay.put(main, s, Vector3(w * 0.55, 0.0, -d * 0.50 + 0.2), Vector3(-w * 0.52, 0.0, -d * 0.42), minf(2.9, d * 0.34))
 	if not await _breath(s): return
 	man(s, -1.6, 4.0, 0.5, "woman_elder", "talk"); man(s, -0.6, 4.4, -2.0, "woman_sari", "laugh")
 	if not await _breath(s): return
-	var g := man(s, -w * 0.5, -d * 0.35, 1.0, "man_veshti", "sweep"); main.fair._voice(s, g, "Do not pick the flowers. They know my face.|Walk three rounds, live three years more.|The fountain works today. Take a photo, quickly.")
-	spot(s, Vector3(w * 0.5, 0.2, -d * 0.2), "Join the morning exercise", func(): GameState.health = minf(main.living.cap(), GameState.health + 12); main.life.skip(0.4); GameState.toast.emit("Yoga in the park", "Your back says thank you."))
+	var g := man(s, -w * 0.84, -d * 0.1, 1.0, "man_veshti", "sweep"); main.fair._voice(s, g, "Do not pick the flowers. They know my face.|Walk three rounds, live three years more.|The fountain works today. Take a photo, quickly.")
+	spot(s, Vector3(w * 0.26, 0.2, d * 0.46), "Join the morning exercise", func(): GameState.health = minf(main.living.cap(), GameState.health + 12); main.life.skip(0.4); GameState.toast.emit("Yoga in the park", "Your back says thank you."))
 func _lake(s: Fair.Site, w: float, d: float) -> void:
 	var m := MeshBuilder.new(); _arch(s, m, "lake", d, 1.7, Color(0.06, 0.24, 0.36)); m.box("paving", Vector3(0, 0.0, d - 1.9), Vector3(w * 2, 0.06, 3.6), Color(0.70, 0.62, 0.52), "fblrt"); m.box("flat", Vector3(0, 0.0, -1.8), Vector3(w * 2, 0.05, d * 2 - 3.6), Color(0.18, 0.32, 0.12), "t")
 	var rx := w - 1.5; var rz := d - 2.6; var N := 30; for i in N:

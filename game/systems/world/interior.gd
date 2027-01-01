@@ -223,6 +223,9 @@ func _hall(S: Vector3) -> void:
 			var o := Vector3(-3.6 + k * 5.4, 0, 0.7 + r * 2.0); for i in 5: _b.box("rail" if not air else "gloss", o + Vector3(-1.2 + i * 0.6, 0.44, 0), Vector3(0.54, 0.04, 0.46), Color(0.62, 0.64, 0.66) if not air else Color(0.14, 0.18, 0.26), "fblrtd"); _b.box("rail" if not air else "gloss", o + Vector3(-1.2 + i * 0.6, 0.72, -0.24), Vector3(0.54, 0.48, 0.04), Color(0.62, 0.64, 0.66) if not air else Color(0.14, 0.18, 0.26), "fblrtd")
 			for i in 2: _b.box("paint", o + Vector3(-1.1 + i * 2.2, 0.21, 0), Vector3(0.06, 0.42, 0.44), Color(0.2, 0.2, 0.2), "fblr"); _solid(o + Vector3(0, 0.25, 0), Vector3(3.0, 0.5, 0.5)); _shade(o, Vector2(3.0, 0.5))
 			if (r + k) % 2 == 0: _who(o + Vector3(-0.6, 0, 0.05), 0, ["woman_sari", "man_shirt"][r], "scroll" if r else "", 1.0)
-	for i in 3: _window(Vector3(-S.x / 2, 2.2, -3.0 + i * 2.9), 1.7, 1.6, PI / 2); _window(Vector3(S.x / 2, 2.2, -3.0 + i * 2.9), 1.7, 1.6, -PI / 2)
+	if f.t == "metro": Mosaic.put(_b, -S.x / 2, -S.z / 2 + 0.7, S.z / 2 - 0.7, 0.55, 3.35, hash(f.n) & 0xffff)
+	for i in 3:
+		if f.t != "metro": _window(Vector3(-S.x / 2, 2.2, -3.0 + i * 2.9), 1.7, 1.6, PI / 2)
+		_window(Vector3(S.x / 2, 2.2, -3.0 + i * 2.9), 1.7, 1.6, -PI / 2)
 	if f.t in ["rail", "metro"] and f.has("halt"): spots.append([Vector3(S.x / 2 - 0.9, 0, 2.6), "platform", "To the platform"]); _b.box("signpaint", Vector3(S.x / 2 - 0.02, 1.25, 2.6), Vector3(0.04, 2.3, 1.3), Color(0.06, 0.10, 0.12), "l"); _b.box("signpaint", Vector3(S.x / 2 - 0.04, 2.6, 2.6), Vector3(0.05, 0.34, 1.6), c, "l"); _text("PLATFORM", Vector3(S.x / 2 - 0.08, 2.6, 2.6), -PI / 2, 1.3, 0.2, Color(0.08, 0.06, 0.05) if f.t == "rail" else Color.WHITE)
 	if air: spots.append([Vector3(S.x / 2 - 0.9, 0, 2.6), "apron", "To the aircraft"]); _b.box("signpaint", Vector3(S.x / 2 - 0.04, 2.6, 2.6), Vector3(0.05, 0.34, 1.6), Color(0.95, 0.72, 0.08), "l"); _text("GATE 1", Vector3(S.x / 2 - 0.08, 2.6, 2.6), -PI / 2, 1.3, 0.2, Color(0.06, 0.05, 0.05)); _b.box("glass", Vector3(S.x / 2 - 0.03, 1.2, 2.6), Vector3(0.03, 2.3, 1.4), Color(0.4, 0.55, 0.6, 0.3), "l")

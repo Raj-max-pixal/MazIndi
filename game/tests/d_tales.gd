@@ -594,3 +594,35 @@ func p_dal() -> void:
 func p_manali() -> void:
 	await _start("manali", 10.0); var p: Vector3 = main.player.global_position; var e: Array = World.P.nearest(p, 7, 3); var a: Array = World.P.along(e[0], World.P.elen[e[0]] * 0.5); main.player.teleport(a[0] + Vector3.UP, 0.0); await _w(7.0); main.hud.visible = false
 	_look(a[0] + Vector3.UP * 2.0, a[0] + a[1] * 12.0 + Vector3.UP * 2.6, 65); await shot("d_man1"); _look(a[0] + Vector3.UP * 26.0 - a[1] * 30.0, a[0] + a[1] * 40.0 + Vector3.UP * 8.0, 65); await shot("d_man2")
+
+func p_reststop() -> void:
+	await _start("munnar", 18.3); var A := RestStop.at(main); main.player.teleport(A.to_global(Vector3(2, A.y + 0.2, 7.0)), 0.0); await _w(7.0); main.hud.visible = false; main.player.hide()
+	_look(A.to_global(Vector3(4.5, A.y + 2.0, 9.5)), A.to_global(Vector3(-0.3, A.y + 1.5, 0)), 58); await _w(1.0); await shot("d_rest1"); _look(A.to_global(Vector3(-0.2, A.y + 1.7, 1.5)), A.to_global(Vector3(0.5, A.y + 1.0, -1.2)), 62); await _w(1.0); await shot("d_rest2")
+
+func p_faces() -> void:
+	await _start("chennai", 10.5); var P := World.P; var e: Array = P.nearest(main.player.global_position, 7, 3); var a: Array = P.along(e[0], P.elen[e[0]] * 0.5); main.player.teleport(a[0] + a[1] * 14.0 + Vector3.UP, 0.0); await _w(6.0); main.hud.visible = false; main.player.hide(); var s: Vector3 = a[1].cross(Vector3.UP).normalized(); var k := 0
+	for job in ["teacher", "doctor", "farmer", "student", "shopkeeper", "priest", "mechanic", "engineer", "nurse", "driver"]:
+		var q: Vector3 = a[0] + s * (-2.2 + 1.1 * (k % 5)) - a[1] * (2.6 * (k / 5)); q.y = World.ground(q + Vector3.UP); var n: Npc = main.force.step_out(Brain.make(5000 + k * 37, P.head.state, job), q); n.set_meta("keep", 1); n.process_mode = Node.PROCESS_MODE_DISABLED; n.rotation.y = atan2(a[1].x, a[1].z); k += 1
+	await _w(0.5); _look(a[0] + a[1] * 3.6 + Vector3.UP * 1.55, a[0] + Vector3.UP * 1.35, 45); await _w(0.6); await shot("d_crowd1"); _look(a[0] + a[1] * 8.0 + Vector3.UP * 1.8, a[0] + Vector3.UP * 1.1, 45); await _w(0.6); await shot("d_crowd2")
+
+func p_mosaic() -> void:
+	await _start("chennai_central", 11.0); var L: Life = main.life; var F: Array = L.facilities("metro"); if F.is_empty(): print("FAIL no metro"); return
+	L.go_in(F[0]); await _w(2.5); main.hud.visible = false; main.player.hide(); var o: Vector3 = L.room.global_position; _look(o + Vector3(3.5, 1.9, 3.2), o + Vector3(-8.0, 1.7, -0.6), 68); await _w(1.0); await shot("d_mosaic1")
+
+func p_parkday() -> void:
+	await _start("chennai", 16.5); var q: Array = OwnPlaces.list(World.P).filter(func(x): return x.t == "park"); main.player.teleport(Vector3(q[0].p[0], q[0].p[1] + 0.3, q[0].p[2]) + Vector3(sin(q[0].yaw), 0, cos(q[0].yaw)) * 6.0, 0.0); await _w(12.0); var s: Node3D = main.own.at.get("park"); if s == null: print("FAIL no park"); return
+	var D: ParkDay = null; for c in s.get_children(): if c is ParkDay: D = c
+	main.hud.visible = false; main.player.hide(); _look(s.to_global(D.at + Vector3(1.5, 1.5, 2.1)), s.to_global(D.at + Vector3(-0.15, 0.35, -0.1)), 52); await _w(0.8); await shot("d_park1"); _look(s.to_global(D.mid + Vector3(1.0, 1.7, 6.0)), s.to_global(D.mid + Vector3(0, 0.8, 0)), 60); await _w(0.8); await shot("d_park2")
+	main.player.show(); D.begin(); D.mine(); D._wait = 9.0; main.life.close(); await _w(0.5); _look(s.to_global(D.at + Vector3(0.9, 1.25, 1.5)), s.to_global(D.at + Vector3(0, 0.25, 0)), 55); await _w(0.5); await shot("d_park3")
+
+func p_funfair() -> void:
+	await _start(OS.get_environment("TOWN") if OS.get_environment("TOWN") != "" else "madurai", 3.0); var A := FunFair.at(main); if A == null: print("FAIL none"); return
+	main.player.teleport(A.to_global(Vector3(0, A.y + 0.4, 24)), 0.0); await _w(8.0); main.hud.visible = false; main.player.hide(); A._t = 13.0; A._a = 19.0; var o := A.y
+	_look(A.to_global(Vector3(3.5, o + 3.0, 31)), A.to_global(Vector3(0, o + 6.0, 0)), 68); await _w(1.0); await shot("d_fair1"); _look(A.to_global(Vector3(0.6, o + 1.8, 13)), A.to_global(Vector3(-0.6, o + 4.2, -12)), 72); await _w(1.0); await shot("d_fair2")
+	A._a = 19.0; _look(A.to_global(Vector3(1.5, o + 2.2, 9.0)), A.to_global(Vector3(13.0, o + 4.5, 2.0)), 72); await _w(0.5); await shot("d_fair3"); GameState.hour = 16.0; await _w(2.0); _look(A.to_global(Vector3(4, o + 11.0, 25)), A.to_global(Vector3(0, o + 3.0, -4)), 68); await _w(1.0); await shot("d_fair4")
+
+func p_elebare() -> void:
+	await _start("kochi", 9.0); var a := Animal.make("elephant", 0); main.add_child(a); a.global_position = main.player.global_position + Vector3(0, 0, 4); await _w(1.0); for i in 5: a.animate(0.05)
+	for i in a.skel.get_bone_count(): print("BONE ", a.skel.get_bone_name(i), " ", a.skel.get_bone_global_rest(i).origin)
+	for m in a.find_children("*", "MeshInstance3D", true, false): print("BOX ", m.name, " ", m.get_aabb())
+	main.hud.visible = false; main.player.hide(); var c := a.global_position; _look(c + Vector3(3.2, 2.4, 4.6), c + Vector3(0, 1.4, 0.4), 50); await _w(0.6); await shot("d_ele1"); _look(c + Vector3(5.5, 1.6, 0), c + Vector3(0, 1.4, 0), 50); await _w(0.5); await shot("d_ele2")

@@ -1634,3 +1634,35 @@ func v9_dal() -> void:
 	var q: Array = main.vehicles.filter(func(v): return v is Boat and v.kind == "shikara" and v.route.size() > 0); if q.size() > 0: var s: Vector3 = q[0].global_position; main.player.teleport(s + Vector3.UP, 0.0); await secs(5.0); ok(s.distance_to(q[0].global_position) > 2.0, "a boatman rows his guests", snappedf(s.distance_to(q[0].global_position), 0.1))
 	var b: Array = main.vehicles.filter(func(v): return v is Boat and v.kind == "shikara" and v.route.is_empty()); if b.is_empty(): ok(false, "a free one", 0); return
 	main.player.teleport(b[0].global_position + Vector3.UP, 0.0); await secs(0.5); main.player.enter_vehicle(b[0]); await secs(0.5); var s2: Vector3 = b[0].global_position; GameInput.virtual = {"forward": 1.0}; await secs(5.0); GameInput.virtual = {}; ok(s2.distance_to(b[0].global_position) > 3.0, "you row it yourself", snappedf(s2.distance_to(b[0].global_position), 0.1)); main.player.leave_vehicle(); await secs(0.5)
+
+func v9_reststop() -> void:
+	for id in ["munnar", "manali", "srinagar", "leh", "ooty"]: await town(id); ok(RestStop.at(main) != null, id + ": a rest stop")
+	var A := RestStop.at(main); if A == null: return
+	await to(A.to_global(Vector3(1.5, A.y + 0.1, 0.4))); await secs(1.5); ok(main.player.global_position.y > A.to_global(Vector3(0, A.y - 0.1, 0)).y, "you stand on the planks"); ok(A.bikes.size() == 3 and A.guests.is_empty(), "three bikes at the rail")
+	GameState.coins = 600; GameState.hour = 4.0; ok(A._pay.prompt() != "" and A._take.prompt() != "", "open at four in the night"); A._pay.interact(main.player); ok(main.life.asking(), "asks what you like"); A.buy(RestStop.TREATS[0]); await secs(6.0); ok(GameState.tally.get("reststop", 0) == 1 and GameState.coins == 580, "tea drunk", GameState.coins)
+	A.choc(RestStop.SWEET[0]); ok(Goods.count("choc_walnut") == 1, "chocolate in the bag"); A.sit(); await secs(11.0); ok(GameState.tally.get("firewarm", 0) == 1, "warm hands")
+
+func v9_parkday() -> void:
+	for id in ["chennai", "nagercoil"]:
+		await town(id); var q: Array = OwnPlaces.list(World.P).filter(func(x): return x.t == "park"); if q.is_empty(): ok(false, "a park"); continue
+		main.player.teleport(Vector3(q[0].p[0], q[0].p[1] + 0.3, q[0].p[2]) + Vector3(sin(q[0].yaw), 0, cos(q[0].yaw)) * 6.0, 0.0); var s: Node3D = null; for i in 40: await secs(0.25); if main.own.at.has("park"): s = main.own.at.park; break
+		await secs(1.5); var D: ParkDay = null; for c in s.get_children(): if c is ParkDay: D = c
+		ok(D != null, id + ": carpet and ball"); if D == null: continue
+		var a := D.passes; await secs(12.0); ok(D.passes - a >= 3, "the ball goes round", D.passes - a); main.player.teleport(s.to_global(D.mid + Vector3(0, 0.3, 0.6)), 0.0); var k := D.kicks; await secs(30.0); ok(D.kicks > k, "it comes to your feet too", D.kicks - k); ok((D.ball.position - D.mid).length() < 7.0, "and stays near", (D.ball.position - D.mid).length())
+		var r0: Vector3 = main.player.global_position; D.begin(); ok(main.life.asking(), "a place on the carpet"); var n := 0
+		while D.on and n < 400: n += 1; await secs(0.25); if main.life.asking() and D.on and D.turn == 0 and D._wait <= 0.0: D.mine()
+		ok(not D.on and D.pos.max() == ParkDay.N, "a game to the end", [D.pos, n]); D.leave(); await secs(1.0); ok(main.life.busy.is_empty() and main.player.is_physics_processing(), "you stand up again", r0.distance_to(main.player.global_position))
+
+func v9_funfair() -> void:
+	var have := []; for id in ["madurai", "bengaluru", "hyderabad", "chennai"]: await town(id); if FunFair.at(main): have.append(id)
+	ok(have.size() >= 3, "cities with an exhibition ground", have); var A := FunFair.at(main); if A == null: await town(have[0]); A = FunFair.at(main)
+	main.player.teleport(A.to_global(Vector3(0, A.y + 0.4, 14)), 0.0); await secs(3.0); ok(A.s.visible, "seen from the gate"); GameState.coins = 5000; var P: Player = main.player
+	A.ride("wheel", 60); await secs(36.0); ok(P.global_position.y - A.to_global(Vector3(0, A.y, 0)).y > 13.0, "the wheel carries you to the top", P.global_position.y - A.to_global(Vector3(0, A.y, 0)).y); main.life._stop_busy(); await secs(0.5); ok(A.riding == "", "off the wheel")
+	A.ride("drop", 80); await secs(17.0); var top := P.global_position.y; ok(top - A.to_global(Vector3.ZERO).y > 18.0, "up the tower", top); var v := 0.0; for i in 46: var y0 := P.global_position.y; await secs(0.1); v = maxf(v, (y0 - P.global_position.y) / 0.1)
+	ok(v > 13.0 and v < 19.0, "a free fall, metres in a second", v); await secs(7.5); ok(A.riding == "" and GameState.tally.get("fair_drop", 0) == 1 and P.is_physics_processing(), "you stand on the ground again")
+	A.ride("ship", 50); var m := 0.0; for i in 300: await secs(0.1); m = maxf(m, absf(A.ship.rotation.z))
+	ok(m > 0.9, "the ship swings", m); await secs(16.0); ok(A.riding == "", "down from the ship"); var c: int = GameState.coins; A.buy(0); await secs(5.0); ok(GameState.coins == c - 30, "hot bajji", c - GameState.coins)
+
+func v9_fairs() -> void:
+	var I := Place.index(); var no := []; var n := 0; for id in I: if I[id].kind == "city": var t0 := Time.get_ticks_msec(); await town(id); n += 1; print("NOTE ", id, " ", FunFair.at(main) != null, " ", Time.get_ticks_msec() - t0); if FunFair.at(main) == null: no.append(id)
+	ok(no.size() * 3 <= n, "most cities have a fair", [n, no])

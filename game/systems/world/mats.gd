@@ -7,6 +7,8 @@ const GLASS := "shader_type spatial; global uniform float night; varying vec3 c;
 void vertex(){ c=COLOR.rgb; s=COLOR.a; }
 void fragment(){ float v=0.5+0.5*UV.y; ALBEDO=c*mix(0.7,1.2,v); ROUGHNESS=0.12; SPECULAR=0.7; METALLIC=0.2; float on=step(0.55,s)*night; EMISSION=mix(vec3(1.0,0.72,0.38),vec3(0.75,0.9,1.0),step(0.85,s))*on*(0.55+0.5*v); }"
 const GRASS := "shader_type spatial; render_mode cull_disabled, diffuse_burley; global uniform float dry; global uniform float snow; varying vec3 c; void vertex(){ c=COLOR.rgb; vec3 w=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; if(fract(w.x*3.7+w.z*5.3)<snow*0.7) VERTEX.y-=0.6; float a=sin(TIME*1.7+w.x*0.9+w.z*0.6)+0.4*sin(TIME*4.3+w.x*3.0); VERTEX.xz+=vec2(0.7,0.5)*a*0.10*VERTEX.y; } void fragment(){ if(!FRONT_FACING) NORMAL=-NORMAL; vec3 a=c*c*2.3+c*0.16; ALBEDO=mix(a,vec3(dot(a,vec3(0.36,0.58,0.06)))*vec3(1.42,1.14,0.60),dry*0.75); ALBEDO=mix(ALBEDO,vec3(0.52,0.57,0.64),snow*0.75); ROUGHNESS=0.8; SPECULAR=0.2; BACKLIGHT=ALBEDO*0.9; }"
+## A mown lawn seen from above: blades in two sizes, clover, a few worn and yellow places, and the stripes of the mower.
+const LAWN := "shader_type spatial; render_mode diffuse_burley; global uniform float dry; global uniform float snow; uniform sampler2D noise : filter_linear_mipmap_anisotropic, repeat_enable; varying vec3 c; varying vec2 w; void vertex(){ c=COLOR.rgb; w=(MODEL_MATRIX*vec4(VERTEX,1.0)).xz; } void fragment(){ float f=texture(noise,w*vec2(1.9,0.55)).r; float g=texture(noise,w.yx*vec2(3.4,0.9)+0.3).r; float m=texture(noise,w*0.11).r; float b=texture(noise,w*0.023+0.6).r; float k=clamp(length(VERTEX)/30.0,0.0,1.0); float d=mix(f*0.6+g*0.6,0.6,k*0.7); vec3 a=c*c*(0.75+2.6*d*d); a=mix(a,a*vec3(1.55,1.20,0.80),smoothstep(0.50,0.72,m)*0.6); a=mix(a,vec3(0.17,0.125,0.07)*(0.6+0.8*f),smoothstep(0.66,0.78,b*0.7+m*0.35)*0.7); a*=1.0+0.07*sign(sin(w.x*3.14159/1.1)); a=mix(a,vec3(dot(a,vec3(0.4,0.6,0.05)))*vec3(1.35,1.1,0.6),dry*0.6); ALBEDO=mix(a,vec3(0.82,0.86,0.92),snow*0.95); ROUGHNESS=0.95; SPECULAR=0.2; }"
 const GLOW := "shader_type spatial; global uniform float night; uniform vec3 col : source_color = vec3(1.0,0.8,0.5); uniform float day = 0.0; uniform float power = 1.2; varying vec3 c; void vertex(){ c=COLOR.rgb; }
 void fragment(){ ALBEDO=c*0.85; ROUGHNESS=0.4; EMISSION=c*col*mix(day,power,night); }"
 const SIGN := "shader_type spatial; render_mode cull_back; global uniform float night; uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic; void fragment(){ vec3 t=texture(tex,UV).rgb; ALBEDO=t*0.92; ROUGHNESS=0.55; EMISSION=t*night*0.55; }"
@@ -69,6 +71,7 @@ static func get_mat(n: String) -> Material:
 		"goods": r = shader(GOODS, {"tex": load(T + "goods.jpg")})
 		"glass": r = shader(GLASS)
 		"grass": r = shader(GRASS)
+		"lawn": r = shader(LAWN, {"noise": tex("noise.png")})
 		"lamp": r = shader(GLOW, {"power": 2.6})
 		"tail": r = shader(GLOW, {"col": Color(1, 0.3, 0.2), "power": 1.6})
 		"trainwin": r = shader("shader_type spatial; global uniform float night; void fragment(){ ALBEDO=vec3(0.035,0.045,0.05); ROUGHNESS=0.10; SPECULAR=0.8; EMISSION=vec3(1.0,0.86,0.62)*night*0.55; }")

@@ -65,7 +65,7 @@ static func place(main: Node) -> Array[Boat]:
 	if kerala: for i in 2: var p := berth(15, 70, 1.1, 9.0, used, 24.0, 0.0); if p != Vector3.INF: put.call("houseboat", p, face.call(p) + PI / 2)
 	var lake := P.id == "srinagar" and deep > 25      # Dal: carved houses in a row along the bank, painted taxis in front of them
 	if lake:
-		for i in 9: var p := berth(13, 40, 0.9, 9.0, used, 25.0); if p != Vector3.INF: put.call("lakehouse", p, face.call(p) + PI)
+		for i in 9: var p := berth(13, 40, 0.9, 9.0, used, 25.0); if p != Vector3.INF: put.call("lakehouse", p, face.call(p))
 		for i in 9: var p := berth(4, 14, 0.4, 4.0, used, 7.0); if p != Vector3.INF: put.call("shikara", p, face.call(p) + r.randf_range(-0.3, 0.3))
 	# out on the water
 	var crewed := func(k: String, rt: PackedVector3Array, seats: Array) -> void:
@@ -79,6 +79,6 @@ static func place(main: Node) -> Array[Boat]:
 		var via := Vector3.INF; for l in P.head.landmarks: if l.type in ["vivekananda", "valluvar"]: via = berth(48, 95, 1.6, 9, [], 1.0, 0.0, Vector3(l.p[0], 0, l.p[2]), 300.0); break
 		var seats := [[Vector3(0, 0.55, 4.05), 0.0, 0.0]]; for k in 8: seats.append([Vector3([-1.6, -0.8, 0.8, 1.6][r.randi() % 4], 0.20, 3.0 - 1.05 * (k + r.randi() % 2) + 0.02), 0.0, 1.0])
 		crewed.call("ferry", route(r, 60 if via != Vector3.INF else (110.0 if sea else deep * 0.4), 230, 1.8, 26.0, 420.0, via), seats)
-	if lake: for i in 6: crewed.call("shikara", route(r, minf(30.0, deep * 0.3), 230, 0.9, 12.0, 240.0), [[Vector3(0, 0.36, -2.9), 0.0, 0.0 if i % 2 else 1.0], [Vector3(-0.28, 0.02, -1.25), 0.0, 1.0], [Vector3(0.28, 0.02, -1.25), 0.0, 1.0]].slice(0, 2 + i % 2))
+	if lake: for i in 6: crewed.call("shikara", route(r, minf(30.0, deep * 0.3), 230, 0.9, 12.0, 240.0), [[Vector3(0, -0.29, -2.82), 0.0, 1.0], [Vector3(-0.28, -0.42, -1.30), 0.0, 1.0], [Vector3(0.28, -0.42, -1.30), 0.0, 1.0]].slice(0, 2 + i % 2))
 	if kerala and deep > 30: for i in 2: crewed.call("houseboat", route(r, 35 if deep > 50 else deep * 0.5, 230, 1.3, 18.0, 300.0), [[Vector3(0, 0.36, 6.95), 0.0, 1.0], [Vector3(1.1, 0.22, 4.2), -1.57, 1.0], [Vector3(-1.1, 0.22, 4.9), 1.57, 1.0]])
 	return out

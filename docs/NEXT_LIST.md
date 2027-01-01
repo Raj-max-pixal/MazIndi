@@ -1284,7 +1284,7 @@ Looked at in a real browser. Only ideas are taken; no picture, model, text or co
 - [x] Painted arch at the edge of the town **0.20: in every town**
 - [x] An elephant on the forest road: the bikes stop, lamps on, and wait until it has gone **After 0.20: **
 - [x] Tea pickers with baskets ask for a picture with you **After 0.20: **
-- [ ] A rest stop on the hill road, open day and night: tea, home-made chocolate, a place for the bikes
+- [x] A rest stop on the hill road, open day and night: tea, home-made chocolate, a place for the bikes **After 0.20: "Riders' rest" in nine hill towns**
 - [~] Yellow and black blocks at the edge of the hill road **kerbs are painted; single blocks are missing**
 
 ## The message before sleeping, 1 January 2027, night
@@ -1312,7 +1312,7 @@ Home, clothes, people:
 - [x] Helmet: two steps after getting off the bike it is taken off and put away by itself **After 0.20: it is thrown aside, and back on your head for the next ride**
 - [x] Standing on the bike; key U: more things to do (sit on the floor with style, dance, folded arms, many more) **After 0.20: U while riding: up on the saddle. U on foot: 24 poses, among them sitting in three styles, hands tied behind the back, squatting, showing muscles, singing**
 World:
-- [x] More vehicles again; each with its own sound (a bike sounds like a bike) **After 0.20: each kind has its own engine voice, 14 engines with gears. Seven new bodies: electric rickshaw, traveller van, concrete mixer with a turning drum, water tanker, yellow school bus, red double-decker, supercar. 184 models in the shops**
+- [x] More vehicles again; each with its own sound (a bike sounds like a bike) **After 0.20: each kind has its own engine voice, 14 engines with gears. Seven new bodies: electric rickshaw, traveller van, concrete mixer with a turning drum, water tanker, yellow school bus, red double-decker, supercar. 180 models in the shops**
 - [x] Kashmir side: snow **After 0.20: Leh is white all year, Shimla in winter: roads, roofs, trees, falling flakes, footprints, snowmen you can build**
 - [x] To another city: go there yourself by bus, train or plane, sit in it, besides the quick travel **After 0.20: "Go there" on the map asks how: at once, by bus, by train (five classes) or by plane; you sit in it and get down at the station**
 - [x] Plants with real flowers **After 0.20: periwinkle, gazania and wood sorrel, scanned from real plants, grow beside the flower bushes; clay pots with real leaves stand at the shops**
@@ -1322,7 +1322,7 @@ World:
 - [x] Map: stays as it is, only the colour of its ring changes ("actually it was good only") **After 0.20: green ring**
 - [ ] Low quality as in your FPS measurement; Premium even better, faces first
 Sources you sent (only what is free and allowed in a game; each one is noted with its licence):
-- [ ] cgtrader.com, blendswap.com, opengamehq/game-character-database, store.godotengine.org (kobo town buildings, SimplexTerrain, Road Generator, Sky3D, Terrain3D), three people from pixabay.com; lastinkerala.com as an idea
+- [ ] cgtrader.com, blendswap.com, opengamehq/game-character-database, store.godotengine.org (kobo town buildings, SimplexTerrain, Road Generator, Sky3D, Terrain3D), three people from pixabay.com; lastinkerala.com as an idea **opengamehq/game-character-database: looked at and not used. Its licence allows the figures inside a game, but not passing them on in a public repository like this one**
 - [ ] Your next videos on GitHub
 
 ## Uploads of 2 January 2027, 02:42 to 02:53 (five videos, a text, two descriptions)
@@ -1340,15 +1340,15 @@ From the descriptions:
 - [ ] A premium video with a voice for YouTube
 - [ ] The new year video as an idea: everything in it, but in high quality
 Seen in the videos (ideas only, nothing is copied):
-- [ ] Ride inside the metro: hall with a picture wall, stairs, people who stand and hold the loops
+- [x] Ride inside the metro: hall with a picture wall, stairs, people who stand and hold the loops **After 0.20: the hall has its picture wall of small tiles; ride, stairs and loops were there**
 - [x] A green road board at the top that tells the way and the minutes on foot, by car and by metro **After 0.20**
-- [ ] A board game with the family on a carpet in the park, and football with the children there
+- [x] A board game with the family on a carpet in the park, and football with the children there **After 0.20: in the bigger city parks; the children pass the ball to you too**
 - [x] A name plate of the street under the small map **After 0.20: a blue enamel plate**
 - [x] Wet night streets: long red and white lights on the tar **After 0.20: every lamp lies as a long light on the tar, with rings of rain in it**
 - [ ] A walk at the water with a giant wheel, a drop tower, two floors of shops, a snow hall and a speed boat
 - [ ] The black lifting bridge of the harbour
 - [ ] A temple festival with a row of decorated elephants, umbrellas that change colour, bananas for the elephants
 - [ ] A temple in the middle of a lake, a red fort at the sea with a lighthouse, a tower with a clock, a house boat you can ride
-- [ ] A fair at night with flags and light chains over the sand road, and a temple tower drawn in lights
+- [x] A fair at night with flags and light chains over the sand road, and a temple tower drawn in lights **After 0.20: an exhibition ground in 32 of 34 cities: giant wheel, drop tower and swinging ship to ride, six stalls**
 - [ ] A ride at dusk: the train passes beside you, palms, lamps mirrored in the water
 

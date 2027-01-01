@@ -1,6 +1,10 @@
 # Changelog
 
 ## Next
+- New: an exhibition ground in 32 cities. Ride the giant wheel, the drop tower and the swinging ship, eat hot bajji under the light chains, and watch a temple tower draw itself in bulbs at night.
+- New: in the city park a grandmother invites you to a cowrie race on the carpet, and the children pass you the ball.
+- New: "Riders' rest" on the hill roads, open day and night: tea, maggi, home-made chocolate, a fire to sit at.
+- New: a picture wall of small tiles in the metro halls. Park lawns look like grass, with the stripes of the mower.
 - New: Srinagar, Gulmarg and Manali, built from the open map, white in winter. On Dal Lake lie carved wooden houses in a row, painted shikaras carry guests, and you can row one yourself.
 - New: seven vehicles of our own design: electric rickshaw, twelve-seat traveller, concrete mixer with a turning drum, water tanker, yellow school bus, red double-decker and a supercar with a wing.
 - New: a green board at the top tells the way and the minutes on foot, by car and by metro. Under the small map hangs the street name on a blue plate.
