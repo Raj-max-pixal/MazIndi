@@ -193,19 +193,19 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 **Our own hero and friend: new names, new faces, not the GTA characters**
 - [~] Walk to a green-yellow auto, pull the driver out, he sits on the road shouting; view from inside the auto, over the hero's shoulder, 40 km/h **Any auto can be taken: the driver is pulled out, falls, shouts or runs after you. A timid one sits on the road and shouts. The view over the shoulder is missing.**
 - [ ] Police bikes on both sides, market with blue covers and vegetables, leave the auto and run through the cloth and spice market
-- [~] Street food stall: eats, stomach pain, falls; wakes at the hospital in the rain **A stall can be bad: pain a minute later, a tablet or a doctor helps. Falling down and waking up in the hospital is not made.**
-- [ ] The friend comes in a small white car: "get in"; rain drive past round white pillared buildings, wet road, wipers
+- [x] Street food stall: eats, stomach pain, falls; wakes at the hospital in the rain **In the mission "Scammed": the cart, the pain, waking up in the hospital while it rains**
+- [~] The friend comes in a small white car: "get in"; rain drive past round white pillared buildings, wet road, wipers **In "Scammed" the friend waits with the small white car and you drive to the restaurant in the rain with wipers. The round white pillared buildings are missing**
 - [~] Dinner in a costly restaurant: stone walls, copper cups, open kitchen with fire oven, waiter in cream coat, talk with subtitles **Restaurant with a waiter, menu and talk; no open kitchen with a fire oven yet.**
 - [ ] Night: small supermarket, chips and drinks, trouble at the counter, run; police jeep with blue lights
-- [ ] Chase over the lit cable bridge, escape along the river, "Mission passed: Scammed"
-- [ ] Small rented room: fan, flower bed sheet, steel cupboard, lie down and sleep; morning kitchen with tea and flat bread
+- [~] Chase over the lit cable bridge, escape along the river, "Mission passed: Scammed" **"Scammed" has the chase and the escape from the police; without the cable bridge**
+- [x] Small rented room: fan, flower bed sheet, steel cupboard, lie down and sleep; morning kitchen with tea and flat bread **In "Surviving Delhi": fan, flowered sheet, steel cupboard, sleep, tea and flat bread in the morning**
 - [~] River bath place at dawn: swim out, holy men in orange, flowers, boats. A holy man with a staff wins the fight if attacked **Steps, bathing, boats and lamps; no fight with the holy man.**
 - [ ] Dream hall in the clouds with a giant judge and golden light, then waking among the holy men. Invented figure, treated with respect
 - [~] Stroke a cow (hand seen close), poor lanes with brick houses, air coolers, water cans, clothes lines **Cows and buffaloes can be stroked and stand still for it. The close view of the hand, air coolers and water cans are missing.**
 - [ ] Run and climb on a blue train, crowded coach inside, people on the roof, large white marble monument across the river
 - [ ] Water scooter on the river, "Out of bounds" with police boats or jeeps, evening on the dirty river, then lamps and fireworks at night
-- [~] Electronics market at night, take a scooter, handlebar view with working speed dial and mirrors **Mission "Five Hours in Delhi" with the scam callers; without the scooter**
-- [ ] Festival of lights: fireworks, light chains, marigold, lamps, floor patterns, people dancing in the street, "Mission passed: Surviving Delhi"
+- [~] Electronics market at night, take a scooter, handlebar view with working speed dial and mirrors **Missions "Five Hours in Delhi" (scam callers) and "Surviving Delhi" (scooter to the market); handlebar view with speed and mirrors**
+- [x] Festival of lights: fireworks, light chains, marigold, lamps, floor patterns, people dancing in the street, "Mission passed: Surviving Delhi" **Ends the mission "Surviving Delhi": lamps, floor patterns, marigold, dancing, fireworks**
 - [ ] Take a black car, owner shouts "Car thief!", driver's-seat view with hands on the wheel, dashboard, mirrors
 
 ## Video 8: Delivery rider in Tamil Nadu (AI look, a political advert)

@@ -1,8 +1,16 @@
 # Everything in MAZINDI
 
-Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 561 points are done, 238 partly done and 82 open.
+Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 564 points are done, 240 partly done and 77 open.
 
 ## By version
+
+<details><summary><b>0.18.1</b>: 3 points</summary>
+
+- a jeep for the hills of Munnar and Ooty. Three guests, three view points high on the real roads with their true height above the sea; at each of them you see the whole valley.
+- with a door camera or a number lock at home, your phone (Homes, Your front door) shows the live picture of your door, who was there, and locks or opens it from far away.
+- the government office is full of files: racks up to the ceiling, bundles in red tape, piles on and beside the desks.
+
+</details>
 
 <details><summary><b>0.18.0</b>: 32 points</summary>
 
@@ -438,6 +446,12 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 **Video 6: Red-haired girl at the river steps (FAVOURITE, looks AI-made): Start: walking in the crowd**
 
 - Street children run up, stand around her and ask "Give money": give, or say no and they go. Dressed in shirts and shorts, never hurt
+
+**Video 7: Delhi story (made by Aillusory, AI video): Our own hero and friend: new names, new faces, not the GTA characters**
+
+- Street food stall: eats, stomach pain, falls; wakes at the hospital in the rain
+- Small rented room: fan, flower bed sheet, steel cupboard, lie down and sleep; morning kitchen with tea and flat bread
+- Festival of lights: fireworks, light chains, marigold, lamps, floor patterns, people dancing in the street, "Mission passed: Surviving Delhi"
 
 **Video 8: Delivery rider in Tamil Nadu (AI look, a political advert): We take the street and the actions only: no party names, flags, leaders or faces**
 

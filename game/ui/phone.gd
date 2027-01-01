@@ -314,8 +314,18 @@ func _fetch(i: int) -> void:
 	close(); var v: Vehicle = main.tasks.fetch(i); if v: GameState.toast.emit(v.spec.name, "It stands at the side of the road. Press F to drive.")
 func _app_home() -> void:
 	var L: Life = main.life; var v := _title("Homes", "Flats, houses, villas."); _btn(v, "Compare all homes", func(): close(); main.dwell.offers(), "Size, rooms, price"); _btn(v, "Your houses", func(): close(); main.dwell.estate(), "Sell, let, repair"); for f in L.homes(): _btn(v, "Your home" if L.is_mine(f) else "%s, ₹%d a week" % [Dwell.kind(f)[0], f.rent], _way.bind(Life.front(f), "Your home" if L.is_mine(f) else "House to rent"), "%d m away.%s" % [Vector2(f.p[0] - main.player.global_position.x, f.p[2] - main.player.global_position.z).length(), "" if L.is_mine(f) else " To buy: ₹%s" % Store.money(f.rent * 45)])
+	if not main.house.f_mine().is_empty() and (House.has_up("cam") or House.has_up("smart")): _btn(v, "Your front door", show_app.bind("door"), "Camera and lock" if House.has_up("cam") and House.has_up("smart") else ("Camera" if House.has_up("cam") else "Lock"))
 	if GameState.home.size() > 0 and GameState.home.place != World.P.id: _btn(v, "Your home is in %s" % Place.index().get(GameState.home.place, {"name": "another place"}).name, func(): var pl: String = GameState.home.place; close(); main.travel(pl), "Travel there")
 	if L.homes().is_empty(): _text(v, "No house to rent in this place.")
+## The front door from far away: the live picture, who was there, and the lock.
+func _app_door() -> void:
+	var H: House = main.house; var f: Dictionary = H.f_mine(); var v := _title("Front door", "Your home, %d m from here" % Vector2(f.p[0] - main.player.global_position.x, f.p[2] - main.player.global_position.z).length() if f.size() > 0 else "No home here"); _btn(v, "Back to Homes", show_app.bind("home")); if f.is_empty(): return
+	if House.has_up("cam"):
+		if main.world.chunks.has(main.world.chunk_of(Life.front(f, 0.5))) and main.life.room == null:
+			var r := TextureRect.new(); r.name = "live"; r.texture = H._view.shot(f); r.custom_minimum_size = Vector2(W - 60, (W - 60) * 0.625); r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; v.add_child(r); var t := Timer.new(); t.wait_time = 0.25; t.autostart = true; t.timeout.connect(func(): H._view.shot(f)); r.add_child(t); _text(v, "Live", 14, Style.VERM.lightened(0.35))
+		else: _text(v, "No live picture. You are inside a house, or too far from home.")
+		var L: Array = House.book().log; _text(v, "Who was there" if L.size() > 0 else "Nobody came so far.", 18, Style.MARI); for q in L.slice(0, 8): _text(v, "%s, %s: %s" % ["Today" if int(q[0]) == GameState.day else ("Yesterday" if int(q[0]) == GameState.day - 1 else "Day %d" % (int(q[0]) + 1)), Shows.clock(float(q[1])), q[2]])
+	if House.has_up("smart"): var B := House.book(); _btn(v, "Lock the door" if not B.locked else "Open the lock", func(): B.locked = not B.locked; Sfx.play("lock", -8); show_app("door"), "The door is %s" % ("locked" if B.locked else "not locked"))
 ## The people of this place: who they are and what they do right now.
 var _who := 0
 func _app_folk() -> void:
