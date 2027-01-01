@@ -714,3 +714,15 @@ func v9_shore() -> void:
 		seen += 1; P_.teleport(h.position + Vector3.UP * 0.3, 0); await secs(0.8); if P_.global_position.distance_to(h.position) < 1.2: walk += 1
 	ok(seen >= 4, "steps to walk on", seen); ok(walk == seen, "one stands on them", [walk, seen])
 
+func v9_legpush() -> void:
+	Settings.v.npcs = 12; Settings.v.traffic = 0; await street(); var T: Traffic = main.traffic; T.law.clear(); var d := Vector3(road.d.x, 0, road.d.z).normalized(); var x := Vector3.UP.cross(d)
+	var v := Vehicle.make("bike", Transform3D(Basis(Vector3.UP, atan2(d.x, d.z)), P.global_position + Vector3.UP * 0.3)); main.add_child(v); main.vehicles.append(v); await secs(0.3); P.enter_vehicle(v); await secs(0.8); ok(P.vehicle == v, "on the bike")
+	var S_: Stunts = main.stunts; GameInput.virtual = {"forward": 1.0}; await secs(1.6); GameInput.virtual = {}; ok(v.speed > 3.0, "rolling", v.speed); GameInput.virtual = {"kick!": 1.0}; var most := 0.0; for i in 30: GameInput.virtual = {"kick!": 1.0} if i < 2 else {}; most = maxf(most, absf(S_.leg)); await main.get_tree().physics_frame
+	ok(most > 0.9, "the leg goes out", most); await secs(0.5); ok(S_.leg == 0.0, "and comes back")
+	var b := Brain.make(4711, World.P.head.state, "driver"); b.brave = 0.2; var c := TrafficCar.make("moped", b); c.mgr = T; T.add_child(c); T.cars.append(c); c.set_physics_process(false); c.global_transform = Transform3D(v.global_basis, v.global_position + v.global_basis.x * 1.3); c.reset_physics_interpolation(); await secs(0.05); c.global_position = v.global_position + v.global_basis.x * 1.3; ok(S_.beside(v).size() == 2 and S_.beside(v)[1] > 0, "a rider on the left is seen", S_.beside(v))
+	var had := T.people.duplicate(); GameInput.virtual = {"kick!": 1.0}; for i in 14:
+		if i > 1: GameInput.virtual = {}
+		if not c.wrecked: c.global_position = v.global_position + v.global_basis.x * 1.3
+		await main.get_tree().physics_frame
+	c.set_physics_process(true); await secs(0.9); ok(c.wrecked and absf(c._model.rotation.z) > 1.0, "the moped lies on its side", c._model.rotation.z); var R := T.people.filter(func(o): return not o in had and o.brain == b); ok(R.size() == 1, "its rider lies on the road", T.people.size()); ok(T.law.stars() >= 0 and int(S_.tricks().get("legs", 0)) >= 1, "counted", T.law.stars()); if R.is_empty(): return
+	var r: Npc = R[0]; r.set_meta("keep", true); await secs(4.0); ok(is_instance_valid(r) and not r.dead, "and is not dead")

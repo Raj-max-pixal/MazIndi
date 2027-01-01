@@ -1,13 +1,16 @@
 # Everything in MAZINDI
 
-Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 564 points are done, 240 partly done and 77 open.
+Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 567 points are done, 243 partly done and 71 open.
 
 ## By version
 
-<details><summary><b>0.18.1</b>: 3 points</summary>
+<details><summary><b>0.18.1</b>: 6 points</summary>
 
 - a jeep for the hills of Munnar and Ooty. Three guests, three view points high on the real roads with their true height above the sea; at each of them you see the whole valley.
 - with a door camera or a number lock at home, your phone (Homes, Your front door) shows the live picture of your door, who was there, and locks or opens it from far away.
+- every town has its old quarter, exactly where the real map has the small houses closest together: pink, lilac, green, blue, yellow and white houses, each with a dark foot and light window frames. Search "old quarter" on the map.
+- the bathing steps of Varanasi are now a long stone front with towers, domes, Hindi words on the walls and painted houses behind.
+- on a two-wheeler, K stretches out your leg. A rider close beside you goes over (and the police see it as an assault).
 - the government office is full of files: racks up to the ceiling, bundles in red tape, piles on and beside the desks.
 
 </details>
@@ -447,6 +450,10 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 
 - Street children run up, stand around her and ask "Give money": give, or say no and they go. Dressed in shirts and shorts, never hurt
 
+**Video 6: Red-haired girl at the river steps (FAVOURITE, looks AI-made): Look**
+
+- Old river front with tall houses, stairs, painted Hindi writing on walls, peeling plaster, boats, wires, low sun with haze
+
 **Video 7: Delhi story (made by Aillusory, AI video): Our own hero and friend: new names, new faces, not the GTA characters**
 
 - Street food stall: eats, stomach pain, falls; wakes at the hospital in the rain
@@ -460,6 +467,7 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 **Video 9: Peacock-jacket girl (FAVOURITE, looks AI-made)**
 
 - Third playable hero: adult woman, high ponytail with gold band, gold earrings and bangles, black jacket with an embroidered peacock, short black skirt with shorts
+- Old red motorbike through the market; stretch a leg to push a cycle rider away
 - Cloth market: rolls of cloth, sacks, cloth hanging over the road, spilled bananas, hand carts, bullock
 
 **Video 10: Seven games from one post (screen recording, last one, FAVOURITES: rally car, 500 cities, Kyoto opening): Rally car (post: every 3D model and its own engine)**
@@ -961,6 +969,7 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 - Luxury houses: large glass fronts, wood and stone, warm light strips, garage for two cars, garden
 - Family houses of Kerala and Tamil Nadu: red tiles, pillars, veranda, a pond with lotus in front, brick house with a thatched porch
 - Building sites: open floors with scaffolding, towers with cranes, mud road between them
+- A crowded old quarter with many small coloured houses, and houses in many colours at the river steps
 
 **Wishes of 27 December 2026: Bugs, to be done first**
 

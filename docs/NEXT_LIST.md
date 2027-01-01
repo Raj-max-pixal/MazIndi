@@ -148,7 +148,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [x] Yellow name board in the state language, English and Hindi on yellow posts **37 real station names in the state's language, Hindi and English.**
 - [~] Red tiles, worn cement, white edge line, blue roof sheds, footbridge, blue platform number, red benches, tall lights **Red tiles, benches, platform numbers, water taps, coach marks, tall lights, and an iron footbridge over the tracks that can be walked.**
 - [ ] Rocky hill behind; man with an office bag, women in sari and churidar, people walking and waiting
-- [ ] Hero 3 again: sleeves rolled up, full-arm tattoo, watch, cargo pockets, beard seen from the side
+- [~] Hero 3 again: sleeves rolled up, full-arm tattoo, watch, cargo pockets, beard seen from the side **Hoodie with pushed-up sleeves and cargo pockets, watch, beard, tattoos on both arms (single pictures, not one full-arm design)**
 
 ## Video 5: Village festival and auto (a friend, Unreal)
 **Festival**
@@ -210,7 +210,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 
 ## Video 8: Delivery rider in Tamil Nadu (AI look, a political advert)
 **We take the street and the actions only: no party names, flags, leaders or faces**
-- [ ] Rider: yellow helmet, mustard shirt, dark sleeves, big square bag with a silver strip, black jeans, gloves, watch, black motorbike
+- [~] Rider: yellow helmet, mustard shirt, dark sleeves, big square bag with a silver strip, black jeans, gloves, watch, black motorbike **0.18.1: mustard shirt with black jeans, square bag with silver strip, yellow helmet and watch in the shops. Gloves and dark sleeves are missing**
 - [~] Camera right behind the bag; moves to the side when he slows; the helmet stays on when he walks and runs **The helmet and bag stay on**
 - [~] Street fight beside parked bikes: men pull, push and swing sticks, shop shutter falls, dust; ride around it. "Side quest: Get home safe" **Mission "Get Home Safe": three deliveries and a gang on the way**
 - [~] Mother in a green sari with a "Missing" paper stops him, crying; black van drives away. "Find the missing child": follow, call the police, child comes home safe **Mission "The Boy with the Blue Bag": the boy is found safe**
@@ -225,7 +225,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [~] Runs along the platform beside a green train, catches the door, climbs to the roof, walks between people, sits down **Catch the door, climb to the roof, walk, sit down. The train has its own colours.**
 - [~] On the roof: phone in close-up, a scam caller ("your account is stolen, buy gift cards"): cut the call or play along; hair in the wind; everybody ducks under the bridge **Scam calls come on the phone now: hang up, waste their time, or lose money. Ducking under the bridge on the train roof was there. The close-up of the phone is not made.**
 - [~] Dance battle in a ring of people with a strong wrestler in blue shorts: press the right button in time; win or lose, crowd claps or laughs **Arrows at the right moment, win or lose.**
-- [ ] Old red motorbike through the market; stretch a leg to push a cycle rider away
+- [x] Old red motorbike through the market; stretch a leg to push a cycle rider away **0.18.1: [K] on any two-wheeler stretches out the leg; a rider close beside you falls over, gets up again, and it counts as an assault**
 - [~] Passengers get on one by one: man, woman in orange sari, grandmother in purple, a dog; counter 1 to 5; bike becomes slower and wobbles. Children only sit, no crash with them **Mission "Five on One": five adult friends, slower and wobbling. No grandmother, no dog.**
 - [x] Cloth market: rolls of cloth, sacks, cloth hanging over the road, spilled bananas, hand carts, bullock **In the bazaar: lengths of cloth over the lane, rolls, cloth tables, sacks, bananas, hand carts, and a bullock cart at the gate.**
 - [ ] Village men with sticks block the arch, five stars; she raises an arm, they make way; two police riders come on both sides in the dust
