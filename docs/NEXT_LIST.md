@@ -1312,10 +1312,10 @@ Home, clothes, people:
 - [x] Helmet: two steps after getting off the bike it is taken off and put away by itself **After 0.20: it is thrown aside, and back on your head for the next ride**
 - [x] Standing on the bike; key U: more things to do (sit on the floor with style, dance, folded arms, many more) **After 0.20: U while riding: up on the saddle. U on foot: 24 poses, among them sitting in three styles, hands tied behind the back, squatting, showing muscles, singing**
 World:
-- [~] More vehicles again; each with its own sound (a bike sounds like a bike) **After 0.20: every kind has its own engine voice, 14 engines with gears, and the traffic around you is heard; more vehicles are still to come**
+- [x] More vehicles again; each with its own sound (a bike sounds like a bike) **After 0.20: each kind has its own engine voice, 14 engines with gears. Seven new bodies: electric rickshaw, traveller van, concrete mixer with a turning drum, water tanker, yellow school bus, red double-decker, supercar. 184 models in the shops**
 - [x] Kashmir side: snow **After 0.20: Leh is white all year, Shimla in winter: roads, roofs, trees, falling flakes, footprints, snowmen you can build**
 - [x] To another city: go there yourself by bus, train or plane, sit in it, besides the quick travel **After 0.20: "Go there" on the map asks how: at once, by bus, by train (five classes) or by plane; you sit in it and get down at the station**
-- [ ] Plants with real flowers
+- [x] Plants with real flowers **After 0.20: periwinkle, gazania and wood sorrel, scanned from real plants, grow beside the flower bushes; clay pots with real leaves stand at the shops**
 - [ ] Detailed geometry, PBR surfaces, planar reflection, blue hour, volumetric fog, colour grading, rain
 - [ ] More Tamil and Indian songs that are free to use
 - [x] Money at the top right: new colour, digital figures **After 0.20: **
@@ -1331,7 +1331,7 @@ From the text in "Reference text for development":
 - [ ] More dresses for the people and for the player
 - [~] Every person decides for themselves **each one has a job, a day plan, a temper, a memory of you and a family; more kinds of things to do come**
 - [x] When you call your girlfriend she really comes, on a bike taxi **"Come to me!" on the phone: a yellow bike taxi brings her**
-- [ ] More tourist places of India
+- [~] More tourist places of India **After 0.20: 21 places came with 0.20; now Srinagar with Dal Lake, Gulmarg and Manali, with snow. 91 places in all; more can follow**
 - [ ] More weapons
 - [ ] Free models from cgtrader for trees, people, clothes, bikes and vehicles (only those whose licence allows a game)
 From the descriptions:
@@ -1341,10 +1341,10 @@ From the descriptions:
 - [ ] The new year video as an idea: everything in it, but in high quality
 Seen in the videos (ideas only, nothing is copied):
 - [ ] Ride inside the metro: hall with a picture wall, stairs, people who stand and hold the loops
-- [ ] A green road board at the top that tells the way and the minutes on foot, by car and by metro
+- [x] A green road board at the top that tells the way and the minutes on foot, by car and by metro **After 0.20**
 - [ ] A board game with the family on a carpet in the park, and football with the children there
-- [ ] A name plate of the street under the small map
-- [ ] Wet night streets: long red and white lights on the tar
+- [x] A name plate of the street under the small map **After 0.20: a blue enamel plate**
+- [x] Wet night streets: long red and white lights on the tar **After 0.20: every lamp lies as a long light on the tar, with rings of rain in it**
 - [ ] A walk at the water with a giant wheel, a drop tower, two floors of shops, a snow hall and a speed boat
 - [ ] The black lifting bridge of the harbour
 - [ ] A temple festival with a row of decorated elephants, umbrellas that change colour, bananas for the elephants

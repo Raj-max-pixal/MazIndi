@@ -1,6 +1,11 @@
 # Changelog
 
 ## Next
+- New: Srinagar, Gulmarg and Manali, built from the open map, white in winter. On Dal Lake lie carved wooden houses in a row, painted shikaras carry guests, and you can row one yourself.
+- New: seven vehicles of our own design: electric rickshaw, twelve-seat traveller, concrete mixer with a turning drum, water tanker, yellow school bus, red double-decker and a supercar with a wing.
+- New: a green board at the top tells the way and the minutes on foot, by car and by metro. Under the small map hangs the street name on a blue plate.
+- New: in the rain at night every street lamp lies as a long light on the wet tar.
+- New: flowers scanned from real plants beside the bushes, and clay pots at the shop fronts.
 - New: three kinds of rooms in other people's houses. The marble hall of the rich has a stair that parts in two, a crystal lamp, a piano, a long table, a sea water tank and a car on a turning plate; its floor mirrors the room. The old family house has an open court, wooden pillars, a swing and brass lamps. Ordinary families have cane chairs, a prayer corner and a showcase, each house in its own colours.
 - New: snow. Leh is white all year and Shimla in winter: streets, roofs and trees, falling flakes, footprints, and heaps you can turn into a snowman.
 - New: lakes and rivers look like water. You see into the depth, houses and lamps are mirrored in it, people and vehicles splash, and cars float for a moment before they sink.

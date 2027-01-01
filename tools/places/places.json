@@ -86,5 +86,8 @@
  "puri": {"auto": true, "name": "Puri", "area": "Jagannath Temple and the golden beach", "state": "Odisha", "at": [19.803, 85.82], "r": 1600},
  "konark": {"auto": true, "name": "Konark", "area": "The Sun Temple", "state": "Odisha", "at": [19.888, 86.095], "r": 1300},
  "khajuraho": {"auto": true, "name": "Khajuraho", "area": "The western temples", "state": "Madhya Pradesh", "at": [24.851, 79.924], "r": 1400},
- "kodaikanal": {"auto": true, "name": "Kodaikanal", "area": "The star lake and Coaker's Walk", "state": "Tamil Nadu", "at": [10.234, 77.49], "r": 1500}
+ "kodaikanal": {"auto": true, "name": "Kodaikanal", "area": "The star lake and Coaker's Walk", "state": "Tamil Nadu", "at": [10.234, 77.49], "r": 1500},
+ "srinagar": {"auto": true, "name": "Srinagar", "area": "Dal Lake and the Boulevard", "state": "Jammu and Kashmir", "at": [34.0865, 74.8445], "r": 1700},
+ "gulmarg": {"auto": true, "name": "Gulmarg", "area": "The meadow under Apharwat", "state": "Jammu and Kashmir", "at": [34.051, 74.383], "r": 1500},
+ "manali": {"auto": true, "name": "Manali", "area": "Mall Road and the Beas", "state": "Himachal Pradesh", "at": [32.245, 77.188], "r": 1500}
 }

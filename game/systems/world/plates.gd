@@ -2,7 +2,7 @@ class_name Plates extends Node
 ## A number plate of its own for every vehicle near you. The models all carry the same painted one; close by, a plate with the real number
 ## is laid over it: black on white, black on yellow for hire and goods, white on green for electric ones.
 const FAR := 18.0
-const HIRE := ["taxi", "auto", "bus", "coach", "tourer", "lorry", "tipper", "pickup", "van"]
+const HIRE := ["erick", "traveller", "mixer", "tanker", "schoolbus", "decker", "taxi", "auto", "bus", "coach", "tourer", "lorry", "tipper", "pickup", "van"]
 var main: Node
 var _t := 0.0
 static var _spots := {}            # kind of vehicle -> [[place on the model, width, height], ...]

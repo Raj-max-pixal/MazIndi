@@ -1,7 +1,7 @@
 class_name Snow extends Node3D
 ## Snow in the high north: it lies on ground, roads, roofs, trees and against the walls, flakes fall around you, feet and wheels leave their marks, and heaps wait for somebody who builds a snowman.
 ## Leh is white all year, so that whoever travels there finds it. Shimla is white in winter and has some left the rest of the year. In these towns the clouds bring snow instead of rain.
-const TOWNS := {"leh": [1.0, 1.0], "srinagar": [1.0, 1.0], "shimla": [0.9, 0.42]}      # in winter, else
+const TOWNS := {"leh": [1.0, 1.0], "srinagar": [1.0, 0.55], "gulmarg": [1.0, 1.0], "manali": [0.95, 0.5], "shimla": [0.9, 0.42]}      # in winter, else
 static var lies := 0.0             # how thick it lies here
 static var fall := 0.0             # how much is falling now
 const FLAKES := "shader_type spatial; render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, skip_vertex_transform; global uniform float night; uniform float fall=0.0; varying float a; " + WaterFx.HASH + WaterFx.DRY + "

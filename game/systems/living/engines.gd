@@ -3,7 +3,7 @@ class_name Engines extends AudioStreamPlayer3D
 ## one loop at rest and one at work. Gears make the sound climb and fall back. A model has its own pitch, so two cars of one kind do not sound alike.
 ## Vehicles of the street are heard as well: the four nearest ones get a player.
 const KIND := {"bike": "single", "police_bike": "twin", "trail": "single", "cruiser": "thump", "streetbike": "twin", "racer": "four_bike", "scooter": "scooter", "moped": "scooter", "vandi": "single", "auto": "auto", "pickup": "diesel", "kutti": "triple", "hatch": "triple", "car": "four", "taxi": "diesel", "sedan": "four", "luxury": "six",
-	"sport": "eight", "suv": "diesel", "police": "diesel", "ambulance": "diesel", "van": "diesel", "jeep": "diesel", "buggy": "four", "raja": "old", "rani": "old", "begum": "eight", "bus": "heavy", "coach": "heavy", "tourer": "heavy", "lorry": "heavy", "tipper": "heavy", "fire_engine": "heavy", "digger": "heavy", "tractor": "slow", "escooter": "electric"}
+	"sport": "eight", "suv": "diesel", "police": "diesel", "ambulance": "diesel", "van": "diesel", "jeep": "diesel", "buggy": "four", "raja": "old", "rani": "old", "begum": "eight", "bus": "heavy", "coach": "heavy", "tourer": "heavy", "lorry": "heavy", "tipper": "heavy", "fire_engine": "heavy", "digger": "heavy", "tractor": "slow", "escooter": "electric", "erick": "electric", "traveller": "diesel", "mixer": "heavy", "tanker": "heavy", "schoolbus": "heavy", "decker": "heavy", "hyper": "eight"}
 ## Where each gear ends, as a part of the top speed. Scooters have a belt and no gears.
 const GEARS := {"single": [0.20, 0.36, 0.54, 0.76, 1.0], "thump": [0.22, 0.40, 0.60, 0.80, 1.0], "twin": [0.20, 0.34, 0.49, 0.65, 0.82, 1.0], "four_bike": [0.24, 0.38, 0.52, 0.67, 0.83, 1.0], "auto": [0.22, 0.44, 0.70, 1.0], "triple": [0.18, 0.34, 0.55, 0.77, 1.0], "four": [0.18, 0.33, 0.52, 0.75, 1.0], "six": [0.14, 0.25, 0.39, 0.56, 0.76, 1.0], "eight": [0.20, 0.33, 0.47, 0.63, 0.80, 1.0], "old": [0.24, 0.48, 1.0], "diesel": [0.16, 0.31, 0.51, 0.74, 1.0], "heavy": [0.13, 0.24, 0.39, 0.57, 0.78, 1.0], "slow": [0.30, 0.60, 1.0]}
 var _v: Vehicle
@@ -27,7 +27,7 @@ static func put(v: Vehicle) -> Engines:
 	if q.kind != "electric": q.stream = Sfx.stream("eng_%s_i" % q.kind)
 	v._engine.stream = Sfx.stream("eng_%s_r" % q.kind); return q
 static func tick(v: Vehicle, dt: float, th: float) -> void:
-	if v.spec.engine == "" and v.kind != "escooter": return
+	if v.spec.engine == "" and not v.kind in ["escooter", "erick"]: return
 	var q := put(v); var p := v._engine; var part := absf(v.speed) / float(v.spec.top); var was := q.gear; var t := turn(q.kind, part, q.gear); q.gear = t[0]
 	if q.gear > was and part > 0.05: q._cut = 0.16      # the clutch: the sound dips while the gear changes
 	q._cut = maxf(0.0, q._cut - dt); q.load_ = lerpf(q.load_, clampf(absf(th), 0, 1) if q._cut <= 0.0 else 0.0, 1.0 - exp(-dt * 9.0))

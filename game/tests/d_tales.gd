@@ -566,3 +566,31 @@ func p_purdah() -> void:
 	for nm in ["Maroon purdah", "Petrol blue purdah", "Parrot green salwar, pink shawl", "Violet chudidar with gold"]:
 		for i in Goods.OUTFITS.size(): if Goods.OUTFITS[i][0] == nm: GameState.outfit = i
 		Goods.dress(P); await _w(1.0); n += 1; _look(P.global_position + f.rotated(Vector3.UP, 0.4) * 2.7 + Vector3.UP * 1.3, P.global_position + Vector3.UP * 0.95, 46); await shot("d_purdah%d" % n)
+
+func p_flowers() -> void:
+	await _start("nagercoil", 9.5); var P: Player = main.player; await _w(3.0); main.hud.visible = false; P.rig.hide(); var h := P.heading; var f := Vector3(sin(h), 0, cos(h)); var s := f.cross(Vector3.UP); var o := P.global_position; var i := 0
+	for k in ["periwinkle", "gazania", "sorrel", "anthurium", "pot_a", "pot_b", "hibiscus"]: var m := MeshInstance3D.new(); m.mesh = Props.mesh(k); main.add_child(m); m.global_position = o + s * (i - 3) * 0.75 + f * 0.4; i += 1
+	_look(o - f * 1.9 + Vector3.UP * 1.0, o + f * 0.5 + Vector3.UP * 0.2, 60); await _w(1.0); await shot("d_flowers1")
+
+func p_wet() -> void:
+	await _start("chennai", 4.0); main.hud.visible = false; main.weather.set_rain(true, true); await _w(7.0); var P := World.P; var pl: Player = main.player; pl.rig.hide()
+	var n := P.nearest(pl.global_position, 60.0, 4); var a := P.along(n[0], n[1], 1); var o: Vector3 = a[0]; var d: Vector3 = a[1]
+	_look(o + Vector3.UP * 1.7, o + d * 20.0 + Vector3.UP * 0.6, 60); await _w(1.0); await shot("d_wet1"); _look(o + Vector3.UP * 1.7, o - d * 20.0 + Vector3.UP * 0.6, 60); await _w(0.6); await shot("d_wet2")
+
+func p_newveh() -> void:
+	await _start("chennai", 15.5); var best := Vector3.ZERO; var P := World.P; var yaw := 0.0; var bw := 0.0; var q: Array = []
+	for i in P.elen.size(): if P.elen[i] > 60.0 and P.ewidth(i) > bw and not P.ebridge(i): var a := P.along(i, P.elen[i] / 2); if a[0].distance_to(main.spawn_point()) < 900.0: bw = P.ewidth(i); best = a[0]; yaw = atan2(a[1].x, a[1].z)
+	main.player.teleport(best + Vector3(3, 0.5, 30), 0.0); await _w(7.0); main.hud.visible = false; main.player.hide(); var B := Basis(Vector3.UP, yaw); var o := best; var k := 0
+	for n in [["decker", -5.2, 8.0, Color.WHITE], ["schoolbus", -1.8, 9.0, Color.WHITE], ["tanker", 1.6, 9.0, Color(0.93, 0.93, 0.90)], ["mixer", 5.0, 8.5, Color(0.86, 0.44, 0.06)], ["traveller", -3.6, 0.0, Color(0.92, 0.93, 0.94)], ["erick", -0.6, -0.5, Color(0.10, 0.48, 0.34)], ["hyper", 2.4, -0.5, Color(0.90, 0.30, 0.03)]]:
+		var v := Vehicle.make(n[0], Transform3D(B, o + B * Vector3(n[1], 0.3, -float(n[2]))), n[3]); main.add_child(v); main.vehicles.append(v); q.append(v)
+	await _w(1.5); _look(o + B * Vector3(-3.2, 2.2, 8.5), o + B * Vector3(0.2, 1.0, -4.0), 62); await shot("d_nv1"); _look(o + B * Vector3(6.5, 1.5, 5.0), o + B * Vector3(1.6, 0.6, -0.6), 55); await shot("d_nv2")
+	_look(o + B * Vector3(9.5, 3.4, -18.5), o + B * Vector3(0.5, 1.6, -8.0), 62); await shot("d_nv3"); _look(o + B * Vector3(-6.5, 2.0, 5.0), o + B * Vector3(-2.2, 0.9, -0.6), 55); await shot("d_nv4")
+
+func p_dal() -> void:
+	await _start("srinagar", 9.0); var q: Array = main.vehicles.filter(func(v): return v is Boat and v.kind == "lakehouse"); var sh: Array = main.vehicles.filter(func(v): return v is Boat and v.kind == "shikara"); print("NOTE houses ", q.size(), " taxis ", sh.size()); if q.is_empty() or sh.is_empty(): print("FAIL no boats"); return
+	var b: Boat = q[0]; var o := Sea.out(b.global_position); main.player.teleport(b.global_position - o * 34.0 + Vector3.UP * 3.0, 0.0); await _w(8.0); main.hud.visible = false; var s := o.cross(Vector3.UP); var w := Vector3(0, Sea.height(b.global_position), 0); var c := Vector3(b.global_position.x, w.y, b.global_position.z)
+	_look(c + o * 30.0 + s * 16.0 + Vector3.UP * 3.0, c + Vector3.UP * 1.6, 60); await shot("d_dal1"); var n: Boat = sh[0]; for k in sh: if k.global_position.distance_to(c) < n.global_position.distance_to(c): n = k
+	_look(n.global_position + n.global_basis.z * 5.5 + n.global_basis.x * 5.0 + Vector3.UP * 1.9, n.global_position + Vector3.UP * 0.8, 52); await shot("d_dal2"); main.player.show(); main.player.enter_vehicle(n); await _w(1.0); _look(n.global_position - n.global_basis.z * 9.0 + n.global_basis.x * 4.0 + Vector3.UP * 3.0, n.global_position + n.global_basis.z * 6.0 + Vector3.UP * 1.0, 62); await shot("d_dal3")
+func p_manali() -> void:
+	await _start("manali", 10.0); var p: Vector3 = main.player.global_position; var e: Array = World.P.nearest(p, 7, 3); var a: Array = World.P.along(e[0], World.P.elen[e[0]] * 0.5); main.player.teleport(a[0] + Vector3.UP, 0.0); await _w(7.0); main.hud.visible = false
+	_look(a[0] + Vector3.UP * 2.0, a[0] + a[1] * 12.0 + Vector3.UP * 2.6, 65); await shot("d_man1"); _look(a[0] + Vector3.UP * 26.0 - a[1] * 30.0, a[0] + a[1] * 40.0 + Vector3.UP * 8.0, 65); await shot("d_man2")

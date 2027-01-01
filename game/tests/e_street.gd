@@ -1619,3 +1619,18 @@ func v9_ways() -> void:
 	J.way_list[2][1].call(); await secs(0.3); ok(L.asking(), "the train asks for the class"); J.class_list[1][1].call(); await secs(1.0); ok(J.on and J.kind == "coach" and L.room != null, "you are in the train", J.to_name)
 	J.t = J.length - 0.5; for i in 120: await secs(0.5); if World.P and World.P.id == "chennai" and main.state == main.PLAY: break
 	await secs(1.0); ok(World.P.id == "chennai" and not J.on, "you get down in Chennai", World.P.id); ok(GameState.tally.get("sat_far", 0) > 0, "counted")
+
+func v9_newveh() -> void:
+	await town("nagercoil"); var P: Player = main.player; Settings.v.traffic = 0; var W := World.P; var e := -1; for i in W.elen.size(): if e < 0 and W.elen[i] > 130.0 and W.ecls(i) <= 5 and not W.ebridge(i) and W.along(i, 30.0)[0].distance_to(P.global_position) < 700.0: e = i
+	for k in ["erick", "traveller", "mixer", "tanker", "schoolbus", "decker", "hyper"]:
+		var a := W.along(e, 30.0); P.teleport(a[0] + Vector3.UP, 0.0); await secs(1.5); var v := Vehicle.make(k, Transform3D(Basis(Vector3.UP, atan2(a[1].x, a[1].z)), a[0] + Vector3.UP * 0.4), Color.WHITE); main.add_child(v); main.vehicles.append(v); await secs(0.4)
+		P.enter_vehicle(v); await secs(0.3); var s := v.global_position; GameInput.virtual = {"forward": 1.0}; await secs(4.0); GameInput.virtual = {}; var d := s.distance_to(v.global_position); ok(d > 4.0 and v.global_position.y > World.ground(v.global_position) - 0.3, k + " drives", snappedf(d, 0.1)); ok(v._wheels.size() >= 3, k + " has wheels", v._wheels.size())
+		v.speed = 0.0; P.leave_vehicle(); await secs(0.3); main.vehicles.erase(v); v.queue_free(); await secs(0.2)
+	ok(Motors.CAT.has("rettai") and Motors.CAT.has("vettai") and Motors.CAT.size() >= 178, "in the showroom", Motors.CAT.size())
+
+func v9_dal() -> void:
+	await town("srinagar"); var n := {}; for v in main.vehicles: if v is Boat: n[v.kind] = int(n.get(v.kind, 0)) + 1
+	ok(n.get("lakehouse", 0) >= 5, "carved houses on the lake", n); ok(n.get("shikara", 0) >= 8, "painted water taxis", n.get("shikara", 0)); ok(Snow.here() and Snow.lies > 0.3, "snow in Srinagar", Snow.lies)
+	var q: Array = main.vehicles.filter(func(v): return v is Boat and v.kind == "shikara" and v.route.size() > 0); if q.size() > 0: var s: Vector3 = q[0].global_position; main.player.teleport(s + Vector3.UP, 0.0); await secs(5.0); ok(s.distance_to(q[0].global_position) > 2.0, "a boatman rows his guests", snappedf(s.distance_to(q[0].global_position), 0.1))
+	var b: Array = main.vehicles.filter(func(v): return v is Boat and v.kind == "shikara" and v.route.is_empty()); if b.is_empty(): ok(false, "a free one", 0); return
+	main.player.teleport(b[0].global_position + Vector3.UP, 0.0); await secs(0.5); main.player.enter_vehicle(b[0]); await secs(0.5); var s2: Vector3 = b[0].global_position; GameInput.virtual = {"forward": 1.0}; await secs(5.0); GameInput.virtual = {}; ok(s2.distance_to(b[0].global_position) > 3.0, "you row it yourself", snappedf(s2.distance_to(b[0].global_position), 0.1)); main.player.leave_vehicle(); await secs(0.5)

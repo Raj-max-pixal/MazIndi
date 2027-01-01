@@ -1,7 +1,7 @@
 class_name Props
 ## Meshes that repeat across the city, drawn with MultiMesh instancing.
 static var _c := {}
-const RANGE := {"neem": 0.0, "rain": 0.0, "palm": 0.0, "oak": 0.0, "jack": 0.0, "far_neem": -1.0, "far_rain": -1.0, "far_palm": -1.0, "far_oak": -1.0, "lamp": 1.5, "bollard": 0.8, "pole": 1.6, "tank": 1.4, "boulder_a": 4.0, "boulder_b": 4.0, "stall": 1.2, "shrub_a": 0.7, "hibiscus": 0.6, "marigold": 0.45, "jasmine": 0.5, "banana": 1.1, "fern": 0.45, "tetrapod": 1.3, "tetrapod_b": 1.3, "rock": 0.6, "chair": 0.55, "crate": 0.55, "box_a": 0.9, "box_b": 0.9, "tyre": 0.55, "cement": 0.5, "wood_crate": 0.6, "trash": 0.55}   # 0: trees up close, -1: their distant photograph
+const RANGE := {"neem": 0.0, "rain": 0.0, "palm": 0.0, "oak": 0.0, "jack": 0.0, "far_neem": -1.0, "far_rain": -1.0, "far_palm": -1.0, "far_oak": -1.0, "lamp": 1.5, "bollard": 0.8, "pole": 1.6, "tank": 1.4, "boulder_a": 4.0, "boulder_b": 4.0, "stall": 1.2, "shrub_a": 0.7, "periwinkle": 0.45, "gazania": 0.35, "sorrel": 0.35, "anthurium": 0.6, "pot_a": 0.7, "pot_b": 0.3, "hibiscus": 0.6, "marigold": 0.45, "jasmine": 0.5, "banana": 1.1, "fern": 0.45, "tetrapod": 1.3, "tetrapod_b": 1.3, "rock": 0.6, "chair": 0.55, "crate": 0.55, "box_a": 0.9, "box_b": 0.9, "tyre": 0.55, "cement": 0.5, "wood_crate": 0.6, "trash": 0.55}   # 0: trees up close, -1: their distant photograph
 static func reset() -> void: for n in _c.keys(): if n.begins_with("far_") or n.begins_with("lite_") or n in ["scooter", "auto", "car", "pole"]: _c.erase(n)
 ## The lighter versions of a surface that the importer made: {size of the error in metres: triangles}.
 static func simpler(m: Mesh, i: int) -> Dictionary:
@@ -13,6 +13,7 @@ static func simpler(m: Mesh, i: int) -> Dictionary:
 			ix.resize(b.size() / 2); for k in ix.size(): ix[k] = b.decode_u16(k * 2)
 		out[l.edge_length] = ix
 	return out
+const FLOWERS := ["periwinkle", "gazania", "sorrel", "anthurium", "pot_a", "pot_b"]      # scanned from real plants (Poly Haven, CC0)
 static func nature(n: String) -> Mesh:
 	var src: Node3D = load("res://assets/nature/%s.glb" % n).instantiate(); var out := ArrayMesh.new()
 	for mi: MeshInstance3D in src.find_children("*", "MeshInstance3D", true, false):
@@ -20,7 +21,8 @@ static func nature(n: String) -> Mesh:
 			var a := mi.mesh.surface_get_arrays(i); var m: Material = mi.mesh.surface_get_material(i); var lods := simpler(mi.mesh, i); var ks := lods.keys(); ks.sort()
 			if n.begins_with("shrub") and ks.size() > 0: var pick: int = mini({"shrub_a": 2, "shrub_b": 1}[n], ks.size()) - 1; a[Mesh.ARRAY_INDEX] = lods[ks[pick]]; for z in pick + 1: lods.erase(ks[z])      # hundreds stand on open plots: a lighter bush looks the same from standing height
 			out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], lods)
-			if n in ["shrub_a", "shrub_b", "fern"]: m = Mats.shader(Shaders.LEAF.replace("c=COLOR.rgb", "c=COLOR.rgb*1.15"), {"tex": m.albedo_texture, "sway": 0.08, "cut": 0.35, "tint": Color(0.80, 1.0, 0.62)})
+			if n in FLOWERS: m = Mats.shader(Shaders.LEAF, {"tex": m.albedo_texture, "sway": 0.05 if not n.begins_with("pot") else 0.012, "cut": 0.45, "tint": Color(1.12, 1.10, 1.05)})
+			elif n in ["shrub_a", "shrub_b", "fern"]: m = Mats.shader(Shaders.LEAF.replace("c=COLOR.rgb", "c=COLOR.rgb*1.15"), {"tex": m.albedo_texture, "sway": 0.08, "cut": 0.35, "tint": Color(0.80, 1.0, 0.62)})
 			else: m = m.duplicate(); m.vertex_color_use_as_albedo = true; m.vertex_color_is_srgb = true; m.albedo_color = Color(1.25, 1.18, 1.12)
 			out.surface_set_material(out.get_surface_count() - 1, m)
 	src.free(); return out
@@ -97,7 +99,7 @@ static func mesh(n: String) -> Mesh:
 		"far_palm":
 			b.quad("far_palmbark", Vector3(-0.16, 0, 0), Vector3(0.16, 0, 0), Vector3(1.0, 8.6, 0), Vector3(0.75, 8.6, 0), Color(0.6, 0.55, 0.5)); b.quad("far_palmbark", Vector3(0, 0, -0.16), Vector3(0, 0, 0.16), Vector3(0.87, 8.6, 0.12), Vector3(0.87, 8.6, -0.12), Color(0.6, 0.55, 0.5)); var top := Vector3(0.87, 8.6, 0)
 			for i in 11: _frond(b, "far_palm", top, i * 2.39996, lerpf(0.95, -0.42, i / 10.0), 4.1, 3, 0.62, 0.8, 0.52)
-		"boulder_a", "boulder_b", "rock", "shrub_a", "shrub_b", "fern", "chair", "crate", "box_a", "box_b", "tyre", "cement", "wood_crate", "trash": _c[n] = nature(n); return _c[n]
+		"boulder_a", "boulder_b", "rock", "shrub_a", "shrub_b", "fern", "chair", "crate", "box_a", "box_b", "tyre", "cement", "wood_crate", "trash", "periwinkle", "gazania", "sorrel", "anthurium", "pot_a", "pot_b": _c[n] = nature(n); return _c[n]
 		"grass":     # real blades: no see-through cards, so it stays cheap and crisp
 			for i in 22:
 				var a := i * 2.4; var o := Vector3(cos(a), 0, sin(a)) * r.randf_range(0.0, 0.27); var d := Vector3(cos(a + r.randf()), 0, sin(a + r.randf())); var H := r.randf_range(0.09, 0.25); var wd := Vector3(-d.z, 0, d.x) * 0.008; var m := o + Vector3.UP * H * 0.6 + d * H * 0.12; var t := o + Vector3.UP * H + d * H * 0.42; var c := Color(0.20, 0.27, 0.09).lerp(Color(0.42, 0.44, 0.17), r.randf()); var dk := c.darkened(0.25); var up := Vector3(0, 1, 0) + d * 0.25

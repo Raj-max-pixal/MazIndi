@@ -17,7 +17,7 @@ var _signs: Array[Sprite3D] = []
 var _st := 0.0
 var _pace := 0.0
 func _ready() -> void:
-	main.hud._put(_card, 0, 0, 24, 236, 330, 66); _card.draw.connect(_draw_card); _card.hide()
+	main.hud._put(_card, 0, 0, 24, 240, 330, 92); _card.draw.connect(_draw_card); _card.hide()
 	for i in 10:
 		var s := Sprite3D.new(); s.billboard = BaseMaterial3D.BILLBOARD_ENABLED; s.shaded = false; s.pixel_size = 0.0135; s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; s.visibility_range_end = 130; s.visibility_range_end_margin = 12; s.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF; s.hide(); add_child(s); _signs.append(s)
 func on() -> bool: return to != Vector3.INF
@@ -98,11 +98,31 @@ func _show() -> void:
 	var busy: bool = main.player.air != null or main.race.active() or main.player.vehicle is Aeroplane or main.life.room != null
 	_card.visible = not busy; _card.queue_redraw()
 func _draw_card() -> void:
-	var c := _card; var f := Style.font(false, 800); var g := Style.font(false, 600); c.draw_style_box(Style.box(Color("0f6b3c"), 10, 0), Rect2(0, 0, 330, 66)); var o := Vector2(34, 33); var w := Color.WHITE
+	var c := _card; var f := Style.font(false, 800); var g := Style.font(false, 600); c.draw_style_box(Style.box(Color("0f6b3c"), 10, 0), Rect2(0, 0, 330, 92)); var o := Vector2(34, 33); var w := Color.WHITE
 	if turn == "": c.draw_line(o + Vector2(0, 17), o + Vector2(0, -8), w, 5); c.draw_colored_polygon(PackedVector2Array([o + Vector2(-10, -6), o + Vector2(0, -20), o + Vector2(10, -6)]), w)
 	else: var s := 1.0 if turn_a > 0 else -1.0; c.draw_polyline(PackedVector2Array([o + Vector2(-6 * s, 18), o + Vector2(-6 * s, -5), o + Vector2(6 * s, -5)]), w, 5); c.draw_colored_polygon(PackedVector2Array([o + Vector2(5 * s, -15), o + Vector2(19 * s, -5), o + Vector2(5 * s, 5)]), w)
 	c.draw_string(f, Vector2(68, 29), dist(turn_in) if turn != "" else "Straight on", HORIZONTAL_ALIGNMENT_LEFT, 120, 24, w); c.draw_string(g, Vector2(68, 52), turn if turn != "" else "to the end of the line", HORIZONTAL_ALIGNMENT_LEFT, 254, 15, Color(1, 1, 1, 0.92))
 	var t := "%s  ·  %s" % [dist(left), time(mins)]; c.draw_string(f, Vector2(170, 28), t, HORIZONTAL_ALIGNMENT_RIGHT, 150, 15, Color("bfe8ff"))
+	c.draw_line(Vector2(12, 63), Vector2(318, 63), Color(1, 1, 1, 0.35), 1.5); var x := 14.0
+	for q in ways_(): c.draw_string(g, Vector2(x, 82), q, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, w); x += g.get_string_size(q, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 18.0
+## How long the rest takes on foot, on wheels, and by metro where a line helps: walk in, wait, ride, walk out.
+func ways_() -> Array:
+	var o := ["On foot " + time(left / 1.5 / 60.0), "By car " + time(left / 8.0 / 60.0)]
+	if _metro_to != to: _metro_to = to; _metro = _by_metro()
+	if _metro > 0.0 and left > 900.0: o.append("Metro " + time(_metro))
+	return o
+var _metro_to := Vector3.INF
+var _metro := 0.0
+func _by_metro() -> float:
+	var S: Array = main.life.facilities("metro"); if S.size() < 2: return 0.0
+	var p: Vector3 = main.player.global_position; var near := func(at: Vector3) -> Array:
+		var b := [INF, 0]
+		for i in S.size():
+			var d := Vector2(S[i].p[0] - at.x, S[i].p[2] - at.z).length()
+			if d < b[0]: b = [d, i]
+		return b
+	var a: Array = near.call(p); var z: Array = near.call(to); if a[1] == z[1]: return 0.0
+	return (float(a[0]) + float(z[0])) * 1.25 / 1.5 / 60.0 + 3.0 + Vector2(S[a[1]].p[0] - S[z[1]].p[0], S[a[1]].p[2] - S[z[1]].p[2]).length() / 9.0 / 60.0
 # --- finding a kind of place ---------------------------------------------------------
 const WORDS := {"standeat": "stand up tiffin place high tables eat standing dosa idli coffee token food", "stadium": "cricket stadium match ticket seats big screen floodlights batting", "cavetemple": "cave temple rock cut stone granite carving pillars", "rockhill": "rock hill houses view granite paarai shrine", "mist": "mist hill trial rings horse stones bell lamp", "lux_water": "luxury house villa rich pool buy water", "lux_curve": "luxury house villa rich pool buy curve", "lux_court": "luxury house villa rich pool buy courtyard", "campus": "university college campus student election id card", "kulam": "temple tank pond kulam bull hall lamps fire festival", "redhall": "car bike showroom motors buy vehicle red", "holysteps": "temple river water bath steps ghat pray holy lake tank", "lake": "lake side water pond beach", "garage": "garage drive-in workshop repair paint tuning wheels", "vyard": "yard sell stolen vehicle car bike", "hospital": "hospital doctor clinic nurse medical emergency ambulance", "pharmacy": "pharmacy medical medicine tablet chemist", "school": "school", "college": "college university study", "bank": "bank money loan", "atm": "atm cash money", "police": "police station law", "fire": "fire station", "govt": "government office licence rto post", "fuel": "petrol fuel diesel bunk gas pump", "food": "food restaurant hotel meals biryani mess eat dosa", "cinema": "cinema theatre movie film", "mall": "mall shopping", "clothes": "clothes dress textile saree shirt shop", "grocery": "grocery supermarket provision vegetables market shop pet food milk", "hotel": "hotel lodge room stay", "library": "library books", "gym": "gym exercise fitness", "club": "club dance party", "games": "games arcade", "workshop": "workshop mechanic garage repair puncture", "arms": "gun arms bullet weapon shop", "dealer": "dealer illegal secret black market", "hide": "drug den illegal hideout gang", "gang": "gang illegal rowdy", "motors": "showroom bike car vehicle buy", "coffee": "coffee cafe", "pizza": "pizza", "burger": "burger", "cakes": "cake", "laptops": "laptop computer", "vegetables": "vegetable fruit market shop", "fishshop": "fish shop", "meat": "meat chicken mutton", "tea": "tea chai stall", "momo": "momo snack chaat", "tailor": "tailor stitch", "shoes": "shoes footwear", "jewel": "jewel gold", "mobile": "mobile phone shop", "electric": "electronics tv", "flower": "flower garland", "gift": "gift toy", "access": "bag watch glasses", "books": "book shop", "bakery": "bakery sweets", "sports": "sports cricket bat", "salon": "salon barber haircut parlour", "market": "market santhai fruit spices", "farm": "farm paddy job", "fishmarket": "fish market sell", "cricket": "playground cricket ground exercise", "zoo": "zoo animals", "stage": "concert stage music", "wedding": "wedding marriage kalyanam free meal", "stable": "horse riding", "camp": "camp climbing trek", "yard": "recycling scrap", "home": "home house rent my", "rail": "railway train station", "metro": "metro station", "bus": "bus stand station", "airport": "airport flight plane", "ferry": "ferry boat jetty", "park": "park garden walk exercise", "beach": "beach sea sand fish swim", "temple": "temple kovil", "church": "church", "mosque": "mosque masjid dargah", "stop": "bus stop", "custom": "festival market", "office": "office job work", "haul": "lorry load truck night job", "shoot": "film shooting actor camera", "love": "love plaza sign selfie", "court": "basketball court", "cart": "food cart stall kitchen", "shed": "old motorbike bike repair shed", "exercise": "exercise yoga morning gym fitness walk", "radio": "radio station fm", "sight": "sight monument famous tourist"}
 ## Everything on this map as [kind, name, place]. Built once for a place, the changing part on top.

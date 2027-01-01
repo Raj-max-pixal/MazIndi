@@ -40,7 +40,14 @@ const OLD := {
 	"lorry": ["Bharath Goods 12", "Bharath Commercial", "lorry", 3, 190000, 1.0, 1.0, "Painted by hand, 'Horn OK Please' included."],
 	"nagar": ["Nagar Bus 40", "Bharath Commercial", "bus", 3, 160000, 1.0, 1.0, "Forty seats and standing room for eighty."],
 	"yatra": ["Yatra Coach", "Bharath Commercial", "coach", 3, 260000, 1.15, 1.0, "High floor, big glass, night journeys."],
-	"tufan": ["Tufan Holiday Coach", "Bharath Commercial", "tourer", 3, 380000, 1.15, 1.05, "Two glowing eyes, seven lamps on the roof, forty guests singing."]}
+	"tufan": ["Tufan Holiday Coach", "Bharath Commercial", "tourer", 3, 380000, 1.15, 1.05, "Two glowing eyes, seven lamps on the roof, forty guests singing."],
+	"minrick": ["Minmini Rick", "Oli Electric", "erick", 3, 16500, 1.0, 1.0, "No petrol, no smoke, four guests and a flute for a horn."],
+	"payani": ["Payani 12 Traveller", "Bharath Commercial", "traveller", 3, 98000, 1.0, 1.0, "The whole family to Palani, with the steel boxes on the roof."],
+	"kalavai": ["Kalavai Mixer 6", "Mannu Machines", "mixer", 3, 265000, 1.0, 1.0, "Six cubic metres, and the drum never rests."],
+	"thanneer": ["Thanneer 9000", "Bharath Commercial", "tanker", 3, 205000, 1.0, 1.0, "Nine thousand litres. In May everybody waves at you."],
+	"palli": ["Palli School Bus", "Bharath Commercial", "schoolbus", 3, 185000, 1.0, 1.0, "Yellow, patient and full of stories."],
+	"rettai": ["Rettai Decker", "Bharath Commercial", "decker", 3, 340000, 1.0, 1.0, "Two floors. The front seat upstairs is the best one in the city."],
+	"vettai": ["Tempesta Vettai", "Tempesta", "hyper", 2, 1450000, 1.0, 1.0, "Engine behind your ears, a wing above the boot. It does not whisper."]}
 static var CAT: Dictionary = OLD.merged(Makers.models())
 const TRIM := [["Base", 1.0, 1.0, "What it needs"], ["Plus", 1.14, 1.05, "Alloys, better seat, a little more power"], ["Top", 1.32, 1.12, "Everything in the brochure"]]
 const FREE := ["cycle"]              # needs no registration

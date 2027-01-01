@@ -44,7 +44,7 @@ func _ready() -> void:
 	_phone_icon.draw.connect(_draw_phone); layer = 2; process_mode = Node.PROCESS_MODE_ALWAYS; add_child(root); root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for l in [_obj, _title, _timer, _fps, _mode, _place, _speed]: l.add_theme_color_override("font_outline_color", Color(Style.INK, 0.75)); l.add_theme_constant_override("outline_size", 6)
 	var rs := Shader.new(); rs.code = "shader_type canvas_item; uniform float a; void fragment(){ vec2 p=(UV-0.5)*vec2(1.9,2.0); float d=dot(p*p,p*p); COLOR=vec4(0.55,0.0,0.01,smoothstep(0.25,1.5,d)*a); }"; var rm := ShaderMaterial.new(); rm.shader = rs; _red.material = rm; _red.mouse_filter = Control.MOUSE_FILTER_IGNORE; _red.hide(); root.add_child(_red); _red.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	map.main = main; _put(map, 0, 0, 24, 24, 172, 172); _put(_place, 0, 0, 24, 204, 400, 24)
+	map.main = main; _put(map, 0, 0, 24, 24, 172, 172); _put(_place, 0, 0, 24, 202, 0, 28); _place.add_theme_stylebox_override("normal", _plate()); _place.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var ob := VBoxContainer.new(); ob.add_theme_constant_override("separation", -2); _put(ob, 0, 0, 216, 26, 520, 90); ob.add_child(_title); _obj.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; _obj.custom_minimum_size.x = 420; ob.add_child(_obj); ob.add_child(_timer)
 	_put(_digits, 1, 0, -310, 18, 286, 62); _right(_mode, 84, 86); _right(_fps, 84, 103); _put(_bars, 0, 1, 24, -62, 300, 44); _bars.draw.connect(_draw_bars); _put(_stars, 1, 0, -416, 126, 316, 30); _stars.draw.connect(_draw_stars)
 	_speed.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; _put(_speed, 1, 1, -264, -84, 240, 60)
@@ -180,7 +180,7 @@ func _process(_dt: float) -> void:
 	_fps.visible = Settings.v.show_fps; _fps.text = "%d FPS   %d MB graphics" % [Engine.get_frames_per_second(), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576]; var live := "" if GameInput.mode() == 0 else ("  camera tracking" if BodySync.tracking() else "  " + BodySync.status.left(70)); _mode.text = GameInput.MODE_NAMES[GameInput.mode()] + live; _mode.add_theme_color_override("font_color", Style.CREAM if GameInput.mode() == 0 else (Style.TEAL.lightened(0.4) if BodySync.tracking() else Style.MARI))
 	var busy: bool = main.player.air != null or main.race.active() or main.player.vehicle is Aeroplane; _obj.visible = not busy; _title.visible = not busy
 	if not busy and _pos.text != "": race_line("", "")
-	var sky: bool = main.fly.on; _bars.visible = not sky; _place.text = World.place_name(main.fly.spot if sky else main.player.global_position); var v: Vehicle = main.player.vehicle; _speed.text = "%d km/h" % roundi(absf(v.speed) * 3.6) if v else ""; var t: float = main.missions.time_left; _timer.text = "%d:%02d" % [int(t) / 60, int(t) % 60] if t >= 0 else ""; _timer.visible = t >= 0
+	var sky: bool = main.fly.on; _bars.visible = not sky; _place.text = World.place_name(main.fly.spot if sky else main.player.global_position); _place.visible = _place.text != ""; var v: Vehicle = main.player.vehicle; _speed.text = "%d km/h" % roundi(absf(v.speed) * 3.6) if v else ""; var t: float = main.missions.time_left; _timer.text = "%d:%02d" % [int(t) / 60, int(t) % 60] if t >= 0 else ""; _timer.visible = t >= 0
 	_cam.visible = GameInput.mode() != 0 and Settings.v.cam_preview and BodySync.tracking()
 
 class MiniMap extends Control:
@@ -230,3 +230,5 @@ class MiniMap extends Control:
 		Signs.me(self, c, -main.player.heading + yaw + PI, 6.0); draw_arc(c, R - 1, 0, TAU, 72, Style.INK, 5, true); draw_arc(c, R - 3.0, 0, TAU, 72, Color(Digits.GREEN, 0.28), 6.0, true); draw_arc(c, R - 3.0, 0, TAU, 72, Digits.GREEN, 2.2, true)
 		var n: Vector2 = Vector2(0, -1).rotated(yaw) * (R - 12); if GameState.pin != Vector2.INF and P and Place.at_latlon(GameState.pin) == P.id: var pn := P.from_latlon(GameState.pin); var pq: Vector2 = to.call(pn.x, pn.z); Signs.pin(self, c + pq.limit_length(R - 14), 8.0)
 		draw_circle(c + n, 9, Style.INK); draw_string(Style.font(false, 800), c + n + Vector2(-5, 5), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Style.CREAM)
+## The name of the street on a plate of blue enamel with a white edge, as it hangs at the corner.
+func _plate() -> StyleBoxFlat: var s := StyleBoxFlat.new(); s.bg_color = Color("123a7a", 0.92); s.set_border_width_all(2); s.border_color = Color(0.95, 0.96, 0.98, 0.95); s.set_corner_radius_all(4); s.content_margin_left = 10; s.content_margin_right = 10; s.content_margin_top = 2; s.content_margin_bottom = 2; return s

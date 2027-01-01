@@ -294,6 +294,7 @@ func _doorstep(q: Vector3, sd: int, L: float, bays: int) -> void:
 	if k in [0, 2, 5]:      # flower pots along the wall
 		for i in 1 + sd % 3:
 			var x := -1.10 - 0.42 * i; if x < -L / 2 + 0.25: break
+			if (sd + i) % 4 == 1: var pv := _down(g + Vector3(x, 0, 0.34)); add("pot_a" if i % 2 == 0 else "pot_b", o * pv, sd * 1.7 + i, 0.55 if i % 2 == 0 else 1.5); continue
 			var v := _down(g + Vector3(x, 0, 0.30)); var r_ := 0.13 + 0.02 * ((sd + i) % 3); detail.lathe("paint", v, [Vector2(r_ * 0.70, 0), Vector2(r_, r_ * 1.7), Vector2(r_ * 1.12, r_ * 1.75), Vector2(r_ * 1.12, r_ * 2.0)], 9, [Color(0.60, 0.27, 0.15), Color(0.86, 0.84, 0.78), Color(0.18, 0.36, 0.52)][(sd + i) % 3]); add("bougain", o * (v + Vector3(0, r_ * 1.9, 0)), sd + i, 0.17 + 0.05 * ((sd + i) % 3))
 	if k == 1 and L > 5.0: var t := _down(g + Vector3(minf(1.75, L / 2 - 0.4), 0, 0.55)); detail.box("paint", t + Vector3(0, 0.12, 0), Vector3(0.52, 0.24, 0.52), Color(0.80, 0.30, 0.18), "ftlrb"); detail.box("paint", t + Vector3(0, 0.46, 0), Vector3(0.36, 0.46, 0.36), Color(0.93, 0.80, 0.42), "ftlrb"); detail.box("paint", t + Vector3(0, 0.72, 0), Vector3(0.44, 0.08, 0.44), Color(0.80, 0.30, 0.18), "ftlrb"); add("bougain", o * (t + Vector3(0, 0.72, 0)), sd, 0.24)      # tulsi
 	if k in [3, 4, 6]: for i in 1 + sd % 3: var x := 1.42 + 0.34 * i; if x < L / 2 - 0.2: detail.lathe("gloss", _down(g + Vector3(x, 0, 0.34)), [Vector2(0.09, 0), Vector2(0.16, 0.10), Vector2(0.16, 0.20), Vector2(0.07, 0.29), Vector2(0.09, 0.34)], 10, [Color(0.85, 0.35, 0.10), Color(0.12, 0.42, 0.62), Color(0.16, 0.52, 0.26), Color(0.72, 0.12, 0.30)][(sd + i) % 4])
@@ -478,7 +479,8 @@ func _edges(e: int, L: float, w: float, cls: int, paved: bool, sd: int) -> void:
 			elif f < 0.40:
 				for k in 5: var x := -1.6 + k * 0.52; var g := rr.randi() % 3; detail.quad("signs", Vector3(x, 0.55, 0), Vector3(x + 0.46, 0.55, 0), Vector3(x + 0.46, 1.23, 0), Vector3(x, 1.23, 0), Color.WHITE, Color(0, 0, 0, 0), Rect2(0.5 + g * 0.0859, 0.876, 0.0830, 0.123))
 			if rr.randf() < 0.35: for k in 3: add("bougain", p.lerp(q, 0.2 + k * 0.3) + n * 0.35 + Vector3.UP * (hh - 0.55), k * 2.0, rr.randf_range(0.6, 1.0))
-			elif rr.randf() < 0.45: var kind_: String = ["hibiscus", "marigold", "jasmine"][rr.randi() % 3]; for k in (3 if kind_ == "marigold" else 2): var g := p.lerp(q, 0.25 + k * (0.18 if kind_ == "marigold" else 0.42)) - n * 0.42; g.y = H(g.x, g.z) - 0.03; if not P.on_road(O + g, 0.15): add(kind_, g, k * 2.1, rr.randf_range(0.7, 1.05))
+			elif rr.randf() < 0.45: var kind_: String = ["hibiscus", "marigold", "jasmine"][rr.randi() % 3]; for k in (3 if kind_ == "marigold" else 2):
+				var g := p.lerp(q, 0.25 + k * (0.18 if kind_ == "marigold" else 0.42)) - n * 0.42; g.y = H(g.x, g.z) - 0.03; if not P.on_road(O + g, 0.15): add(kind_, g, k * 2.1, rr.randf_range(0.7, 1.05))
 			base.xf = Transform3D(); detail.xf = base.xf
 func _near_stop(p: Vector3, stops: Array, d: float) -> bool: return stops.any(func(b): return Vector2(b[0] - p.x, b[2] - p.z).length() < d)
 func _dash(e: int, s: float, len: float, off: float, hw: float, c: Color, to: MeshBuilder = null) -> void:
@@ -515,7 +517,9 @@ func _plants() -> void:
 		if P.sea and H(x, z) < 0.5 or Sea.kind == 2 and Sea.depth(O + Vector3(x, 0, z)) > -0.2: continue      # ferns and bushes do not grow in the sea
 		var p := Vector3(x, H(x, z) - 0.03, z); var u := r.randf(); if u < 0.5: add("shrub_a", p, u * 60, r.randf_range(0.6, 1.15), _green(i))
 		elif u < 0.8: for m in 4: var q := p + Vector3(r.randf_range(-1, 1), 0, r.randf_range(-1, 1)); q.y = H(q.x, q.z); add("fern", q, m * 2.0, r.randf_range(1.2, 2.2), _green(i))
-		elif u < 0.9: add(["hibiscus", "marigold", "jasmine"][i % 3], p, u * 60, r.randf_range(0.8, 1.25))
+		elif u < 0.9:
+			add(["hibiscus", "marigold", "jasmine"][i % 3], p, u * 60, r.randf_range(0.8, 1.25))
+			for m in 5: var q := p + Vector3(cos(m * 2.4 + u * 9.0), 0, sin(m * 2.4 + u * 9.0)) * (0.7 + 0.28 * m); q.y = H(q.x, q.z) - 0.02; add(["periwinkle", "gazania", "sorrel"][(i + m / 3) % 3], q, m * 2.0, 0.95 + 0.14 * (m % 4))      # wild flowers around it
 		else: add("rock", p, u * 60, r.randf_range(1.0, 3.5))
 	# banana clumps behind houses and along fields, where it is warm and wet enough; dice of their own, so that all other plants stay where they were
 	if P.head.state in ["Rajasthan", "Ladakh", "Himachal Pradesh", "Delhi", "Haryana", "Punjab", "Jammu and Kashmir", "Uttarakhand"] or P.head.kind in ["ruins", "island"]: return
