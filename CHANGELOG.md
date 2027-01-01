@@ -7,6 +7,7 @@
 - New: a rock hill with about twenty painted houses in most towns. One path winds up to a shrine, a bench and the view; Rukku patti sells tea half way.
 - New: film camera, F6. Play on, and the picture is cut like a film: low from the roadside, round you, close on the face, past a trunk, through palm leaves, beside the wheel. F9 records it.
 - New: banana plants with broad torn leaves and a bunch of fruit in gardens and along fields.
+- Fixed: the five lines about Selvi, who sells sundal on the beach, had no Tamil voice.
 - New: three vests without sleeves (white with jeans, black for the gym, white with a checked lungi).
 
 ## 0.19.0
