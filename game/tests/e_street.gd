@@ -1119,7 +1119,8 @@ func v9_row() -> void:
 	var R := WeddingRow.now; ok(R != null and F.step == "row" and not F._snd.playing, "the music stops"); if R == null: return
 	await secs(3.4); ok(R.stats.men >= 3, "men get up", R.stats); ok(R.men.any(func(n): return is_instance_valid(n) and n.state == "fight"), "and come at you"); ok(R.stats.police == 1 and main.traffic.law.stars() >= 1, "the police is called"); ok(R.stats.aunts >= 1 and R.left.size() >= 5, "the others stay", [R.stats, R.left.size(), n0])
 	var seen := 0; for c in R.left: if is_instance_valid(c[0]) and c[0].is_visible_in_tree(): seen += 1
-	ok(seen == R.left.size(), "nobody vanishes", seen); var h: float = GameState.health; await secs(6.0); ok(GameState.health < h, "you feel it", [h, GameState.health]); GameState.health = 100.0
+	ok(seen == R.left.size(), "nobody vanishes", seen); var least := 100.0; for k in 24: GameState.health = 100.0; await secs(0.25); least = minf(least, GameState.health)      # kept on his feet: otherwise he wakes up in hospital
+	ok(least < 100.0, "you feel it", least); GameState.health = 100.0
 	P.teleport(World.P.roadside(F.tent.global_position + Vector3(95, 0, 0)) + Vector3.UP * 0.3, 0.0); await secs(3.0); ok(not is_instance_valid(R), "far away it is over"); ok(not Functions.book().list.has(q), "no second chance at this one")
 func v9_remarry() -> void:
 	await town("chennai"); GameState.hour = 9.5; GameState.coins = 400000; var F: Functions = main.functions; F.auto = false; Kin.book()["mate"] = {"n": "Meena", "look": "woman_sari", "job": "nurse", "trait": "", "wed": true, "since": 0, "last": -1}; Kin.book().love["Meena"] = 0.9
@@ -1132,13 +1133,13 @@ func v9_remarry() -> void:
 		ok(F.step == "party" and Kin.wed(), "married, time %d" % (round_ + 1), [F.step, t]); F.clear(); main.life.close(); await secs(0.5)
 func v9_gate() -> void:
 	var found := 0
-	for id in ["nagercoil", "madurai", "chennai", "kochi"]:
+	for id in ["chennai", "nagercoil", "madurai", "kochi"]:
 		await town(id); Settings.v.npcs = 0; Settings.v.traffic = 0; var t := 0.0; while main.gates._scan.size() > 0 and t < 40.0: await secs(0.5); t += 0.5
 		print("NOTE gates ", id, " ", RailGate.all.size(), " in ", t); if RailGate.all.is_empty(): continue
 		found += 1; if found > 2: continue
 		var g: Dictionary = RailGate.all[0]; main.player.teleport(World.P.roadside(g.p + g.dir * 16.0) + Vector3.UP * 0.4, 0.0); await secs(1.5); ok(g.node != null and g.arms.size() == 2, id + ": the gate stands"); if g.node == null: continue
-		var T: Train = null; var L: Dictionary = g.on[0][0]; T = Train.make(L, "rail", 1); T.s = maxf(1.0, g.on[0][1] - 190.0); T.speed = 17.0; main.hubs._root.add_child(T); await secs(1.0); ok(g.shut and RailGate.shut_n > 0, "it closes before the train"); var e: int = g.e[0][0]; var at: float = g.e[0][1]; ok(RailGate.hold(e, at - g.half - 2.3, 1) < 1.0, "cars stop", RailGate.hold(e, at - g.half - 2.3, 1)); ok(RailGate.hold(e, at + 3.0, 1) > 90.0, "whoever is over it drives on")
-		await secs(3.0); ok(g.a < 0.05, "the arms are down", g.a); var v := Vehicle.make("car", Transform3D(Basis(Vector3.UP, atan2(-g.dir.x, -g.dir.z)), g.p + g.dir * (g.half + 0.5) + Vector3.UP * 0.6), Color.RED); main.add_child(v); main.player.enter_vehicle(v); v.speed = 9.0; await secs(0.3); main.gates._rammed(g); print("NOTE broken ", g.broken); main.player.leave_vehicle(); v.queue_free()
+		var T: Train = null; var L: Dictionary = g.on[0][0]; T = Train.make(L, "rail", 1); T._done = L.halts.duplicate(); T.s = maxf(1.0, g.on[0][1] - 190.0); T.speed = 17.0; main.hubs._root.add_child(T); await secs(1.0); print("NOTE train at ", T.s, " gate at ", g.on[0][1], " of ", L.len, " speed ", T.speed, " halts ", L.halts.map(func(h): return [h.s, h.len])); ok(g.shut and RailGate.shut_n > 0, "it closes before the train"); var e: int = g.e[0][0]; var at: float = g.e[0][1]; ok(RailGate.hold(e, at - g.half - 2.3, 1) < 1.0, "cars stop", RailGate.hold(e, at - g.half - 2.3, 1)); ok(RailGate.hold(e, at + 3.0, 1) > 90.0, "whoever is over it drives on")
+		await secs(3.0); print("NOTE train at ", T.s if is_instance_valid(T) else -1.0, " ", T.speed if is_instance_valid(T) else -1.0); ok(g.a < 0.05, "the arms are down", g.a); var v := Vehicle.make("car", Transform3D(Basis(Vector3.UP, atan2(-g.dir.x, -g.dir.z)), g.p + g.dir * (g.half + 0.5) + Vector3.UP * 0.6), Color.RED); main.add_child(v); main.player.enter_vehicle(v); v.speed = 9.0; await secs(0.3); main.gates._rammed(g); print("NOTE broken ", g.broken); main.player.leave_vehicle(); v.queue_free()
 		t = 0.0; while g.shut and t < 60.0: await secs(0.5); t += 0.5
 		ok(not g.shut, "after the last coach it opens", t); if is_instance_valid(T): T.queue_free()
 	ok(found >= 1, "towns with a gate", found)

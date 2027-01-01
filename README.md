@@ -84,6 +84,13 @@ Many people in India would love to play the big open-world games and cannot: a c
 
 ## Pictures
 
+### New in 0.20
+
+<table>
+<tr><td width="33%"><img src="assets%202/0.20/station-hall.jpg" alt="A station hall, with the train in"><br><b>A station hall, with the train in</b></td><td width="33%"><img src="assets%202/0.20/mumbai-towers.jpg" alt="Mumbai, the business quarter from above"><br><b>Mumbai, the business quarter from above</b></td><td width="33%"><img src="assets%202/0.20/business-quarter.jpg" alt="Under the glass towers"><br><b>Under the glass towers</b></td></tr>
+<tr><td width="33%"><img src="assets%202/0.20/railway-gate.jpg" alt="A railway gate and its keeper"><br><b>A railway gate and its keeper</b></td><td width="33%"><img src="assets%202/0.20/clear-faces.jpg" alt="Clear faces"><br><b>Clear faces</b></td></tr>
+</table>
+
 ### New in 0.19
 
 <table>

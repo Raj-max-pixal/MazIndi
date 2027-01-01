@@ -396,3 +396,10 @@ func p_hall() -> void:
 	for q in H.stations:
 		if not q.big or i > 0: continue
 		i += 1; main.player.teleport(q.p + Vector3.UP * 0.3, 0.0); await _w(9.0); var c: StationHall = q.crowd[0]; await _look(c._at(-12.0, -0.4) + Vector3.UP * 1.9, c._at(25.0, -1.0) + Vector3.UP * 1.9, 66.0); await shot("d_hall1"); await _look(c._at(-40.0, -9.0) + Vector3.UP * 5.0, c._at(10.0, 0.0) + Vector3.UP * 3.0, 66.0); await shot("d_hall2")
+## What the towers cost: triangles and draw calls in one street, with them and without (--nosky).
+func p_cost() -> void:
+	if "--nosky" in OS.get_cmdline_user_args(): Skyline.off = true
+	await _start("chennai_anna", 10.0); await _w(12.0); var P: Player = main.player; var o: Vector3 = P.global_position
+	for i in 4:
+		await _look(o + Vector3.UP * 2.0, o + Vector3(sin(i * PI / 2), 0, cos(i * PI / 2)) * 30.0 + Vector3.UP * 4.0, 65.0); await _w(1.5)
+		print("NOTE cost off=", Skyline.off, " view ", i, " triangles ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), " draws ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), " MB ", snappedf(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1e6, 1))

@@ -6,9 +6,10 @@ const BIG := {"chennai": [0.50, 26], "chennai_anna": [0.62, 32], "chennai_guindy
 	"hyderabad": [0.45, 26], "hyderabad_hitec": [0.80, 44], "gurugram": [0.80, 42], "delhi": [0.38, 24], "kolkata": [0.42, 30], "visakhapatnam": [0.42, 22], "coimbatore": [0.38, 18], "kochi": [0.45, 24], "thiruvananthapuram": [0.32, 16], "kozhikode": [0.30, 16],
 	"mangaluru": [0.35, 18], "vijayawada": [0.32, 16], "mysuru": [0.20, 12], "nagercoil": [0.26, 13], "jaipur": [0.18, 12], "amritsar": [0.18, 12], "madurai": [0.16, 11]}
 const FLOOR := 3.2
+static var off := false
 static var count := {}               # place -> [towers, highest in metres], for the tests
 static func raise(p: Place) -> void:
-	if not BIG.has(p.id) or p.bf.is_empty(): return
+	if off or not BIG.has(p.id) or p.bf.is_empty(): return
 	var B: Array = BIG[p.id]; var n := p.bi.size() / 6; var keep := {}; var holy: Array = []; for f in p.head.get("facilities", []): if f.has("front"): keep[int(f.front.q)] = true
 	for l in p.head.get("landmarks", []): holy.append(Vector2(l.p[0], l.p[2]))
 	var run: Array = p.head.get("runways", []); var c := 0; var hi := 0.0
