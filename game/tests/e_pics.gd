@@ -272,3 +272,11 @@ func _rooms(part: int) -> void:
 func p_rooms0() -> void: await _rooms(0)
 func p_rooms1() -> void: await _rooms(1)
 func p_rooms2() -> void: await _rooms(2)
+func p_homewall() -> void:
+	await _start("chennai", 11.0); main.hud.hide(); var o: Vector3 = main.player.global_position; main.life.go_in({"t": "home", "n": "", "p": [o.x, o.y, o.z], "yaw": 0.0}); await _w(0.8); var R: Interior = main.life.room; var s: Vector3 = Interior.SIZE["home"]; main.player.hide(); var a := R.position + Vector3(-s.x * 0.46, 2.4, -s.z * 0.40)
+	_look(a, R.position + Vector3(s.x * 0.18, 0.7, s.z * 0.2), 74); await _w(0.3); await shot("e_hw1"); _look(a + Vector3(1.0, -0.6, 0.0), R.position + Vector3(0, 1.5, -s.z * 0.1), 45); await _w(0.3); await shot("e_hw2"); _look(R.position + Vector3(s.x * 0.46, 2.3, s.z * 0.45), R.position + Vector3(-s.x * 0.18, 0.7, -s.z * 0.2), 74); await _w(0.3); await shot("e_hw3"); _look(R.position + Vector3(-2.9, 1.6, 2.6), R.position + Vector3(-3.1, 1.5, 0.0), 74); await _w(0.3); await shot("e_hw4")
+func p_homes2() -> void:
+	await _start("chennai", 11.0); main.hud.hide(); var o: Vector3 = main.player.global_position; main.player.hide()
+	for k in ["flat", "villa", "pent", "hotelroom"]:
+		main.life.go_in({"t": k, "rk": k, "n": "", "p": [o.x, o.y, o.z], "yaw": 0.0}); await _w(0.6); var R: Interior = main.life.room; var s: Vector3 = Interior.SIZE[R.kind]; var h := minf(s.y - 0.35, 2.4); print("KIND ", k, " ", R.kind)
+		_look(R.position + Vector3(s.x * 0.46, h, s.z * 0.45), R.position + Vector3(-s.x * 0.18, 0.9, -s.z * 0.2), 78); await _w(0.2); await shot("h2_%s_a" % k); _look(R.position + Vector3(-s.x * 0.46, h, -s.z * 0.42), R.position + Vector3(s.x * 0.18, 0.9, s.z * 0.2), 78); await _w(0.2); await shot("h2_%s_b" % k); main.life.go_out(o); await _w(0.4)

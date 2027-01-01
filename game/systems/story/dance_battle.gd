@@ -31,7 +31,7 @@ func _ready() -> void:
 	var L := CanvasLayer.new(); L.layer = 2; add_child(L); L.add_child(_hud); _hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); _hud.mouse_filter = Control.MOUSE_FILTER_IGNORE; _hud.draw.connect(_draw_hud); _hud.hide(); _music.stream = Sfx.stream("song_beat"); _music.volume_db = -6; add_child(_music)
 func arrive() -> void:
 	quit(); if set_: set_.queue_free()
-	set_ = null; crowd.clear(); ring = Vector3.INF; if World.P == null or not World.P.id in ["nagercoil", "mumbai", "delhi", "chennai"]: return
+	set_ = null; crowd.clear(); _todo.clear(); ring = Vector3.INF; if World.P == null or not World.P.id in ["nagercoil", "mumbai", "delhi", "chennai"]: return
 	ring = main.fair.free_land(5.0, 40, 700, 0.12, true); if ring != Vector3.INF: main.fair.taken.append([ring, 5.0])
 func spot(_n: String) -> Vector3: return ring + Vector3(0, 0, 6.4) if ring != Vector3.INF else Vector3.INF
 func _build() -> void:
@@ -43,11 +43,15 @@ func _build() -> void:
 		for k in 12: var u := (k + 0.5) / 12.0; var c := p.lerp(q, u) - Vector3(0, 0.5 * sin(PI * u), 0); b.lathe("bulb", c, [Vector2(0, 0), Vector2(0.04, 0.05), Vector2(0, 0.10)], 6, [Color(1.0, 0.75, 0.3), Color(1.0, 0.25, 0.2), Color(0.3, 0.8, 1.0), Color(0.5, 1.0, 0.4)][k % 4])
 	b.box("flat", Vector3(-3.9, 0.55, -2.4), Vector3(0.7, 1.1, 0.6), Color(0.05, 0.05, 0.06), "fblrt"); for y in [0.35, 0.80]: b.lathe("metal", Vector3(-3.9, y, -2.09), [Vector2(0.19, 0.0), Vector2(0.0, 0.01)], 14, Color(0.3, 0.3, 0.32))
 	Tales.mesh(set_, b, 220); var l := OmniLight3D.new(); l.position.y = 3.2; l.omni_range = 8.5; l.light_energy = 1.4; l.light_color = Color(1.0, 0.82, 0.6); l.distance_fade_enabled = true; l.distance_fade_begin = 45; set_.add_child(l)
-	var n := clampi(int(Settings.v.npcs * 0.6), 9, 18); for i in n:
-		var a := TAU * i / n + 0.12; if absf(angle_difference(a, PI / 2)) < 0.24: continue      # the way in
-		var k: String = ["man_shirt", "woman_kurta", "man_tee", "woman_sari", "man_lungi", "woman_tee", "man_shirt"][i % 7]; var r := CharacterRig.make(k, Tales.col(k, i * 11 + 4)); r.position = Vector3(cos(a), 0, sin(a)) * (4.1 + 0.35 * (i % 2)); r.rotation.y = atan2(-cos(a), -sin(a)); set_.add_child(r); r.position.y = World.ground(r.global_position) - ring.y + 0.02; r.until(70); crowd.append(r)
+	_todo = range(clampi(int(Settings.v.npcs * 0.6), 9, 18)); _of = _todo.size()
 	rival = CharacterRig.make("hero", {"skin": Color(0.60, 0.44, 0.33), "feet": Color(0.60, 0.44, 0.33), "hair": Color(0.2, 0.2, 0.2), "brow": Color(0.2, 0.2, 0.2), "top": Color(0.60, 0.44, 0.33), "bottom": Color(0.05, 0.20, 0.75)}); set_.add_child(rival); rival.position = Vector3(-1.2, 0.05, -0.5); _shorts(); _bub = Bubble.on(rival, 2.15)
 	Tales.use(set_, Vector3(0, 0.1, 1.6), "Dance against Bheem", begin_battle)
+## Whoever stands around: one in each picture, so that the picture never waits for eighteen people at once.
+var _todo: Array = []
+var _of := 1
+func _comer(i: int) -> void:
+	var a := TAU * i / _of + 0.12; if absf(angle_difference(a, PI / 2)) < 0.24: return      # the way in
+	var k: String = ["man_shirt", "woman_kurta", "man_tee", "woman_sari", "man_lungi", "woman_tee", "man_shirt"][i % 7]; var r := CharacterRig.make(k, Tales.col(k, i * 11 + 4)); r.position = Vector3(cos(a), 0, sin(a)) * (4.1 + 0.35 * (i % 2)); r.rotation.y = atan2(-cos(a), -sin(a)); set_.add_child(r); r.position.y = World.ground(r.global_position) - ring.y + 0.02; r.until(70); crowd.append(r)
 ## Bare shoulders and blue shorts, broader than anybody in town.
 func _shorts() -> void:
 	var R := {"bottom": "man_shirt", "baggy": 0.25, "cuff": 1.0, "short": 0.55, "bare": 1}; rival.mesh.mesh = Wardrobe.hero_mesh("hero", R, "bare"); var S := Color(0.60, 0.44, 0.33)
@@ -87,6 +91,7 @@ func _physics_process(dt: float) -> void:
 		if d < 110 and main.life.room == null: _build()
 		return
 	set_.visible = d < 240 and main.life.room == null
+	if _todo.size() > 0: _comer(_todo.pop_front())
 	if not on:
 		if d < 60 and set_.visible: _idle(dt)
 		return

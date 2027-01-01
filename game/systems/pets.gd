@@ -22,8 +22,10 @@ func take(i: int) -> void:
 func whistle() -> void:
 	if not mine: GameState.toast.emit("No pet yet", "Feed a street dog, a cat or a goat until it trusts you."); return
 	Sfx.play("chirp", -6, 0.55); mine.stay = false; mine.act = ""; mine.wait = 0; mine.happy = 3.0; if mine.global_position.distance_to(player.global_position) > 30: mine.beside()
+var _herd: Array = []
 func _process(dt: float) -> void:
 	if main.state != 2 or not World.P: return
+	if _herd.size() > 0: var q: Array = _herd.pop_front(); add_stray(q[0], q[1], q[2]).wild = true      # one in each picture
 	_t -= dt; if _t > 0: return
 	_t = 1.2; var p := player.global_position
 	for i in range(strays.size() - 1, -1, -1): if strays[i].global_position.distance_to(p) > 95: strays[i].queue_free(); strays.remove_at(i)
@@ -43,7 +45,7 @@ func _wild(p: Vector3) -> void:
 	if _rng.randf() < 0.72:      # one of the many species that live on this land at this hour
 		var set_ := "wild" if _rng.randf() < 0.55 else "bird"; var sp := Species.pick(set_, Birds.land(q) + ("l" if SeaLife.edge(q, 30.0) < INF else ""), _rng, World.night > 0.5); if sp == "" or Species.row(sp)[2] in ["duck", "kite"]: return
 		var row := Species.row(sp); if float(row[6]) <= 2 and strays.any(func(b): return b.sp == sp): return
-		for i in (3 if row[2] in ["deer", "hen", "crow"] and float(row[6]) > 2 else 1): var at := q + Vector3(_rng.randf_range(-4, 4), 0, _rng.randf_range(-4, 4)) * float(i > 0); if not (Arrive.inside(P, at) or P.on_road(at, 1.0)): add_stray(row[2], at, sp).wild = true
+		for i in (3 if row[2] in ["deer", "hen", "crow"] and float(row[6]) > 2 else 1): var at := q + Vector3(_rng.randf_range(-4, 4), 0, _rng.randf_range(-4, 4)) * float(i > 0); if not (Arrive.inside(P, at) or P.on_road(at, 1.0)): _herd.append([row[2], at, sp])
 		return
 	var T := WOODS if w == 2 else FIELDS; var u := _rng.randf(); var k := ""; for n in T: u -= T[n]; if u <= 0.0 and k == "": k = n
 	if k == "" or k == "elephant" and strays.any(func(b): return b.kind == "elephant"): return

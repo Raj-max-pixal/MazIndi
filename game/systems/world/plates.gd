@@ -74,3 +74,10 @@ func _process(dt: float) -> void:
 	for L in [main.vehicles, main.traffic.cars]:
 		for o in L:
 			if is_instance_valid(o) and (not o.has_meta("np") or o is Vehicle and o.has_meta("st") and o.get_meta("np") != str(o.get_meta("st").plate)) and o.global_position.distance_squared_to(c.global_position) < 484.0: put(o); return      # one at a time
+# --- done behind the loading screen: looking for the plates and the back of a model took up to 50 ms, felt when the first taxi came near ---
+static func ready_for(k: String, m: Node3D) -> void:
+	spots(k, m); if BACK.has(k): rear(k, m, BACK[k][0])
+static func texts() -> Array[Node3D]:
+	var o: Array[Node3D] = []; var lg: String = Local.LANG.get(World.P.head.get("state", ""), "hi") if World.P else "en"
+	for L in [SAY.get(lg, []), SAY["en"]]: for t in L: var l := Label3D.new(); l.text = t; l.font = Style.font(false, 700); l.font_size = 64; l.outline_size = 0; o.append(l)
+	var n := Label3D.new(); n.text = "TN KL KA AP TS MH DL WB GJ RJ UP 0123456789"; n.font = Style.font(false, 800); n.font_size = 48; n.outline_size = 0; o.append(n); return o

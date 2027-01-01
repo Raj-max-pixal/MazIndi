@@ -574,3 +574,12 @@ func v9_bricks() -> void:
 	var s: Node3D = L[0]; var q: Array = s.get_children().filter(func(c): return c is Fair.Spot and "bricks" in c.label); ok(q.size() == 1, "the foreman has work"); GameState.hour = 10.0; GameState.energy = 1.0; await to(q[0].global_position + Vector3(0, 0.3, 0.4)); await secs(0.4); var c := GameState.coins; q[0].f.call(); await secs(0.5); ok(P.rig._held_n == "load", "bricks on the head", P.rig._held_n); await secs(7.5); ok(GameState.coins == c + 180 and P.rig._held_n == "", "paid", GameState.coins - c)
 func v9_mansions() -> void:
 	await town("karaikudi"); for k in ["mansion", "engine"]: var st: Fair.Site = main.fair.site(k); ok(st != null, "Karaikudi has its " + k)
+## what one new vehicle costs, by kind: nobody may stop the picture when it drives into view
+func v9_newcar() -> void:
+	await town("chennai"); var T: Traffic = main.traffic; var sum := {}; var ms := func(t: int) -> float: return (Time.get_ticks_usec() - t) / 1000.0
+	for turn in 2:
+		for k in Vehicle.SPECS:
+			if not ResourceLoader.exists("res://assets/vehicles/%s.glb" % k): continue
+			var b := Brain.make(9000 + turn * 131 + hash(k) % 1000, World.P.head.state, "driver"); var t := Time.get_ticks_usec(); var c := TrafficCar.make(k, b); var a: float = ms.call(t); t = Time.get_ticks_usec(); c.mgr = T; T.add_child(c); c.set_physics_process(false); var d: float = ms.call(t); t = Time.get_ticks_usec(); Plates.put(c); var e: float = ms.call(t); c.queue_free()
+			print("NEW %d %-12s make %5.1f  add %5.1f  plate %5.1f" % [turn, k, a, d, e]); if turn == 1: sum[k] = a + d + e
+		await secs(0.3)

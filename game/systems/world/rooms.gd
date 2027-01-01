@@ -12,10 +12,10 @@ var _tap := Vector3.INF             # where the water of the wash basin comes ou
 func _lamp(p: Vector3, e: float, r: float, w := 0.6) -> void: _b.box("paint", p + Vector3(0, -0.02, 0), Vector3(w + 0.08, 0.05, w + 0.08), Color(0.9, 0.9, 0.9), "fblr"); _b.box("room_light", p + Vector3(0, -0.035, 0), Vector3(w, 0.03, w), Color(1, 0.97, 0.90), "d"); _light(p - Vector3(0, 0.5, 0), e, r)
 ## A partition from a to b with door openings, painted differently on its two sides. doors: distances along it.
 func _wall(a: Vector3, b: Vector3, doors: Array, H: float, left: Color, right: Color, dw := 1.0) -> void:
-	var d := (b - a).normalized(); var L := a.distance_to(b); var n := Vector3.UP.cross(d) * 0.07; var s := 0.0; var cuts := doors.duplicate(); cuts.append(L + dw / 2)
+	var d := (b - a).normalized(); var L := a.distance_to(b); var n := d.cross(Vector3.UP) * 0.07; var s := 0.0; var cuts := doors.duplicate(); cuts.append(L + dw / 2)
 	for c in cuts:
 		var e: float = minf(L, c - dw / 2)
-		if e - s > 0.05: var p := a + d * s; var w := d * (e - s); _panel("wallpaint", p + n, w, Vector3.UP * H, right, 0.5, 0.74); _panel("wallpaint", p + w - n, -w, Vector3.UP * H, left, 0.5, 0.74); for k in [[1, 0.012, right], [-1, -0.012, left]]: var o: Vector3 = p + n * k[0] + Vector3.UP.cross(d) * k[1]; _b.box("gloss", o + w / 2 + Vector3.UP * 0.05, Vector3(absf(w.x) + 0.012, 0.10, absf(w.z) + 0.012), DARK, "fblrt"); _solid(p + w / 2 + Vector3.UP * H / 2, Vector3(maxf(absf(w.x), 0.14), H, maxf(absf(w.z), 0.14)))
+		if e - s > 0.05: var p := a + d * s; var w := d * (e - s); _panel("wallpaint", p + n, w, Vector3.UP * H, right, 0.5, 0.74); _panel("wallpaint", p + w - n, -w, Vector3.UP * H, left, 0.5, 0.74); for k in [[1, 0.012, right], [-1, -0.012, left]]: var o: Vector3 = p + n * k[0] + d.cross(Vector3.UP) * k[1]; _b.box("gloss", o + w / 2 + Vector3.UP * 0.05, Vector3(absf(w.x) + 0.012, 0.10, absf(w.z) + 0.012), DARK, "fblrt"); _solid(p + w / 2 + Vector3.UP * H / 2, Vector3(maxf(absf(w.x), 0.14), H, maxf(absf(w.z), 0.14)))
 		if c < L:
 			var m: Vector3 = a + d * c; var hh := H - 2.12; _panel("wallpaint", a + d * (c - dw / 2) + n + Vector3.UP * 2.12, d * dw, Vector3.UP * hh, right, 0.3, 0.8); _panel("wallpaint", a + d * (c + dw / 2) - n + Vector3.UP * 2.12, -d * dw, Vector3.UP * hh, left, 0.3, 0.8); var ax := absf(d.x) > 0.5
 			for q in [-1, 1]: _b.box("wood", m + d * q * (dw / 2 - 0.03) + Vector3.UP * 1.06, Vector3(0.07 if ax else 0.20, 2.12, 0.20 if ax else 0.07), DARK, "fblr")

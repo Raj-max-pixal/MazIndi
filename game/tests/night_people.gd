@@ -124,9 +124,10 @@ func v9_scenes() -> void:
 	P._emote = ""; var f := {}; for t in ["college", "school"]: for q in main.life.facilities(t): if f.is_empty(): var st := S.hold(q); if st: f = q
 	ok(not f.is_empty(), "a stage at the school"); if f.is_empty(): return
 	var st: Scenes.Act = S.stage; P.teleport(st.to_global(Vector3(0, 0.3, 2.2)), st.rotation.y + PI); await secs(1.0); ok(P.global_position.y < st.global_position.y + 0.7, "I stand before it"); st._go_up(); await secs(0.4); ok(main.play.on, "the dance begins"); ok(absf(P.global_position.y - st.global_position.y - 0.9) < 0.25, "on the stage", P.global_position.y - st.global_position.y); await secs(0.5); ok(P.rig.act.begins_with("dance"), "I dance", P.rig.act)
-	for i in 60:
+	var mv := ["left", "right", "back", "dodge_left", "interact", "punch", "jump"]      # danced by hand: new steps on the beat win the hall
+	for i in 260:
 		if not main.play.on: break
-		main.play.needle = (main.play.zone.x + main.play.zone.y) / 2; await tap("interact"); await secs(0.4)
+		await tap(mv[(i * 3 + i / 7) % 7]); await secs(60.0 / ByHand.BPM)
 	ok(not main.play.on and GameState.more.scenes.prize == GameState.day, "first prize", GameState.more.get("scenes"))
 
 func v9_child() -> void:      # nothing in the game can hurt or grab a child
@@ -155,7 +156,7 @@ func v9_storyway() -> void:
 ## Every vehicle near you has a number of its own, the one in its papers, and a stolen one keeps it.
 func v9_plates() -> void:
 	var bad := []; for k in ["hatch", "sport", "taxi", "auto", "bus", "bike", "trail", "lorry", "suv", "racer"]:
-		var v := Vehicle.make(k, Transform3D(Basis(), P.global_position + Vector3(0, 60, 0)), Color.WHITE); main.add_child(v); v.set_physics_process(false); Plates.put(v); var L := v._model.find_children("np_*", "", false, false)
+		var v := Vehicle.make(k, Transform3D(Basis(), P.global_position + Vector3(0, 60, 0)), Color.WHITE); main.add_child(v); v.set_physics_process(false); Plates.put(v); var L := v._model.find_children("np_*", "", false, false).filter(func(q): return q.name != "np_say")
 		if L.is_empty() or L.any(func(q): return q.get_child(0).text != Garage.plate(v) or q.mesh.size.x < 0.12 or q.mesh.size.x > 0.8 or q.mesh.size.y > q.mesh.size.x): bad.append([k, L.size()])
 		for q in L: var out: Vector3 = q.transform.basis.z; if absf(out.z) < 0.6 or signf(out.z) != signf(q.transform.origin.z): bad.append([k, "looks inwards", out])
 		v.queue_free()

@@ -48,7 +48,8 @@ func show_all(at: Transform3D) -> void:
 	for n in ["neem", "rain", "palm", "oak", "jack", "bougain", "scooter", "auto", "car", "chair", "crate", "tank", "pole", "lamp", "stall", "trash", "tyre", "cement", "fern", "shrub_a", "shrub_b", "rock", "boulder_a", "box_a", "box_b", "wood_crate", "far_neem", "far_palm"]:
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true; mm.mesh = Props.mesh(n); mm.instance_count = 1; mm.set_instance_transform(0, Transform3D()); mm.set_instance_color(0, Color.WHITE); var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; L.append(mi)
 		if n in Props.LITE: var m2 := MultiMeshInstance3D.new(); var o := MultiMesh.new(); o.transform_format = MultiMesh.TRANSFORM_3D; o.use_colors = true; o.mesh = Props.lite(n); o.instance_count = 1; o.set_instance_transform(0, Transform3D()); o.set_instance_color(0, Color.WHITE); m2.multimesh = o; L.append(m2)
-	for k2 in Vehicle.SPECS: if ResourceLoader.exists("res://assets/vehicles/%s.glb" % k2): L.append(Vehicle.model(k2))
+	for k2 in Vehicle.SPECS: if ResourceLoader.exists("res://assets/vehicles/%s.glb" % k2): var vm := Vehicle.model(k2); Plates.ready_for(k2, vm); L.append(vm)
+	for o in Plates.texts(): L.append(o)
 	for k2 in Animal.KINDS: var a := Animal.make(k2, 1); if a: L.append(a)
 	for p in kept: if kept[p] is PackedScene and p.begins_with(DIRS[1]): L.append(CharacterRig.make(p.get_file().trim_suffix(".glb")))
 	var lamp := OmniLight3D.new(); lamp.omni_range = 60; lamp.position = Vector3(0, 2, -8); root.add_child(lamp)
