@@ -33,7 +33,7 @@ func arrive() -> void:
 	var q := _find(); if q.size() > 0: _build(q)
 ## The best piece of free bank: [middle of the steps, way to the water, height of the water, height of the floor, where the steps begin].
 func _find() -> Array:
-	var P := World.P; var c: Vector3 = main.spawn_point(); var best := []; var bs := -INF; var L := []
+	var P := World.P; var c: Vector3 = main.spawn_point(); var best := []; var bs := -INF; var lost := 0; var L := []
 	for x in range(-40, 41): for z in range(-40, 41):
 		var p := Vector3(x, 0, z) * 18.0 + c; if maxf(absf(p.x), absf(p.z)) > P.R - 70: continue
 		var f := Sea.field(p); if f.x > 2.0 and f.x < 14.0: L.append([c.distance_to(p), p, f.y])
@@ -60,8 +60,13 @@ func _find() -> Array:
 		if not fits: continue
 		var m: Vector3 = e - o * BACK * 0.5; if (World.P.head.get("civic", []) + World.P.head.get("own", [])).any(func(z): return Civic._in_box(z, m.x, m.z, 13.0)) or main.fair.sites.any(func(s): return s.position.distance_to(m) < s.r + 13.0) or main.fair.taken.any(func(t): return t[0].distance_to(m) < t[1] + 12.0): continue
 		var deep: Vector3 = e + o * (z0 + 7.0); var sc: float = -q[0] * 0.05 - z0 * 0.8 - (top - wy) * 2.0 - (8.0 if Sea.depth(deep) < 0.9 else 0.0) - (top - low) * 2.0
-		if sc > bs: bs = sc; best = [Vector3(e.x, top, e.z), o, wy, z0]
+		if sc > bs and lost < 14:
+			var c2 := [Vector3(e.x, top, e.z), o, wy, z0]; if way_in(c2): bs = sc; best = c2
+			else: lost += 1
 	return best
+## Can one walk from a street to the back of the floor? Steps nobody can reach are not built.
+func way_in(q: Array) -> bool:
+	var g: Vector3 = q[0] - q[1] * (BACK + 2.0); var block: Array = main.fair.sites.filter(func(s): return is_instance_valid(s) and s.kind != "holysteps" and s.kind != "beach").map(func(s): return [Vector2(s.position.x, s.position.z), s.r]); return Plot.way(World.P, g, block, 1500).size() > 0
 func at(x: float, y: float, z: float) -> Vector3: return n.global_transform * Vector3(x, y, z) if n else Vector3.INF
 func _build(q: Array) -> void:
 	Watchdog.mark("holy steps"); n = Node3D.new(); n.position = q[0]; var o: Vector3 = q[1]; n.rotation.y = atan2(o.x, o.z); n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n); n.reset_physics_interpolation(); D = q[0].y - q[2]; var z0: float = q[3]

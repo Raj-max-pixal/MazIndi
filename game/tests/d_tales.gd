@@ -284,3 +284,13 @@ func p_drone() -> void:
 	main.birds.toggle(); main.cam.yaw = atan2(7.0, 10.0) + PI; await _w(0.8); main.birds.heat = true; main.birds._warm(true); await _w(0.9); await shot("d_dr1"); main.birds.down(); main.drone.toggle(); main.drone.body.global_position += Vector3.UP * 42.0; main.drone._tilt = -0.5; await _w(1.0); await shot("d_dr2"); main.drone.land(); main.menu.show_loading(true, Place.index()["madurai"]); await _w(0.5); await shot("d_dr3")
 func p_tidy() -> void:
 	await _start("chennai", 10.0); var c := Vector3(World.P.head.spawn[0], World.P.head.spawn[1], World.P.head.spawn[2]); _look(c + Vector3(-6, 3, -6), c + Vector3(30, 3, 30), 62); await _w(1.0); await shot("d_ty1"); await _start("coimbatore", 10.0); c = Vector3(World.P.head.spawn[0], World.P.head.spawn[1], World.P.head.spawn[2]); _look(c + Vector3(-4, 14, -4), c + Vector3(50, 0, 50), 62); await _w(1.0); await shot("d_ty2")
+func p_trials2() -> void:
+	await _start("nagercoil", 9.0); var T: Node3D = main.fair.site("mist").get_node("trials"); main.player.teleport(T.to_global(Vector3(2.0, T.g0 + 0.2, 6.5)), 0.0); await _w(5.0); main.cam.cam.current = true; main.hud.visible = true
+	T.rings(); await _w(1.6); await shot("d_tr4"); await _w(2.2); await shot("d_tr5"); main.sky_dive.stop(); T._end(); T.hurdles(); GameInput.virtual = {"forward": 1.0, "sprint": 1.0}
+	for i in 2: await _w(5.3 if i == 0 else 2.4); GameInput.virtual["jump!"] = 1.0; await _w(0.28); await shot("d_tr%d" % (6 + i))
+	GameInput.virtual = {}
+func p_hurdle() -> void:
+	await _start("nagercoil", 9.0); var T: Node3D = main.fair.site("mist").get_node("trials"); main.player.teleport(T.to_global(Vector3(2.0, T.g0 + 0.2, 6.5)), 0.0); await _w(4.0); main.cam.cam.current = true; main.hud.visible = true; T.hurdles(); await _w(1.0); await shot("d_hu1")
+	var h: Node3D = T._list[0][0]; var z := h.global_basis.z; T._t = 1.0; T.horse.speed = 0.0; T.horse.global_transform = Transform3D(h.global_basis, h.global_position - z * 9.0 + Vector3.UP * 0.3); T.horse.reset_physics_interpolation(); T._last = T.horse.global_position; main.cam.yaw = atan2(z.x, z.z) + PI; main.cam.snap()
+	GameInput.virtual = {"forward": 1.0, "sprint": 1.0}; await _w(0.5); await shot("d_hu2"); for i in 400: await get_tree().physics_frame; if h.to_local(T.horse.global_position).z > -2.2: break
+	GameInput.virtual["jump!"] = 1.0; await _w(0.3); _look(h.to_global(Vector3(4.5, 1.6, 1.0)), h.to_global(Vector3(0, 1.2, 0)), 60); await shot("d_hu3"); GameInput.virtual = {}; print("HURDLE ", T._i, " ", T._miss)

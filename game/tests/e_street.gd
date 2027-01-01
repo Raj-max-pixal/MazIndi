@@ -654,6 +654,7 @@ func v9_bagall() -> void:
 		said.clear(); var w0: Dictionary = GameState.worn.duplicate(); B.slot = at; B.open(); B.pick = B._items.find(id); B.use(); var over: bool = B.on and (main.board.on or not main.life.busy.is_empty()); await get_tree().process_frame; B.close(); if over: hung.append([id, "the bag lies over it"])
 		var opened: bool = main.board.on or main.birds.on; if main.board.on: main.board.close()
 		if main.birds.on: main.birds.down()
+		if main.drone.on: opened = true; main.drone.land()
 		if not opened and said.is_empty() and main.life.busy.is_empty() and GameState.worn == w0 and main.arms.id != id and not main.play.on and Goods.count(id) > 0: silent.append([id, s])
 		for i in 900:
 			if main.life.busy.is_empty() and not main.play.on: break
@@ -1007,7 +1008,7 @@ func v9_trials() -> void:
 	T.hurdles(); ok(T.run == "horse" and T._list.size() == 10 and P.vehicle == T.horse, "ten hurdles stand on the street"); g = 0
 	while T.run == "horse" and g < 4200:
 		g += 1; var h: Horse = T.horse; var n: Node3D = null; for q in T._list: if q[2] == 0: n = q[0]; break
-		if n: var d := n.global_position - h.global_position; var a := angle_difference(h.rotation.y, atan2(d.x, d.z)); GameInput.virtual = {"forward": 1.0, "sprint": 1.0, "left": clampf(a * 2.0, 0, 1), "right": clampf(-a * 2.0, 0, 1)}; if Vector2(d.x, d.z).length() < h.speed * 0.40 + 0.4 and h.hop <= 0.0: GameInput.virtual["jump!"] = 1.0
+		if n: var d := n.global_position - h.global_position; GameInput.virtual = _rider(T, h); if Vector2(d.x, d.z).length() < h.speed * 0.40 + 0.4 and h.hop <= 0.0: GameInput.virtual["jump!"] = 1.0
 		await get_tree().physics_frame
 	GameInput.virtual = {}; ok(T.lit() == 3, "ten hurdles in time (%d fell, %.1f s)" % [T._miss, T._t], [T._i, T.horse.global_position, P.vehicle, T.horse.hp if "hp" in T.horse else 0, T.horse.speed]); await secs(0.5); ok(not T._mist.visible and T._lamps[2][1].visible, "three lamps burn and the mist is gone")
 	if P.vehicle: P.leave_vehicle()
@@ -1031,3 +1032,18 @@ func v9_company() -> void:
 	P.teleport(tea[1] + Vector3(0.6, 0.2, 0.6), 0.0); n.global_position = P.global_position + Vector3(1.2, 0, 0.5); GameState.coins = 500; await secs(1.0); ok(C.treats == 1 and n.rig.act == "drink", "a tea together", [C.treats, n.rig.act]); await secs(1.0); n.interact(P); await secs(0.3); ok(main._asks(n).any(func(q): return q[0] == "leave"), "one can say goodbye"); main.end_talk(); C.stop("Bye", 0.05); await secs(0.5); ok(not C.on() and n.state != "with", "and both go their way", n.state)
 	n.global_position = P.global_position + Vector3(7, 0, 0); n.state = "act"; n.action = "stand"; n.goal = n.global_position; n._t = 50.0; GameState.hunger = 0.8; b.kind = 0.9; ok(C.reason(b).size() > 0, "a kind person sees that you are hungry", C.reason(b)); C.come(n, "food"); await secs(7.0); ok(GameState.hunger < 0.6, "walks up and shares vadai", GameState.hunger); await secs(7.0); ok(not C.on(), "then goes on")
 	n.global_position = P.global_position + Vector3(6, 0, 0); C.come(n, "walk"); await secs(6.0); ok(C._said == "walk", "asks you to a tea"); await tap("interact"); await secs(0.3); ok(C.with(n), "yes: you go together"); C.stop(); await secs(1.0); n._leave(); n.global_position = P.global_position + Vector3(6, 0, 0); n.state = "act"; n.action = "stand"; n._t = 99.0; n.goal = n.global_position; b.opinion = 1.0; b.social = 1.0; b.needs.social = 1.0; GameState.hunger = 0.0; C.seen_.clear(); C._slow = 0.0; await secs(0.4); ok(C.on() and C.bid != "" or not C._calm(), "and by themselves, when they feel like it", [C.bid, C.reason(b), C._calm()])
+func v9_holyway() -> void:      # everywhere a temple at the water stands, one can walk to it
+	for id in ["thanjavur", "kaliyakkavilai", "aralvaimozhi", "villukuri", "srirangam", "marthandam", "thiruvananthapuram"]:
+		await town(id); var H: HolySteps = main.holy; H.arrive(); var t := Time.get_ticks_msec(); H._find(); t = Time.get_ticks_msec() - t; print("HOLY ", id, " ", H.n != null, " ", t, " ms  ", roundi(H.n.position.distance_to(main.spawn_point())) if H.n else -1); ok(H.n == null or H.way_in([H.n.position, H.n.global_basis.z]), id)
+func v9_horseface() -> void:      # at the start the first hurdle lies before the horse
+	for id in ["nagercoil", "madurai", "chennai"]:
+		await town(id); var q: Fair.Site = main.fair.site("mist"); if q == null: continue
+		var T: Node3D = q.get_node("trials"); main.player.teleport(T.to_global(Vector3(2.0, T.g0 + 0.2, 6.5)), 0.0); await secs(1.5); T.hurdles(); await secs(1.0)
+		if T.run != "horse": print("FACE ", id, " none"); continue
+		var l: Vector3 = T.horse.to_local(T._list[0][0].global_position); var c: Vector3 = -main.cam.cam.global_basis.z; var f: Vector3 = T.horse.global_basis.z; print("FACE ", id, " first ", l.snappedf(0.1), " cam ", snappedf(rad_to_deg(Vector2(c.x, c.z).angle_to(Vector2(f.x, f.z))), 1.0), " way ", main.way.slice(0, 4)); ok(l.z > 10.0 and absf(l.x) < l.z, id, l)
+## A rider who follows the street and keeps to the left, where the hurdles stand.
+var _at := 0.0
+func _rider(T: Node3D, h: Horse) -> Dictionary:
+	if T._t < 0.0: _at = 0.0
+	while T._on(T.course, _at + 1.0).distance_to(h.global_position) <= T._on(T.course, _at).distance_to(h.global_position) and _at < 400.0: _at += 1.0
+	var q: Vector3 = T._on(T.course, _at + 6.0); var w: Vector3 = (T._on(T.course, _at + 7.0) - q).normalized(); q -= w.cross(Vector3.UP) * 1.4; var d := q - h.global_position; var a := angle_difference(h.rotation.y, atan2(d.x, d.z)); return {"forward": 1.0, "sprint": 1.0, "left": clampf(a * 2.0, 0, 1), "right": clampf(-a * 2.0, 0, 1)}

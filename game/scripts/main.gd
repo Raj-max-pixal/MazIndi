@@ -301,7 +301,7 @@ func _plane_line(p: Aeroplane) -> void:
 	var to := ""; if GameState.pin != Vector2.INF and Place.at_latlon(GameState.pin) != "" and Place.at_latlon(GameState.pin) != World.P.id: to = GameState.pin_name
 	if to != "" and p.flying and p.height() > 250:
 		hud.say_prompt("[E]  Fly on to %s        %s" % [to, p.hint]); if GameInput.just("interact"): fly_in = {"k": p.kind}; go_to = GameState.pin; var h: float = Geo.dist(GameState.pin, World.P.latlon(p.global_position)) / (p.d.top * 3.6 * 1.6); life.skip(h); travel(Place.at_latlon(GameState.pin))
-	else: hud.say_prompt(p.hint if p.hint != "" else ("[W] [S] nose   [A] [D] turn   [SHIFT] [CTRL] power" if p.flying else ("[F]  Get out" if absf(p.speed) < 2 else "")))
+	else: hud.say_prompt(p.hint if p.hint != "" else Trials.say if Trials.say != "" else ("[W] [S] nose   [A] [D] turn   [SHIFT] [CTRL] power" if p.flying else ("[F]  Get out" if absf(p.speed) < 2 else "")))
 	hud.air_plane(p); if (GameInput.just("vehicle") or GameInput.just("interact")) and not p.flying and absf(p.speed) < 6: player.want_out = true
 func _resume_input() -> void:
 	get_tree().paused = false; state = PLAY; GameInput.enabled = true; if not Touch.on: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -376,7 +376,8 @@ func _interact() -> void:
 	elif not rate.aside() and life.tick(): pass
 	elif player.vehicle is Aeroplane: _plane_line(player.vehicle)
 	elif player.vehicle:
-		hud.set_prompt("", "Get out" if absf(player.vehicle.speed) < 6 else ""); if GameInput.body_live() and not player.vehicle is Boat: hud.say_prompt("REVERSING   lower your hands to go forward" if BodySync.drive < 0 and player.vehicle.speed < 0 else ("Hands forward: go    Tilt them: steer    Both hands up: brake, reverse    Right hand high: get out")); if player.vehicle.kind == "surf": _surf_line(player.vehicle)
+		hud.set_prompt("", "Get out" if absf(player.vehicle.speed) < 6 and Trials.say == "" else ""); if Trials.say != "": hud.say_prompt(Trials.say)
+		if GameInput.body_live() and not player.vehicle is Boat: hud.say_prompt("REVERSING   lower your hands to go forward" if BodySync.drive < 0 and player.vehicle.speed < 0 else ("Hands forward: go    Tilt them: steer    Both hands up: brake, reverse    Right hand high: get out")); if player.vehicle.kind == "surf": _surf_line(player.vehicle)
 		if GameInput.just("vehicle") or GameInput.just("interact"): player.want_out = true
 	else:
 		var best := 2.0; _near = null; var p := player.global_position; var offer := {}

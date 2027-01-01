@@ -16,6 +16,9 @@ var _t := 0.0
 var _mist: MultiMeshInstance3D
 var _mm := ShaderMaterial.new()
 var _lamps: Array = []                # [mesh, light]
+var course := PackedVector3Array()      # the way along the hurdles
+static var say := ""                   # the line at the bottom while riding
+var _beam: MeshInstance3D = null      # over the next hurdle
 var _fx: Node3D                       # rings or hurdles
 var _list: Array = []
 var _i := 0
@@ -70,7 +73,7 @@ func ask() -> void:
 	var B := book(); var w := func(k: String, t: String) -> String: return t + ("   ✓" if B.has(k) else "")
 	main.life.ask("Keeper Vellamma", "The mist sits on this hill since the lamps went out. Do what the old riders did, and each lamp wakes again." if lit() < 3 else "Look, one sees the whole land again! The lamps burn. You may play once more, only for the joy.", [[w.call("rings", "Trial of the air: eight rings, one flight"), func(): main.life.close(); rings()], [w.call("horse", "Trial of the horse: ten hurdles, %d seconds" % int(TIME)), func(): main.life.close(); hurdles()], [w.call("stones", "Trial of the stones: remember the way"), func(): main.life.close(); stones()], ["Another day", main.life.close]])
 func _end() -> void:
-	run = ""; _list.clear(); if is_instance_valid(_fx): _fx.queue_free()
+	run = ""; say = ""; _list.clear(); if is_instance_valid(_fx): _fx.queue_free()
 	_fx = null; for q in _slabs: q[0].position.y = g0; q[0].material_overlay = null
 	main.hud.say_prompt("")
 func _won(k: String, t: String) -> void:
@@ -106,11 +109,26 @@ func _rings() -> void:
 		else: var n := _i; _end(); GameState.toast.emit("%d of %d rings" % [n, RINGS], "So close to the sky. Ask the keeper for another try.")
 
 # --- the horse -----------------------------------------------------------------------------------
+## A way without a step back: the route may look into a side street first and turn round there.
+static func _plain(w: PackedVector3Array) -> PackedVector3Array:
+	var i := 0
+	while i + 2 < w.size():
+		if w[i].distance_to(w[i + 2]) < 0.6: w.remove_at(i + 1); w.remove_at(i + 1); i = maxi(0, i - 1)
+		else: i += 1
+	while w.size() > 2 and (w[1] - w[0]).dot(w[2] - w[1]) < 0.0: w.remove_at(0)
+	return w
+## How much the way turns from sixteen metres before this place to ten metres after it.
+static func _bend(w: PackedVector3Array, d: float) -> float: var a := _on(w, d - 16.0); var m := _on(w, d); var c := _on(w, d + 10.0); return absf(angle_difference(atan2(m.x - a.x, m.z - a.z), atan2(c.x - m.x, c.z - m.z)))
+static func _on(w: PackedVector3Array, d: float) -> Vector3:
+	for i in range(1, w.size()):
+		var L := w[i].distance_to(w[i - 1]); if d <= L: return w[i - 1].lerp(w[i], maxf(0.0, d) / maxf(L, 0.01))
+		d -= L
+	return w[-1]
 func hurdles() -> void:
 	_end(); var P := World.P; var o := to_global(Vector3(0, 0, 10.0)); var best := PackedVector3Array(); var bs := INF
 	for k in 16:      # a course along the street, as straight as the town has one
-		var a := k * TAU / 16; var q := World.clamp_pos(o + Vector3(cos(a), 0, sin(a)) * 330.0); var w := P.route(o, q); var L := 0.0; var bend := 0.0; for i in range(1, w.size()): L += w[i].distance_to(w[i - 1]); if i > 1: bend += absf(angle_difference(atan2(w[i].x - w[i - 1].x, w[i].z - w[i - 1].z), atan2(w[i - 1].x - w[i - 2].x, w[i - 1].z - w[i - 2].z)))
-		if L < 262.0: continue
+		var a := k * TAU / 16; var q := World.clamp_pos(o + Vector3(cos(a), 0, sin(a)) * 330.0); var w := _plain(P.route(o, q)); var L := 0.0; var bend := 0.0; for i in range(1, w.size()): L += w[i].distance_to(w[i - 1]); if i > 1: bend += absf(angle_difference(atan2(w[i].x - w[i - 1].x, w[i].z - w[i - 1].z), atan2(w[i - 1].x - w[i - 2].x, w[i - 1].z - w[i - 2].z)))
+		if L < 300.0: continue
 		if bend < bs: bs = bend; best = w
 	if best.is_empty(): GameState.toast.emit("Trial of the horse", "No street here is long enough."); return
 	run = "horse"; _t = -3.0; _i = 0; _miss = 0; _fx = Node3D.new(); main.add_child(_fx); var at := 0.0; var next := 24.0; var bm := MeshBuilder.new(); for sd in [-1.0, 1.0]: for h in 5: bm.box("paint", Vector3(sd * 1.5, 0.12 + h * 0.24, 0), Vector3(0.14, 0.24, 0.14), Color(0.85, 0.12, 0.10) if h % 2 == 0 else Color(0.95, 0.95, 0.93), "fblrt")
@@ -119,23 +137,29 @@ func hurdles() -> void:
 	for i in range(1, best.size()):
 		var a := best[i - 1]; var c := best[i]; var L := a.distance_to(c); var d := (c - a) / maxf(L, 0.01)
 		while next <= at + L and _list.size() < HURDLES:
+			if _bend(best, next) > 0.42: next += 3.0; continue      # never in a corner: the horse needs a straight run
 			var p := a + d * (next - at) - d.cross(Vector3.UP) * 1.4; p.y = World.ground(p); var n := Node3D.new(); _fx.add_child(n); n.global_transform = Transform3D(Basis(Vector3.UP, atan2(d.x, d.z)), p); var m := MeshInstance3D.new(); m.mesh = post; n.add_child(m); var m2 := MeshInstance3D.new(); m2.mesh = bar; m2.position.y = 0.62; n.add_child(m2); _list.append([n, m2, 0]); next += 24.0
 		at += L
 	if not is_instance_valid(horse): horse = Horse.saddle(Transform3D(Basis(), start), 1); horse.process_mode = Node.PROCESS_MODE_PAUSABLE; main.add_child(horse); main.vehicles.append(horse)
 	var q := start - d0.cross(Vector3.UP) * 1.4; q.y = World.ground(q) + 0.1; horse.wind = 1.0; horse.speed = 0.0; horse.global_transform = Transform3D(Basis(Vector3.UP, atan2(d0.x, d0.z)), q); horse.reset_physics_interpolation(); if main.player.vehicle != horse: main.player.teleport(q + Vector3.UP * 0.2, atan2(d0.x, d0.z)); main.player.enter_vehicle(horse)
-	_last = horse.global_position; main.way = best; GameState.toast.emit("Trial of the horse", "[SHIFT] gallop, [SPACE] jump. A fallen bar costs three seconds.")
+	main.cam.yaw = atan2(d0.x, d0.z) + PI; main.cam.pitch = -0.16; main.cam.snap(); main.film.stop()
+	_last = horse.global_position; course = best; main.way = best.duplicate(); GameState.toast.emit("Trial of the horse", "[SHIFT] gallop, [SPACE] jump. A fallen bar costs three seconds.")
 func _horse() -> void:
 	if main.player.vehicle != horse:
 		if _t > 2.0: _end(); GameState.toast.emit("You got off", "The trial is over. Ask the keeper again.")
 		return
-	var p := horse.global_position; if _t < 0.0: horse.speed = 0.0; main.hud.say_prompt("%d" % ceili(-_t)); _last = p; return
+	if _beam == null or not is_instance_valid(_beam):      # a pillar of light over the hurdle that comes next
+		var cm := CylinderMesh.new(); cm.top_radius = 0.9; cm.bottom_radius = 0.9; cm.height = 26.0; cm.cap_top = false; cm.cap_bottom = false; cm.radial_segments = 16
+		_beam = MeshInstance3D.new(); _beam.mesh = cm; _beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _beam.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; _beam.material_override = Mats.shader("shader_type spatial; render_mode unshaded, blend_add, cull_disabled, shadows_disabled, depth_draw_never; void fragment(){ ALBEDO=vec3(1.0,0.72,0.22); ALPHA=0.34*clamp(UV.y*2.0,0.0,1.0); }"); _fx.add_child(_beam)
+	for q in _list: if q[2] == 0: _beam.global_position = q[0].global_position + Vector3.UP * 13.0; break
+	var p := horse.global_position; if _t < 0.0: horse.speed = 0.0; say = "%d" % ceili(-_t); _last = p; return
 	for q in _list:
 		if q[2] != 0: continue
 		var n: Node3D = q[0]; var a := n.to_local(_last); var c := n.to_local(p)
 		if a.z < 0.0 and c.z >= 0.0 and absf(c.x) < 6.0:
 			var ok := absf(c.x) < 1.7 and horse.hop > 0.42; q[2] = 1 if ok else 2; _i += 1; if ok: Sfx.play("coin", -6, 1.0 + _i * 0.05)
 			else: _t += 3.0; _miss += 1; horse.speed *= 0.5; Sfx.play("hit", -6); var b: Node3D = q[1]; var t := create_tween(); t.tween_property(b, "position", Vector3(0.2, 0.06, 0.7), 0.35); t.parallel().tween_property(b, "rotation", Vector3(0.4, 0.5, 0.2), 0.35)
-	_last = p; main.hud.say_prompt("%d of %d hurdles     %.1f s     [SPACE]  jump" % [_i, HURDLES, maxf(0.0, TIME - _t)])
+	_last = p; say = ("%d of %d hurdles     %.1f s     [SPACE]  jump" % [_i, HURDLES, maxf(0.0, TIME - _t)])
 	if _t > TIME: var n := _i; _end(); GameState.toast.emit("Time is over", "%d of %d hurdles. The horse wants to try again." % [n, HURDLES])
 	elif _i >= _list.size(): var left := TIME - _t; _won("horse", "Ten hurdles, %.1f seconds left" % left)
 
@@ -168,4 +192,5 @@ func _physics_process(dt: float) -> void:
 		"rings": _rings()
 		"horse": _horse()
 		"stones": _stones(dt)
-func _exit_tree() -> void: if is_instance_valid(_fx): _fx.queue_free()
+func _exit_tree() -> void:
+	say = ""; if is_instance_valid(_fx): _fx.queue_free()

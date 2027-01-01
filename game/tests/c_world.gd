@@ -15,9 +15,13 @@ func _plots(k: int, n := 8) -> void:
 		await _enter(ids[i]); var P1 := World.P; var L := things(); var b := []; sites += L.size()
 		for a in L.size():
 			var q: Array = L[a]; var c := Vector2(q[1].x, q[1].z); if q[0] == "beach": continue
+			if q[0] == "holysteps":      # a long strip at the water, no round place: measured as it is built
+				var H: HolySteps = main.holy; for u in [-7.0, -3.5, 0.0, 3.5, 7.0]: for v in [0.0, -3.0, -6.0, -9.0]: if Nav.at(P1, H.at(u, 0, v)) >= 0: b.append("holysteps in a house"); break
+				if not H.way_in([H.n.position, H.n.global_basis.z]): b.append("holysteps without a way in")
+				continue
 			if Plot.house(P1, c, q[2] - 0.6 if q[2] != 24.0 else 9.0): b.append(q[0] + " in a house")
 			for j in range(a + 1, L.size()): if L[j][0] != "beach" and Vector2(L[j][1].x, L[j][1].z).distance_to(c) < q[2] + L[j][2] - 0.6: b.append("%s in %s" % [q[0], L[j][0]])
-			for z in P1.head.get("civic", []) + P1.head.get("own", []): if Civic._in_box(z, c.x, c.y, q[2] - 1.0): b.append("%s in %s" % [q[0], z[4]])
+			for z in P1.head.get("civic", []) + P1.head.get("own", []): if _gap(z, c) < q[2] - 1.0: b.append("%s in %s" % [q[0], z[4]])
 			if String(q[0]).begins_with("taken"): continue
 			var block := L.filter(func(z): return z != q and z[0] != "beach").map(func(z): return [Vector2(z[1].x, z[1].z), z[2]]); var e := P1.nearest(q[1], 8, 3)
 			var w: PackedVector2Array = PackedVector2Array(); if P1.head.has("gates") and P1.head.gates.has(q[0]): w = P1.head.gates[q[0]]
@@ -59,3 +63,5 @@ func v9_month() -> void:
 	print("pools here ", F.pools, " of 1296"); for i in 12:
 		var e := i * 37 % P1.elen.size(); var a: Vector3 = P1.along(e, 1.0)[0]; var t0 := Time.get_ticks_usec(); F._pools(a); var us := Time.get_ticks_usec() - t0; print("  ", F.pools, " squares, ", us, " us"); big = maxi(big, F.pools)
 	ok(big < 700, "never the whole street", big); Weather.rain = 0.0; F.flood = 1.0; await secs(30); ok(F.flood < 0.8, "and drains", F.flood); W.set_process(true)
+## From a point to the edge of a turned box on the ground.
+func _gap(z: Array, c: Vector2) -> float: var d := Vector2(c.x - z[0], c.y - z[2]).rotated(z[3]).abs() - Vector2(z[5], z[6]); return Vector2(maxf(d.x, 0.0), maxf(d.y, 0.0)).length()
