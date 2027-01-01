@@ -1,4 +1,4 @@
-MAZINDI v0.18.1
+MAZINDI v0.18.2
 
 START
 1. Put MAZINDI-FIX.bat, part 1, part 2 and part 3 into one folder and double-click MAZINDI-FIX.bat.
@@ -24,6 +24,13 @@ Q/R dodge, Y radio and Z passengers in a vehicle,
 B dance, wave, greet, M map, N your pet, T list of places, G sky view, J races and sea, L whistle for your pet,
 TAB or O phone, F1 the helper, V view through your eyes, F2 keyboard or webcam, Esc pause.
 Full list: Controls in the menu.
+
+NEW IN 0.18.2
+Varanasi, at the river steps: hire a water scooter (at night a ride past the steps brings fireworks), or sit with the holy men and close your eyes.
+"One more photo!": after a selfie a whole crowd may come running. K pushes two away, then run.
+In a big police chase men with sticks block the town arch: raise your arm (B) or use the horn (H).
+Trouble in the shop at night. The red cliff of Varkala. After an accident the camera rises up and comes down at the hospital.
+Repaired: fireworks can be seen, buses stay out of dead ends, no grey patches on the clothes of people further away.
 
 NEW IN 0.18.1
 Far fewer jerks when new streets appear. Red tiled roofs, and an old quarter with painted houses in every town: search "old quarter" on the map (M).
