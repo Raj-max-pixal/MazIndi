@@ -163,7 +163,7 @@ static func _front(P: Dictionary, x: float, y: float, d: float) -> Vector3:
 	return Vector3(x, y, _axis(P.J, y) + q + d)
 static func finish(r: CharacterRig, kind: String) -> void:
 	var X: Array = r.tints.who.get("x", []); if X.is_empty(): return
-	var key := "x " + kind + str(X)
+	var key := "x " + kind + str(X) + (String(r.tints.who.get("h", "")) if "crown" in X else "")
 	if not _made.has(key):
 		var P := profile(kind); var J: Dictionary = P.J; var b := MeshBuilder.new(); var h := MeshBuilder.new(); var ring := MeshBuilder.new(); var rings := []; var c: Vector3 = J.chest; var some := false
 		var at := func(x: float, y: float, d := 0.008) -> Vector3: return _front(P, x, y, d) - c
@@ -192,14 +192,27 @@ static func finish(r: CharacterRig, kind: String) -> void:
 				"phones":
 					some = true; var e: Vector3 = P.eye - J.head; for s in [-1, 1]: h.box("gloss", Vector3(s * (reach(P, P.eye.y, s * PI / 2) + 0.012), e.y - 0.004, 0.0), Vector3(0.026, 0.062, 0.052), Color(0.92, 0.90, 0.88), "fblrtd", true)
 					for i in 10: var a0 := lerpf(-1.62, 1.62, i / 10.0); var a1 := lerpf(-1.62, 1.62, (i + 1) / 10.0); var rx := reach(P, P.eye.y, PI / 2) + 0.012; var ry: float = P.top + 0.02 - P.eye.y; var A := Vector3(sin(a0) * rx, e.y + cos(a0) * ry, 0); var B := Vector3(sin(a1) * rx, e.y + cos(a1) * ry, 0); var z := Vector3(0, 0, 0.012); h.quad("gloss", A - z, A + z, B + z, B - z, Color(0.92, 0.90, 0.88)); h.quad("gloss", B - z, B + z, A + z, A - z, Color(0.3, 0.3, 0.3))
-				"jhumka", "hoops", "nath", "tikka":      # small gold on the head
+				"jhumka", "hoops", "nath", "tikka", "redrings":      # small gold on the head
 					some = true; var gold := Color(0.95, 0.72, 0.22); var e: Vector3 = P.eye - J.head; var ex := reach(P, P.eye.y - 0.045, PI / 2) * 0.99
 					if x == "nath": h.box("metal", e + Vector3(0.0125, -0.0335, 0.0125), Vector3(0.0035, 0.0035, 0.003), gold, "fblrtd")
 					elif x == "tikka": h.lathe("metal", e + Vector3(0, 0.056, 0.010), [Vector2(0, -0.007), Vector2(0.0065, 0.0), Vector2(0, 0.007)], 8, gold); for i in 6: h.box("metal", e + Vector3(0, 0.066 + i * 0.0065, 0.008 - i * i * 0.0011), Vector3(0.0028, 0.0045, 0.0028), gold, "fblrtd")
 					else:
 						for s in [-1, 1]: var q := Vector3(s * (ex + 0.001), e.y - 0.047, e.z - 0.100); rings.append(q); h.box("metal", q, Vector3(0.005, 0.006, 0.006), gold, "fblrtd")
 						if x == "jhumka": ring.lathe("metal", Vector3(0, -0.028, 0), [Vector2(0.0115, 0.0), Vector2(0.0105, 0.007), Vector2(0.006, 0.013), Vector2(0.0015, 0.016), Vector2(0.0015, 0.024)], 12, gold); for k in 6: ring.box("metal", Vector3(cos(k * TAU / 6) * 0.0095, -0.031, sin(k * TAU / 6) * 0.0095), Vector3(0.0025, 0.005, 0.0025), gold.lightened(0.2), "fblrtd")
+						elif x == "redrings":      # long red beads with a red fan below, as in the hills of the north-east
+							var red := Color(0.84, 0.07, 0.06); for k in 3: ring.lathe("gloss", Vector3(0, -0.016 - k * 0.011, 0), [Vector2(0, -0.006), Vector2(0.0055, 0.0), Vector2(0, 0.006)], 9, red if k != 1 else Color(0.95, 0.90, 0.78))
+							for k in 7: var a := (k - 3) * 0.24; var d := Vector3(0, -cos(a), sin(a)); var g := Vector3(0, sin(a), cos(a)) * 0.0032; var o := Vector3(0, -0.040, 0); for f in [-1, 1]: ring.quad("cloth", o - g * 0.4 * f, o + g * 0.4 * f, o + d * 0.040 + g * f, o + d * 0.040 - g * f, red.darkened(0.12 * (k % 2)))
 						else: for k in 14: var a := TAU * k / 14.0; ring.box("metal", Vector3(0, -0.017 + cos(a) * 0.016, sin(a) * 0.016), Vector3(0.0028, 0.006, 0.006), gold, "fblrtd")
+				"crown":      # a woven band round the head: red, with white and black marks and bamboo discs
+					some = true; var ax := _axis(J, P.eye.y + 0.05); var y0: float = P.eye.y + 0.058; var M := 36; var rr := PackedFloat32Array(); rr.resize(M); var hv := People.hair(kind, String(r.tints.who.get("h", ""))); if hv: for p in (hv.surface_get_arrays(0)[0] as PackedVector3Array): if p.y > y0 - 0.008 and p.y < y0 + 0.034: var a := posmod(int(round(atan2(p.x, p.z - ax) / TAU * M)), M); rr[a] = maxf(rr[a], Vector2(p.x, p.z - ax).length())
+					for j in M: rr[j] = maxf(rr[j], maxf(reach(P, y0, j * TAU / M), reach(P, y0 + 0.026, j * TAU / M))) + 0.004
+					var sm := rr.duplicate(); for j in M: rr[j] = maxf((sm[j] * 2 + sm[(j + 1) % M] + sm[(j + M - 1) % M]) / 4.0, sm[j] - 0.003)
+					var on := func(j: int, y: float, d := 0.0) -> Vector3: var a := j * TAU / M; return Vector3(sin(a) * (rr[j % M] + d), y - J.head.y, cos(a) * (rr[j % M] + d) + ax - J.head.z)
+					for j in M:
+						var q := [[0.0, 0.005, Color(0.06, 0.05, 0.05)], [0.005, 0.021, [Color(0.80, 0.08, 0.07), Color(0.80, 0.08, 0.07), Color(0.94, 0.92, 0.86)][j % 3]], [0.021, 0.026, Color(0.06, 0.05, 0.05)]]; for z in q: h.quad("cloth", on.call(j, y0 + z[0]), on.call(j + 1, y0 + z[0]), on.call(j + 1, y0 + z[1]), on.call(j, y0 + z[1]), z[2])
+						h.quad("cloth", on.call(j, y0 + 0.026), on.call(j + 1, y0 + 0.026), on.call(j + 1, y0 + 0.026, -0.006), on.call(j, y0 + 0.026, -0.006), Color(0.30, 0.05, 0.05))
+					for j in [-5, -3, -1, 1, 3, 5]: var o: Vector3 = on.call(posmod(j, M), y0 + 0.013, 0.003); h.xf = Transform3D(Basis(Vector3.UP, j * TAU / M) * Basis(Vector3.RIGHT, PI / 2), o); h.lathe("gloss", Vector3.ZERO, [Vector2(0.0085, -0.002), Vector2(0.0085, 0.001), Vector2(0, 0.002)], 10, Color(0.93, 0.78, 0.42))
+					h.xf = Transform3D()
 				"beadrow":      # three rows of beads, as in the hills of the north-east
 					for k in 3: for s in [-1, 1]: ribbon.call([[s * 0.068, ny + 0.004 - k * 0.010], [s * 0.060, ny - 0.03 - k * 0.016], [s * 0.036, ny - 0.066 - k * 0.022], [s * 0.002, ny - 0.085 - k * 0.028]], 0.0085, [Color(0.88, 0.16, 0.10), Color(0.95, 0.90, 0.78), Color(0.10, 0.34, 0.52)][k])
 		_made[key] = [b.commit(), h.commit() if some else null, ring.commit() if rings.size() > 0 else null, rings]

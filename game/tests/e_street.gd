@@ -806,3 +806,26 @@ func v9_coolers() -> void:
 		for q in all: off = maxf(off, absf(q[0].y - World.ground(q[0]))); bare += int(q[1] != 1)
 		printerr("GAPS ", all.map(func(q): return snappedf(q[0].y - World.ground(q[0]), 0.01)))
 		ok(bare == 0, "each has a body", bare); ok(off < 0.17, "each stands on the ground", off)
+
+## Fish near the shore: a large one never lies half out of knee-deep water.
+func v9_shallows() -> void:
+	await town("chennai"); var F: SeaFight = main.tales.surf; F._find(); var q := F.land(-3.0); await at(q); var L: SeaLife = main.sealife; var seen := 0; var bad := 0; var worst := ""; var kinds := {}
+	for i in 40:
+		if i % 10 == 9: P.teleport(F.land(-3.0 - i * 0.9), 0.0); for f in L.fish: f[0].hide()
+		await secs(0.5)
+		for f in L.fish:
+			if not f[0].visible or f[5] >= 0.0: continue
+			seen += 1; kinds[SeaLife.KINDS[f[1]][0]] = true; var n: Vector3 = f[0].global_position; var fin: float = n.y + SeaLife.half(f[1]) - Sea.height(n)
+			if fin > 0.05 or L.wet(n) < SeaLife.half(f[1]) * 2.0: bad += 1; worst = "%s %.2f deep %.2f" % [SeaLife.KINDS[f[1]][0], fin, L.wet(n)]
+	ok(seen > 100, "fish swim here", [seen, kinds.keys()]); ok(bad == 0, "all of them under the water", [bad, worst])
+
+## Rubbish heaps: they lie beside the street, one step into them is enough, and a broom makes them go for the day.
+func v9_heaps() -> void:
+	await town("chennai"); var H: Heaps = main.heaps; H._t = 0.0; var t := 0.0
+	while H.heaps.size() < 2 and t < 60.0: H._t = 0.0; await secs(0.1); t += 0.1
+	ok(H.heaps.size() >= 2, "heaps beside the street", [H.heaps.size(), t]); ok(H.heaps.all(func(q): return not World.P.on_road(q[1], 0.1) and Nav.at(World.P, q[1]) < 0), "not on the road, not in a house")
+	var a: Vector3 = H.heaps[0][1]; P.teleport(a + Vector3.UP * 0.2, 0.0); await secs(0.4); ok(H.stats.stepped == 0, "standing in it does not count as a step"); var d0: float = main.body.book().dirt; GameInput.virtual = {"forward": 1.0}
+	for i in 40: await get_tree().physics_frame; if H.stats.stepped > 0: break
+	GameInput.virtual = {}; ok(H.stats.stepped == 1 and P.rig.kicking(), "the foot comes up", [H.stats, P.rig.kicking()]); ok(main.body.book().dirt > d0, "and the clothes are dirty"); await secs(1.5); ok(H.stats.stepped == 1, "not again at once")
+	H._cd = 10.0; P.teleport(a + Vector3(0.9, 0.2, 0), 0.0); await secs(0.3); ok(H.near() == 0, "near enough to sweep"); GameInput.virtual = {"interact!": 1.0}; await secs(0.1); GameInput.virtual = {}; ok(H._sweep.size() > 0, "the broom is out"); await secs(3.6)
+	ok(H.stats.swept == 1 and not H.heaps.any(func(q): return q[1].distance_to(a) < 1.0) and H.swept(a), "the corner is clean", H.stats); GameState.day += 1; ok(not H.swept(a), "until tomorrow"); GameState.day -= 1

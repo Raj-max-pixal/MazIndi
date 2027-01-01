@@ -58,7 +58,7 @@ func _find() -> Array:
 					z += 0.5
 			if not fits: z0 += 0.5
 		if not fits: continue
-		var m: Vector3 = e - o * BACK * 0.5; if main.fair.sites.any(func(s): return s.position.distance_to(m) < s.r + 13.0) or main.fair.taken.any(func(t): return t[0].distance_to(m) < t[1] + 12.0): continue
+		var m: Vector3 = e - o * BACK * 0.5; if (World.P.head.get("civic", []) + World.P.head.get("own", [])).any(func(z): return Civic._in_box(z, m.x, m.z, 13.0)) or main.fair.sites.any(func(s): return s.position.distance_to(m) < s.r + 13.0) or main.fair.taken.any(func(t): return t[0].distance_to(m) < t[1] + 12.0): continue
 		var deep: Vector3 = e + o * (z0 + 7.0); var sc: float = -q[0] * 0.05 - z0 * 0.8 - (top - wy) * 2.0 - (8.0 if Sea.depth(deep) < 0.9 else 0.0) - (top - low) * 2.0
 		if sc > bs: bs = sc; best = [Vector3(e.x, top, e.z), o, wy, z0]
 	return best

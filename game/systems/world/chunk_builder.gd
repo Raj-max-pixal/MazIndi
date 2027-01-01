@@ -41,6 +41,7 @@ var lights: Array = []
 var spots: Array = []                # places people can use: [kind, position, yaw]
 var r := RandomNumberGenerator.new()
 var _poly: Array = []
+var posters: Array = []              # [place, field] of the tall pictures over the shops
 var entries: Array[Vector3] = []     # shop fronts and house doors of this block: nothing is built before them
 
 func add(n: String, p: Vector3, yaw := 0.0, s := 1.0, c := Color.WHITE, solid_ := Vector3.ZERO) -> void:
@@ -200,6 +201,7 @@ func _front(a: Vector3, b: Vector3, L: float, ref: float, top: float, flags: int
 			var mine: Dictionary = {}; for f in own: if f.front.k == i: mine = f
 			if not shop and mine.is_empty(): continue
 			base.xf = keep.translated_local(Vector3(-L / 2 + w * (i + 0.5), 0, 0)); detail.xf = base.xf; entries.append(base.xf.origin); var t := _shop(w, sd + i * 5, col, minf(1.5, depth * 0.5), mine)
+			if POSTER.has(t) and w > 2.5 and top - ref > FH * 1.9 and (sd + i) % 4 < 3: _poster(minf(w / 2 - 1.05, 1.6), t, sd + i)
 			var main_: bool = i == 0 or not mine.is_empty() or r.randf() < 0.4; var p := base.xf * Vector3(0, 0, 1.0); spots.append(["shop" if main_ else "trade", O + Vector3(p.x, H(p.x, p.z) + 0.15, p.z), atan2(-n.x, -n.z), t, _said])
 		base.xf = keep; detail.xf = keep
 		if fl >= 2 and top - ref > FH * 1.7: for i in k: if i % 2 == 0 or w > 3.6: var o_ := Names.take(_names, O + keep * Vector3(-L / 2 + w * (i + 0.5), 0, 0), true); if o_.size() > 0: Names.flag(base, -L / 2 + w * i + 0.28, FH + 1.30, o_); named += 1
@@ -312,6 +314,12 @@ func _balcony(q: Vector3, w: float, trim: Color, col: Color, sd: int) -> void:
 func _near_at(p: Vector3) -> MeshBuilder:
 	var c := Vector2i(floori(p.x / 25.0), floori(p.z / 25.0)); if not near.has(c): near[c] = MeshBuilder.new()
 	return near[c]
+## A tall picture over the shop: models that are our own figures, names that nobody has. Numbers: fields of assets/posters.jpg.
+const POSTER := {"silks": [0, 2, 1], "readymade": [5, 4, 2], "jewel": [1], "salon": [3], "tailor": [6], "mobile": [7], "bags": [2, 6], "footwear": [5, 7], "books": [7]}
+func _poster(x: float, t: String, sd: int) -> void:
+	var n: int = POSTER[t][absi(sd) % POSTER[t].size()]; var w := 1.86; var h := 2.48; var y := FH + 0.60
+	detail.box("metal", Vector3(x, y + h / 2, 0.36), Vector3(w + 0.10, h + 0.10, 0.07), Color(0.16, 0.16, 0.17), "ftdlr"); for s in [-1.0, 1.0]: detail.box("metal", Vector3(x + s * w * 0.36, y + h * 0.85, 0.17), Vector3(0.04, 0.04, 0.34), Color(0.25, 0.25, 0.26), "tdlr")
+	base.quad("posters", Vector3(x - w / 2, y, 0.40), Vector3(x + w / 2, y, 0.40), Vector3(x + w / 2, y + h, 0.40), Vector3(x - w / 2, y + h, 0.40), Color.WHITE, Color(0, 0, 0, 0), Rect2((n % 4) * 0.25, (n / 4) * 0.5, 0.25, 0.5)); posters.append([O + base.xf * Vector3(x, y, 0.4), n])
 ## One shop: its trade follows from the map, and is never the one of the shop next door. f: the shop you can enter here, if any.
 func _shop(W: float, sd: int, col: Color, D: float, f: Dictionary) -> String:
 	var here := base.xf.origin; var t: String = Shops.trade_of(f) if not f.is_empty() else ""; var village: bool = P.head.kind in ["village", "hill", "ruins"]
@@ -461,6 +469,7 @@ func _plants() -> void:
 	var kind := P.land_at(O.x, O.z) & 15; var n := {"village": 22, "hill": 18, "ruins": 16, "town": 6, "city": 3}[P.head.kind] as int
 	for i in n:
 		var x := r.randf_range(-48, 48); var z := r.randf_range(-48, 48); var l := P.land_at(x + O.x, z + O.z); if l in [3, 5, 8] or l > 15 or not _free(x, z) or P.nearest(O + Vector3(x, 0, z), 10, 0)[2] < 5: continue
+		if P.sea and H(x, z) < 0.5 or Sea.kind == 2 and Sea.depth(O + Vector3(x, 0, z)) > -0.2: continue      # ferns and bushes do not grow in the sea
 		var p := Vector3(x, H(x, z) - 0.03, z); var u := r.randf(); if u < 0.5: add("shrub_a", p, u * 60, r.randf_range(0.6, 1.15), _green(i))
 		elif u < 0.8: for m in 4: var q := p + Vector3(r.randf_range(-1, 1), 0, r.randf_range(-1, 1)); q.y = H(q.x, q.z); add("fern", q, m * 2.0, r.randf_range(1.2, 2.2), _green(i))
 		elif u < 0.9: add(["hibiscus", "marigold", "jasmine"][i % 3], p, u * 60, r.randf_range(0.8, 1.25))

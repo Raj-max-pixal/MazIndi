@@ -57,6 +57,7 @@ static func car(n: String, tint := Color.WHITE) -> Material:
 	return _m[k]
 static func get_mat(n: String) -> Material:
 	if _m.has(n): return _m[n]
+	if n == "posters": _m[n] = shader(SIGN, {"tex": load("res://assets/posters.jpg")}); return _m[n]
 	var r: Material
 	match n:
 		"jet", "drip", "fall", "pool", "tap": return WaterFx.mat(n)

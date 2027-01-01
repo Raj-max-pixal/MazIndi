@@ -117,9 +117,13 @@ static func gear(v: Vehicle) -> String:
 	return str(clampi(int(absf(v.speed) / v.spec.top * _gears(v)) + 1, 1, int(_gears(v))))
 func reversing() -> bool: return last != null and is_instance_valid(last) and last.speed < -0.3 and last.kind in ["suv", "sedan", "luxury", "sport", "car", "hatch", "police"]
 ## How the ground slows it: mud and long grass hold the wheels, gravel only lets them slip. The beach is firm sand: it drives like a road. Returns [grip, pull].
+## Sand at the sea. The map of the sea knows distances only on the water side, so on land the nearest water is looked for.
+static func on_beach(p: Vector3) -> bool:
+	if Sea.kind <= 0: return false
+	return Sea.shore(p) > 0.5 and Sea.shore(p) < 70.0 or World.P.land_at(p.x, p.z) & 15 == 5 or World.P.height(p.x, p.z) < 2.0 and SeaLife.edge(p, 32.0) < INF
 static func ground(v: Vehicle, off: bool) -> Array:
 	if not off: return [1.0, 1.0, "road"]
-	if Sea.kind > 0 and absf(Sea.shore(v.global_position)) < 70.0: return [1.0, 1.0, "sand"]
+	if on_beach(v.global_position): return [1.0, 1.0, "sand"]
 	if v.kind in ["trail", "buggy"]: var wet: bool = Weather.rain > 0.3; return ([0.82, 0.84, "mud"] if wet else [0.95, 0.98, "earth"])      # block tyres and long springs are made for this
 	var P := World.P; var l := P.land_at(v.global_position.x, v.global_position.z); var big: bool = v.kind in ["suv", "tractor", "digger", "tipper", "police"]
 	if Weather.rain > 0.3: return [0.66, 0.68 if big else 0.44, "mud"]

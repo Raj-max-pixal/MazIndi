@@ -119,7 +119,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [~] Orange-pink sunset, sun path on the water, birds, rocky hill with small houses, palms **The sun makes a path on the water at sunrise and sunset; no rocky hill with houses.**
 - [x] Wooden lifeguard tower, red-white umbrella, deck chairs, yellow surfboard, carved wooden name board **On the beach, with chairs you can lie in.**
 - [~] Sand with footprints; waves that come in, foam in lace patterns, wet sand, water going back **Footprints in sand are done.**
-- [ ] Fight with body and legs: rush in, push, knee, front kick; first man falls on sand, second falls back into the waves; both stay down holding themselves
+- [x] Fight with body and legs: rush in, push, knee, front kick; first man falls on sand, second falls back into the waves; both stay down holding themselves **Done in 0.18.3: the mission "Salt Water" at the beach of Chennai**
 - [~] Opponents in vests and shorts with slippers; red ice box; red-white water scooter on a trolley **Ice box and water scooter on its trolley stand on the beach; the fight there is not made.**
 - [~] Run into the water, swing a leg over, stand, sit, then ride off with spray and wake; others riding far out **Water scooter in the sea with spray and wake; climbing on is short, few others ride far out.**
 - [~] Hero 3: thick black hair, beard, black shirt with grey palm trees, black cargo trousers, white shoes, watch **Palm tree shirt and cargos in the shop.**
@@ -140,7 +140,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [~] Black sports car, wide back, thin red lights, four exhaust pipes, Indian number plate, tyre smoke (own design) **Closed dark back, thin red light line, four pipes, own number plate. Tyre smoke when it slides.**
 - [ ] Wet road mirroring the yellow sky, white lane lines, white SUV, black sedan, bikes, divider
 - [ ] Red showroom with a large roof sign (invented name), tower with antennas, shops with lit boards
-- [ ] Tall shop posters with a woman model's photo: invented faces, no real actress
+- [x] Tall shop posters with a woman model's photo: invented faces, no real actress **Done in 0.18.3: eight posters with our own figures and names nobody has, over clothes, jewel, phone, shoe and hair shops**
 - [x] Small dark helicopter with one rotor crossing the sky; purple route on the map with distance **A small dark helicopter crosses the sky every few minutes; a purple line on the maps leads to the story mark, with the metres.**
 **Railway station**
 - [x] Blue-cream coach: open door, hand rails, steps, barred windows, Hindi letters and coach number **0.18.1: class in Hindi and English, coach number and serial number on every coach; open door, rails, steps and barred windows were there**
@@ -171,7 +171,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 ## Video 6: Red-haired girl at the river steps (FAVOURITE, looks AI-made)
 **Start: walking in the crowd**
 - [~] Second playable hero: adult woman, long red hair that moves, freckles, red short top, dark blue jeans, barefoot **Choose man or woman; own clothes and hair. Long red hair and freckles through the salon.**
-- [ ] Natural walk: slow, looks around, arms and hair swing; steps into a rubbish heap, lifts the foot, says "Ugh, disgusting"
+- [x] Natural walk: slow, looks around, arms and hair swing; steps into a rubbish heap, lifts the foot, says "Ugh, disgusting" **Done in 0.18.3; you can also sweep the heap away, then the corner stays clean for the day**
 - [x] Street children run up, stand around her and ask "Give money": give, or say no and they go. Dressed in shirts and shorts, never hurt **Give or say no. They are never hurt.**
 - [~] Man with a phone comes near, bends to her: "Mam, mam, can I take a selfie?" Film close-up with subtitles; answers: yes, no, "Get lost" **Asks for a picture together: yes or no.**
 - [~] People react to the player: turn the head, come near, follow, step back, talk about it **When you are known or play as the woman.**
@@ -878,7 +878,7 @@ They are used as examples to look at. Nothing is copied out of them: no brand na
 - [x] Building sites: open floors with scaffolding, towers with cranes, mud road between them **Five open floors, bamboo scaffolding, green net, and a tower crane that turns with a load**
 - [x] A crowded old quarter with many small coloured houses, and houses in many colours at the river steps **0.18.1: an old quarter in every town where the real small houses stand closest; painted houses at the river steps of Varanasi**
 - [ ] Temple: two towers around a pond, long painted hall with coloured pillars, large stone bull, carved rock temples, fire festival at night with lamps
-- [ ] People: more saris, half saris, lehenga with flowers in the hair, tribal head dress and red ear rings from the north-east
+- [x] People: more saris, half saris, lehenga with flowers in the hair, tribal head dress and red ear rings from the north-east **Done: saris, half saris, lehenga and flowers are in since 0.17; red bead ear-rings and the woven head band since 0.18.3**
 - [ ] Red car chase through a market: smoke from the tyres, police jeeps with blue and red light, painted lorry, blue city bus, boards on every house (own names)
 - [~] Delivery rider missions with a yellow box: jump on the train, dance on its roof, ride standing on the bike, fight the angry cook, swim over the river **0.16: first version "The Yellow Box"**
 

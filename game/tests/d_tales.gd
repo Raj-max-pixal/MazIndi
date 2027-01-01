@@ -136,3 +136,38 @@ func p_window() -> void:
 	var o: Vector3 = L.room.position; P.teleport(o + Vector3(0.9, 0.05, 0.5), 0.0); P.rig.hide(); main.cam.cam.look_at(o + Vector3(3, 1.4, 0.5)); _look(o + Vector3(0.1, 1.5, 0.5), o + Vector3(1.6, 1.35, 0.5), 60); var n := 0; await _w(0.5)
 	J.speed = 1.4; J.t = 90.0 * 0.72; for i in 60: await _w(0.25); if J._riv > 0.97 and absf(J._mon - (J._side * 0.5 * (Interior.SIZE[L.room.kind].z - 1.2) / 4.0 + 0.125)) < 0.09: n += 1; print("NOTE mon ", J._mon, " side ", J._side); await shot("d_window%d" % n); if n == 2: break
 	print("NOTE end ", J._riv, " ", J._mon, " ", J._side, " ", J.t)
+func p_seafight() -> void:
+	await _start("chennai", 17.3); var P: Player = main.player; var F: SeaFight = main.tales.surf; F._find(); P.teleport(F.land(F.ROLL + 9.0), atan2(F.out.x, F.out.z)); await _w(6.0); F.begin({}); var sd := F.out.cross(Vector3.UP); var c := F.land(5.0)
+	for i in 330: F.step({}, 1.0 / 60.0); await get_tree().physics_frame
+	_look(F.cart.global_position - F.out * 5.5 + sd * 3.4 + Vector3.UP * 1.7, F.cart.global_position + Vector3.UP * 0.8, 52); await _w(0.3); await shot("d_sea1")
+	P.teleport(F.cart.global_position + sd * 2.6, 0.0); for i in 90: F.step({}, 1.0 / 60.0); await get_tree().physics_frame
+	_look(F.cart.global_position - F.out * 3.0 + sd * 6.0 + Vector3.UP * 1.5, F.cart.global_position + sd * 1.5 + Vector3.UP * 0.8, 52); await shot("d_sea2")
+	for n in F.men: n.brain.health = -1.0; main.fight._down(n, F.out * 4.0 + Vector3.UP * 2.0, 3.0, P)
+	for i in 34: F.step({}, 1.0 / 60.0); await get_tree().physics_frame
+	var w: Vector3 = F.men[1].global_position; _look(w - F.out * 4.0 + sd * 2.0 + Vector3.UP * 1.4, w + Vector3.UP * 0.5, 50); await shot("d_sea3")
+	for i in 300: F.step({}, 1.0 / 60.0); await get_tree().physics_frame
+	w = F.men[1].global_position; _look(w - F.out * 3.6 + sd * 2.0 + Vector3.UP * 1.4, w + Vector3.UP * 0.5, 50); await shot("d_sea4")
+## Portraits of our own figures for the posters over the shops: seeds x dresses, one picture each.
+func p_posters() -> void:
+	await _start("chennai", 11.0); var v := SubViewport.new(); v.size = Vector2i(384, 512); v.transparent_bg = true; v.own_world_3d = true; v.msaa_3d = Viewport.MSAA_4X; v.render_target_update_mode = SubViewport.UPDATE_ALWAYS; add_child(v)
+	var sun := DirectionalLight3D.new(); sun.rotation = Vector3(-0.6, 0.6, 0); sun.light_energy = 1.25; sun.light_color = Color(1.0, 0.94, 0.86); v.add_child(sun); var rim := DirectionalLight3D.new(); rim.rotation = Vector3(-0.3, 2.7, 0); rim.light_energy = 0.9; v.add_child(rim); var e := WorldEnvironment.new(); e.environment = Environment.new(); e.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.environment.ambient_light_color = Color(0.95, 0.90, 0.88); e.environment.ambient_light_energy = 0.55; v.add_child(e)
+	var c := Camera3D.new(); c.fov = 24.0; v.add_child(c); c.current = true; var L := ["woman_sari", "woman_sari", "woman_kurta", "woman_salwar", "woman_sari", "woman_sari", "man_formal", "man_kurta"]
+	for i in 24:
+		var b := Brain.make(5200 + i * 7, "Tamil Nadu", "student"); b.look = L[i % 8]; var n := Npc.make(b); n.set_process(false); n.set_physics_process(false); var r: CharacterRig = n.rig; n.remove_child(r); n.free(); v.add_child(r); r.rotation.y = [0.35, -0.3, 0.15][i % 3]; Folk.give(r, ""); r.act = ["", "akimbo", "greet", "fold"][i % 4]; await _w(0.3); for k in 20: r.animate(0.05)
+		c.look_at_from_position(Vector3(0, 1.45, 3.1), Vector3(0, 1.28, 0)); await _w(0.4); v.get_texture().get_image().save_png("/tmp/claude-0/s/625934339895/scratchpad/shots/n_po%d.png" % i); r.queue_free()
+	print("NOTE done")
+func p_hoard() -> void:
+	await _start("chennai", 17.0); var W := World.P; var c: Vector3 = main.spawn_point(); var k0 := W.chunk_of(c); var all := []
+	for x in range(-2, 3): for z in range(-2, 3): var b := ChunkBuilder.new(); b.build(W, k0 + Vector2i(x, z)); all += b.posters
+	print("NOTE posters ", all.size()); var best := Vector3.INF; var bn := 0
+	for q in all: var n: int = all.filter(func(o): return o[0].distance_to(q[0]) < 26.0).size(); if n > bn: bn = n; best = q[0]
+	var e := W.nearest(best, 9, 0); var a := W.along(e[0], e[1]); var road: Vector3 = a[0]; var d: Vector3 = a[1]; print("NOTE ", best, " ", bn, " road ", road); main.player.teleport(road + Vector3.UP * 0.2, 0.0); await _w(9.0); var to: Vector3 = (best - road) * Vector3(1, 0, 1)
+	for i in 2: _look(road - to.normalized() * 2.5 - d * [9.0, 3.0][i] + Vector3.UP * 1.9, best + d * 2.0 + Vector3.UP * 0.2, 62); await _w(1.0); await shot("d_hoard%d" % (i + 1))
+func p_heap() -> void:
+	await _start("chennai", 10.0); var H: Heaps = main.heaps; for i in 200: H._t = 0.0; await get_tree().process_frame; if H.heaps.size() > 0: break
+	var a: Vector3 = H.heaps[0][1]; main.player.teleport(a + Vector3(1.4, 0.2, 0), -PI / 2); await _w(6.0); _look(a + Vector3(0.6, 1.1, 1.9), a + Vector3(0, 0.15, 0), 50); await _w(0.5); await shot("d_heap1")
+	main.player.teleport(a + Vector3(0.05, 0.1, 0), -PI / 2); H._step(0); await _w(0.28); _look(a + Vector3(1.3, 1.5, 2.9), a + Vector3(0, 0.8, 0), 50); await shot("d_heap2")
+func p_crown() -> void:
+	await _start("chennai", 11.0); main.player.visible = false; var at: Vector3 = main.player.global_position; var L := []
+	for i in 4: var t := People.wear("woman_tee", 200 + i * 37, 22, {"dress": "puan"}); t.who.x = ["redrings", "beadrow", "crown"]; t.who.h = ["long01", "ponytail01", "bob02", "braid01"][i]; t.who.o = "puan"; var r := CharacterRig.make("woman_tee", t); main.add_child(r); r.global_position = at + Vector3((i - 1.5) * 0.62, 0, -1.0); r.position.y = World.ground(r.position + Vector3.UP); L.append(r); r.rotation.y = [0.0, 0.5, -0.6, 2.6][i]
+	await _w(4.0); var m := at + Vector3(0, 0, -1.0); m.y = World.ground(m + Vector3.UP); _look(m + Vector3(-0.35, 1.62, 1.5), m + Vector3(-0.35, 1.38, 0), 42); await _w(0.6); await shot("d_hills1"); _look(m + Vector3(0.65, 1.60, 1.4), m + Vector3(0.65, 1.40, 0), 42); await _w(0.6); await shot("d_hills2")

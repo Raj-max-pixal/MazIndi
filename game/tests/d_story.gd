@@ -41,7 +41,7 @@ func _finish(id: String) -> void:
 	print("NOTE end step ", GameState.step, " ", main.missions.step().get("type", ""), " stars ", main.traffic.law.stars())
 func _at_step(i: int, n: String) -> void: ok(GameState.step == i, n, "step %d" % GameState.step)
 func v9_box() -> void:
-	await town("mumbai"); var M: Missions = main.missions; var B: BoxRider = T.box; ok(M.people.has("Marudhu"), "the angry cook is there"); ok(B.spot("sea") != Vector3.INF, "water to swim in", [B._sea, B._land, Sea.depth(B._sea), B._sea.distance_to(B._land)]); ok(M.data.missions.size() == 35, "missions", M.data.missions.size())
+	await town("mumbai"); var M: Missions = main.missions; var B: BoxRider = T.box; ok(M.people.has("Marudhu"), "the angry cook is there"); ok(B.spot("sea") != Vector3.INF, "water to swim in", [B._sea, B._land, Sea.depth(B._sea), B._sea.distance_to(B._land)]); ok(M.data.missions.size() == 36, "missions", M.data.missions.size())
 	await to(B.spot("bike")); await mission_("031", 1); ok(is_instance_valid(B.bike) and P.global_position.distance_to(B.bike.global_position) < 8.0, "the yellow motorbike stands there", P.global_position.distance_to(B.bike.global_position)); await secs(0.6); ok(is_instance_valid(B._bag) and B._bag.get_parent() == P.rig.skel, "the box is on the back")
 	P.enter_vehicle(B.bike); GameInput.virtual = {"forward": 1.0, "stance": 1.0}; for i in 40: await secs(0.5); if GameState.step != 1: break
 	GameInput.virtual = {}; _at_step(2, "rode standing"); print("NOTE ", B.stood); await secs(1.0)
@@ -139,3 +139,19 @@ func v9_monument() -> void:
 	for m in (L.room as RoomsMore).view: if float(m.get_shader_parameter("mon")) > -90.0: sides += 1
 	ok(sides == 1, "on one side only", sides); J.t = 90.0 * 0.975; J.length = 200.0; J.t = 198.0 * 0.985; await secs(3.5); ok(J._riv < 0.2, "the river is gone before the station", J._riv); J.stop()
 	var T := Train.make({"len": 900.0, "halts": [], "k": "rail"}, "rail", 1); ok(Train.long_(T.L, "rail") >= 3, "a train has an engine and coaches"); T._snd.free(); T.free()
+
+## Selvi's cart: two men push it into the sea; both are beaten, one lies on sand or in the water, and the cart comes out again.
+func v9_seafight() -> void:
+	await town("chennai"); var F: SeaFight = main.tales.surf; var a := F.spot(""); ok(a != Vector3.INF and F.p != Vector3.INF, "a place at the water", F.p); ok(SeaFight.still(F.p) > 0.15 and SeaFight.still(F.land(F.ROLL)) < 0.0, "from dry sand into the sea", [SeaFight.still(F.p), SeaFight.still(F.land(F.ROLL))])
+	var M: Missions = main.missions; await at(F.land(F.ROLL + 14.0), atan2(F.out.x, F.out.z)); F.begin({"scene": "seafight_go"}); var t := 0.0; var was := F.gone
+	for i in 240: F.step({}, 1.0 / 60.0); await get_tree().physics_frame
+	ok(F.st == "push" and F.gone > was + 2.0, "they push the cart", F.gone); ok(F.men.size() == 2 and F.men[0].rig.act == "haul", "with their hands on it")
+	P.teleport(F.cart.global_position + F.out.cross(Vector3.UP) * 3.0, 0.0); GameState.health = 100.0; var big := 0
+	while F.st != "pull" and t < 60.0:
+		t += 1.0 / 60.0; F.step({}, 1.0 / 60.0); GameState.health = 100.0; await get_tree().physics_frame
+		if int(t * 60) % 40 == 0: for n in F.men: if is_instance_valid(n) and n.state == "fight" and n.global_position.distance_to(P.global_position) < 9.0: n.brain.health -= 25.0; var w: Vector3 = ((n.global_position - P.global_position) * Vector3(1, 0, 1)).normalized(); main.fight._down(n, w * 3.4 + Vector3.UP * 1.6, 2.0, P); break
+	ok(F.st == "pull" and F.stats.down == 2, "both are beaten", [F.st, F.stats, t]); for i in 300: F.step({}, 1.0 / 60.0); await get_tree().physics_frame
+	ok(F.stats.wet + F.stats.sand == 2, "sand or water flies up", F.stats); ok(F.men.all(func(n): return is_instance_valid(n) and n.state == "act" and n.action == "sit_ground"), "they sit and hold themselves", F.men.map(func(n): return [n.state, n.action]))
+	P.teleport(F.cart.global_position + F.out * -1.8, 0.0); await secs(0.2); ok(F.tick(), "the cart can be taken"); var g := F.gone; var r := 0; GameInput.virtual = {"interact": 1.0}
+	for i in 900: r = F.step({}, 1.0 / 60.0); await get_tree().physics_frame; if r != 0: break
+	GameInput.virtual = {}; ok(r == 1 and F.gone <= 0.0 and F.stats.saved == 1, "the cart stands on dry sand again", [g, F.gone]); F.stop(); ok(F.men.is_empty() and F.cart == null, "and everything is put away")

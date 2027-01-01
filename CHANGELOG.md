@@ -5,6 +5,18 @@ New: mission 35, "The River Run". A red scooter in Varanasi, two police bikes wi
 New: surfing has jumps. Ride up the face and the crest throws you into the air. Land sideways and you roll under the water and come up again. The camera stands far away when you catch the wave and comes close after that.
 New: water coolers on iron stands with water cans below them before the doors of Delhi, Rajasthan, Uttar Pradesh and other hot, dry states.
 Fixed: in "The Yellow Box" and the train race in Mumbai the second coach stood outside the line; whoever jumped into its door was thrown off at once.
+New: on the train to Agra and away from it the river lies outside the window, with the white monument on the other bank and its picture in the water.
+Fixed: trains that were already on the way when a town opened had no coaches.
+Fixed: flower pots, water pots, slippers, tulsi stands and coolers before houses floated or sank where the street falls.
+Fixed: the corners of the flat roof of the white monument stood out into the air.
+- New: mission 36 "Salt Water" at the beach of Chennai: two men push Selvi's sundal cart into the sea. Fight them off, then pull the cart out of the water.
+- New: rubbish heaps at the side of the street. Step into one and the foot comes up again. Sweep it away and the corner stays clean for the day.
+- New: tall posters over clothes, jewel, phone, shoe and hair shops, with our own figures and invented names.
+- New: woven head bands and red bead ear-rings in the north-east; the hill dress in your wardrobe has them too.
+- Fixed: in towns by the sea, driving on grass counted as beach sand, so leaving the road did not slow you down.
+- Fixed: big fish swam in knee-deep water with their fins in the air; ferns grew in the sea.
+- Fixed: people who ran away or fought kept a gas cylinder on the shoulder.
+- Fixed: temple steps could lie inside another place.
 
 ## 0.18.2
 New: sit with the holy men at the river steps of Varanasi and close your eyes. A hall of golden pillars above the clouds, and the Keeper of the Book knows what you did.

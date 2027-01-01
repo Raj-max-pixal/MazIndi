@@ -206,6 +206,7 @@ func _start(k: String, who: Node3D, at: Vector3, victim: Npc = null) -> void:
 	if k == "arrest" and who is Player and mgr.law.stars() == 0: k = "shout"      # officers near only tell you to stop
 	if k == "ignore" or state in ["carried", "puppet"]: return
 	if k != "fight": fi.erase("blow"); rig.wind = 0.0
+	if k in ["fight", "flee"] and is_instance_valid(rig.freight): Folk.give(rig, "")      # nobody fights or runs for his life with a pot on the head
 	if k == "call_police" and has_meta("aid"): remove_meta("aid")
 	if k == "flinch": rig.flinch(); Around.mood(self, "shock"); return
 	Around.mood(self, Around.of(k))

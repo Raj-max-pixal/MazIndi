@@ -53,14 +53,19 @@ static func edge(p: Vector3, far := 40.0) -> float:
 		for i in 1 if r == 0.0 else 12: if Sea.depth(p + Vector3(cos(i * TAU / 12), 0, sin(i * TAU / 12)) * r) > 0.3: return r
 		r += 4.0
 	return INF
+## Small fish are drawn larger, so that they can be seen; large ones keep their size.
+static func big(k: int) -> float: return lerpf(1.8, 1.0, clampf((float(KINDS[k][2]) - 0.35) / 0.35, 0.0, 1.0))
+## Half the height of its body as drawn, and the water it needs to swim in.
+static func half(k: int) -> float: return float(KINDS[k][2]) * float(KINDS[k][4]) * 0.5 * big(k)
+static func needs(k: int) -> float: return maxf(0.55, 0.30 + half(k) * 3.0 + float(KINDS[k][2]) * 0.5)
 func _school(at: int) -> void:
-	var H := here(); var k: int = H.pick_random() if H.size() > 0 else 0; for j in 3: if at + j < fish.size(): fish[at + j][1] = k; fish[at + j][0].mesh = dark(k)
+	var H := here(); var k: int = H.pick_random() if H.size() > 0 else 0; for j in 3: if at + j < fish.size(): fish[at + j][1] = k; fish[at + j][0].mesh = dark(k); fish[at + j][0].scale = Vector3.ONE * big(k)
 func _put(f: Array) -> bool:
 	var p: Vector3 = main.player.global_position; var at := fish.find(f); var mate: Array = fish[at - at % 3]; if at % 3 == 0: _school(at)
 	if at % 3 > 0 and mate[0].visible:      # three of a kind keep together
-		var q: Vector3 = mate[0].global_position + Vector3(randf_range(-0.9, 0.9), 0, randf_range(-0.9, 0.9)); if wet(q) > 0.45: f[0].global_position = Vector3(q.x, Sea.height(q) - 0.3, q.z); f[2] = mate[2]; f[4] = randf_range(0.05, 0.16); f[5] = -1.0; f[0].show(); return true
+		var q: Vector3 = mate[0].global_position + Vector3(randf_range(-0.9, 0.9), 0, randf_range(-0.9, 0.9)); if wet(q) > needs(f[1]) - 0.1: f[0].global_position = Vector3(q.x, Sea.height(q) - 0.3, q.z); f[2] = mate[2]; f[4] = randf_range(0.05, 0.16); f[5] = -1.0; f[0].show(); return true
 	for i in 6:
-		var a := randf() * TAU; var q := p + Vector3(cos(a), 0, sin(a)) * randf_range(2.5, 11); if wet(q) < 0.55: continue
+		var a := randf() * TAU; var q := p + Vector3(cos(a), 0, sin(a)) * randf_range(2.5, 11); if wet(q) < needs(f[1]): continue
 		f[0].global_position = Vector3(q.x, Sea.height(q) - 0.3, q.z); f[2] = randf() * TAU; f[4] = randf_range(0.05, 0.18); f[5] = -1.0; f[0].show(); return true
 	f[0].hide(); return false
 func _process(dt: float) -> void:
@@ -79,8 +84,8 @@ func _process(dt: float) -> void:
 		if d < 1.5 and P.pace() > 1.4: f[2] = lerp_angle(f[2], atan2(away.x, away.z), 1 - exp(-3 * dt)); want = 1.5
 		else: f[2] += sin(Time.get_ticks_msec() * 0.0006 + i * 2.1) * dt * 0.8
 		if (i - 1) % 3 > 0 and fish[i - 1 - (i - 1) % 3][0].visible: var lead: Vector3 = fish[i - 1 - (i - 1) % 3][0].global_position - q; f[2] = lerp_angle(f[2], atan2(lead.x, lead.z) if lead.length() > 1.6 else float(fish[i - 1 - (i - 1) % 3][2]), 1 - exp(-1.2 * dt)); want = 0.9 if lead.length() > 1.6 else want
-		f[3] = move_toward(f[3], want, dt * 3); var dir := Vector3(sin(f[2]), 0, cos(f[2])); var to := q + dir * float(f[3]) * dt; if wet(to + dir * 0.6) < 0.4: f[2] += PI * 0.7 * dt * 6; to = q
-		var y := Sea.height(to) - minf(f[4], maxf(0.05, wet(to) - 0.12)); var tilt := 0.0
+		f[3] = move_toward(f[3], want, dt * 3); var dir := Vector3(sin(f[2]), 0, cos(f[2])); var to := q + dir * float(f[3]) * dt; if wet(to + dir * 0.6) < needs(f[1]) - 0.15: f[2] += PI * 0.7 * dt * 6; to = q
+		var y := Sea.height(to) - minf(float(f[4]) + half(f[1]), maxf(0.05, wet(to) - 0.12)); var tilt := 0.0
 		if f[5] < 0 and d > 3 and d < 26 and randf() < dt * 0.035 and wet(to) > 0.8: f[5] = 0.0; f[3] = 2.6
 		if f[5] >= 0: f[5] += dt * 1.3; var k: float = f[5]; y = Sea.height(to) - 0.2 + sin(k * PI) * 0.85; tilt = -cos(k * PI) * 0.9; if k >= 1: f[5] = -1.0; if d < 18: Sfx.at("splash", to, -16, 1.5)
 		n.global_position = Vector3(to.x, y, to.z); n.rotation = Vector3(tilt, f[2] + sin(Time.get_ticks_msec() * 0.012 * float(f[3]) + i) * 0.16, 0)

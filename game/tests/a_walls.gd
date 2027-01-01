@@ -33,7 +33,7 @@ func _ram(id: String, n: int) -> void:
 	await go_(id); var c: Vector3 = main.spawn_point(); await at(c); await secs(1.0); var W := walls_(c, 130.0, n); print("walls ", W.size()); var sp := P.get_world_3d().direct_space_state; var L := [["hatch", 5.6], ["sport", 33.4], ["bike", 16.7], ["suv", 16.7], ["bus", 13.0], ["auto", 12.0]]; var bad := []; var through := []; var worst := 0.0; var hits := 0
 	for i in W.size():
 		var w: Array = W[i]; for q in [L[i % 6], L[(i + 1) % 6], L[(i + 3) % 6]]:
-			var yaw := atan2(w[1].x, w[1].z); P.teleport(w[0], yaw); GameState.health = 100; P._hurt = 0; main.traffic.law.clear(); var v := car_(q[0], w[0], yaw); v.last_hit = {}; var sharp := 1.0 if i % 2 else -1.0; var old := v.global_position; var deep := 0.0; var push := false
+			var yaw := atan2(w[1].x, w[1].z); await at(w[0], yaw); GameState.health = 100; P._hurt = 0; main.traffic.law.clear(); var v := car_(q[0], w[0], yaw); v.last_hit = {}; var sharp := 1.0 if i % 2 else -1.0; var old := v.global_position; var deep := 0.0; var push := false
 			GameInput.virtual = {"forward": 1.0}
 			for f in 60 * 5:
 				if v.last_hit.is_empty() and not push: v.speed = q[1]

@@ -1906,6 +1906,42 @@
      ]
     }
    ]
+  },
+  {
+   "id": "036",
+   "title": "Salt Water",
+   "reward": 1900,
+   "steps": [
+    {
+     "type": "say",
+     "objective": "Answer the phone",
+     "place": "chennai",
+     "npc": "Lakshmi",
+     "lines": [
+      "You know Selvi, who sells sundal on the sand? Two men want money from her every evening. Today she said no.",
+      "Now they are pushing her cart into the sea. Go quickly, and do not go alone... well. You are alone. Go anyway."
+     ]
+    },
+    {
+     "type": "scene",
+     "scene": "seafight_go",
+     "objective": "Help Selvi at the water",
+     "place": "chennai",
+     "at": "@seafight",
+     "police": false
+    },
+    {
+     "type": "say",
+     "objective": "Answer the phone",
+     "place": "chennai",
+     "npc": "Lakshmi",
+     "lines": [
+      "Selvi says the big one sat in the water and called for his mother. The whole beach clapped.",
+      "They will not come back. Salt in the nose is a good teacher.",
+      "She keeps a paper cone for you every evening. With extra mango."
+     ]
+    }
+   ]
   }
  ]
 }

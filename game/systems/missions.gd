@@ -171,7 +171,7 @@ static var _seed := 0
 func person(look: String, at: Vector3, job := "goon") -> Npc:
 	_seed += 1; var b := Brain.make(880000 + _seed, World.P.head.state, "street vendor"); b.job = job; b.look = look; b.brave = 1.0; b.temper = 1.0; b.opinion = -0.3; b.home = at; b.pos = at; b.plan = [[0.0, "street", "", at, "the street"]]
 	var n := Npc.make(b); n.mgr = get_parent().traffic; n.player = player; add_child(n); n.global_position = at; n.global_position.y = World.ground(at) + 0.05; n.state = "stand"; var e := World.P.nearest(at, 11, 4); if e[0] >= 0: n.e = e[0]; n.s = e[1]
-	crew.append(n); return n
+	Folk.give(n.rig, ""); crew.append(n); return n
 func _toast(a: String, b: String, bad := false) -> void: GameState.toast.emit(a, b); Sfx.play("fail" if bad else "objective", -6)
 func _gap(p: Vector3) -> float: return Vector2(player.global_position.x - p.x, player.global_position.z - p.z).length()
 func _do_say(s: Dictionary, _dt: float) -> void:

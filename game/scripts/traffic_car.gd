@@ -191,7 +191,7 @@ func _stop_for(left: float) -> float:
 		var f := Vector3(sin(rotation.y), 0, cos(rotation.y)); var q := fare.global_position - global_position; var z := q.dot(f); if z < -4 or absf(q.y) > 4: fare = null; return 99.0
 		if z < 1.6 and q.length() < 9: halted = maxf(halted, 6.0) if fare.state == "act" else halted; if fare.state == "act": var n := fare; n._leave(); n.ride = self; n.state = "board"
 		return maxf(0, z - 1.0) * 0.8 if z < 16 else 99.0
-	if kind == "bus":
+	if kind == "bus" and is_instance_valid(mgr):
 		if _served_e != e * 2 + int(dirn > 0): _served_e = e * 2 + int(dirn > 0); _served.clear()
 		for q in mgr._stops.get(e, []):
 			if q[1] in _served or q[2] != dirn and not World.P.eoneway(e): continue
