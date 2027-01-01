@@ -122,7 +122,8 @@ const LOOKS := ["man_veshti", "woman_sari", "man_shirt", "woman_kurta", "man_tee
 func _start(k: String, at: Vector3, len: float, c: int) -> Node3D:
 	var n := Node3D.new(); add_child(n); n.global_position = at; crowd = {"k": k, "node": n, "folk": [], "left": len, "c": c, "bub": null}; _said = 2.0; return n
 func meeting() -> bool:
-	var at: Vector3 = main.fair.free_land(6.0, 10, 420); if at == Vector3.INF: return false
+	var at: Vector3 = main.fair.free_land(6.0, 10, 420); if at == Vector3.INF: at = main.fair.free_land(5.0, 10, 900, 0.14, true)      # a full town has room further out
+	if at == Vector3.INF: return false
 	var c := randi() % 3; var C: Array = who()[c]; var n := _start("meeting", at, 300.0, c); var b := MeshBuilder.new(); var col: Color = PARTIES[C[2]][1]; var e := World.P.nearest(at, 8, 3); var to: Vector3 = World.P.along(e[0], e[1])[0] - at if e[0] >= 0 else Vector3.BACK; n.rotation.y = atan2(to.x, to.z)
 	b.box("wood", Vector3(0, 0.35, -3.6), Vector3(4.6, 0.7, 2.4), Color(0.44, 0.30, 0.18), "fblrt"); b.box("cloth", Vector3(0, 2.4, -4.75), Vector3(4.6, 3.2, 0.05), col, "fb"); symbol(b, PARTIES[C[2]][2], Vector3(1.5, 2.6, -4.70), 1.5); b.box("metal", Vector3(0, 1.3, -2.75), Vector3(0.03, 1.2, 0.03), Color(0.3, 0.3, 0.3), "fblr"); b.lathe("metal", Vector3(0, 1.9, -2.75), [Vector2(0, 0), Vector2(0.04, 0.03), Vector2(0.04, 0.12), Vector2(0, 0.16)], 8, Color(0.15, 0.15, 0.15))
 	var m := MeshInstance3D.new(); m.mesh = b.commit(); n.add_child(m); _word(n, PARTIES[C[2]][0], Vector3(-0.7, 3.5, -4.70), 0, 2.8, 0.34); _word(n, C[0], Vector3(-0.7, 3.0, -4.70), 0, 2.6, 0.28, Color(1, 0.86, 0.35)); var s := StaticBody3D.new(); s.collision_layer = 16; s.collision_mask = 0; var cs := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = Vector3(4.6, 0.7, 2.4); cs.shape = bx; cs.position = Vector3(0, 0.35, -3.6); s.add_child(cs); n.add_child(s)

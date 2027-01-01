@@ -960,7 +960,7 @@ The video shows the trailer of another Indian game, Mumbai Gullies. It is an exa
 - [x] Dense traffic in lanes: painted milk van, red city bus, black-yellow autos and taxis, all close together **Comes with the traffic jam**
 - [x] Traffic police stop vehicles in the shade of a bridge, seen from inside an auto **Two officers with barriers under a bridge wave down cars and you: helmet, belt, papers; who drives past gets the bill on the phone**
 - [x] Green boards over the whole road; words painted on the rear window of a taxi **One board for each way, in two languages; words also on autos, lorries, vans and pickups**
-- [ ] Chase: the police jeep with a blue light behind the red car; camera at the front wheel, from above through leaves, and low behind the car
+- [~] Chase: the police jeep with a blue light behind the red car; camera at the front wheel, from above through leaves, and low behind the car **The mission "One Take": red car, two jeeps with lights and siren, boxes that fly. The special cameras are open**
 - [x] Red and white posts and black-yellow kerbs in the middle of the road **On wide roads, between the stones at both ends**
 
 **People**

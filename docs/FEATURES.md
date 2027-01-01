@@ -1,10 +1,10 @@
 # Everything in MAZINDI
 
-Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 559 points are done, 238 partly done and 84 open.
+Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 560 points are done, 239 partly done and 82 open.
 
 ## By version
 
-<details><summary><b>0.18.0</b>: 29 points</summary>
+<details><summary><b>0.18.0</b>: 30 points</summary>
 
 - traffic police under a bridge: helmet, belt, papers.
 - two real towns more, Karaikudi and Varkala (67 places).
@@ -32,8 +32,9 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 - "Measure FPS.bat" drives through the game for a while and writes MAZINDI-FPS.txt.
 - hard blows and crashes are felt: a tiny stop of the picture and a push of the camera (off with Quiet camera).
 - a small temple at the river or the lake in the inland towns. Slippers off, three dips from the stone steps, a prayer, a red mark on the forehead, something for the money box, sweet rice on a leaf.
+- a painted arch greets you where a town begins, in the script of the state, with lamps at night and a flower seller beside it.
 - flower bushes along the walls and on open ground: hibiscus, marigold, jasmine.
-- lamps and passengers behind the windows of the buses at night; white and yellow taxis.
+- white taxis in most states, yellow ones in Mumbai.
 - long hair, plaits and pony tails swing after the body.
 
 </details>
@@ -344,6 +345,7 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 - Rain falls inside homes and hospitals: the rain follows the camera and never checks for a room. Stop it in every room, under roofs, in cars, buses and trains; only the sound stays, softer
 - Umbrella cannot be seen when opened: it has no 3D shape at all. Make it for the player and for people: opens, closes, held over the head, local colours
 - Rain still falls through the umbrella: keep a dry space under it, drops run off the edge; test that clothes stay dry
+- The player says there are more bugs: test every room and every bag item in the running game, with pictures, and write each fault here
 
 **Bugs to fix first (reported by the player, cause found by reading the code): Rules of the game the player finds wrong (numbers read in the code)**
 

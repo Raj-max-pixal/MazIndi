@@ -79,5 +79,6 @@ func v9_seen() -> void:
 	GameState.day = 3; while main.fair.today() == "": GameState.day += 1
 	S.look(); ok(Seen.book().feast.is_empty(), "a date alone is not a festival"); main.fair.start_parade(); await secs(0.5); if main.fair.parade.size() > 0: P.teleport(main.fair.parade.car.global_position + Vector3(4, 0.5, 0)); await secs(0.3); S.look()
 	ok(Seen.book().feast.has(main.fair.today()), "seen the procession", Seen.book().feast); main.fair._stop_parade(); var c := GameState.coins; for i in 5: Seen.add("food", "Dish %d" % i)
-	ok(GameState.coins == c + Seen.GIFT, "a gift at five dishes", GameState.coins - c); Seen.add("food", "Dish 1"); ok(GameState.coins == c + Seen.GIFT, "only once"); photo("goat", {"animal": "goat"}); var F: Phone = main.phone; F.open("seen"); for k in Seen.KIND: S._tab = k; F.show_app("seen"); await secs(0.1); ok(texts(F._page).contains("First on day"), "page " + k)
+	ok(GameState.coins == c + Seen.GIFT, "a gift at five dishes", GameState.coins - c); Seen.add("food", "Dish 1"); ok(GameState.coins == c + Seen.GIFT, "only once"); photo("goat", {"animal": "goat"}); for k in ["wild", "bird", "fish", "pet"]: Seen.add_quiet(k, Seen.all(k)[0])
+	var F: Phone = main.phone; F.open("seen"); for k in Seen.KIND: S._tab = k; F.show_app("seen"); await secs(0.1); ok(texts(F._page).contains("First on day"), "page " + k)
 	S._tab = "animal"; ok(S._pic("goat") != "", "with your own photo"); F.close(); var j: String = JSON.stringify(GameState.more); ok(JSON.parse_string(j) is Dictionary, "everything can be saved", j.length())

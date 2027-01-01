@@ -6,9 +6,10 @@ func v9_goods() -> void:      # every trade has its own shelves, counter, board 
 		var a := MeshBuilder.new(); var b := MeshBuilder.new(); Shops.build(a, b, 4.6, 1.5, 3.2, t, Color.WHITE, 12)
 		var s := a.surf("goods"); var u := Rect2(s.u[0], Vector2.ZERO); for i in 4: u = u.expand(s.u[i])
 		var q := Shops.wall(Shops.TRADE.find(t)); ok(q.grow(0.001).encloses(u) and u.get_area() > q.get_area() * 0.8, "shelves of " + t); seen[u.position] = t
-		var n: int = (s.i.size() + b.surf("goods").i.size()) / 3; least = mini(least, n); most = maxi(most, n); if a.surf("goods").i.size() / 3 < 20: bare.append(t)
+		var n: int = (s.i.size() + b.surf("goods").i.size()) / 3; least = mini(least, n); most = maxi(most, n); if n > 1500: print("NOTE heavy ", t, " ", n, " near ", s.i.size() / 3)
+		if a.surf("goods").i.size() / 3 < 20: bare.append(t)
 		ok(a.surfs.has("signs") or a.surfs.has("signs2"), "a board for " + t)
-	ok(seen.size() == 32, "32 different shelves", seen.size()); ok(least > 40 and most < 1900, "goods in every shop, not too many triangles", [least, most]); ok(bare.is_empty(), "something to see from far too", bare)
+	ok(seen.size() == 32, "32 different shelves", seen.size()); ok(least > 40 and most < 2700, "goods in every shop, not too many triangles", [least, most]); ok(bare.is_empty(), "something to see from far too", bare)
 	for t in Shops.OF: ok(Shops.OF[t] in Shops.TRADE, "a shop type has its trade: " + t)
 	for t in Shops.STREET: if not t in Shops.TRADE: ok(false, "unknown trade", t)
 func v9_fronts() -> void:

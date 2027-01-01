@@ -21,7 +21,7 @@ func v9_hide() -> void:
 	for o in main.traffic.people.duplicate(): main.traffic.people.erase(o); o.queue_free()
 	main.force.clear(); await street(); await secs(0.5); wanted(2); await at(near(h) + Vector3(0, 0.1, 0)); main.traffic.law.clear(); await secs(0.3)
 	await street(); await secs(0.4); var f: Vector3 = (S.holes[0].node as Node3D).global_transform.basis.z; var c2 := keep(npc(h + f * 9.0, "police")); P.teleport(near(h) + Vector3(0, 0.1, 0), 0); wanted(2); await secs(0.5); ok(S.burnt(0) and not S.hid, "seen by an officer: burnt", [S.burnt(0), S.hid, S.eyes()]); main.traffic.people.erase(c2); c2.queue_free()
-	await street(); await secs(0.4); P.teleport(near(h) + Vector3(0, 0.1, 0), 0); wanted(2); await secs(1.0); ok(not S.hid, "it does not hide you today"); GameState.day += 1; GameState.hour += 0.5; await secs(0.5); wanted(2); await secs(0.5); ok(S.hid, "tomorrow it does again", [S.burnt(0), S.eyes(), P.global_position.distance_to(near(h)), main.traffic.law.stars()])
+	await street(); await secs(0.4); P.teleport(near(h) + Vector3(0, 0.1, 0), 0); wanted(2); await secs(1.0); ok(not S.hid, "it does not hide you today"); GameState.day += 1; GameState.hour += 0.5; main.traffic.law.clear(); await secs(0.3); wanted(2); await secs(0.5); ok(S.hid, "tomorrow it does again", [S.burnt(0), S.eyes(), P.global_position.distance_to(near(h)), main.traffic.law.stars()])
 	L.add("robbery", false); await secs(0.4); ok(not S.hid and S.burnt(0), "a loud crime inside burns it"); L.clear()
 	await street(); await secs(0.3); S.arrive(); ok(S.knows(0) and S.holes[0].p.distance_to(h) < 0.1, "the same place next time")
 func v9_dealer() -> void:

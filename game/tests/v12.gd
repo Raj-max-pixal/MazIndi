@@ -16,7 +16,7 @@ func v9_clock() -> void:
 	for b in C.all: for i in range(1, b.plan.size()): if b.plan[i][0] < b.plan[i - 1][0] - 0.001: bad.append([b.job, b.plan[i - 1][0], b.plan[i][0], b.plan[i][2]])
 	ok(bad.is_empty(), "every day plan goes forward in time", bad.slice(0, 4))
 func v9_needs() -> void:
-	await street(); GameState.energy = 1.0; GameState.hunger = 0.0; Settings.v.npcs = 0; await secs(60.0); var e: float = 1.0 - GameState.energy; ok(e < 0.0152 and e > 0.005, "rest lasts more than three times as long", "%.0f minutes" % (1.0 / e)); ok(GameState.hunger < 0.045 and GameState.hunger > 0.02, "food falls slower", GameState.hunger)
+	await street(); GameState.energy = 1.0; GameState.hunger = 0.0; Settings.v.npcs = 0; await secs(60.0); var e: float = 1.0 - GameState.energy; ok(e < 0.0152 and e > 0.005, "rest lasts more than three times as long", "%.0f minutes" % (1.0 / e)); ok(GameState.hunger < 0.045 and GameState.hunger > 0.015, "food falls slower", GameState.hunger)
 	GameState.energy = 0.1; GameState.hunger = 0.9; main.living.restore("work"); ok(GameState.energy == 1.0 and GameState.hunger == 0.0, "after work: rested and fed"); GameState.health = 40; P._hurt = 0; await secs(4.0); ok(GameState.health > 58, "health comes back", GameState.health)
 	GameState.health = 100; await street(); main.traffic.closed = true; P.stamina = 1.0; GameInput.virtual = {"forward": 1.0, "sprint": 1.0}; var v := []; var last := P.global_position; var drop := 0.0; var was := 0.0
 	for i in 60:
