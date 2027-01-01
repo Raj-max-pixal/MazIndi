@@ -136,7 +136,7 @@ func _physics_process(dt: float) -> void:
 	if _dodge > 0: _dodge -= dt; h = _dodge_dir * 7.5
 	elif grip != "" or rig.wind > 0.3: h = h.move_toward(Vector3.ZERO, 22.0 * dt)
 	else: h = h.move_toward(dir * top, (22.0 if is_on_floor() else 6.0) * dt)
-	var wet := Sea.height(global_position) - global_position.y; var dive := wet > 1.15 and g.held("crouch"); if wet > 1.15 and _swim < 0.1 and velocity.y < -3: Sfx.play("splash", -4)
+	var wet := Sea.bath(global_position) - global_position.y; var dive := wet > 1.15 and g.held("crouch"); if wet > 1.15 and _swim < 0.1 and velocity.y < -3: Sfx.play("splash", -4)
 	_swim = move_toward(_swim, 1.0 if wet > 1.15 else 0.0, dt * 3); if wet > 0.5: var k := 1.9 if sprinting else 1.5; h = h.limit_length(lerpf(3.6, k, clampf(wet - 0.5, 0, 1)))
 	velocity.x = h.x; velocity.z = h.z
 	var jump_ := g.just("jump"); if grip == "" and not carrying and wet < 0.4 and (jump_ or not is_on_floor() and g.held("jump") and velocity.y < 4.0 and Engine.get_physics_frames() % 4 == 0) and over.start(self, Vector3(h.x, 0, h.z)): return      # in the air the hands catch an edge as long as the key is held

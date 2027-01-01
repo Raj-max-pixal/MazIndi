@@ -43,8 +43,11 @@ void fragment(){ vec2 q=UV*2.0-1.0; float r=length(q); float n=texture(noise,w*0
 const STREAKS := 1500
 const SHEETS := 32
 static var _m := {}
+## A swimming pool: clear, slow waves, the net of light on its tiles.
+const SWIM := "shader_type spatial; render_mode blend_mix, depth_draw_never, shadows_disabled, specular_schlick_ggx; uniform sampler2D noise: repeat_enable, filter_linear_mipmap; varying vec3 w; varying vec4 c; void vertex(){ w=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; c=COLOR; } void fragment(){ vec2 p=w.xz; float a=texture(noise,p*0.11+vec2(TIME*0.012,TIME*0.007)).r; float b=texture(noise,p*0.13-vec2(TIME*0.009,TIME*0.013)).r; float n=1.0-abs(a-b)*7.0; float net=pow(clamp(n,0.0,1.0),5.0); float e=texture(noise,p*0.11+vec2(0.01+TIME*0.012,TIME*0.007)).r-a; float f=texture(noise,p*0.13+vec2(-TIME*0.009,0.01-TIME*0.013)).r-b; NORMAL=normalize((VIEW_MATRIX*vec4(e*0.9,1.0,f*0.9,0.0)).xyz); ALBEDO=c.rgb*0.85+vec3(0.55,0.75,0.72)*net*0.45; ROUGHNESS=0.06; SPECULAR=0.7; float fr=pow(1.0-clamp(dot(NORMAL,VIEW),0.0,1.0),3.0); ALPHA=clamp(0.30+0.40*net+0.45*fr,0.0,0.92); }"
+
 static func mat(n: String) -> ShaderMaterial:
-	if not _m.has(n): _m[n] = Mats.shader({"rain": RAIN.replace("SHEETS", str(STREAKS)), "jet": JET, "drip": DRIP, "fall": FALL, "pool": POOL, "tap": JET, "land": LAND}[n], {"noise": Mats.tex("noise.png")} if n in ["jet", "fall", "pool", "tap"] else ({"indoor": 1.0} if n == "x" else {})); if n == "tap": _m[n].set_shader_parameter("indoor", 1.0)
+	if not _m.has(n): _m[n] = Mats.shader({"rain": RAIN.replace("SHEETS", str(STREAKS)), "jet": JET, "drip": DRIP, "fall": FALL, "pool": POOL, "tap": JET, "swim": SWIM, "land": LAND}[n], {"noise": Mats.tex("noise.png")} if n in ["swim", "jet", "fall", "pool", "tap"] else ({"indoor": 1.0} if n == "x" else {})); if n == "tap": _m[n].set_shader_parameter("indoor", 1.0)
 	return _m[n]
 
 # --- shapes, safe on worker threads ----------------------------------------------------

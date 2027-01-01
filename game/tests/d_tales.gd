@@ -255,3 +255,22 @@ func p_np6() -> void:
 func p_np7() -> void:
 	await _start("chennai_omr", 10.0); var c := Vector3(World.P.head.spawn[0], World.P.head.spawn[1], World.P.head.spawn[2]); _look(c + Vector3(0, 4, 0), c + Vector3(40, 9, 30), 62); await _w(1.0); await shot("d_np1"); var t := World.P.from_latlon(Vector2(12.98959, 80.24960)); var e := Vector3(t.x, 0, t.z); main.player.global_position = Vector3(e.x, World.ground(e) + 0.3, e.z); await _w(3.0); _look(e + Vector3(-60, 55, 130), e + Vector3(60, 5, -60), 62); await _w(1.0); await shot("d_np2")
 	await _start("chennai_tnagar", 17.0); c = Vector3(World.P.head.spawn[0], World.P.head.spawn[1], World.P.head.spawn[2]); _look(c + Vector3(0, 6, 0), c + Vector3(40, 6, 30), 62); await _w(1.0); await shot("d_np3")
+func p_campus() -> void:
+	await _start("chennai", 10.0); var C: Node3D = main.fair.site("campus").get_node("campus"); print("CAMPUS r ", C.s.r, " X ", C.X, " Zf ", C.Zf); var g := func(x: float, z: float, u: float) -> Vector3: return C.to_global(Vector3(x, C._y(x, z) + u, z))
+	main.player.teleport(g.call(-3.0, C.Zf + 5.0, 0.3), 0.0); await _w(5.0); _look(g.call(-7.0, C.Zf + 12.0, 2.6), g.call(0.5, 0.0, 4.0), 62); await _w(1.0); await shot("d_cp1")
+	_look(g.call(C.X * 0.55, C.Zf - 1.6, 2.2), g.call(-2.0, C.Zb + 8.4, 3.4), 64); await _w(0.5); await shot("d_cp2"); _look(C._jeep.to_global(Vector3(-3.4, 1.9, 6.0)), C._jeep.to_global(Vector3(0.3, 1.0, -2.5)), 58); await _w(0.1); await shot("d_cp3")
+	_look(g.call(-C.X * 0.2, C.Zb + 7.2, 2.6), g.call(-C.X, C.Zb + 7.0, 1.6), 66); await _w(0.5); await shot("d_cp4"); _look(g.call(-C.X - 8.0, C.Zf + 26.0, 24.0), g.call(0.0, 0.0, 2.0), 55); await _w(0.8); await shot("d_cp5"); _look(g.call(-8.4, C.Zf + 3.2, 1.7), g.call(-5.6, C.Zf, 1.2), 55); await _w(0.3); await shot("d_cp6")
+func p_lux1() -> void: await _lux("chennai_anna", ["lux_water", "lux_curve", "lux_court"])
+func _lux(town_: String, L: Array) -> void:
+	await _start(town_, 10.0)
+	for k: String in L:
+		var st: Fair.Site = main.fair.site(k); if st == null: print("no ", k); continue
+		var h: Node3D = st.get_node(k); var g := func(x: float, y: float, z: float) -> Vector3: return h.to_global(Vector3(x, h._g + y, z))
+		main.player.teleport(h.to_global(h.door + Vector3(0, h._g + 0.2, 1.2)), 0.0); await _w(5.0); main.hud.visible = false; main.player.visible = false; var n: String = k.substr(4)
+		_look(g.call(3.0, 4.2, 25.0), g.call(-0.5, 3.6, 0.0), 58); await _w(0.8); await shot("d_lx_" + n + "1"); _look(g.call(-19.0, 8.0, 20.0), g.call(-1.0, 3.4, -2.0), 55); await _w(0.5); await shot("d_lx_" + n + "2")
+		_look(g.call(1.6, 3.1 if k == "lux_water" else 2.2, -3.0 if k != "lux_court" else -5.4), g.call(-8.0, 2.4 if k == "lux_water" else 1.4, -9.0), 72); await _w(0.5); await shot("d_lx_" + n + "3"); _look(g.call(3.2, 3.6, 9.8), g.call(-7.0, 1.6, 1.5), 62); await _w(0.5); await shot("d_lx_" + n + "4")
+func p_lux2() -> void:
+	await _start("chennai_anna", 3.0)
+	for k: String in ["lux_water", "lux_curve", "lux_court"]:
+		var st: Fair.Site = main.fair.site(k); if st == null: continue
+		var h: Node3D = st.get_node(k); main.player.teleport(h.to_global(h.door + Vector3(0, h._g + 0.2, 1.2)), 0.0); await _w(6.0); main.hud.visible = false; main.player.visible = false; _look(h.to_global(Vector3(2.0, h._g + 3.2, 23.0)), h.to_global(Vector3(-0.5, h._g + 3.4, 0.0)), 58); await _w(0.8); await shot("d_lxn_" + k.substr(4))

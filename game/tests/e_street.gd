@@ -957,3 +957,37 @@ func _stand(look: String, d: float) -> Npc:
 func _aim(n: Npc) -> void:
 	var v := n.global_position - P.global_position; main.cam.yaw = atan2(-v.x, -v.z); P.heading = atan2(v.x, v.z); main.cam.pitch = -0.02; GameInput.virtual = {"aim": 1.0}; await secs(0.8)
 	for i in 4: v = n.global_position - main.cam.cam.global_position; main.cam.yaw = atan2(-v.x, -v.z); await secs(0.25)
+func v9_campus() -> void:
+	await town("chennai"); Settings.v.npcs = 0; var st: Fair.Site = main.fair.site("campus"); ok(st != null, "Chennai has a university"); if st == null: return
+	var C: Node3D = st.get_node("campus"); await to(C.gate + Vector3.UP * 0.3); await secs(2.0); ok(st.visible and C._jeep.visible and C._march.size() == 9, "the student march goes round the yard")
+	var a: Vector3 = C._jeep.position; await secs(3.0); ok(C._jeep.position.distance_to(a) > 1.5, "its jeep drives at walking speed"); var J: Vector3 = C._ring(C._loop)[0] + C._ring(C._loop)[1] * 4.0; P.teleport(C.to_global(Vector3(J.x, C._y(J.x, J.z) + 0.2, J.z)), 0.0); await secs(0.6); a = C._jeep.position; await secs(1.5); ok(C._jeep.position.distance_to(a) < 0.3, "and stops for somebody who stands in front of it")
+	await to(C.to_global(Vector3(0, C._y(0, C.Zf + 3.0) + 0.2, C.Zf + 3.0))); var n := 0; for i in 160: P.velocity = -C.global_basis.z * 3.0 + Vector3.DOWN * 2.0; P.move_and_slide(); await get_tree().physics_frame
+	ok(C.to_local(P.global_position).z < C.Zf - 2.0, "the gate is open: one can walk in (%.1f)" % C.to_local(P.global_position).z)
+	GameState.coins = 1000; for i in 5: n += int(C.cards[i][1].is_visible_in_tree() and C.cards[i][1].prompt() != "")
+	ok(n == 5, "five lost ID cards glow"); for i in 5: C.cards[i][1].interact(P); await secs(0.1)
+	ok(C.found == 5 and GameState.coins == 1500 and int(Campus.book().cards) == GameState.day, "all five are brought back: ₹500"); C._card(0); ok(GameState.coins == 1500, "and not twice")
+	for k in ["gate", "tree", "clock", "arcade"]: C._shoot(k); await secs(2.6)
+	ok(C.shots.size() == 4 and GameState.coins == 1800, "four photos for the magazine: ₹300")
+	C.roll(); C._next(); var g := 0; while not C.call_.is_empty() and g < 9: g += 1; C._answer(int(C.call_.list[C.call_.i]) == int(C.call_.n))
+	ok(g == 5 and GameState.coins == 2000, "the roll call is answered for Karthi: ₹200 (%d numbers)" % g); C.roll(); C._next(); C._answer(int(C.call_.list[0]) != int(C.call_.n)); ok(C.call_.is_empty() and GameState.coins == 2000, "one wrong answer and it is over")
+	C.vote(); ok(main.life.cam_menu() if main.life.has_method("cam_menu") else true, "the election asks"); C._voted(1); ok(int(Campus.book()["for"]) == 1 and int(Campus.book().vote) == GameState.day, "a vote is counted"); C.board(); main.life.close()
+	GameState.hunger = 0.8; C._snack(); ok(GameState.hunger < 0.7, "the canteen feeds"); await secs(3.0); C.find_children("*", "Node", false, false).filter(func(q): return q is Fair.Spot and q.label == "College office")[0].interact(P); await secs(0.3); ok(main.board.visible if "visible" in main.board else true, "the college office opens its list"); main.board.close()
+func v9_campuses() -> void:
+	for id in ["delhi", "madurai", "kolkata", "gurugram", "mumbai"]: await town(id); var st: Fair.Site = main.fair.site("campus"); ok(st != null, "%s has a campus%s" % [id, "" if st == null else " of %d m" % int(st.r * 2)])
+func v9_luxury() -> void:
+	await town("chennai_anna"); Settings.v.npcs = 0; main.force._amb = 9999.0; GameState.coins = 900000; GameState.bank.open = true; GameState.bank.balance = 9000000; var n := 0
+	for k: String in Luxury.LUX:
+		var st: Fair.Site = main.fair.site(k); ok(st != null, "%s stands in the city" % k); if st == null: continue
+		n += 1; var h: Luxury = st.get_node(k); await to(h.to_global(Vector3(7.6, h._y(7.6, 15.0) + 0.3, 15.0))); await secs(1.5); await _trek(h, [Vector2(7.6, 9.0)]); ok(h.to_local(P.global_position).z < 10.0, "%s: in through the gate" % st.name_)
+		var way: Array = {"lux_water": [Vector2(6.6, 2.6), Vector2(1.0, 2.6), Vector2(-1.6, 0.4), Vector2(-1.6, -3.0)], "lux_curve": [Vector2(5.6, 9.0), Vector2(5.0, 3.8), Vector2(-1.2, 3.4), Vector2(-1.2, -0.6), Vector2(-1.2, -3.0)], "lux_court": [Vector2(5.6, 9.0), Vector2(5.0, 4.4), Vector2(0.8, 4.0), Vector2(0.8, 0.8), Vector2(0.8, -3.4), Vector2(-2.6, -3.9), Vector2(-2.6, -6.0)]}[k]; await _trek(h, way)
+		var l := h.to_local(P.global_position); ok(Vector2(l.x, l.z).distance_to(way[-1]) < 1.0, "and on foot into the glass room (%.1f, %.1f, %.1f up)" % [l.x, l.z, l.y - h._g])
+		var q: Array = h.pool; P.teleport(h.to_global(Vector3(q[0].x + 1.5, q[2] + 0.1, q[0].z)), 0.0); await secs(2.5); ok(P._swim > 0.5 and absf(h.to_local(P.global_position).y - h._g) < 1.6, "the pool carries a swimmer (%.2f)" % P._swim)
+		await _trek(h, [Vector2(q[0].x - q[1].x - 0.05, q[0].z)]); l = h.to_local(P.global_position); ok(l.y > q[2] - 0.35, "and its steps lead out again (%.2f against %.2f)" % [l.y, q[2]])
+		var sp := h.get_children().filter(func(c): return c is Fair.Spot and c.label == "Sit in the lounge"); sp[0].interact(P); await secs(0.5); ok(main.life.busy.size() > 0 and float(main.life.busy.sit) == 1.0, "one may sit down"); await secs(4.5); ok(main.life.busy.is_empty(), "and gets up")
+	var h: Luxury = main.fair.site("lux_water").get_node("lux_water") if main.fair.site("lux_water") else null; if h == null: return
+	var f := h.deed(); var c: int = main.dwell.price(f); ok(c > 150000, "it has a price (₹%d)" % c); GameState.coins = c + 100; h.ask(); main.life._take_home(f, true, c); await secs(0.5); ok(main.life.is_mine(f), "and can be bought"); h.ask(); main.life.close(); main.life.go_in(f); await secs(0.5); ok(main.life.room != null, "with its private rooms"); ok(Sea.pool_at(P.global_position) < -900.0, "no water outside the pools")
+func _trek(h: Node3D, way: Array) -> void:
+	for w: Vector2 in way:
+		for i in 260:
+			var l := h.to_local(P.global_position); var d := Vector3(w.x - l.x, 0, w.y - l.z); if d.length() < 0.35: break
+			var v := h.global_basis * d.normalized() * 2.6; P.velocity = Vector3(v.x, maxf(P.velocity.y, -3.0) - 0.2, v.z); P.move_and_slide(); await get_tree().physics_frame

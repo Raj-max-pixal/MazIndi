@@ -1184,9 +1184,9 @@ It is about a sample page with a car in a forest for the browser. The game does 
 ## The three websites of 1 January 2027 ("check these websites and i need like these too")
 Looked at in a real browser. Only ideas are taken; no picture, model, text or code of these sites is used.
 **Orange train through India (a page one scrolls through)**
-- [ ] The Orange Express: a journey with big views from the window: red roofs and rice fields, green mountains with waterfalls and tunnels, a very high arch bridge over a river, a bridge across the sea, a forest with a banyan
-- [ ] A short true fact at every part of the way
-- [ ] A view from outside on the whole train
+- [x] The Orange Express: a journey with big views from the window: red roofs and rice fields, green mountains with waterfalls and tunnels, a very high arch bridge over a river, a bridge across the sea, a forest with a banyan **0.19: from any town with the phone; 12 stretches**
+- [x] A short true fact at every part of the way **0.19: one line at each stretch**
+- [x] A view from outside on the whole train **0.19: key V**
 **Campus walk (a college one can walk, ride and fly through)**
 - [ ] A drone: fly over the town, take photos
 - [ ] College tasks: find five lost ID cards by their blue light, a photo walk for the magazine, a scooter ride against the clock, proxy attendance
@@ -1201,16 +1201,16 @@ Looked at in a real browser. Only ideas are taken; no picture, model, text or co
 
 ## Added by the player on GitHub, 1 January 2027 (evening)
 **Cities like the India of today**
-- [ ] Chennai as a modern main city: wide main road, tall glass buildings, offices, not only village style
-- [ ] Many more places in Chennai, main roads too ("5 GB is no problem")
-- [ ] Luxury houses in the cities, high quality
-- [ ] Tourist spots of India, as many as possible
+- [x] Chennai as a modern main city: wide main road, tall glass buildings, offices, not only village style **0.19: five more districts: OMR, T Nagar, Anna Salai, Central, Guindy, with glass towers**
+- [x] Many more places in Chennai, main roads too ("5 GB is no problem") **0.19: six Chennai maps now**
+- [x] Luxury houses in the cities, high quality **0.19: three own designs with pool, lounge and garden; walk in, swim, buy**
+- [x] Tourist spots of India, as many as possible **0.19: 16 more places, 88 maps now**
 **People**
-- [ ] Call the girlfriend: she really comes, on the back of a bike taxi
-- [ ] She writes "pick me up at the gate, five minutes, late means block": drive there in time
-- [ ] More dresses for people and for the player
+- [x] Call the girlfriend: she really comes, on the back of a bike taxi **0.19: the bike taxi drives her to you**
+- [x] She writes "pick me up at the gate, five minutes, late means block": drive there in time **0.19: too late and she blocks you until tomorrow**
+- [x] More dresses for people and for the player **0.19: 18 outfits for the player, three new cuts and five prints for people**
 - [ ] Every person decides for themselves, and one can talk with everybody normally
 **More**
-- [ ] Some more guns
-- [ ] A college campus like the one in the uploaded clip: brick buildings with arcades, green gate, red walls along the road, student march with an invented party
+- [x] Some more guns **0.19: six more, and all 13 drawn anew**
+- [x] A college campus like the one in the uploaded clip: brick buildings with arcades, green gate, red walls along the road, student march with an invented party **0.19: brick arcades, green gate, march, election; in every large town**
 **Tools looked at:** Claude Code Game Studios (MIT, for browser games), claude-skill (for websites), ActionMesh 2 (licence forbids use in products and it needs a strong graphics card: not used), Nobody (MIT, a face drawn by code for WebGPU), Godogen (MIT, Godot skill: its list of silent traps is useful)

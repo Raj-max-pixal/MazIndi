@@ -103,11 +103,12 @@ func fetch() -> bool:
 	var me: Vector3 = main.life.out_at if main.life.room else main.player.global_position; var L: Array = []
 	for t in ["college", "school", "office", "hospital", "park", "mall", "bus", "food"]: for f in main.life.facilities(t): var d := Vector2(f.p[0] - me.x, f.p[2] - me.z).length(); if d > 220.0 and d < 1300.0: L.append([absf(d - 520.0) - (160.0 if t == "college" else 0.0), f, d])
 	L.sort_custom(func(a, b): return a[0] < b[0]); _drop_wait()
+	var U: Fair.Site = main.fair.site("campus"); if U: var c: Node = U.get_node("campus"); var d: float = c.gate.distance_to(me); if d > 180.0 and d < 1600.0 and Buddy._day("campus"): L.push_front([0.0, {}, d, c.gate, U.name_])
 	for q in L.slice(0, 8):
-		var s := Pairs.room_at(Life.front(q[1], 2.6)); if s == Vector3.INF: continue
+		var s := Pairs.room_at(Life.front(q[1], 2.6) if q.size() < 4 else q[3]); var nm: String = Life.title(q[1]) if q.size() < 4 else q[4]; if s == Vector3.INF: continue
 		var w := World.P.route(me, s); var far := 0.0; for i in range(1, w.size()): far += w[i - 1].distance_to(w[i])
-		far = maxf(far, q[2] * 1.2); var full := clampf(far / 7.5 + 50.0, 80.0, 330.0); wait = {"p": s, "t": full, "full": full, "where": "At the gate of %s" % Life.title(q[1]), "said": 0}
-		_wn = Cast.person(self, main, String(Kin.mate().look), s, 0.0, "scroll", name_(), {}); _mark.text = name_(); _mark.global_position = s + Vector3.UP * 2.15; _mark.show(); main.nav.go(s, "%s, %s" % [name_(), Life.title(q[1])]); return true
+		far = maxf(far, q[2] * 1.2); var full := clampf(far / 7.5 + 50.0, 80.0, 330.0); wait = {"p": s, "t": full, "full": full, "where": "At the gate of %s" % nm, "said": 0}
+		_wn = Cast.person(self, main, String(Kin.mate().look), s, 0.0, "scroll", name_(), {}); _mark.text = name_(); _mark.global_position = s + Vector3.UP * 2.15; _mark.show(); main.nav.go(s, "%s, %s" % [name_(), nm]); return true
 	return false
 func _drop_wait() -> void:
 	if is_instance_valid(_wn): _wn.queue_free()

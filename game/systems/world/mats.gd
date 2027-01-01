@@ -61,7 +61,7 @@ static func get_mat(n: String) -> Material:
 	if n == "posters": _m[n] = shader(SIGN, {"tex": load("res://assets/posters.jpg")}); return _m[n]
 	var r: Material
 	match n:
-		"jet", "drip", "fall", "pool", "tap": return WaterFx.mat(n)
+		"jet", "drip", "fall", "pool", "swim", "tap": return WaterFx.mat(n)
 		"leaf_a", "leaf_b", "leaf_c": r = shader(Shaders.LEAF, {"tex": tex(n + ".png"), "sway": 0.04, "cut": 0.38, "tint": Color(0.80, 0.84, 0.72), "bloom": 1.0 if n == "leaf_b" else 0.0})
 		"leaf_palm", "leaf_bougain": r = shader(Shaders.LEAF, {"tex": load(T + n + ".png"), "sway": 0.10 if n == "leaf_palm" else 0.03, "give": 2.6 if n == "leaf_palm" else 1.0, "tint": Color(0.62, 0.66, 0.50) if n == "leaf_palm" else Color(1.35, 0.62, 1.05)})
 		"treebark", "treepalm": r = shader(Shaders.TRUNK, {"tex": tex("bark.jpg" if n == "treebark" else "palmbark.jpg"), "nrm": tex("bark_n.jpg" if n == "treebark" else "palmbark_n.jpg"), "give": 1.0 if n == "treebark" else 2.6})

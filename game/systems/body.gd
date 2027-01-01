@@ -40,7 +40,7 @@ func _physics_process(dt: float) -> void:
 	if main.state != main.PLAY or not World.P: return
 	_t += dt; var p := player.global_position; var out: bool = main.life.room == null; var B := book(); var v := player.pace() if not player.vehicle else 0.0; limp = maxf(0, limp - dt)
 	if Engine.get_physics_frames() % 20 == 0 and Weather.rain > 0.2: _under = main.weather.covered(p + Vector3.UP * 2.0)
-	var deep := Sea.height(p) - p.y if out else -9.0; var roof: bool = player.vehicle != null and player.vehicle.roofed()
+	var deep := Sea.bath(p) - p.y if out else -9.0; var roof: bool = player.vehicle != null and player.vehicle.roofed()
 	if deep > 0.7: wet = 1.0; B.mud = maxf(0, B.mud - dt * 0.2); B.dirt = maxf(0, B.dirt - dt * 0.05)
 	elif out and Weather.rain > 0.25 and not roof and player.rig._held_n != "umbrella" and not _under: wet = minf(1, wet + dt * 0.05 * Weather.rain)
 	else: wet = maxf(0, wet - dt * (0.012 if World.night > 0.5 else 0.03))

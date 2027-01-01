@@ -14,6 +14,7 @@ var plane: MeshInstance3D
 var _far: MeshInstance3D
 
 static func load_for(P: Place) -> void:
+	pools.clear()
 	kind = 0; _f = PackedFloat32Array(); big = 0.0; tex = null; var fn := Place.path_of(P.id, ".sea")
 	if not FileAccess.file_exists(fn): return
 	var raw := FileAccess.get_file_as_bytes(fn)
@@ -26,6 +27,14 @@ static func shore(p: Vector3) -> float: return field(p).x if kind > 0 else 0.0
 static func out(p: Vector3) -> Vector3:          # the way out to sea
 	if kind == 0: return Vector3.ZERO
 	var e := 9.0; return Vector3(shore(p + Vector3(e, 0, 0)) - shore(p - Vector3(e, 0, 0)), 0, shore(p + Vector3(0, 0, e)) - shore(p - Vector3(0, 0, e))).normalized()
+static var pools: Array = []      # swimming pools in gardens: [place of the house, middle, half size, level of the water, the node]
+static func pool_at(p: Vector3) -> float:
+	for q in pools:
+		if absf(q[0].origin.x - p.x) > 20.0 or absf(q[0].origin.z - p.z) > 20.0 or not is_instance_valid(q[4]): continue
+		var l: Vector3 = (q[0] as Transform3D).affine_inverse() * p; if absf(l.x - q[1].x) < q[2].x and absf(l.z - q[1].z) < q[2].y and p.y < q[3] + 0.3 and p.y > q[3] - 3.0: return q[3] + 0.012 * sin(p.x * 2.0 + t * 2.0)
+	return -999.0
+## The water a person is in: a garden pool, or the open water. Fish, birds and boats only know the open water.
+static func bath(p: Vector3) -> float: return height(p) if pools.is_empty() else maxf(pool_at(p), height(p))
 static func height(p: Vector3) -> float:
 	if kind == 0: return -999.0
 	var f := field(p)
