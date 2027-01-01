@@ -27,7 +27,7 @@ func p_take() -> void:
 	await _start("chennai", 16.5); var C: RedChase = main.tales.red; var P: Player = main.player; P.teleport(C.spot("") + Vector3(2.5, 0.3, 0), 0.0); await _w(3.0); for q in [main.missions, main.tales]: q.process_mode = Node.PROCESS_MODE_DISABLED
 	C.begin({}); await _w(1.0); P.enter_vehicle(C.car); await _w(0.6); C.track.clear(); var x := 2.0; while x < C.len_ - 8.0: C.track.append(C.at(x)[0]); x += 1.0
 	C.car.global_position = C.track[int(C.track.size() * 0.5)]; await _w(3.0); C._film(); Engine.time_scale = 0.02
-	for k in 3:
+	for k in [1, 2, 0]:
 		for i in 400:
 			if C._ft > RedChase.SHOT * (k + 0.5) or C._lens == null: break
 			C._run(0.03); await get_tree().process_frame

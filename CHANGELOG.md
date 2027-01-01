@@ -49,6 +49,7 @@ Fixed: dark flickering patches on the inner walls of homes.
 Fixed: a laptop opened from the bag lay under the bag. All 376 things of the game were tried one by one.
 Fixed: in some towns the housing colony had lost its place.
 Fixed: in very rare cases the whole game could end while a street was being built and the town changed at the same moment.
+Changed: the download has three parts now (game, webcam and world maker, towns); MAZINDI-FIX.bat puts them together as before.
 Fixed: malls, cinemas and garages of Karaikudi and Varkala were missing in the search of the map.
 Fixed: hair came through the white khadi cap, headphones sat inside the hood, bare feet were darker than the face.
 Fixed: Director Balu has his own face and his own Tamil voice; two friends in Delhi and Mumbai no longer look like twins.

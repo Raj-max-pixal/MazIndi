@@ -1,7 +1,7 @@
 MAZINDI v0.18.0
 
 START
-1. Put MAZINDI-FIX.bat, part 1 and part 2 into one folder and double-click MAZINDI-FIX.bat.
+1. Put MAZINDI-FIX.bat, part 1, part 2 and part 3 into one folder and double-click MAZINDI-FIX.bat.
    By hand: extract both zips into the same place; vision-ai, world_maker and places must be next to MAZINDI.exe.
 2. Double-click MAZINDI.exe. Windows may warn about an unknown publisher because
    the file is not signed: "More info", then "Run anyway".

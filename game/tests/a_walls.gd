@@ -46,6 +46,7 @@ func _ram(id: String, n: int) -> void:
 				old = now
 			GameInput.virtual = {}; worst = maxf(worst, deep); if deep > 0.3: bad.append([i, q[0], snappedf(deep, 0.01), w[3].snapped(Vector3.ONE * 0.1), v.global_position.snapped(Vector3.ONE * 0.1)])
 			off_(v); await secs(0.05)
+		print("NOTE wall ", i, " hits ", hits, " deepest ", snappedf(worst, 0.01), " ", Time.get_ticks_msec() / 1000, " s")
 	ok(W.size() >= n / 2, id + ": walls found", W.size()); ok(hits > W.size(), "they were hit", hits); ok(bad.is_empty(), "nothing gets into a house", [worst, bad]); ok(through.is_empty(), "nothing goes through a wall", through.slice(0, 12))
 func v9_ram() -> void:
 	var id := "chennai"; var n := 14; for a in OS.get_cmdline_user_args(): if a.begins_with("--at="): id = a.substr(5)

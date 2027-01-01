@@ -16,12 +16,14 @@ func v9_boards() -> void:
 			main.menu.open(p); for i in 5: await get_tree().process_frame
 			var all := []; for h in main.menu.root.find_children("*", "Button", true, false): if h.is_visible_in_tree() and h.focus_mode != Control.FOCUS_NONE and not h.disabled and h.get_parent() is Hang: all.append(h)
 			var seen := {}; var dirs := ["down", "right", "down", "left", "down", "right", "right"]
-			for i in 700:
+			for i in 160:
 				var o := get_viewport().gui_get_focus_owner(); if o: seen[o] = 1
 				var d: String = ["down", "right", "up", "left"][randi() % 4] if i > 40 else ("down" if i % 14 != 13 else "right"); var e: InputEvent
 				if pad: var j := InputEventJoypadButton.new(); j.button_index = {"down": JOY_BUTTON_DPAD_DOWN, "up": JOY_BUTTON_DPAD_UP, "left": JOY_BUTTON_DPAD_LEFT, "right": JOY_BUTTON_DPAD_RIGHT}[d]; e = j
 				else: var k := InputEventKey.new(); k.keycode = {"down": KEY_DOWN, "up": KEY_UP, "left": KEY_LEFT, "right": KEY_RIGHT}[d]; k.physical_keycode = k.keycode; e = k
 				await _press_key(e); if pad and p == "pause" and i < 30: var z := get_viewport().gui_get_focus_owner(); print("NOTE ", d, " -> ", z.text if z is Button else z, " page ", main.menu.visible)
+			var todo := seen.keys().filter(func(b): return is_instance_valid(b) and b is Control and b.is_visible_in_tree()); while not todo.is_empty():      # the rest without chance: where each board leads
+				var c: Control = todo.pop_back(); for q in 4: var z := c.find_valid_focus_neighbor([SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM][q]); if z and not seen.has(z): seen[z] = 1; todo.append(z)
 			var miss := all.filter(func(b): return not seen.has(b)).map(func(b): return b.text); ok(all.size() > 8 and miss.size() < 1, "%s %s: all boards reached" % ["gamepad" if pad else "keyboard", p], [all.size(), miss])
 	main.menu.close()
 ## The opening film: plays, can be skipped, ends by itself, gives the game back.

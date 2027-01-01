@@ -154,8 +154,9 @@ var _from := 0.0
 func _film() -> bool:
 	if main.player.vehicle != car or track.size() < 170: return false
 	_from = clampf(track.size() * 0.45, 42.0, track.size() - SHOT * 3.0 * FILM_V - 6.0); _ft = 0.0; _lens = Camera3D.new(); _lens.fov = 62; _lens.near = 0.04; _lens.far = 2600; _set.add_child(_lens); _lens.current = true; var b := MeshBuilder.new(); var r := RandomNumberGenerator.new(); r.seed = 5
-	for i in 46:      # a branch at the edge of the picture
-		var a := r.randf() * TAU; var d := r.randf_range(0.62, 1.05); var c := Vector3(cos(a) * d * 1.5, sin(a) * d * 0.85, -1.25 - r.randf() * 0.3); var u := Vector3(cos(a + 2.6 + r.randf()), sin(a + 2.6 + r.randf()), r.randf_range(-0.4, 0.4)) * 0.17; var w := Vector3(-u.y, u.x, 0) * 0.34; b.quad("flat", c - u, c + w, c + u, c - w, Color(0.13, 0.30, 0.09).lightened(r.randf() * 0.2)); b.quad("flat", c - u, c - w, c + u, c + w, Color(0.13, 0.30, 0.09))
+	for i in 130:      # a branch at the edge of the picture, every leaf with a stalk end, a belly and a tip, folded a little
+		var a := r.randf() * TAU; var far := r.randf(); var d := r.randf_range(0.66, 1.10); var c := Vector3(cos(a) * d * 1.55, sin(a) * d * 0.90, -1.2 - far * 0.5); var t := a + 2.4 + r.randf() * 1.3; var u := Vector3(cos(t), sin(t), r.randf_range(-0.5, 0.5)) * r.randf_range(0.055, 0.095); var w := Vector3(-u.y, u.x, 0.02) * 0.42; var col := Color(0.05, 0.13, 0.035).lerp(Color(0.14, 0.27, 0.06), r.randf()); var m := c - u * 0.25 - Vector3(0, 0, 0.012)
+		for k: float in [1.0, -1.0]: var e := c - u * 0.25 + w * k; var n := c + u * 0.45 + w * k * 0.62; var q := c + u * 0.45; b.quad("flat", c - u, e, n, q, col.lightened(0.05 if k > 0 else 0.0)); b.quad("flat", c - u, q, n, e, col); var tip := c + u * 1.15; b.quad("flat", q, n, tip, q.lerp(tip, 0.5), col); b.quad("flat", q.lerp(tip, 0.5), tip, n, q, col)
 	_leaf = MeshInstance3D.new(); _leaf.mesh = b.commit(); _leaf.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _lens.add_child(_leaf); _leaf.hide()
 	car.process_mode = Node.PROCESS_MODE_DISABLED; main.cam.active = false; main.hud.visible = false; GameInput.enabled = false; st = "film"; for p in _smoke: p.emitting = false
 	return true

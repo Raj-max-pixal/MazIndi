@@ -5,6 +5,7 @@ rem Finds the downloads and every copy of the game, installs the new one, writes
 set "VER=@VER@"
 set "S1=@S1@"
 set "S2=@S2@"
+set "S3=@S3@"
 set "SX=@SX@"
 set "WHERE=%USERPROFILE%\Games"
 if exist "D:\" set "WHERE=D:\indie"
@@ -14,6 +15,7 @@ set "HERE=%~dp0"
 set "REP=%HERE%MAZINDI-REPORT.txt"
 set "ZIP1="
 set "ZIP2="
+set "ZIP3="
 set "OLD="
 set "RESULT=not finished"
 echo.
@@ -30,10 +32,11 @@ if defined RUNS (
   ping -n 7 127.0.0.1 >nul
 )
 
-echo  1 of 4  Looking for the two downloads...
+echo  1 of 4  Looking for the three downloads...
 for %%D in ("%HERE%" "%USERPROFILE%\Downloads\" "%USERPROFILE%\Desktop\" "%USERPROFILE%\OneDrive\Desktop\" "D:\" "D:\Downloads\" "D:\indie\" "D:\indie\MAZINDI\" "D:\indie\INDIAVERSE\") do call :look "%%~D"
 if not defined ZIP1 goto :nozip
 if not defined ZIP2 goto :nozip
+if not defined ZIP3 goto :nozip
 
 echo  2 of 4  Unpacking. This takes a minute...
 if not exist "%WHERE%\" mkdir "%WHERE%"
@@ -45,10 +48,12 @@ if exist "%NEW%\" goto :newname
 mkdir "%NEW%"
 tar.exe -xf "%ZIP1%" -C "%NEW%" 2>> "%REP%"
 tar.exe -xf "%ZIP2%" -C "%NEW%" 2>> "%REP%"
+tar.exe -xf "%ZIP3%" -C "%NEW%" 2>> "%REP%"
 call :isnew "%NEW%\MAZINDI\MAZINDI.exe"
 if not defined GOOD goto :noroom
 if not exist "%NEW%\MAZINDI\vision-ai\runtime\python.exe" goto :noroom
 if not exist "%NEW%\MAZINDI\world_maker\maker.py" goto :noroom
+if not exist "%NEW%\MAZINDI\places\mumbai.place" goto :noroom
 
 echo  3 of 4  Changing old for new...
 if exist "%GAME%\" call :setaside
@@ -95,6 +100,7 @@ if not exist "%~1" exit /b
 pushd "%~1"
 for %%F in (MAZINDI*part1*.zip) do call :zip 1 "%%~fF"
 for %%F in (MAZINDI*part2*.zip) do call :zip 2 "%%~fF"
+for %%F in (MAZINDI*part3*.zip) do call :zip 3 "%%~fF"
 popd
 exit /b
 :zip
@@ -104,6 +110,8 @@ if "%1%~z2"=="1%S1%" set "ZIP1=%~2"
 if "%1%~z2"=="1%S1%" set "OK=good"
 if "%1%~z2"=="2%S2%" set "ZIP2=%~2"
 if "%1%~z2"=="2%S2%" set "OK=good"
+if "%1%~z2"=="3%S3%" set "ZIP3=%~2"
+if "%1%~z2"=="3%S3%" set "OK=good"
 echo Download part %1: %~2  %~z2 bytes  %OK%>> "%REP%"
 exit /b
 :isnew
@@ -151,9 +159,10 @@ exit /b
 set "RESULT=NOT INSTALLED: "
 if not defined ZIP1 set "RESULT=%RESULT% part 1 is missing or incomplete."
 if not defined ZIP2 set "RESULT=%RESULT% part 2 is missing or incomplete."
+if not defined ZIP3 set "RESULT=%RESULT% part 3 is missing or incomplete."
 echo.
 echo  STOP. %RESULT%
-echo  Download MAZINDI-%VER%-part1.zip and MAZINDI-%VER%-part2.zip completely
+echo  Download MAZINDI-%VER%-part1.zip, part2.zip and part3.zip completely
 echo  on this PC, leave them in Downloads, do not unpack them, then start this file again.
 echo.
 call :copies

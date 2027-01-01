@@ -27,8 +27,8 @@ find "$T2/tools/Lib/site-packages" \( -name '_avif*' -o -name '*flight*' \) -del
 [ ! -d "$M/python" ] || rm -r "$M/python"
 mkdir -p "$M/python"; cp -r "$T2/tools/." "$M/python/"; (cd "$R/tools/places" && cp maker.py bake.py names.py overture.py shore.py contact.py states.json places.json map_index.json "$M/"); find "$M" -name __pycache__ -type d -prune -exec rm -r {} +
 mkdir -p "$O/places"; cp "$R"/places_more/*.place "$R"/places_more/*.occ "$R"/places_more/*.sea "$O/places/"
-cd "$R/build"; N=$(sed -n 's/^config\/version="\(.*\)"/\1/p' "$R/game/project.godot"); mkdir -p send; rm -f send/MAZINDI-"$N"-part1.zip send/MAZINDI-"$N"-part2.zip send/MAZINDI-WorldMaker.zip
-zip -q -r -9 "send/MAZINDI-$N-part1.zip" MAZINDI -x 'MAZINDI/vision-ai/*' 'MAZINDI/world_maker/*' 'MAZINDI/places/*' & zip -q -r -9 "send/MAZINDI-$N-part2.zip" MAZINDI/vision-ai MAZINDI/world_maker MAZINDI/places & wait
+cd "$R/build"; N=$(sed -n 's/^config\/version="\(.*\)"/\1/p' "$R/game/project.godot"); mkdir -p send; rm -f send/MAZINDI-"$N"-part1.zip send/MAZINDI-"$N"-part2.zip send/MAZINDI-"$N"-part3.zip
+zip -q -r -9 "send/MAZINDI-$N-part1.zip" MAZINDI -x 'MAZINDI/vision-ai/*' 'MAZINDI/world_maker/*' 'MAZINDI/places/*' & zip -q -r -9 "send/MAZINDI-$N-part2.zip" MAZINDI/vision-ai MAZINDI/world_maker & zip -q -r -9 "send/MAZINDI-$N-part3.zip" MAZINDI/places & wait
 z() { stat -c %s "$1"; }
-sed "s/@VER@/$N/g; s/@S1@/$(z "send/MAZINDI-$N-part1.zip")/; s/@S2@/$(z "send/MAZINDI-$N-part2.zip")/; s/@SX@/$(z MAZINDI/MAZINDI.exe)/; s/\r*$/\r/" "$R/tools/install.bat" >send/MAZINDI-FIX.bat
+sed "s/@VER@/$N/g; s/@S1@/$(z "send/MAZINDI-$N-part1.zip")/; s/@S2@/$(z "send/MAZINDI-$N-part2.zip")/; s/@S3@/$(z "send/MAZINDI-$N-part3.zip")/; s/@SX@/$(z MAZINDI/MAZINDI.exe)/; s/\r*$/\r/" "$R/tools/install.bat" >send/MAZINDI-FIX.bat
 ls -la send
