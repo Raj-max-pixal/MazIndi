@@ -310,3 +310,21 @@ func p_holy() -> void:
 	await _start("madurai", 9.0); var H: HolySteps = main.holy; main.hud.hide(); if H.n == null: print("NO STEPS"); return
 	var P: Player = main.player; P.teleport(H.at(1.5, 0.1, -3.0), H.n.rotation.y); main.world.snap() if main.world.has_method("snap") else null; await _w(2.0); _look(H.at(9, 5.5, 13), H.at(-1, 0.3, -2), 62); await _w(0.8); await shot("e_holy1"); _look(H.at(1.8, 1.7, 2.5), H.at(-4, 1.6, -7), 65); await _w(0.5); await shot("e_holy2"); _look(H.at(-2.0, 2.0, -6.5), H.at(1.5, -1.2, 5), 65); await _w(0.5); await shot("e_holy3")
 	HolySteps.book().mark = true; H.mark(); var h := P.global_position + Vector3.UP * 1.62; var f := Vector3(sin(P.rig.rotation.y), 0, cos(P.rig.rotation.y)); HolySteps.brow(P.rig); _look(h + f * 0.55 + Vector3.UP * 0.05, h + Vector3.UP * 0.05, 40); await _w(0.5); await shot("e_holy4")
+func p_worn() -> void:
+	await _start("nagercoil", 11.0); main.hud.hide(); var P: Player = main.player; P.set_physics_process(false); var f := Vector3(sin(P.rig.rotation.y), 0, cos(P.rig.rotation.y)); var r := f.cross(Vector3.UP); var o := P.global_position; var w0: Dictionary = GameState.worn.duplicate(); var n := 0
+	for id: String in Goods.ITEMS.keys():
+		var q := Goods.info(id); var s: String = q.get("slot", ""); if not s in ["cap", "eyes", "wrist", "back", "neck", "ears", "shoes", "hair"]: continue
+		GameState.worn = w0.duplicate(); for k in ["cap", "eyes", "wrist", "back", "neck", "ears"]: GameState.worn.erase(k)
+		GameState.worn[s] = id; Goods.dress(P); var h := o + Vector3.UP * 1.66
+		match s:
+			"shoes": _look(o + f * 1.1 + r * 0.5 + Vector3.UP * 0.55, o + Vector3.UP * 0.08 + f * 0.08, 40)
+			"wrist": _look(o + f * 0.9 - r * 0.9 + Vector3.UP * 1.1, o + Vector3.UP * 0.92 - r * 0.15, 40); 
+			"back": _look(o - f * 1.9 + r * 0.9 + Vector3.UP * 1.5, o + Vector3.UP * 1.2, 45)
+			"neck": _look(o + f * 1.0 + Vector3.UP * 1.5, o + Vector3.UP * 1.38, 40)
+			_: _look(h + f * 0.85 + r * 0.45 + Vector3.UP * 0.08, h + Vector3.UP * 0.02, 34)
+		await _w(0.12); await shot("w_%02d_%s" % [n, id]); n += 1
+func p_gate() -> void:
+	await _start("karaikudi", 17.5); var G: TownGate = main.gate; main.hud.hide(); if G.n == null: print("NO GATE"); return
+	var P: Player = main.player; var T: Transform3D = G.n.global_transform; P.teleport(T * Vector3(1.5, 0.3, 9), G.n.rotation.y + PI); await _w(2.5); P.hide(); _look(T * Vector3(-1.5, 1.8, 17), T * Vector3(0, 4.2, 0), 60); await _w(0.8); await shot("e_gate1"); _look(T * Vector3(1.0, 2.2, -14), T * Vector3(0, 4.2, 0), 60); await _w(0.5); await shot("e_gate2")
+	if G.seller: var c: Node3D = G.seller.get_parent(); _look(c.global_transform * Vector3(1.1, 1.6, 3.0), c.global_transform * Vector3(0, 1.1, 0), 60); await _w(0.5); await shot("e_gate3")
+	GameState.hour = 2.2; main.sky.update(); await _w(1.2); _look(T * Vector3(-1.5, 1.8, 17), T * Vector3(0, 4.2, 0), 60); await _w(0.5); await shot("e_gate4")

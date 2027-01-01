@@ -642,3 +642,35 @@ func v9_holysteps() -> void:
 func v9_colonies() -> void:
 	var miss := []; for id in ["nagercoil", "chennai", "madurai", "coimbatore", "kochi", "mysuru", "bengaluru", "delhi"]: await town(id); if main.fair.site("colony") == null: miss.append(id)
 	ok(miss.size() <= 1, "a housing colony in the towns", miss)
+func v9_bagall() -> void:
+	await town("nagercoil"); await secs(0.5); var B: BagUi = main.bag; var said := []; var hear := func(a: String, _b: String): said.append(a)
+	GameState.toast.connect(hear); var lost := []; var silent := []; var hung := []; var noname := []; var slots := {}
+	for id: String in Goods.ITEMS.keys():
+		var q := Goods.info(id); var s: String = q.get("slot", ""); slots[s] = int(slots.get(s, 0)) + 1; if str(q.get("n", "")) == "": noname.append(id)
+		GameState.bag = {}; GameState.coins = 500; GameState.hunger = 0.6; GameState.energy = 0.5; GameState.health = 60; Goods.give(id); var at := -1; for i in 6: if B.content(i).has(id): at = i
+		if at < 0:
+			if not s in ["hair", "phone", "home"]: lost.append([id, s])
+			continue
+		said.clear(); var w0: Dictionary = GameState.worn.duplicate(); B.slot = at; B.open(); B.pick = B._items.find(id); B.use(); var over: bool = B.on and (main.board.on or not main.life.busy.is_empty()); await get_tree().process_frame; B.close(); if over: hung.append([id, "the bag lies over it"])
+		var opened: bool = main.board.on or main.birds.on; if main.board.on: main.board.close()
+		if main.birds.on: main.birds.down()
+		if not opened and said.is_empty() and main.life.busy.is_empty() and GameState.worn == w0 and main.arms.id != id and not main.play.on and Goods.count(id) > 0: silent.append([id, s])
+		for i in 900:
+			if main.life.busy.is_empty() and not main.play.on: break
+			if not main.life.busy.is_empty() and i > 6 and float(main.life.busy.left) > 0.05 and float(main.life.busy.left) < 9000.0: main.life.busy.left = 0.05
+			if main.play.on: main.play.hit((main.play.zone.x + main.play.zone.y) / 2) if main.play.has_method("hit") else null
+			await get_tree().process_frame
+		if main.life.asking(): main.life.close()
+		if not main.life.busy.is_empty() or main.play.on or not P.is_physics_processing() or main.state != main.PLAY: hung.append([id, s, main.life.busy.get("act", ""), main.play.on, main.state]); main.life._stop_busy()
+		if main.arms.id != "": main.arms.take("")
+		if P.rig._held_n == "umbrella": P.rig.hold("")
+	GameState.toast.disconnect(hear); print("NOTE slots ", slots); ok(lost.is_empty(), "everything has a pocket", lost); ok(silent.is_empty(), "everything answers when used", silent); ok(hung.is_empty(), "nothing holds you fast", hung); ok(noname.is_empty(), "all have a name", noname); ok(Goods.ITEMS.size() > 150, "all things tried", Goods.ITEMS.size())
+func v9_towngate() -> void:
+	var n := 0; var ids := ["karaikudi", "nagercoil", "kochi", "varanasi", "chennai"]
+	for id in ids:
+		await town(id); var t0 := Time.get_ticks_msec(); main.gate.arrive(); var ms := Time.get_ticks_msec() - t0; var G: TownGate = main.gate; print("NOTE ", id, " ms ", ms, " ", G.n != null, " half width ", G.W, " far ", G.n.global_position.distance_to(main.spawn_point()) if G.n else -1.0, " seller ", G.seller != null); if G.n == null: continue
+		n += 1; ok(ms < 400, "quick in " + id, ms); if n > 1: continue
+		ok(not World.P.on_road(G.n.global_transform * Vector3(G.W, 0, 0), 0.0) and not World.P.on_road(G.n.global_transform * Vector3(-G.W, 0, 0), 0.0), "pillars beside the road"); GameState.hour = 9.0
+		await at(near(G.n.global_transform * Vector3(0, 0.3, 9)), G.n.rotation.y + PI); GameInput.virtual = {"forward": 1.0, "sprint": 1.0}; await secs(4.0); GameInput.virtual = {}; var l: Vector3 = G.n.global_transform.affine_inverse() * P.global_position; ok(l.z < 2.0, "you walk through under it", l)
+		GameState.coins = 100; GameState.bag.erase("jasmine"); G.buy(); ok(main.life.asking(), "the seller asks"); G._sold("jasmine", 30); ok(GameState.coins == 70 and Goods.count("jasmine") == 1, "jasmine for thirty")
+	ok(n >= 4, "gates in the towns", n)

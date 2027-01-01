@@ -1163,7 +1163,7 @@ Films of other people again, used only as ideas: no names, logos, figures or pic
 **Two videos and two pictures**
 - [x] Friends walk side by side along the beach, a ship behind them, and message bubbles stand beside the player ("trip cancelled"); then a ride along the palm road **two friends wait at the sea once a day; bubbles beside you, a ship far out, then the ride along the sea road**
 - [x] A town in Kerala by night: tea poured from high up, inside view of the car, washing at the basin, bus with driver and conductor, parcels, college **Tea, bus, prayer house, parcels and inside view are there; look over basin and conductor** **basin in every eating house now too; conductor sells tickets in the bus**
-- [ ] The free tools in the pictures (Jolt, Terrain3D, Effekseer, Voxel Tools, Recast, Wicked Engine, Material Maker, ozz-animation, meshoptimizer, FastNoise Lite): use what makes the game faster or nicer. Jolt is in use, and Godot has Recast, meshoptimizer and FastNoise built in
+- [~] The free tools in the pictures (Jolt, Terrain3D, Effekseer, Voxel Tools, Recast, Wicked Engine, Material Maker, ozz-animation, meshoptimizer, FastNoise Lite): use what makes the game faster or nicer. Jolt is in use, and Godot has Recast, meshoptimizer and FastNoise built in **The others were looked at: Terrain3D, Voxel Tools and Wicked Engine are for strong graphics cards or replace the whole engine; Effekseer, ozz-animation and Material Maker do what the game already does itself**
 
 **"Reference text for development" in the repository: the picture techniques in it, compared with the game**
 It is about a sample page with a car in a forest for the browser. The game does not run on three.js, so no code is taken; each technique was looked up in the game.

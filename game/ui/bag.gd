@@ -74,8 +74,9 @@ func use() -> void:
 	var id: String = _items[pick]; if id.begins_with("dress:"): main.life.wear(int(id.substr(6))); GameState.toast.emit(Goods.OUTFITS[int(id.substr(6))][0], "Changed."); fill(); return
 	var q := Goods.info(id); if q.slot == "food": var held: String = "glass" if q.get("k", "") == "drink" or id in ["juice", "milk", "coconut"] else "food"; close(); var r := Goods.use(id, main.player); main.play.bite(held, q.n, r); return
 	if q.slot == "catch": close(); main.sealife.grill(id); return
+	if q.slot == "computer": close()      # the laptop opens its own page: the bag must not lie on it
 	var r := Goods.use(id, main.player); if r != "": GameState.toast.emit(q.n, r)
-	if q.slot in ["weapon", "tool"]: close()
+	if q.slot in ["weapon", "tool", "computer"] or main.life.busy.size() > 0 or main.life.asking() or main.board.on: close()
 	else: fill()
 func drop() -> void:
 	if _items.is_empty() or _items[pick].begins_with("dress:"): return
