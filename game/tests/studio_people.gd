@@ -79,6 +79,7 @@ func newest() -> void:      # one outfit by name: front, side, back
 func straps() -> void:
 	GameState.worn = {"back": "messenger"}; print("outfits ", Goods.OUTFITS.size())
 	var pick := Array(arg("pick", "0,1,5,20,45,60,70,80").split(",")).map(func(q): return int(q)); var t := Time.get_ticks_usec(); print("outfit of the start ", Goods.OUTFITS.size() - Wardrobe.heroes().size() - Wardrobe.latest().size() - HeroChoice.LATE.size())
+	if arg("tops") != "": pick = range(Goods.OUTFITS.size()).filter(func(i): return Goods.OUTFITS[i].size() > 5 and String((Goods.OUTFITS[i][5] as Dictionary).get("top", "")) == arg("tops")); print(pick)
 	for j in 3:
 		for i in pick.size(): GameState.outfit = pick[i]; _hero(Vector3((i - (pick.size() - 1) * 0.5) * 0.62, 0, 0), [0.0, PI, -0.9][j])
 		await _snap(pick.size() * 0.64, 1.1, 1.25, "straps_%d" % j)

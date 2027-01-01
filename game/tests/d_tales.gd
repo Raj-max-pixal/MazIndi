@@ -207,5 +207,23 @@ func p_colony2() -> void:
 	_look(g.call(-4.0, 13.2, 2.1), g.call(-7.1, 9.2, 0.9), 58); await _w(0.8); await shot("d_col1"); _look(g.call(1.6, -1.5, 1.8), g.call(3.9, -5.4, 0.2), 60); await _w(0.8); await shot("d_col2"); _look(g.call(0.6, 13.4, 1.9), g.call(0.0, 2.0, 0.6), 62); await _w(0.8); await shot("d_col3")
 	var e := World.P.nearest(s.global_position, 9, 4); var r: Array = World.P.along(e[0], e[1]); var v := Vehicle.make("cruiser", Transform3D(Basis(Vector3.UP, atan2(r[1].x, r[1].z)), r[0] + Vector3.UP * 0.2)); main.add_child(v); main.vehicles.append(v); P.teleport(r[0] + (r[1] as Vector3).cross(Vector3.UP) * 1.4 + Vector3.UP * 0.2, 0.0); await _w(3.0); main.signs.around(v)
 	_look(v.to_global(Vector3(2.6, 1.5, 2.6)), v.to_global(Vector3(0, 0.6, 0)), 50); main.signs._of = v; await _w(0.3); await shot("d_col4")
-	var n: Npc = main.force.officer(P.global_position + r[1] * 3.0); main.traffic.law.pending = 1.0; await _w(0.8); _look(n.global_position + r[1] * -3.0 + Vector3.UP * 1.6, n.global_position + Vector3.UP * 1.3, 55); await _w(0.5); await shot("d_col5")
+	var n: Node3D = main.force.officer(P.global_position + r[1] * 3.0); main.traffic.law.pending = 1.0; await _w(0.8); if not is_instance_valid(n): print("no officer"); return
+	_look(n.global_position + r[1] * -3.0 + Vector3.UP * 1.6, n.global_position + Vector3.UP * 1.3, 55); await _w(0.5); await shot("d_col5")
 func _in(x: float, z: float, u: float, s: Fair.Site) -> Vector3: return s.to_global(Vector3(x, main.fair._y(s, x, z) + u, z))
+
+func p_pylons() -> void:
+	await _start("nagercoil", 17.0); var L: Array = main.pylons.towers; print("towers ", L.size(), " ", L.slice(0, 3), " ", main.pylons.get_children().map(func(c): return [c, c.is_visible_in_tree(), c.get_aabb() if c is VisualInstance3D else null, c.global_position]), " spawn ", main.spawn_point()); var a: Vector3 = L[1].origin; var b: Vector3 = L[2].origin; var d := (b - a).normalized(); var sd := d.cross(Vector3.UP)
+	main.player.teleport(a - d * 12 + sd * 10 + Vector3.UP * 0.5, 0); await _w(3.0); _look(a - d * 62 + sd * 30 + Vector3.UP * 11.0, a + d * 40 + Vector3.UP * 14, 60); await _w(1.0); await shot("d_py1"); _look(a - d * 13 + sd * 13 + Vector3.UP * 1.7, a + Vector3.UP * 12, 72); await _w(0.5); var K := get_viewport().get_camera_3d(); print("CAM ", K, " ", K.global_position, " a ", a, " on screen ", K.unproject_position(a + Vector3.UP * 12), " behind ", K.is_position_behind(a), " mask ", K.cull_mask, " far ", K.far, " kids ", main.pylons.get_children().slice(0, 3).map(func(c): return [c.global_position, c.layers if c is VisualInstance3D else 0, c.mesh.get_faces().size() if c is MeshInstance3D else 0])); await shot("d_py2")
+func p_oven() -> void:
+	await _start("madurai", 13.0); main.life.go_in({"t": "food", "n": "", "p": [main.player.global_position.x, main.player.global_position.y, main.player.global_position.z], "yaw": 0.0}); await _w(1.0); var o: Vector3 = main.life.room.position
+	_look(o + Vector3(-0.6, 1.6, 0.4), o + Vector3(-3.4, 1.0, -3.6), 62); await _w(0.6); await shot("d_ov1"); _look(o + Vector3(-2.2, 1.4, -2.5), o + Vector3(-3.7, 1.1, -3.5), 60); await _w(0.4); await shot("d_ov2")
+func p_tinroof() -> void:
+	await _start("nagercoil", 10.0); var W := World.P; var best := Vector3.INF; var bd := INF; var c: Vector3 = main.player.global_position
+	for q in W.bi.size() / 6:
+		if W.bi[q * 6 + 3] != 2: continue
+		var v: Vector2 = W.bv[W.bi[q * 6]]; var p := Vector3(v.x, W.bf[q * 4 + 2], v.y); var dd := p.distance_to(c); if dd < bd and dd > 60: bd = dd; best = p
+	var e: Array = W.nearest(best, 9, 3); var r: Array = W.along(e[0], e[1]); var t: Vector3 = r[1]; print("EDGE ", e, " cls ", W.ecls(e[0]), " w ", W.ewidth(e[0]), " at ", best, " road ", r[0], " ground ", W.height(r[0].x, r[0].z)); main.player.teleport(r[0] + Vector3.UP * 0.5, 0); await _w(5.0)
+	for k in 5: var q: Vector3 = r[0] + t * k * 2.0; var h := get_viewport().world_3d.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(q + Vector3.UP * 5, q - Vector3.UP * 5, 1)); print("G ", q, " hit ", h.get("position"), " land ", W.land_at(q.x, q.z), " H ", W.height(q.x, q.z), " on ", W.on_road(q, 0))
+	var b: Vector3 = best + (r[0] - best) * Vector3(1, 0, 1) * 0.5; _look(b + Vector3(6, 8, 6), best + Vector3.UP * 2, 60); await _w(0.8); await shot("d_tr1"); _look(r[0] - t * 9 + Vector3.UP * 1.8, r[0] + t * 9, 65); await _w(0.5); await shot("d_tr2")
+func p_farstreet() -> void:
+	await _start("nagercoil", 10.0); var c: Vector3 = main.player.global_position; _look(Vector3(442, 62, 979) + Vector3(60, 20, 60), Vector3(442, 22, 979), 60); main.player.teleport(Vector3(-600, 40, -600), 0); await _w(4.0); await shot("d_fs1"); _look(c + Vector3(0, 90, 0), c + Vector3(260, 0, 200), 60); await _w(0.6); await shot("d_fs2")

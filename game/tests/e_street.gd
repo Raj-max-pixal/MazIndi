@@ -893,3 +893,19 @@ func v9_waist() -> void:
 		if gap > 4: bad.append([i, Goods.OUTFITS[i][0], gap])
 	ok(bad.is_empty(), "no hole at the waist in %d sets" % n, bad)
 	ok(n > 40, "sets looked at", n)
+## The power line: towers in a row on free land, never in a house, on a road or in the water.
+func v9_pylons() -> void:
+	Settings.v.npcs = 0; Settings.v.traffic = 0; var some := 0
+	for id in ["madurai", "nagercoil", "chennai", "jaisalmer", "ooty"]:
+		if not Place.index().has(id): continue
+		main.travel(id); await secs(0.5)
+		while main.state != main.PLAY or World.P.id != id: await secs(0.2)
+		var L: Array = main.pylons.towers; some += int(L.size() >= 3); var bad := 0; for x: Transform3D in L: bad += int(Nav.at(World.P, x.origin) >= 0 or World.P.on_road(x.origin, 1.0) or Sea.height(x.origin) > x.origin.y)
+		var Y: Node3D = main.pylons; var kid: Node3D = Y.get_child(0); ok(kid.global_position.distance_to(L[0].origin) < 0.1 if L.size() else true, id + ": they stand where they should")
+		ok(bad == 0 and L.size() != 1 and L.size() != 2, "%s: %d towers on free land" % [id, L.size()], bad)
+	ok(some >= 2, "most towns have a power line", some)
+## The sheds carry tyres, stones and blue sheets, and the open kitchen has its fire.
+func v9_oven() -> void:
+	Settings.v.npcs = 0; Settings.v.traffic = 0; await street(); await _fake("food"); var R: Node3D = main.life.room; var fire: Array = R.find_children("*", "OmniLight3D", true, false).filter(func(l): return l.get_script() != null); ok(fire.size() == 1, "a fire burns in the oven", fire.size()); var e0: float = fire[0].light_energy; await secs(0.2); ok(fire[0].light_energy != e0, "and it flickers")
+	ok(R.spots.any(func(q): return q[1] == "counter") and R.spots.filter(func(q): return q[1] == "dine").size() >= 4, "counter and tables can be used")
+	for q in R.spots: P.teleport(R.position + q[0] + Vector3.UP * 0.05); await secs(0.2); ok(P.global_position.distance_to(R.position + q[0]) < 0.35, "room to stand: " + q[1], P.global_position - R.position - q[0])

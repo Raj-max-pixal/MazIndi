@@ -105,8 +105,8 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [x] White letters, red I, heart and LOVE on a wooden boat-like base over a plinth **"I ♥" and the name of the town, on the wooden boat base.**
 - [x] Paving stones with a red-yellow star pattern, plants in green pots, hedges, steel railings, sharp shadows **On the letters square, with pots, benches and railings.**
 - [x] Road behind: red-cream town bus, green-white bus, yellow autos, silver hatchback, dark sedans, scooters, lorry, green direction boards **Done: all of these drive in the traffic, the green boards stand before the crossings**
-- [~] Row of small shops with coloured boards, palms, electric poles, many wires, pylon **Boards with real names, awnings, palms, poles and wires; no pylon.**
-- [~] Hero 1: short hair, grey T-shirt with a dark red print on the back, black jeans, black-white shoes, wrist band **Clothes in the shop under "Heroes"; no print on the back.**
+- [x] Row of small shops with coloured boards, palms, electric poles, many wires, pylon **0.18.3: a line of steel pylons with hanging wires at the edge of the towns; boards, awnings, palms, poles and wires were there**
+- [x] Hero 1: short hair, grey T-shirt with a dark red print on the back, black jeans, black-white shoes, wrist band **0.18.3: dark red sun with a temple tower on the back, our own drawing; clothes in the shop under "Heroes"**
 **Fish stall**
 - [x] Shed of rusty tin sheets, wooden poles, sloping roof, black smoke marks, god calendar on the wall **"Rosammal Fish Fry", our own.**
 - [x] Huge black iron pan on a round mud stove with ash and charcoal **Done.**
@@ -165,7 +165,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [~] Walk up to the yellow auto with grey hood and blue seats, prompt "Drive" on it, get in, drive with a large speed number (km/h) **Walk up, "Take the auto", drive off, large km/h number. Colours of the auto are our own.**
 - [~] Camera behind, at the side, in front and from a roof; auto hits a pole and stops **Behind, front, from above and driver's seat by one key; crashing into a pole stops and bends it. No roof camera.**
 - [~] Black tar road with cracks and stains, sandy sides, open drains with cement bars, dirty water and rubbish **Cracks, stains, potholes and roadside drains; rubbish only simple.**
-- [~] White two-floor houses with stains, lilac, pink and green houses with red tiled roofs, tin sheds, grey plank houses, roof with moss and tyres **0.18.1: lilac, pink, green and white houses with red tiled roofs in the old quarters, tin sheds. Moss and tyres on the roof are missing**
+- [x] White two-floor houses with stains, lilac, pink and green houses with red tiled roofs, tin sheds, grey plank houses, roof with moss and tyres **0.18.1: lilac, pink, green and white houses with red tiled roofs, tin sheds. 0.18.3: old tyres, stones, blue sheets and moss on the tin roofs**
 - [ ] Coconut palms with nuts and moving leaves, banana trees, grass and bushes, poles with loose wires, blue sky with white clouds
 
 ## Video 6: Red-haired girl at the river steps (FAVOURITE, looks AI-made)
@@ -195,7 +195,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [x] Police bikes on both sides, market with blue covers and vegetables, leave the auto and run through the cloth and spice market **0.18.3: mission "The Blue Market"**
 - [x] Street food stall: eats, stomach pain, falls; wakes at the hospital in the rain **In the mission "Scammed": the cart, the pain, waking up in the hospital while it rains**
 - [~] The friend comes in a small white car: "get in"; rain drive past round white pillared buildings, wet road, wipers **In "Scammed" the friend waits with the small white car and you drive to the restaurant in the rain with wipers. The round white pillared buildings are missing**
-- [~] Dinner in a costly restaurant: stone walls, copper cups, open kitchen with fire oven, waiter in cream coat, talk with subtitles **Restaurant with a waiter, menu and talk; no open kitchen with a fire oven yet.**
+- [~] Dinner in a costly restaurant: stone walls, copper cups, open kitchen with fire oven, waiter in cream coat, talk with subtitles **Waiter, menu and talk; 0.18.3: open kitchen with a brick oven, moving fire light and a cook. Stone walls and copper cups are missing**
 - [x] Night: small supermarket, chips and drinks, trouble at the counter, run; police jeep with blue lights **0.18.2: after dark two loud men will not pay. Step between, pay, call 100 or stay out of it; the police jeep comes to the door**
 - [~] Chase over the lit cable bridge, escape along the river, "Mission passed: Scammed" **"Scammed" has the chase and the escape from the police; without the cable bridge**
 - [x] Small rented room: fan, flower bed sheet, steel cupboard, lie down and sleep; morning kitchen with tea and flat bread **In "Surviving Delhi": fan, flowered sheet, steel cupboard, sleep, tea and flat bread in the morning**

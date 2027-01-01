@@ -14,6 +14,10 @@ Fixed: the corners of the flat roof of the white monument stood out into the air
 - New: a green line around the vehicle you can take now.
 - New: a "?" over a police officer who is not sure about you, and a "!" the moment they know.
 - New: a climbing frame with two towers, a rope bridge and two slides in the housing colony, yellow lines in its lane, cement blocks.
+- New: a line of steel pylons with long hanging wires at the edge of the towns.
+- New: an open kitchen in the restaurants: brick oven, fire that flickers, a cook with the long shovel.
+- New: old tyres, stones, blue sheets and moss on tin roofs.
+- New: the grey T-shirt has a dark red print on the back, a temple tower in the sun.
 - New: the temple tank in southern cities and towns. Two gate towers, a pond you can walk down into, a long hall with coloured pillars and a painted ceiling, and a great stone bull. Set a lamp on the water, whisper a wish to the bull. When it is dark hundreds of lamps burn, drums play, and you can swing the fire stick yourself.
 - New: the red hall. A vehicle shop with a glass front, a big sign on the roof and an antenna mast, in every city and most towns. Walk in, look at the cars and bikes, try one, buy one.
 - New: yellow and blue buses in the traffic.
@@ -30,6 +34,9 @@ Fixed: the corners of the flat roof of the white monument stood out into the air
 - People who pray bow with joined hands.
 - Fixed: people who wanted to get into a bus walked around it until it left. They took the bus itself for something in their way.
 - Fixed: the question for five stars stopped you from getting into a vehicle. Now F and the jump key put it away and do their own work; it also goes after two steps or nine seconds.
+- Fixed: black holes in the cloth of shirts, kurtas, saris and lungis. Sixteen pictures of cloth were mended, for the hero and for the people in the street.
+- Fixed: long T-shirts had a ragged edge at the back.
+- Fixed: from far away and from the air a slanting street broke into black diamonds. It is one band now.
 - Fixed: some figures were drawn twice when they had no distance limit.
 
 ## 0.18.2

@@ -19,7 +19,7 @@ void fragment(){
  float d=length(CAMERA_POSITION_WORLD-w); vec2 uv01=(w.xz+place.x)/(2.0*place.x); bool inside=uv01.x>0.0&&uv01.y>0.0&&uv01.x<1.0&&uv01.y<1.0;
  if(is_far&&inside&&texture(mask,uv01*(2.0*place.x)/(chunks*100.0)).r>0.5) discard;
  vec2 n1=texture(noise,w.xz*0.021).rg-0.5; vec2 n2=texture(noise,w.xz*0.17).rg-0.5; vec4 big=texture(noise,w.xz*0.0037);
- int c=outer; bool street=false; if(inside){ highp vec2 q=clamp((w.xz+place.x)/place.y+0.5+(n1*1.7+n2*0.9),vec2(0.0),vec2(place.z-1.0)); int v=int(texelFetch(land,ivec2(q),0).r*255.0+0.5); c=v%16; if(is_far){ v=int(texelFetch(land,ivec2((w.xz+place.x)/place.y+0.5),0).r*255.0+0.5); street=v>15; } }
+ int c=outer; float street=0.0; if(inside){ highp vec2 q=clamp((w.xz+place.x)/place.y+0.5+(n1*1.7+n2*0.9),vec2(0.0),vec2(place.z-1.0)); int v=int(texelFetch(land,ivec2(q),0).r*255.0+0.5); c=v%16; if(is_far){ /*a street from far is one band, also when it runs slanting over the squares of the map*/ highp vec2 u=clamp((w.xz+place.x)/place.y,vec2(0.0),vec2(place.z-2.0)); ivec2 i0=ivec2(floor(u)); vec2 fr=fract(u); vec4 s4=step(vec4(15.5/255.0),vec4(texelFetch(land,i0,0).r,texelFetch(land,i0+ivec2(1,0),0).r,texelFetch(land,i0+ivec2(0,1),0).r,texelFetch(land,i0+ivec2(1,1),0).r)); street=smoothstep(0.30,0.46,mix(mix(s4.x,s4.y,fr.x),mix(s4.z,s4.w,fr.x),fr.y)); } }
  float slope=1.0-gn.y; if(slope+n2.x*0.10>0.30&&c!=3&&red<0.5) c=6; float wall=red*smoothstep(0.17,0.34,slope+n2.x*0.10)*(c==3?0.0:1.0);
  float t=tile[c]; vec3 uv=vec3(w.xz*t,float(c)); vec3 a=texture(alb,uv).rgb; float far=smoothstep(14.0,90.0,d); a=mix(a,texture(alb,vec3(w.xz*t*0.23,float(c))).rgb,0.18+0.52*far); { float mk=1.0-smoothstep(3.0,16.0,d); if(mk>0.0) a*=mix(1.0,0.55+0.9*texture(noise,w.xz*1.9).g,mk*0.55); }
  a*=tint[c]*(0.80+0.45*big.r); if(c==1||c==2||c==9||c==4) a=mix(a,a*vec3(1.25,1.02,0.60),smoothstep(0.52,0.75,big.g)*0.75);
@@ -31,7 +31,7 @@ void fragment(){
  if(wall>0.0){ vec2 sd=abs(gn.x)>abs(gn.z)?w.zy:w.xy; vec3 k=texture(alb,vec3(sd*0.13,6.0)).rgb; vec3 k2=texture(alb,vec3(sd*vec2(0.045,0.06),6.0)).rgb; float ly=w.y+n1.x*1.6+texture(noise,vec2(sd.x*0.012,0.3)).r*3.0; float band=texture(noise,vec2(0.37,ly*0.055)).r; float run=texture(noise,vec2(sd.x*0.11,w.y*0.008)).g;
   vec3 hi=mix(vec3(0.40,0.145,0.068),vec3(0.56,0.28,0.14),smoothstep(0.35,0.65,band)); vec3 lo=mix(vec3(0.52,0.40,0.26),vec3(0.36,0.25,0.17),smoothstep(0.40,0.62,band)); vec3 rc=mix(lo,hi,smoothstep(3.5,8.5,ly)); float gl=dot(k,vec3(0.33))*1.5+dot(k2,vec3(0.33))*1.1;
   rc*=clamp(gl,0.35,1.5)*(0.72+0.55*run); rc=mix(rc,vec3(0.10,0.14,0.045)*(0.6+gl*0.6),smoothstep(0.60,0.74,texture(noise,sd*vec2(0.05,0.035)+0.2).b)*0.75); a=mix(a,rc,wall); }      // the red cliffs of Varkala: laterite above, pale sandstone below, green where water runs down
- if(street) a=vec3(0.115,0.115,0.118)*(0.85+0.3*big.r);
+ if(is_far) a=mix(a,vec3(0.115,0.115,0.118)*(0.85+0.3*big.r),street);
  if(sea&&w.y<0.0){ vec2 q1=texture(noise,w.xz*0.11+vec2(TIME*0.021,TIME*0.013)).rg; vec2 q2=texture(noise,w.xz*0.13-vec2(TIME*0.017,TIME*0.023)).gr; float ca=pow(1.0-min(1.0,abs(q1.x-q2.x)*5.0),6.0); a*=1.0+1.5*ca*smoothstep(0.0,-0.5,w.y)*smoothstep(-5.0,-1.0,w.y)*(1.0-night); a*=exp(w.y*vec3(0.42,0.10,0.08)); }
  if(sea){ float wet=smoothstep(1.35,0.25,w.y+n1.x*0.5); a*=mix(1.0,0.52,wet); rg=mix(rg,0.28,wet); }
  { float gr=clamp((a.g-max(a.r,a.b))*14.0+0.15,0.0,1.0); a=mix(a,vec3(dot(a,vec3(0.36,0.58,0.06)))*vec3(1.42,1.14,0.60),dry*0.72*gr); }

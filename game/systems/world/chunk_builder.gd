@@ -182,6 +182,7 @@ func _pitched(ob: Array, y: float, style: int, sd: int, near: bool, ctr: Vector2
 		if hip == 0.0 and f[2] == f[3]:   # gable end
 			var m: Vector3 = (f[0] + f[1]) / 2; var a: Vector3 = f[0].lerp(m, 0.0); _tri(roofs, [f[0], f[1], f[2]], Color(0.85, 0.80, 0.70) if _old < 0 else OLD[_old].lerp(Color(0.9, 0.87, 0.8), 0.25), ctr, false); continue
 		_tri(roofs, f if f[2] != f[3] else [f[0], f[1], f[2]], col, ctr, style == 1)
+	if style == 2 and near: RoofThings.tin(self, c, d, e, hl, hw, rise, sd)
 	if style == 1 and near:
 		base.xf = Transform3D(); var up := Vector3(0, 0.10, 0); base.quad("flat", r0 + e * 0.16, r1 + e * 0.16, r1 + up, r0 + up, Color(0.50, 0.24, 0.15)); base.quad("flat", r1 - e * 0.16, r0 - e * 0.16, r0 + up, r1 + up, Color(0.50, 0.24, 0.15))
 func _tri(w: Walls, f: Array, col: Color, ctr: Vector2, tile: bool) -> void:

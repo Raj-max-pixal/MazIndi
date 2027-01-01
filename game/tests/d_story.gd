@@ -41,7 +41,7 @@ func _finish(id: String) -> void:
 	print("NOTE end step ", GameState.step, " ", main.missions.step().get("type", ""), " stars ", main.traffic.law.stars())
 func _at_step(i: int, n: String) -> void: ok(GameState.step == i, n, "step %d" % GameState.step)
 func v9_box() -> void:
-	await town("mumbai"); var M: Missions = main.missions; var B: BoxRider = T.box; ok(M.people.has("Marudhu"), "the angry cook is there"); ok(B.spot("sea") != Vector3.INF, "water to swim in", [B._sea, B._land, Sea.depth(B._sea), B._sea.distance_to(B._land)]); ok(M.data.missions.size() == 36, "missions", M.data.missions.size())
+	await town("mumbai"); var M: Missions = main.missions; var B: BoxRider = T.box; ok(M.people.has("Marudhu"), "the angry cook is there"); ok(B.spot("sea") != Vector3.INF, "water to swim in", [B._sea, B._land, Sea.depth(B._sea), B._sea.distance_to(B._land)]); ok(M.data.missions.size() == 37, "missions", M.data.missions.size())
 	await to(B.spot("bike")); await mission_("031", 1); ok(is_instance_valid(B.bike) and P.global_position.distance_to(B.bike.global_position) < 8.0, "the yellow motorbike stands there", P.global_position.distance_to(B.bike.global_position)); await secs(0.6); ok(is_instance_valid(B._bag) and B._bag.get_parent() == P.rig.skel, "the box is on the back")
 	P.enter_vehicle(B.bike); GameInput.virtual = {"forward": 1.0, "stance": 1.0}; for i in 40: await secs(0.5); if GameState.step != 1: break
 	GameInput.virtual = {}; _at_step(2, "rode standing"); print("NOTE ", B.stood); await secs(1.0)

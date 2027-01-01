@@ -57,6 +57,13 @@ for k in range(2):
     for t in range(721): a = math.radians(t); r = .088 + .022 * math.cos(4 * a * (1 if k == 0 else 3) + (0 if k == 0 else math.pi)); pts.append(P(r * math.cos(a), 1.325 + r * math.sin(a)))
     d.line(pts, fill=(255, 255, 255, 255) if k == 0 else (250, 150, 60, 255), width=3 * S, joint="curve")
 put("kolam", f)
+f, d = side(); b, e = side(); RED = (150, 20, 22, 255)      # only on the back: a dark red sun with a temple tower in it, worn by washing
+q0, q1 = P(-.118, 1.43), P(.118, 1.194); e.ellipse([*q0, *q1], fill=RED)
+for k in range(6): y = 1.415 - k * .034; w_ = .026 + k * .0125; e.polygon([P(-w_, y - .030), P(w_, y - .030), P(w_ * .84, y), P(-w_ * .84, y)], fill=(18, 14, 14, 255)); [e.rectangle([*P(x - .0035, y - .006), *P(x + .0035, y - .024)], fill=RED) for x in [i * .0125 for i in range(-((k + 2) // 2), (k + 2) // 2 + 1)]]
+text(e, 0, 1.166, "தெற்கு", fit("தெற்கு", T, .17, 800), RED); text(e, 0, 1.118, "SOUTH ROADS", fit("SOUTH ROADS", L, .20, 800), RED)
+rr = random.Random(4); al = b.split()[3]; dd = ImageDraw.Draw(al)
+for i in range(2600): x, y = rr.randrange(W), rr.randrange(H); c = rr.randrange(1, 4); dd.ellipse([x, y, x + c, y + c * rr.choice((1, 2, 3))], fill=0)
+b.putalpha(al); put("south", f, b)
 f, d = side()      # sun and waves
 q0, q1 = P(-.07, 1.45), P(.07, 1.31); d.ellipse([*q0, *q1], fill=(255, 150, 60, 255))
 for k in range(5): y = 1.365 - k * .013; d.line([P(-.08, y), P(.08, y)], fill=(0, 0, 0, 0), width=(2 + k) * S)

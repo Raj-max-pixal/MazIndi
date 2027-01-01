@@ -16,7 +16,7 @@ const WOMEN := [
 ## Added later: always at the very end of the list of clothes, so the numbers in old saves stay right.
 const LATE := [
 	["Black jacket with a peacock", Color(0.90, 0.88, 0.82), Color(0.13, 0.13, 0.16), 7200, "woman_tee", {"k": "Heroes", "w": 1, "d": "denim", "jacket": "peacock", "with": [["bangles", Color(0.93, 0.70, 0.22)], ["jhumka", Color(0.93, 0.70, 0.22)]]}],
-	["Rider's mustard shirt, black jeans", Color(0.66, 0.40, 0.06), Color(0.045, 0.045, 0.055), 850, "hero", {"top": "man_shirt", "accent": "man_shirt", "grow": 0.008, "bottom": "man_shirt", "patb": "denim", "baggy": 0.3, "cuff": 0.5, "k": "Everyday"}]]
+	["Rider's mustard shirt, black jeans", Color(0.66, 0.40, 0.06), Color(0.045, 0.045, 0.055), 850, "hero", {"grow": 0.016, "len": 0.13, "sleeve": 0.05, "bottom": "man_shirt", "patb": "denim", "baggy": 0.3, "cuff": 0.5, "k": "Everyday"}]]
 ## [saved as, name on the board, who that is]
 const WHO := [["", "Rayan", "Quick, stubborn, loyal"], ["arjun", "Arjun", "Rayan's friend since the first day of school"], ["woman", "Yazhini", "The black jacket with the peacock is hers"]]
 const ARJUN := {"face": {"tone": 7, "wide": 0.35, "long": -0.25, "jaw": 0.45, "cheek": 0.25, "eye": -0.15}, "cut": "short03", "beard": "stubble", "hair": ""}

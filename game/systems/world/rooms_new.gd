@@ -161,6 +161,23 @@ func _laptop(c: Vector3, yaw: float, col: Color, on := true) -> void:
 func _food(S: Vector3) -> void:
 	super(S); var w := Vector3(-S.x / 2 + 0.34, 0, S.z / 2 - 1.1); _b.box("tile", Vector3(-S.x / 2 + 0.02, 1.0, w.z), Vector3(0.03, 1.4, 1.5), Color(0.84, 0.90, 0.92), "r"); _b.lathe("gloss", w, [Vector2(0.09, 0), Vector2(0.06, 0.60), Vector2(0.10, 0.70)], 16, Color(0.96, 0.96, 0.96)); _b.lathe("gloss", w + Vector3(0, 0.68, 0), [Vector2(0.10, 0), Vector2(0.24, 0.12), Vector2(0.25, 0.16), Vector2(0.20, 0.16), Vector2(0.10, 0.06), Vector2(0, 0.05)], 22, Color(0.97, 0.97, 0.97))
 	_b.lathe("rail", w + Vector3(-0.17, 0.83, 0), [Vector2(0.015, 0), Vector2(0.013, 0.15)], 8, STEEL); _b.box("rail", w + Vector3(-0.10, 0.98, 0), Vector3(0.14, 0.02, 0.02), STEEL, "fblrtd"); _b.box("mirror", Vector3(-S.x / 2 + 0.04, 1.55, w.z), Vector3(0.01, 0.50, 0.44), Color(0.80, 0.86, 0.88), "r"); _b.box("paint", w + Vector3(-0.22, 0.90, 0.36), Vector3(0.09, 0.05, 0.12), Color(0.45, 0.80, 0.55), "fblrt"); _solid(w + Vector3(0, 0.4, 0), Vector3(0.45, 0.8, 0.45)); _tap = _at * (w + Vector3(-0.035, 0.97, 0)); _spot(w + Vector3(0.62, 0, 0), "wash", "Wash your hands")
+	_oven(Vector3(-S.x / 2 + 1.02, 0, -S.z / 2 + 0.92))
+## The open kitchen: a round oven of brick and clay with the fire inside, wood beside it, breads on the sill, and the cook with the long shovel.
+func _oven(o: Vector3) -> void:
+	var BRICK := Color(0.66, 0.34, 0.24); var CLAY := Color(0.78, 0.62, 0.48)
+	_b.box("brick", o + Vector3(0, 0.44, 0), Vector3(1.66, 0.88, 1.40), BRICK, "fblrt"); _b.box("granite", o + Vector3(0, 0.91, 0.06), Vector3(1.76, 0.06, 1.52), Color(0.24, 0.23, 0.23), "fblrtd"); _solid(o + Vector3(0, 0.8, 0), Vector3(1.66, 1.6, 1.40))
+	_b.lathe("plaster", o + Vector3(0, 0.94, -0.06), [Vector2(0.70, 0), Vector2(0.71, 0.16), Vector2(0.64, 0.42), Vector2(0.48, 0.64), Vector2(0.25, 0.77), Vector2(0.0, 0.81)], 26, CLAY); _b.box("brick", o + Vector3(0, 2.35, -0.30), Vector3(0.36, 1.7, 0.36), BRICK * 0.9, "fblr")
+	var m := o + Vector3(0, 0.945, 0.775); var n := 11; var inn := 0.25; var out := 0.36      # the mouth: an arch of bricks, black inside, the fire behind it
+	for i in n:
+		var a := PI * i / n; var b := PI * (i + 1) / n; var A := m + Vector3(cos(a) * out, sin(a) * out * 1.08, 0); var B := m + Vector3(cos(b) * out, sin(b) * out * 1.08, 0); var C := m + Vector3(cos(b) * inn, sin(b) * inn * 1.08, 0); var D := m + Vector3(cos(a) * inn, sin(a) * inn * 1.08, 0); var c := BRICK * (1.1 if i % 2 else 0.85); c.a = 1
+		_b.quad("brick", A, B, C, D, c); _b.quad("brick", A + Vector3(0, 0, -0.34), B + Vector3(0, 0, -0.34), B, A, c); _b.quad("flat", D, C, C + Vector3(0, 0, -0.10), D + Vector3(0, 0, -0.10), Color(0.10, 0.06, 0.05)); _b.quad("room_light", m + Vector3(0, 0, -0.10), D + Vector3(0, 0, -0.10), C + Vector3(0, 0, -0.10), C + Vector3(0, 0, -0.10), Color(0.34, 0.085, 0.012))
+	for i in 7: var x := -0.16 + i * 0.053; var h := 0.10 + 0.11 * absf(sin(i * 2.3 + 0.7)); _b.quad("room_light", m + Vector3(x - 0.035, 0.01, -0.085), m + Vector3(x + 0.035, 0.01, -0.085), m + Vector3(x + 0.006, h, -0.085), m + Vector3(x - 0.006, h, -0.085), Color(1.0, 0.55 + 0.05 * (i % 3), 0.10))
+	var fire := OmniLight3D.new(); fire.position = m + Vector3(0, 0.25, 0.30); fire.light_color = Color(1.0, 0.50, 0.18); fire.light_energy = 1.1; fire.omni_range = 2.6; add_child(fire); fire.set_script(preload("res://systems/world/fire_light.gd"))
+	for i in 9: _b.box("wood", o + Vector3(1.02 + 0.13 * (i % 3) + 0.05 * (i / 3 % 2), 0.065 + 0.12 * (i / 3), -0.22), Vector3(0.105, 0.105, 0.78), Color(0.46, 0.31, 0.19) * (0.85 + 0.06 * (i % 4)), "fblrt")
+	for i in 3: _b.lathe("cloth", o + Vector3(0.52 + 0.02 * i, 0.945 + i * 0.022, 0.60), [Vector2(0.11, 0), Vector2(0.115, 0.012), Vector2(0.07, 0.022), Vector2(0, 0.020)], 12, Color(0.86, 0.68, 0.40))
+	_b.box("wood", o + Vector3(-0.60, 1.55, 0.72), Vector3(0.035, 1.25, 0.03), Color(0.55, 0.38, 0.22), "fblrt"); _b.box("rail", o + Vector3(-0.60, 0.98, 0.72), Vector3(0.20, 0.24, 0.012), Color(0.62, 0.62, 0.60), "fblrtd")
+	_who(o + Vector3(0.18, 0, 1.28), PI, "man_shirt", "stir", 0.0, {"top": Color(0.93, 0.92, 0.88), "bottom": Color(0.16, 0.16, 0.18)})
+
 static var _pict: QuadMesh
 ## Our logo on the screen, one mesh for all laptops, seen from near only.
 func _start_picture(x: Transform3D) -> void:
