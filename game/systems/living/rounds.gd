@@ -35,7 +35,7 @@ func _process(dt: float) -> void:
 	if is_instance_valid(van): van.visible = main.life.room == null; _sing(dt); _people(dt)
 	_slow -= dt; if _slow > 0: return
 	_slow = 5.0; _gas_comes(); if van != null and not is_instance_valid(van): _stop()
-	if van != null or main.life.room != null or main.fly.on or main.player.vehicle != null and main.player.pace() > 9.0 or World.P.head.kind in ["ruins", "island"]: return
+	if van != null or main.tales.red.st != "" or main.life.room != null or main.fly.on or main.player.vehicle != null and main.player.pace() > 9.0 or World.P.head.kind in ["ruins", "island"]: return
 	var h: float = GameState.hour
 	if h > 7.0 and h < 11.0 and int(_done.get("bin", 0)) < 2 and randf() < 0.25: start("bin")
 	elif h > 10.0 and h < 18.0 and int(_done.get("gas", 0)) < 2 and randf() < 0.05: start("gas")

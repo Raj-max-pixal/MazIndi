@@ -68,6 +68,7 @@ func at(x: float) -> Array:
 var _shut := 0.0
 ## The street is closed for the film: whoever stands or drives on the way ahead, too far off to be seen well, is gone.
 func _free(here: Vector3) -> void:
+	var v: Errand = main.rounds.van if is_instance_valid(main.rounds.van) else null; if v and v.global_position.distance_to(here) > 40.0: main.rounds._stop()      # nor the rubbish and gas rounds
 	var C: Array = main.traffic.cars; for i in range(C.size() - 1, -1, -1):
 		var p: Vector3 = C[i].global_position; if p.distance_to(here) < 55.0 or p.distance_to(here) > 260.0: continue
 		for k in range(1, way.size()):
