@@ -422,17 +422,17 @@ func p_stad() -> void:
 	await _look(g.call(Vector3(70, 62, C.out + 62.0)), g.call(Vector3(0, 0, 0)), 62.0); await shot("d_stad2")
 	C.book()["day"] = GameState.day; C._open(); C._sit(); await _w(4.0); C._cheer = 1.5; await _look(g.call(C.seat(TAU * 2.0 / 60.0, 8) - Vector3.UP * C.y0 + Vector3.UP * 1.9), g.call(Vector3(0, 4, -20)), 66.0); C._cheer = 1.5; await shot("d_stad3")
 	await _look(g.call(Vector3(-6, 1.7, -15)), g.call(Vector3(0.5, 3.0, 10)), 60.0); await shot("d_stad4"); GameState.hour = 2.5; await _w(4.0); await _look(g.call(Stadium.way(2.2) * (C.out - 1.0) + Vector3.UP * 13.0), g.call(Vector3(0, 2, 0)), 70.0); await shot("d_stad5")
-func p_weeds() -> void:
-	await _start("bengaluru", 15.5); var C := Stadium.here(main); main.player.teleport(C.to_global(Vector3(0, C.y0 + 0.4, 12)), 0.0); await _w(9.0); var o: Vector3 = C.s.position
-	for m: MultiMeshInstance3D in main.find_children("*", "MultiMeshInstance3D", true, false):
-		if C.is_ancestor_of(m) or not m.is_visible_in_tree(): continue
-		var n := 0; var ex := Vector3.ZERO
-		for i in m.multimesh.instance_count:
-			var q: Vector3 = (m.global_transform * m.multimesh.get_instance_transform(i)).origin
-			if Vector2(q.x - o.x, q.z - o.z).length() < C.out: n += 1; ex = C.to_local(q)
-		if n > 0: print("NOTE in ", n, " of ", m.multimesh.instance_count, " size ", m.multimesh.mesh.get_aabb().size, " at ", ex, " ", m.get_path(), " ", m.get_parent().get_script().resource_path if m.get_parent().get_script() else m.get_parent().get_meta_list())
-	var t := 0; for i in range(0, World.P.trees.size(), 5): if World.P.trees[i + 4] > 0 and Vector2(World.P.trees[i] - o.x, World.P.trees[i + 2] - o.z).length() < C.out: t += 1
-	print("NOTE trees of the map ", t, " plots ", World.P.head.plots.filter(func(q): return q[2] > 60)); await shot("d_weeds")
 func p_crowd() -> void:
 	await _start("bengaluru", 15.5); Settings.v.npcs = 24; var C := Stadium.here(main); var g := func(v: Vector3) -> Vector3: return C.to_global(v + Vector3.UP * C.y0)
 	C.book()["day"] = GameState.day; C._open(); C._sit(); await _w(5.0); C._cheer = 1.4; var w := Stadium.way(0.9); await _look(g.call(w * (C.F - 1.0) + Vector3.UP * 2.0), g.call(w * (C.F + 9.0) + Vector3.UP * 4.0), 50.0); C._cheer = 1.4; await shot("d_crowd1"); C._cheer = 0.0; C._wave = -9.0; await _w(0.5); await shot("d_crowd2")
+func p_bytrain() -> void:
+	await _start("chennai", 17.2); Settings.v["rides"] = true; GameState.arrive = "rail"; main.life.arrive(); var C: TrainCome = main.tales.come; main.player.teleport(GameState.position, 0.0); await _w(6.0); C.start(); await _w(4.0); await shot("d_come1"); var t := 0
+	C.T.s += C._left() - 62.0; C.T.speed = 9.5; await _w(1.5)
+	await shot("d_come2"); C.T.s += C._left() - 3.0; C.T.speed = 2.0; while C.T.at_halt.is_empty() and t < 60: t += 1; await _w(0.25)
+	await shot("d_come3"); main.tales.train.let_go(); await _w(1.5); await shot("d_come4")
+func p_lane() -> void:
+	await _start("chennai", 0.2); var B: Bazaar = main.fair.find_children("*", "Bazaar", true, false)[0] if main.fair.find_children("*", "Bazaar", true, false).size() > 0 else null
+	if B == null: for s in main.fair.sites: for c in s.get_children(): if c is Bazaar: B = c
+	main.player.teleport(B.to_global(Vector3(-0.6, 0, B.LONG / 2 - 5.0)) * Vector3(1, 0, 1) + Vector3.UP * (World.ground(B.to_global(Vector3(-0.6, 0, B.LONG / 2 - 5.0)) + Vector3.UP * 2.0) + 0.3), B.global_rotation.y + PI); await _w(4.0)
+	for q in [[0.9, 0.0, "1"], [1.72, 0.0, "2"], [3.0, 1.0, "3"]]:
+		GameState.hour = q[0]; main.weather.set_rain(q[1] > 0.5, true); main.sky._sky_h = -9; await _w(2.5); GameState.hour = q[0]; await _look(B.to_global(Vector3(0.3, B.main.fair._y(B.get_parent(), 0, 0) + 1.75, B.LONG / 2 - 2.0)), B.to_global(Vector3(-0.2, B.main.fair._y(B.get_parent(), 0, 0) + 1.9, -B.LONG / 2)), 62.0); await shot("d_lane" + q[2]); print("NOTE glow ", B._glow.map(func(l): return [l.visible, l.light_energy, l.global_position.distance_to(main.player.global_position)]), " cut ", main.fair.cut, " night ", World.night)

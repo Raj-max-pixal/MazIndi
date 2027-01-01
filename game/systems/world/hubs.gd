@@ -209,9 +209,15 @@ func _process(dt: float) -> void:
 			if t.get_meta("run") != q[0] and (far > 200.0 or t.s > t.L.len) and q[2] > 25.0: trains.erase(t); t.queue_free()      # the clock jumped, by sleep or a journey
 			continue
 		if q[2] > q[1][3] - 8.0: continue
+		if is_same(q[1][0], busy_line): if trains_on(busy_line) or q[2] > 6.0: continue
 		var e: Array = q[1]; t = Train.make(e[0], e[0].k, e[1]); if q[2] > 6.0: t.forward(q[2])
 		t.set_meta("duty", d.no); t.set_meta("run", q[0]); t.process_mode = Node.PROCESS_MODE_PAUSABLE; _root.add_child(t); trains.append(t)
 # --- the timetable the trains keep: two trains are on the way, each with its lines one after the other -------------------
+## The line on which the player came: the next train there starts at its beginning.
+var busy_line := {}
+func trains_on(l: Dictionary) -> bool:
+	for t in get_tree().get_nodes_in_group("trains"): if is_same(t.L, l) and not t.is_queued_for_deletion(): return true
+	return false
 var duty: Array = []             # [{no, runs: [[line, direction, start, seconds, stops]], long}]
 static func minutes() -> float: return GameState.day * 1440.0 + GameState.hour * 60.0      # a minute on the game clock is a second for the player
 func _plan() -> void:

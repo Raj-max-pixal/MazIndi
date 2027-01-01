@@ -2,6 +2,8 @@
 
 ## Next
 - New: a cricket stadium in 18 big cities. Buy a ticket, go through the tunnel, take your seat or climb the stands. The match is played ball by ball, the crowd jumps for a four or a six, the big screen counts, and at night the floodlights burn. Once a day you can bat one over for the home side. The teams are invented.
+- New: a journey by train ends in the open door. The town goes by, the train slows, and you jump down on the platform.
+- New: after sunset the sky is purple for a while. The market lane has strings of coloured lights and paper lanterns.
 - Fixed: towers stood in metro lines and flyovers. They now end below the deck.
 - Fixed: distant trees grew inside large buildings of the game.
 - Fixed: short stops while you drive or walk. Faces with a beard, faces of young women and nine dresses were only made when the first person with them came along, up to 60 ms each. Now they are ready before you start.

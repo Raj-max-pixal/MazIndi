@@ -21,10 +21,11 @@ var clouds := CloudHall.new()         # the keeper of the book, above the clouds
 var run := RiverRun.new()             # Varanasi: the scooter, two police bikes, the river
 var surf := SeaFight.new()           # Chennai: a cart pushed into the waves
 var blue := BlueMarket.new()         # Delhi: the auto, two police bikes, the market lane
+var come := TrainCome.new()           # a journey ends in the open door of the train
 var parts: Array = []
 var _on: Object = null
 func _ready() -> void:
-	parts = [train, local, tower, river, fire, gate, dunes, hero, kings, full, battle, bus, box, red, days, clouds, run, surf, blue]
+	parts = [train, local, tower, river, fire, gate, dunes, hero, kings, full, battle, bus, box, red, days, clouds, run, surf, blue, come]
 	for q in parts: q.main = main; add_child(q)
 	train.process_priority = 5
 func arrive() -> void: end_scene(); for q in parts: q.arrive()

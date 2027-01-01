@@ -17,6 +17,8 @@ static func dark(h := GameState.hour) -> bool: return h >= DUSK and h < DAWN
 static func sun_angle(h: float) -> float:
 	var x := fposmod(h - DAWN, 24.0); if x > 20.0: return remap(x, 20.0, 24.0, PI + 0.13, TAU - 0.13)
 	return remap(x, 0.0, 1.0, -0.13, 0.17) if x < 1.0 else (remap(x, 1.0, 19.0, 0.17, PI - 0.17) if x < 19.0 else remap(x, 19.0, 20.0, PI - 0.17, PI + 0.13))
+## The purple quarter of an hour: the sun is down, the sky still glows. Most of it in the evening, a breath of it before sunrise.
+static func twilight(el: float) -> float: return smoothstep(-0.34, -0.10, el) * (1.0 - smoothstep(0.0, 0.13, el)) * (1.0 if GameState.hour < 4.0 or GameState.hour > 20.0 else 0.55)
 static func rich() -> bool: return RenderingServer.get_current_rendering_method() == "forward_plus"
 func attributes() -> CameraAttributesPractical: return _we.camera_attributes
 func _ready() -> void:
@@ -50,9 +52,10 @@ func update() -> void:
 	var h := GameState.hour; var a := sun_angle(h); var el := sin(a); var day := smoothstep(-0.12, 0.16, el); var warm := (1 - smoothstep(0.06, 0.46, absf(el))) * smoothstep(-0.22, 0.0, el); World.night = 1 - day; RenderingServer.global_shader_parameter_set("night", maxf(World.night, 0.5 * smoothstep(0.35, 0.9, Weather.rain)))      # under black clouds the shops switch their lights on
 	var up := el > -0.03; var dir := Vector3(cos(a), maxf(el, 0.09), 0.42) if up else Vector3(-0.4, 0.62, 0.55); dir = dir.normalized(); sun.look_at_from_position(dir * 50, Vector3.ZERO); sun.light_energy = 2.05 * smoothstep(-0.03, 0.22, el) * (1.0 if rich() else 1.12) if up else 0.34; sun.light_color = Color(1, 0.945, 0.86).lerp(Color(1, 0.56, 0.27), warm) if up else Color(0.55, 0.66, 1.0)
 	var hor := Color(0.085, 0.092, 0.150).lerp(Color(0.66, 0.74, 0.82), day).lerp(Color(0.92, 0.62, 0.42), warm * 0.75)
+	var tw := twilight(el); hor = hor.lerp(Color(0.62, 0.33, 0.47), tw * 0.72)
 	var R := maxf(Weather.rain, Weather.gathering() * 0.75); hor = hor.lerp(Color(0.46, 0.50, 0.54).lerp(Color(0.235, 0.265, 0.31), smoothstep(0.6, 1.0, R)) * lerpf(0.16, 1.0, day), minf(1.0, R * 0.95)); sun.light_energy *= 1.0 - 0.72 * R * day; hor += Color(0.10, 0.075, 0.055) * R * (1.0 - day)
 	if absf(h - _sky_h) > 0.05 or absf(R - _gloom) > 0.06:       # the sky image and its ambient light refresh a few times a minute, not every frame
-		_sky_h = h; _gloom = R; for q in [["gloom", R], ["day", day], ["warm", warm], ["sun_dir", Vector3(cos(a), el, 0.42).normalized()], ["horizon", hor], ["haze", 0.55]]: sky.set_shader_parameter(q[0], q[1])
+		_sky_h = h; _gloom = R; for q in [["gloom", R], ["day", day], ["warm", warm], ["dusk", tw], ["sun_dir", Vector3(cos(a), el, 0.42).normalized()], ["horizon", hor], ["haze", 0.55]]: sky.set_shader_parameter(q[0], q[1])
 		var az := atan2(dir.x, -dir.z) / TAU; sky.set_shader_parameter("ru", 0.604 - az); sky.set_shader_parameter("eu", 0.582 - az)
 	if rich() and up: sun.light_energy *= 1.45      # bounced light is computed here, so the direct sun can be stronger
 	var eye := get_viewport().get_camera_3d(); var thin := 1.0 if not eye or not World.P else lerpf(1.0, 0.42, smoothstep(60.0, 450.0, eye.global_position.y - World.P.height(eye.global_position.x, eye.global_position.z)))      # clearer air from high up
@@ -61,6 +64,7 @@ func update() -> void:
 	var old := 0.0 if indoors or not World.P or World.P.head.kind in ["hill", "hills", "forest", "island"] else 1.0 - (0.75 if World.P.head.has("modern") else 0.0); var dust := warm * day * old * (1.0 - R)      # low sun in the dust of old streets: golden haze
 	env.fog_density += 0.0046 * dust * thin; env.fog_light_color = env.fog_light_color.lerp(Color(1.0, 0.70, 0.36), 0.55 * dust); env.fog_sun_scatter += 0.28 * dust
 	env.adjustment_enabled = Settings.v.glow and not indoors; var gold := warm * day; env.adjustment_saturation = lerpf(0.90, 1.05, day) + 0.12 * gold - 0.16 * R; env.adjustment_contrast = 1.02 + 0.04 * gold + 0.03 * (1.0 - day); env.adjustment_brightness = 1.0      # each time of day has its own colour: deep in the evening, pale in the rain, cool at night
+	if tw > 0.0: env.ambient_light_color = env.ambient_light_color.lerp(Color(0.56, 0.36, 0.66), tw * 0.6 * (1.0 - R)); env.ambient_light_energy *= 1.0 + 0.5 * tw * (1.0 - R)
 	People.light_faces(day * (1.0 - 0.35 * R)); env.fog_sky_affect = 0.0; env.ambient_light_energy *= lerpf(1.0 + 0.9 * R, 1.0 - 0.18 * R, day)
 	if under: env.fog_light_color = Color(0.03, 0.30, 0.36) * lerpf(0.12, 1.0, day); env.fog_density = 0.085; env.fog_sky_affect = 1.0; env.fog_sun_scatter = 0.0; env.fog_aerial_perspective = 0.0
 	else: env.fog_aerial_perspective = 0.30

@@ -1264,3 +1264,15 @@ func v9_stadcost() -> void:
 	print("NOTE triangles ", tris, " one of the crowd ", C._seen.mesh.surface_get_array_index_len(0) / 3); await to(C.to_global(Vector3(0, C.y0, C.F - 6))); await secs(4.0); C._sit(); await secs(2.0); var sum := 0; var hi := 0
 	for i in 300: t = Time.get_ticks_usec(); C._process(1.0 / 60.0); var u := Time.get_ticks_usec() - t; sum += u; hi = maxi(hi, u); await get_tree().process_frame
 	print("NOTE match per picture ", sum / 300000.0, " ms, worst ", hi / 1000.0); ok(sum / 300000.0 < 3.0, "the match is cheap", sum / 300000.0); main.life._stop_busy()
+## A journey by train ends in the open door: the train runs in, slows, and the player jumps down on the platform.
+func v9_bytrain() -> void:
+	Settings.v["rides"] = true
+	var n := 0
+	for id in ["chennai", "madurai", "kochi", "mumbai", "bengaluru", "delhi", "coimbatore", "jaipur"]:
+		await town(id); var f: Dictionary = main.life.nearest("rail", main.spawn_point()); if f.is_empty(): print("NOTE ", id, " no station"); continue
+		GameState.arrive = "rail"; main.life.arrive(); var C: TrainCome = main.tales.come; var w := C.want; print("NOTE ", id, " ", w.get("s"), " halt ", w.get("halt", {}).get("s"), " of ", w.get("line", {}).get("len")); if w.is_empty(): continue
+		n += 1; if n > 2: C.want = {}; continue
+		main.player.teleport(GameState.position, 0.0); C.start(); var R: TrainRide = main.tales.train; ok(R.on() and R.T == C.T and C.T.speed > 5.0, id + ": in the door of a running train", C.T.speed); await secs(1.0); ok(main.player.riding == R, id + ": the train carries the player"); var t := 0.0
+		while C.T.at_halt.is_empty() and t < 70.0: await secs(0.5); t += 0.5
+		ok(C.T.at_halt.size() > 0 and R.on(), id + ": it stops at the platform", t); var h := C.T.at_halt; await tap("vehicle"); await secs(1.5)
+		var p: Vector3 = main.player.global_position; var pr := Hubs.project(C.T.L, p); var a := Hubs.at(C.T.L, pr[0]); ok(not R.on() and absf(pr[0] - h.s) < h.len / 2 + 2.0, id + ": off, beside the platform", pr[0] - h.s); ok(p.y > a[0].y + 0.6, id + ": and on it, not on the stones", p.y - a[0].y); ok(C.stats.jumped == n, id + ": welcomed")

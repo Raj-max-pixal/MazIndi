@@ -30,3 +30,8 @@ func _ok(p: Place, F: Fair, at: Vector3, R: float) -> bool:
 		var s := 0.0; while s <= p.elen[e]: var v: Vector3 = p.along(e, s)[0]; s += 6.0; if Vector2(v.x - at.x, v.z - at.z).length() < R + p.ewidth(e) / 2.0 + 1.0: return false
 	if p.head.get("landmarks", []).any(func(l): return Vector2(l.p[0] - at.x, l.p[2] - at.z).length() < R + 30.0) or p.head.facilities.any(func(f): return Vector2(f.p[0] - at.x, f.p[2] - at.z).length() < R + 4.0): return false
 	var e := p.nearest(at, 14, 3); return e[0] >= 0 and e[2] < R + 60.0
+func v9_halts() -> void:
+	for id in ["chennai", "madurai", "mumbai", "bengaluru", "delhi", "coimbatore", "nagercoil"]:
+		await town(id); var f: Dictionary = main.life.nearest("rail", main.spawn_point()); print("NOTE ", id, " spawn to station ", f.n, " ", f.p)
+		for l in main.hubs.lines: if l.len > 200: print("   NOTE ", l.k, " ", int(l.len), " ", l.halts.map(func(h): return [h.name, int(h.s), int(h.len), h.side]))
+	ok(true, "seen")

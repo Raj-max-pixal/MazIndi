@@ -570,6 +570,7 @@ func _town_bus() -> void:
 func arrive() -> void:
 	var t: String = GameState.arrive; GameState.arrive = ""; if t == "": return
 	var f := nearest(t, main.spawn_point()); if f.is_empty(): return
+	if t == "rail" and Settings.v.get("rides", true) and main.tales.come.plan(f): return
 	GameState.position = front(f); GameState.yaw = f.yaw
 func leave_place() -> void: busy = {}; main.store.close(); main.phone.close(); main.bag.close(); main.journey.stop(); main.play.stop(); close(); shift = {}; flight = null; _wake = 0; player.rig.down = 0; _homes_for = ""; DayNight.indoors = false; if room: room.queue_free(); room = null
 

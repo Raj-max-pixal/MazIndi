@@ -38,7 +38,8 @@ func build(F: Fair, st: Fair.Site) -> void:
 			b.quad("cloth", A.call(u, 1.0), A.call(v, 1.0), A.call(v, -1.0), A.call(u, -1.0), c); b.quad("cloth", A.call(u, -1.0), A.call(v, -1.0), A.call(v, 1.0), A.call(u, 1.0), c.lightened(0.25))
 	for i in NS:      # wires with bulbs, and loose cables
 		var z := -LONG * 0.45 + i * LONG * 0.18; var y: float = hh.call(0, z) + 3.35; for k in 6: var u := k / 6.0; var v := (k + 1) / 6.0; var p0 := Vector3(lerpf(-2.6, 2.6, u), y - 0.3 * sin(PI * u), z); var p1 := Vector3(lerpf(-2.6, 2.6, v), y - 0.3 * sin(PI * v), z); n.quad("wire", p0, p1, p1 + Vector3(0, 0.02, 0), p0 + Vector3(0, 0.02, 0), Color(0.06, 0.06, 0.07)); if k % 2: n.lathe("bulb", p0 - Vector3(0, 0.16, 0), [Vector2(0, 0), Vector2(0.05, 0.05), Vector2(0.045, 0.10), Vector2(0.02, 0.15)], 7, Color(1.0, 0.86, 0.60))
-		if i % 2: var o := OmniLight3D.new(); o.position = Vector3(0, y - 0.35, z); o.omni_range = 7.5; o.light_color = Color(1.0, 0.82, 0.56); o.light_energy = 0; o.shadow_enabled = false; o.distance_fade_enabled = true; o.distance_fade_begin = 45; o.distance_fade_length = 15; add_child(o); _glow.append(o)
+		if i % 2 == 0: var o := OmniLight3D.new(); o.position = Vector3(0, y - 0.35, z); o.omni_range = 10.0; o.light_color = Color(1.0, 0.70, 0.40); o.light_energy = 0; o.shadow_enabled = false; o.distance_fade_enabled = true; o.distance_fade_begin = 45; o.distance_fade_length = 15; add_child(o); _glow.append(o)
+	_strings(n, hh)
 	# things that stand in the way: hand cart, crates, sacks, water cans, stools
 	for i in 9:
 		var s := -1 if i % 2 else 1; var z := (-12.5 + i * 3.1) * LONG / 30.0; var x := s * (SIDE - 0.42); var y: float = hh.call(x, z) + 0.05; if z > LONG * 0.13 and z < LONG * 0.47: continue      # here stand the spices
@@ -128,4 +129,20 @@ func _stall(b: MeshBuilder, n: MeshBuilder, k: String, W: float, r: RandomNumber
 			Shops._scale(n, Vector3(W / 2 - 0.5, 0.95, -1.2))
 func _process(dt: float) -> void:
 	_t -= dt; if _t > 0: return
-	_t = 1.0; var on := smoothstep(0.3, 0.75, World.night) * float(not main.fair.cut); for l in _glow: l.light_energy = 1.7 * on; l.visible = on > 0.02
+	_t = 1.0; var on := smoothstep(0.3, 0.75, World.night) * float(not main.fair.cut); for l in _glow: l.light_energy = 5.0 * on; l.visible = on > 0.02
+## Evening: two long strings of small warm lights along the shops, one that swings from side to side in many colours, and paper lanterns.
+func _strings(n: MeshBuilder, hh: Callable) -> void:
+	var bead := func(p: Vector3, c: Color, w: float) -> void: n.box("bulb", p, Vector3(w, w * 1.3, w), c, "fblrd")
+	for s: float in [-1.0, 1.0]:
+		var k := int(LONG / 0.42); var old := Vector3.INF
+		for i in k + 1: var z := -LONG / 2 + i * LONG / k; var p := Vector3(s * (SIDE + 0.10), hh.call(s * SIDE, z) + 3.16 - 0.26 * absf(sin(PI * z / 2.5)), z); bead.call(p - Vector3(0, 0.05, 0), Color(1.0, 0.62, 0.22) * 0.5, 0.055); _link(n, old, p); old = p
+	const GAY := [Color(1.0, 0.24, 0.30), Color(0.30, 0.92, 0.46), Color(0.30, 0.56, 1.0), Color(1.0, 0.72, 0.16), Color(0.94, 0.34, 0.90)]
+	var m := int(LONG / 3.0); for i in m:
+		var z0 := -LONG / 2 + i * LONG / m; var z1 := z0 + LONG / m; var s := 1.0 if i % 2 else -1.0; var old := Vector3.INF
+		for j in 13: var u := j / 12.0; var z := lerpf(z0, z1, u); var p := Vector3(s * lerpf(-SIDE, SIDE, u), hh.call(0, z) + 3.28 - 0.34 * sin(PI * u), z); bead.call(p - Vector3(0, 0.05, 0), GAY[(i * 3 + j) % 5] * 0.27, 0.07); _link(n, old, p); old = p
+	for i in int(LONG / 3.7):
+		var z := -LONG / 2 + 2.4 + i * 3.7; var y: float = hh.call(0, z) + 2.86; var x := 1.15 if i % 2 else -1.15; var c: Color = GAY[(i * 2 + 3) % 5].lerp(Color(1, 0.8, 0.5), 0.35) * 0.45
+		_link(n, Vector3(x, y + 0.17, z), Vector3(x + 0.01, y + 0.5, z)); n.lathe("lamp", Vector3(x, y, z), [Vector2(0.05, -0.18), Vector2(0.15, -0.11), Vector2(0.19, 0.0), Vector2(0.15, 0.11), Vector2(0.05, 0.18)], 10, c)
+static func _link(n: MeshBuilder, a: Vector3, c: Vector3) -> void:
+	if a == Vector3.INF: return
+	var up := Vector3(0, 0.014, 0); n.quad("wire", a, c, c + up, a + up, Color(0.06, 0.06, 0.06)); n.quad("wire", c, a, a + up, c + up, Color(0.06, 0.06, 0.06))

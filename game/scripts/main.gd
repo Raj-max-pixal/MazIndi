@@ -291,7 +291,8 @@ func _play() -> void:
 	if teach: teach = false; tutor.start()
 	if watch.said != "": hud.toast("The game had stood still", watch.said); watch.said = ""
 	if gift and old: hud.toast("New clothes for you", "Two hoodies, a shoulder bag and a watch. They are in your wardrobe and in My things.")
-	living.back_in(); pets.arrive(); if Settings.v.dive and Settings.persist and not Web.on() and life.room == null and player.vehicle == null: dive.begin()
+	living.back_in(); pets.arrive(); if Settings.v.dive and Settings.persist and not Web.on() and life.room == null and player.vehicle == null and tales.come.want.is_empty(): dive.begin()
+	tales.come.start()
 	if GameInput.mode() != GameInput.Mode.KEYBOARD: BodySync.start()
 ## The end of a flight: on the approach to the runway, or 380 m above the mark where there is none.
 func _arrive_flying() -> void:
