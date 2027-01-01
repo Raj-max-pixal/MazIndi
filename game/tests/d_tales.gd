@@ -403,3 +403,36 @@ func p_cost() -> void:
 	for i in 4:
 		await _look(o + Vector3.UP * 2.0, o + Vector3(sin(i * PI / 2), 0, cos(i * PI / 2)) * 30.0 + Vector3.UP * 4.0, 65.0); await _w(1.5)
 		print("NOTE cost off=", Skyline.off, " view ", i, " triangles ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), " draws ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), " MB ", snappedf(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1e6, 1))
+## Bengaluru as a big city: the widest road under the metro line, from above and from the seat.
+func p_blr() -> void:
+	await _start("bengaluru", 16.5); Settings.v.npcs = 24; Settings.v.traffic = 30; var P := World.P; print("NOTE land ", P.head.landmarks.map(func(l): return [l.type, l.get("name", l.get("n", "")), l.p])); print("NOTE fac ", P.head.facilities.map(func(f): return [f.t, f.n]).slice(0, 60))
+	var best := [INF, Vector3.ZERO, Vector3.ZERO, 0]; for L in main.hubs.lines:
+		if L.k != "metro": continue
+		print("NOTE metro ", L.len, " halts ", L.halts.size()); var s := 60.0
+		while s < L.len - 60.0:
+			var q: Array = Hubs.at(L, s); var n: Array = P.nearest(q[0], 30, 3); s += 40.0; if n[0] < 0: continue
+			var k: float = n[2] - P.ewidth(n[0]) * 2.0 + q[0].length() * 0.004; if k < best[0]: best = [k, q[0], q[1], n[0]]
+	print("NOTE best ", best, " wide ", P.ewidth(best[3]) if best[0] < INF else 0.0); if best[0] == INF: return
+	var e: Array = P.nearest(best[1], 30, 3); var a: Array = P.along(e[0], e[1]); var r: Vector3 = a[1].cross(Vector3.UP); main.player.teleport(a[0] - r * (P.ewidth(e[0]) / 2 + 1.5) + Vector3.UP * 0.4, 0.0); await _w(14.0)
+	await _look(a[0] - a[1] * 30.0 - r * 3.0 + Vector3.UP * 2.4, a[0] + a[1] * 40.0 + Vector3.UP * 5.0, 66.0); await shot("d_blr1"); await _look(a[0] - a[1] * 60.0 + r * 45.0 + Vector3.UP * 42.0, a[0] + a[1] * 50.0, 58.0); await shot("d_blr2")
+func p_stad() -> void:
+	await _start("bengaluru", 15.5); Settings.v.npcs = 24; var C := Stadium.here(main); var P: Player = main.player; var g := func(v: Vector3) -> Vector3: return C.to_global(v + Vector3.UP * C.y0)
+	P.teleport(g.call(Vector3(6, 0.4, C.out + 14.0)), C.global_rotation.y + PI); await _w(9.0)
+	await _look(g.call(Vector3(12, 1.8, C.out + 34.0)), g.call(Vector3(0, 9, C.out)), 66.0); await shot("d_stad1")
+	await _look(g.call(Vector3(70, 62, C.out + 62.0)), g.call(Vector3(0, 0, 0)), 62.0); await shot("d_stad2")
+	C.book()["day"] = GameState.day; C._open(); C._sit(); await _w(4.0); C._cheer = 1.5; await _look(g.call(C.seat(TAU * 2.0 / 60.0, 8) - Vector3.UP * C.y0 + Vector3.UP * 1.9), g.call(Vector3(0, 4, -20)), 66.0); C._cheer = 1.5; await shot("d_stad3")
+	await _look(g.call(Vector3(-6, 1.7, -15)), g.call(Vector3(0.5, 3.0, 10)), 60.0); await shot("d_stad4"); GameState.hour = 2.5; await _w(4.0); await _look(g.call(Stadium.way(2.2) * (C.out - 1.0) + Vector3.UP * 13.0), g.call(Vector3(0, 2, 0)), 70.0); await shot("d_stad5")
+func p_weeds() -> void:
+	await _start("bengaluru", 15.5); var C := Stadium.here(main); main.player.teleport(C.to_global(Vector3(0, C.y0 + 0.4, 12)), 0.0); await _w(9.0); var o: Vector3 = C.s.position
+	for m: MultiMeshInstance3D in main.find_children("*", "MultiMeshInstance3D", true, false):
+		if C.is_ancestor_of(m) or not m.is_visible_in_tree(): continue
+		var n := 0; var ex := Vector3.ZERO
+		for i in m.multimesh.instance_count:
+			var q: Vector3 = (m.global_transform * m.multimesh.get_instance_transform(i)).origin
+			if Vector2(q.x - o.x, q.z - o.z).length() < C.out: n += 1; ex = C.to_local(q)
+		if n > 0: print("NOTE in ", n, " of ", m.multimesh.instance_count, " size ", m.multimesh.mesh.get_aabb().size, " at ", ex, " ", m.get_path(), " ", m.get_parent().get_script().resource_path if m.get_parent().get_script() else m.get_parent().get_meta_list())
+	var t := 0; for i in range(0, World.P.trees.size(), 5): if World.P.trees[i + 4] > 0 and Vector2(World.P.trees[i] - o.x, World.P.trees[i + 2] - o.z).length() < C.out: t += 1
+	print("NOTE trees of the map ", t, " plots ", World.P.head.plots.filter(func(q): return q[2] > 60)); await shot("d_weeds")
+func p_crowd() -> void:
+	await _start("bengaluru", 15.5); Settings.v.npcs = 24; var C := Stadium.here(main); var g := func(v: Vector3) -> Vector3: return C.to_global(v + Vector3.UP * C.y0)
+	C.book()["day"] = GameState.day; C._open(); C._sit(); await _w(5.0); C._cheer = 1.4; var w := Stadium.way(0.9); await _look(g.call(w * (C.F - 1.0) + Vector3.UP * 2.0), g.call(w * (C.F + 9.0) + Vector3.UP * 4.0), 50.0); C._cheer = 1.4; await shot("d_crowd1"); C._cheer = 0.0; C._wave = -9.0; await _w(0.5); await shot("d_crowd2")

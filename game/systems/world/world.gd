@@ -205,7 +205,16 @@ func _commit_far(k: Vector2i, b: ChunkBuilder) -> void:
 	var n := Node3D.new(); n.position = b.O; n.add_child(_mesh([[b.ter[0], b.ter[1], b.ter[2], "far_terrain"]])); n.get_child(0).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; var wm := ArrayMesh.new(); _surf(wm, b.walls, "far_wall", true); _surf(wm, b.roofs, "far_roof", true)
 	if wm.get_surface_count() > 0: var w := MeshInstance3D.new(); w.mesh = wm; w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.add_child(w)
 	_props(n, b); for m in n.get_children(): if m is MultiMeshInstance3D: m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.set_meta("k", 0.0); m.visibility_range_end = 900.0 + 300.0 * Settings.v.shadows
-	n.set_meta("far", true); _root.add_child(n); _far[k] = n
+	n.set_meta("far", true); _root.add_child(n); _far[k] = n; if P.head.get("plots", []).size() > 0: _thin(n)
+## The distant trees are planned before the large sites have their land: whatever stands inside one goes. They grew through the seats of the stadium.
+func thin_far() -> void: for k in _far: if _far[k]: _thin(_far[k])
+func _thin(n: Node3D) -> void:
+	var h := P.CH * TILE / 2.0; var L := (P.head.plots as Array).filter(func(q): return q[2] >= 15.0 and absf(q[0] - n.position.x) < h + q[2] and absf(q[1] - n.position.z) < h + q[2]); if L.is_empty(): return
+	for m in n.get_children():
+		if not m is MultiMeshInstance3D: continue
+		var mm: MultiMesh = m.multimesh; for i in mm.instance_count:
+			var t := mm.get_instance_transform(i); var x: float = t.origin.x + m.position.x + n.position.x; var z: float = t.origin.z + m.position.z + n.position.z
+			for q in L: if (q[0] - x) * (q[0] - x) + (q[1] - z) * (q[1] - z) < q[2] * q[2]: mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), t.origin)); break
 func _range(n: Node3D) -> void:
 	var d: float = Settings.v.detail_range
 	for m in n.get_children():

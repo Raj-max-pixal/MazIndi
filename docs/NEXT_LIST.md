@@ -1239,3 +1239,12 @@ Looked at in a real browser. Only ideas are taken; no picture, model, text or co
 - [~] From the second video: a real town from the open map, driven with the next turn on the screen **we have both; its fallen leaves and wet night streets are worth a second look**
 - [ ] Installing with the .bat file did not work (the player looks at it)
 
+## From the third video (a game about Bengaluru, uploaded 1 January 2027; the file is damaged, 70 of its 117 seconds could be seen)
+- [x] A big cricket stadium in the city, with a match going on **After 0.20: 18 big cities. Ticket, tunnel, stands to climb, a crowd that jumps, big screen, floodlights, a match ball by ball with invented teams, one over as a guest batsman. In Mumbai (old town), Delhi, Hyderabad (old town), T Nagar, Visakhapatnam, Mangaluru, Kozhikode and Madurai the map has no free ground that large**
+- [x] No tower stands in the metro line **After 0.20: houses below a metro line or a flyover end under the deck; in 11 cities looked at, 31 were too high**
+- [~] The metro on its pillars over a wide road full of traffic **the line, the trains and the stations are there; the road below is emptier than in the video**
+- [~] The government building with the dome **it stands in our Bengaluru; not yet looked at beside the video**
+- [ ] Driving an auto with a yellow ride app on the phone: pick up, route, fare
+- [ ] Small eating place with high tables where people stand and eat
+- [ ] A hand-painted lorry with peacocks, flowers and ropes, seen close
+- [ ] Old open car from the fifties with two colours

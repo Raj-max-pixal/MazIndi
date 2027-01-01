@@ -1220,3 +1220,47 @@ func v9_faces_ready() -> void:
 		var t := Time.get_ticks_usec(); var r := CharacterRig.make(k, People.wear(k, 311 + i * 7919, -1, {}, [])); var ms := (Time.get_ticks_usec() - t) / 1000.0; slow = maxf(slow, ms); n += 1; if ms > 8.0: print("NOTE slow ", k, " ", snappedf(ms, 0.1), " ", r.tints.get("who"))
 		r.free()
 	ok(Attire._m.size() == Attire.STYLES.size(), "every dress is sewn", Attire._m.size()); ok(People._heads.size() == had, "%d new people, no new face to unpack" % n, [had, People._heads.size()]); ok(People._open.is_empty(), "nothing was unpacked"); print("NOTE slowest person ", slow, " ms")
+## No house stands in a metro line or a flyover, whatever its height on the map. And what it costs to look.
+func v9_deck() -> void:
+	var all := 0; var none := 0; var slow := 0
+	for id in ["bengaluru", "chennai", "chennai_guindy", "chennai_anna", "hyderabad_hitec", "delhi", "gurugram", "kochi", "mumbai_bkc", "nagercoil", "coimbatore"]:
+		if not Place.index().has(id): continue
+		var p := Place.load_place(id); var q: Array = Skyline.capped.get(id, [0, 0]); all += q[0]; none += q[1]; var t := Time.get_ticks_msec(); Skyline.clear(p); t = Time.get_ticks_msec() - t; slow = maxi(slow, t); print("NOTE deck ", id, " lower ", q[0], " no room ", q[1], " again ", Skyline.capped.get(id), " ", t, " ms")
+	ok(all > 0, "houses below a deck end under it", [all, none]); ok(slow < 600, "quickly looked through", slow)
+	await town("bengaluru"); var bad := []; var sp: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
+	for L in main.hubs.lines: if L.k == "metro": for i in int(L.len / 6.0): var c: Vector3 = Hubs.at(L, i * 6.0)[0]; if Nav.at(World.P, c) >= 0: var b := Nav.at(World.P, c); if World.P.bf[b * 4] + World.P.bf[b * 4 + 1] > c.y - 1.5: bad.append(b)
+	ok(bad.is_empty(), "the trains of Bengaluru drive through no house", bad.size())
+## The stadium: the way in, the ticket, the seat, and an over of cricket.
+func v9_stadium() -> void:
+	await town("bengaluru"); Settings.v.npcs = 24; GameState.more.erase("stadium"); GameState.coins = 1000; var C := Stadium.here(main); ok(C != null, "Bengaluru has its stadium"); if C == null: return
+	var P: Player = main.player; var g := func(x: float, z: float) -> Vector3: return C.to_global(Vector3(x, C.y0 + 0.3, z))
+	await to(g.call(0, C.out + 7.0)); await secs(3.0); print("NOTE stadium rows ", C.rows, " seats full ", C.find_children("*", "MultiMeshInstance3D", true, false).map(func(m): return m.multimesh.visible_instance_count))
+	var on := World.surface(P.global_position + Vector3.UP, 2.0, 3.0); ok(absf(P.global_position.y - on) < 0.3, "I stand before the gate", P.global_position.y - on)
+	await _stroll(g.call(0, C.out - 4.0), 6.0); var l := C.to_local(P.global_position); ok(l.z > C.out + 0.8, "without a ticket the gate is shut", l.z); C._buy(); ok(GameState.coins == 850 and C.ticket(), "a ticket", GameState.coins)
+	P.teleport(g.call(0.7, C.out + 3.0), 0.0); await secs(0.3); await _stroll(g.call(0.7, C.F - 5.0), 14.0); l = C.to_local(P.global_position); ok(l.z < C.F - 3.0 and absf(l.y - C.y0) < 0.3, "through the tunnel onto the grass", l)
+	var d := Stadium.way(TAU / 60.0); P.teleport(C.to_global(d * (C.F - 4.0) + Vector3.UP * (C.y0 + 0.2)), 0.0); await secs(0.3); await _stroll(C.to_global(Stadium.way(TAU / 60.0) * (C.F + 9.0)), 9.0); l = C.to_local(P.global_position); ok(l.y > C.y0 + 3.0, "up the steps into the stand", l.y - C.y0)
+	await secs(1.0); ok(C.men.size() == 15, "thirteen players and two umpires", C.men.size()); C._sit(); await secs(1.0); ok(main.life.busy.size() > 0 and P.global_position.distance_to(C.to_global(C.seat(TAU * 2 / 60.0, 5))) < 0.6, "I sit in my seat"); var b0: int = C.stats.balls; var r0: int = C.runs + C.wk - C.stats.runs - C.stats.wickets; Engine.time_scale = 4.0; await secs(60.0); Engine.time_scale = 1.0
+	ok(C.stats.balls - b0 >= 5, "an over is played", [C.stats, C.runs, C.wk]); ok(C.runs + C.wk == r0 + C.stats.runs + C.stats.wickets or C.runs < r0, "the board counts right", [r0, C.runs, C.wk]); main.life._stop_busy(); await secs(0.5); ok(main.life.busy.is_empty() and P.global_position.distance_to(C.to_global(C.seat(TAU * 2 / 60.0, 5))) < 1.5, "I stand up again")
+	await to(C.to_global(Vector3(0, C.y0, C.s.r + 150.0))); await secs(1.0); ok(C.men.is_empty(), "nobody plays when nobody is near", C.men.size())
+func _stroll(goal: Vector3, most: float) -> void:
+	var P: Player = main.player; var t := 0.0; while t < most:
+		var d := goal - P.global_position; d.y = 0; if d.length() < 0.6: break
+		P.cam.yaw = atan2(d.x, d.z) + PI; GameInput.virtual = {"forward": 1.0}; await get_tree().physics_frame; t += 1.0 / 60.0
+	GameInput.virtual = {}
+## Every city with a stadium: it finds its ground, the gate is reached from the street, no house and no street inside.
+func v9_stadia() -> void: await _stadia(0)
+func v9_stadib() -> void: await _stadia(1)
+func v9_stadic() -> void: await _stadia(2)
+func _stadia(part: int) -> void:
+	for id in Stadium.AT:
+		if Stadium.AT.keys().find(id) % 3 != part: continue
+		await town(id); await secs(0.2); var C := Stadium.here(main); ok(C != null, id + ": stands"); if C == null: continue
+		var P := World.P; var bad := 0; for q in P.bi.size() / 6: var v: Vector2 = P.bv[P.bi[q * 6]]; if v.distance_to(Vector2(C.s.position.x, C.s.position.z)) < C.out + 2.0: bad += 1
+		for e in P.elen.size(): var s := 0.0; while s < P.elen[e]: var a: Vector3 = P.along(e, s)[0]; s += 8.0; if Vector2(a.x - C.s.position.x, a.z - C.s.position.z).length() < C.out + 2.0: bad += 1
+		ok(bad == 0, id + ": no house and no street inside", bad); var g := C.to_global(Vector3(0, C.y0, C.out + 8.0)); var step := C.y0 - C._y(0, C.out + 8.0); ok(step < 3.2 and Nav.at(P, g) < 0, id + ": the way in", step)
+func v9_stadcost() -> void:
+	await town("bengaluru"); Settings.v.npcs = 24; var t := Time.get_ticks_usec(); main.world.thin_far(); print("NOTE thin ", (Time.get_ticks_usec() - t) / 1000.0, " ms"); var C := Stadium.here(main); C.book()["day"] = GameState.day; C._open()
+	var D := Stadium.new(); D.main = main; D.s = C.s; C.s.add_child(D); t = Time.get_ticks_usec(); D._build(); print("NOTE build ", (Time.get_ticks_usec() - t) / 1000.0, " ms"); D.queue_free(); var tris := 0; for m: MeshInstance3D in C.find_children("*", "MeshInstance3D", true, false): if m.mesh is ArrayMesh: for i in m.mesh.get_surface_count(): tris += m.mesh.surface_get_array_index_len(i) / 3
+	print("NOTE triangles ", tris, " one of the crowd ", C._seen.mesh.surface_get_array_index_len(0) / 3); await to(C.to_global(Vector3(0, C.y0, C.F - 6))); await secs(4.0); C._sit(); await secs(2.0); var sum := 0; var hi := 0
+	for i in 300: t = Time.get_ticks_usec(); C._process(1.0 / 60.0); var u := Time.get_ticks_usec() - t; sum += u; hi = maxi(hi, u); await get_tree().process_frame
+	print("NOTE match per picture ", sum / 300000.0, " ms, worst ", hi / 1000.0); ok(sum / 300000.0 < 3.0, "the match is cheap", sum / 300000.0); main.life._stop_busy()

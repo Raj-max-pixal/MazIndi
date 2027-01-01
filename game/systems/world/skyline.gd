@@ -25,3 +25,32 @@ static func raise(p: Place) -> void:
 		if not keep.has(q): p.bi[o + 3] = 8 if (sd / 7) % 100 < 52 and A > 260.0 else 7
 		elif style == 0: p.bi[o + 3] = 7
 	count[p.id] = [c, hi]
+## What runs overhead stays free: a house below a metro line or a flyover ends under the deck. On the map the long station buildings lie below their own
+## track, and some grew into towers with the trains driving through them.
+static var capped := {}              # place -> [houses made lower, houses for which there is no room at all]
+static func clear(p: Place) -> void:
+	var S: Array = []      # [from, to, half width, thickness of the deck]
+	for l in p.head.get("rails", []): if l.k == "metro": for i in range(3, l.p.size() - 2, 3): S.append([Vector3(l.p[i - 3], l.p[i - 2], l.p[i - 1]), Vector3(l.p[i], l.p[i + 1], l.p[i + 2]), 4.8, 1.9])
+	for e in p.elen.size():
+		if not p.ebridge(e): continue
+		var o := p.ei[e * 8 + 2]; for i in range(o, o + p.ei[e * 8 + 3] - 1): S.append([p.ep[i], p.ep[i + 1], p.ewidth(e) / 2.0 + 0.4, 1.2])
+	if S.is_empty(): capped.erase(p.id); return
+	var grid := {}; for q in p.bi.size() / 6:
+		var box := Rect2(p.bv[p.bi[q * 6]], Vector2.ZERO); for i in p.bi[q * 6 + 1]: box = box.expand(p.bv[p.bi[q * 6] + i])
+		for x in range(floori(box.position.x / 40.0), floori(box.end.x / 40.0) + 1): for z in range(floori(box.position.y / 40.0), floori(box.end.y / 40.0) + 1):
+			var k := Vector2i(x, z); if not grid.has(k): grid[k] = []
+			grid[k].append(q)
+	var low := {}; var none := {}
+	for g in S:
+		var a: Vector3 = g[0]; var b: Vector3 = g[1]; var n := ceili(Vector2(b.x - a.x, b.z - a.z).length() / 12.0); if n < 1: continue
+		for i in n:      # in short pieces, so that a climbing deck gives the height where it is
+			var u := a.lerp(b, float(i) / n); var v := a.lerp(b, float(i + 1) / n); var A := Vector2(u.x, u.z); var B := Vector2(v.x, v.z); var sd := (B - A).orthogonal().normalized() * float(g[2]); var strip := PackedVector2Array([A - sd, B - sd, B + sd, A + sd]); var near := {}
+			for c in strip: for q in grid.get(Vector2i(floori(c.x / 40.0), floori(c.y / 40.0)), []): near[q] = true
+			for q in near:
+				var base := p.bf[q * 4]; var room: float = minf(u.y, v.y) - g[3] - 1.5 - base; if room >= p.bf[q * 4 + 1]: continue
+				if Geometry2D.intersect_polygons(strip, p.bv.slice(p.bi[q * 6], p.bi[q * 6] + p.bi[q * 6 + 1])).is_empty(): continue
+				if room < 2.8:      # a deck near the ground: the map itself has the house there. It stays, but small
+					none[q] = true; if p.bi[q * 6 + 2] > 2: p.bi[q * 6 + 2] = 2; p.bf[q * 4 + 1] = minf(p.bf[q * 4 + 1], 2 * FLOOR)
+					continue
+				var fl := clampi(int(room / FLOOR), 1, p.bi[q * 6 + 2]); p.bi[q * 6 + 2] = fl; p.bf[q * 4 + 1] = minf(room, fl * FLOOR); low[q] = true
+	capped[p.id] = [low.size(), none.size()]

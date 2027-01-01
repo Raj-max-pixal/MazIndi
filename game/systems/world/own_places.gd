@@ -6,7 +6,7 @@ const GROUND := {"garage": [17.0, 15.0], "vyard": [20.0, 15.0], "park": [24.0, 1
 const NAMES := {"mall": ["Vaanavil Mall", "Malar Square Mall", "Thamarai Centre Mall"], "cinema": ["Nilavu Theatre", "Minmini Theatre", "Rajathi Talkies"], "park": ["Kuyil Park", "Mayil Poonga", "Vaazhai Park"], "lake": ["Thamarai Lake Side", "Neelam Lake Side", "Alli Lake Side"],
 	"beach": ["Muthu Beach Corner", "Sangu Beach Corner"], "garage": ["Vegam Drive-in Garage", "Thunder Drive-in Garage", "Pattarai Drive-in Garage"], "vyard": ["Kaasu Vehicle Yard", "Rolling Money Yard", "Pazhaya Vandi Yard"]}
 const TITLE := {"mall": "Shopping mall", "cinema": "Theatre", "park": "Park", "lake": "Lake side", "beach": "Beach corner", "garage": "Drive-in garage", "vyard": "Yard that buys vehicles", "dealer": "Secret dealer"}
-const SIGN := {"cavetemple": "temple", "rockhill": "sight", "mist": "sight", "lux_water": "home", "lux_curve": "home", "lux_court": "home", "campus": "college", "kulam": "temple", "redhall": "motors", "holysteps": "temple", "lake": "beach", "garage": "workshop", "vyard": "yard"}      # which picture a kind uses, when it is not its own name
+const SIGN := {"stadium": "cricket", "cavetemple": "temple", "rockhill": "sight", "mist": "sight", "lux_water": "home", "lux_curve": "home", "lux_court": "home", "campus": "college", "kulam": "temple", "redhall": "motors", "holysteps": "temple", "lake": "beach", "garage": "workshop", "vyard": "yard"}      # which picture a kind uses, when it is not its own name
 var main: Node
 var at := {}                     # kind -> what was built
 static func name_of(id: String, k: String) -> String: var a: Array = NAMES[k]; return a[absi(hash(id + k)) % a.size()]
