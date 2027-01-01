@@ -91,8 +91,9 @@ func _process(dt: float) -> void:
 		for x in range(-R, R + 1): for z in range(-R, R + 1): var k := c + Vector2i(x, z); if P.has_chunk(k) and not chunks.has(k) and not _jobs.has(k) and not _half.has(k): want.append(k)
 		var at := Vector2(f.x + P.R, f.z + P.R) / P.CH - Vector2(0.5, 0.5); want.sort_custom(func(a, b): return (Vector2(a) - at).length_squared() < (Vector2(b) - at).length_squared())
 		for k in _jobs: if k is Vector2i: near += 1
-		for k in want: if near < 4: near += 1; _jobs[k] = WorkerThreadPool.add_task(_build.bind(k, P), true)
-		for k in chunks.keys(): if absi(k.x - c.x) > R + 1 or absi(k.y - c.y) > R + 1: _drop(k)
+		var most := _builders()
+		for k in want: if near < most: near += 1; _jobs[k] = WorkerThreadPool.add_task(_build.bind(k, P), true)
+		for k in chunks.keys(): if absi(k.x - c.x) > R + 1 or absi(k.y - c.y) > R + 1: _drop(k); if Lite.later: _tick = 0.03; break
 		_place_lamps(f)
 	if _half.size() > 0: _steps()
 	_mx.lock(); var job = _ready_q.pop_front() if _ready_q.size() > 0 and (_half.is_empty() or _half.has(chunk_of(f))) else null; _mx.unlock()
@@ -100,6 +101,10 @@ func _process(dt: float) -> void:
 		WorkerThreadPool.wait_for_task_completion(_jobs[job[0]]); _jobs.erase(job[0])
 		if job[0] is Vector2i: _commit(job[0], job[1])
 		else: _commit_far(job[2], job[1])
+## How many blocks are built beside the game at the same time. Four took the processor away from the picture: measured on four cores, 25 pictures over 25 ms in 1.6 km, the worst 174 ms; with two none, the worst 23 ms; three are as bad as four.
+func _builders() -> int:
+	if not Lite.later or focus == null: return 4      # behind the loading picture
+	return 3 if OS.get_processor_count() >= 12 else clampi(OS.get_processor_count() / 2, 1, 2)
 func _build(k: Vector2i, p: Place) -> void: var b := ChunkBuilder.new().build(p, k); _mx.lock(); _ready_q.push_front([k, b]); _mx.unlock()
 func _build_far(k: Vector2i, c: Vector2i) -> void: var b := ChunkBuilder.new().build_far(P, c, TILE); _mx.lock(); _ready_q.append(["f%d_%d" % [k.x, k.y], b, k]); _mx.unlock()
 func _drop(k: Vector2i) -> void: Mats.set_loaded(k, false); chunks[k].queue_free(); chunks.erase(k); _spots()
