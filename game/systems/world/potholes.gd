@@ -11,7 +11,7 @@ var _splash := CPUParticles3D.new()
 ## The holes of one street: [place, radius, depth, water]. The same every time; asked by the street builder and by the wheels.
 static func of(P: Place, e: int) -> Array:
 	var o := []; var c := P.ecls(e); if c == 0 or c > 8 or P.ebridge(e) or P.elen[e] < 14 or P.ewidth(e) < 2.6: return o
-	var r := RandomNumberGenerator.new(); r.seed = hash(P.id) + e * 77 + 3; var per: float = PER.get(P.head.kind, 2.0) * (0.35 if c <= 2 else (0.8 if c <= 4 else 1.25)); var w := P.ewidth(e); var n := int(P.elen[e] * per / 100.0 + r.randf())
+	var r := RandomNumberGenerator.new(); r.seed = hash(P.id) + e * 77 + 3; var per: float = PER.get(P.head.kind, 2.0) * (0.3 if P.head.has("modern") else 1.0) * (0.35 if c <= 2 else (0.8 if c <= 4 else 1.25)); var w := P.ewidth(e); var n := int(P.elen[e] * per / 100.0 + r.randf())
 	for i in n:
 		var a := P.along(e, r.randf_range(6.0, P.elen[e] - 6.0)); var side: Vector3 = (a[1] as Vector3).cross(Vector3.UP).normalized(); var R := r.randf_range(0.28, 0.62) * (1.0 if w > 4 else 0.75); var p: Vector3 = a[0] + side * r.randf_range(-0.5, 0.5) * (w - R * 2 - 0.5); var wet := r.randf() < 0.38
 		p.y = P.height(p.x, p.z); if P.normal(p.x, p.z).y < 0.96: wet = false

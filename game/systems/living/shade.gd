@@ -152,7 +152,7 @@ func dealer() -> void:
 	o.append(["Only looking", L.close]); L._list(WHO, ["Old things, odd things, things that fell off a lorry. I ask nothing.", "You again! Wipe your feet. What fell off the lorry today?", "My favourite pair of eyes. Tea is coming."][clampi(trust() / 2, 0, 2)], o)
 static func price(id: String) -> int: return int(Goods.info(id).p * (0.4 if Goods.info(id).get("slot", "") == "weapon" else 1.0) * (1.0 + 0.04 * mini(trust(), 5)))
 ## Under the counter: a little dearer than the arms shop, and nobody asks for a paper. What he has changes from day to day.
-const STOCK := ["country", "pistol", "revolver", "smg", "ammo_9", "ammo_12", "ammo_303", "lathi", "rod", "vest", "gloves", "crackers", "phone_a"]
+const STOCK := ["country", "pistol", "revolver", "smg", "guard", "ammo_9", "ammo_12", "ammo_303", "lathi", "rod", "vest", "gloves", "crackers", "phone_a"]
 static func cost(id: String) -> int: return int(ceilf(Goods.info(id).p * (1.15 - 0.02 * mini(trust(), 5)) / 5.0)) * 5
 func stock() -> Array:
 	var o := []; for id in STOCK: if not Goods.info(id).is_empty() and int(Goods.info(id).p) > 0 and (id.begins_with("ammo") or absi(hash([id, GameState.day, World.P.id])) % 10 < 7): o.append(id)

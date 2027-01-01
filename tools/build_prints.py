@@ -156,4 +156,19 @@ for q, d in im:
     if d is im[0][1]:
         for k in range(7): z = P(0, 1.50 - k * .078); d.ellipse([z[0] - 4 * S, z[1] - 4 * S, z[0] + 4 * S, z[1] + 4 * S], fill=(236, 230, 214, 255), outline=(90, 80, 70, 255), width=S)
 put("holiday", im[0][0], im[1][0])
+# --- of the big cities
+f, d = side(); text(d, 0, 1.41, "MADE IN", fit("MADE IN", L, .12, 700), (40, 60, 90, 255)); text(d, 0, 1.345, "MADRAS", fit("MADRAS", L, .25, 800), (190, 40, 40, 255)); text(d, 0, 1.28, "சென்னை", fit("சென்னை", T, .15, 800), (40, 60, 90, 255)); put("madras", f)
+f, d = side(); q0, q1 = P(-.055, 1.455), P(.055, 1.345); d.ellipse([*q0, *q1], fill=(250, 232, 180, 255)); q0, q1 = P(-.030, 1.470), P(.080, 1.360); d.ellipse([*q0, *q1], fill=(0, 0, 0, 0))      # the moon of the night shift
+text(d, 0, 1.30, "NIGHT SHIFT", fit("NIGHT SHIFT", L, .23, 800), (250, 232, 180, 255)); text(d, 0, 1.262, "tea at four, home at seven", font(L, 9.5, 600), (150, 190, 220, 255)); put("night", f)
+f, d = side(); d.ellipse([*P(-.085, 1.375), *P(.085, 1.285)], fill=(120, 66, 30, 255)); d.pieslice([*P(-.078, 1.455), *P(.078, 1.285)], 180, 360, fill=(240, 180, 60, 255)); rr = random.Random(3)      # a plate that answers every question
+for i in range(70): a = math.pi * rr.random(); r = .070 * rr.random() ** .5; q = P(r * math.cos(a), 1.372 + r * math.sin(a) * .95); z = 4 * S; d.line([q, (q[0] + z, q[1] - z * .5)], fill=rr.choice([(255, 250, 230, 255), (200, 90, 30, 255), (60, 130, 50, 255)]), width=3 * S)
+text(d, 0, 1.235, "BIRYANI FIRST", fit("BIRYANI FIRST", L, .24, 800), (40, 30, 24, 255)); text(d, 0, 1.200, "questions later", font(L, 11, 700), (190, 60, 30, 255)); put("biryani", f)
+f, d = side(); rr = random.Random(12); b, e = side()      # a city at dusk across the chest, and its name on the back
+for k, c in enumerate([(250, 150, 90, 255), (240, 100, 100, 255), (150, 70, 120, 255)]): d.rectangle([0, P(0, 1.40 - k * .035)[1], W, P(0, 1.365 - k * .035)[1]], fill=c)
+x = -.22
+while x < .22: w_ = rr.uniform(.012, .030); h_ = rr.uniform(.03, .105); d.rectangle([P(x, 0)[0], P(0, 1.285 + h_)[1], P(x + w_, 0)[0], P(0, 1.283)[1]], fill=(28, 26, 44, 255)); [d.rectangle([P(x + w_ * .3, 0)[0], P(0, 1.29 + j * .014)[1] - 3 * S, P(x + w_ * .3, 0)[0] + 3 * S, P(0, 1.29 + j * .014)[1]], fill=(255, 220, 120, 255)) for j in range(int(h_ / .014) - 1) if rr.random() < .6]; x += w_ + .002
+text(e, 0, 1.38, "NAMMA", fit("NAMMA", L, .20, 800), (250, 150, 90, 255)); text(e, 0, 1.31, "CITY", fit("CITY", L, .20, 800), (250, 240, 225, 255)); put("city", f, b)
+f, d = side(); text(d, 0, 1.38, "07", fit("07", L, .17, 800), (255, 214, 60, 255), 3, (20, 30, 60, 255)); b, e = side(); text(e, 0, 1.46, "RAYAN", fit("RAYAN", L, .17, 800), (255, 255, 255, 255)); text(e, 0, 1.35, "07", fit("07", L, .22, 800), (255, 214, 60, 255), 3, (20, 30, 60, 255))
+for g in (d, e): g.polygon([P(-.22, 1.24), P(.22, 1.30), P(.22, 1.275), P(-.22, 1.215)], fill=(255, 214, 60, 255))
+put("rayan07", f, b)
 print(len(os.listdir(f"{R}/people")))

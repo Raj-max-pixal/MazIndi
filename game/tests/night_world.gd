@@ -26,6 +26,10 @@ func v9_w_bake2() -> void: await _bake(_all_places().slice(18, 36), "2")
 func v9_w_bake3() -> void: await _bake(_all_places().slice(36, 52), "3")
 func v9_w_bake4() -> void: await _bake(_all_places().slice(52), "4")
 func v9_w_bake5() -> void: var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/own.json")); await _bake(_all_places().filter(func(k): return not d.has(k)), "5")      # only the new towns
+func v9_w_doors6() -> void: await _doors(["chennai_omr", "chennai_tnagar", "chennai_anna", "chennai_central", "chennai_guindy"])
+func v9_w_doors7() -> void: await _doors(["gurugram", "mumbai_bkc", "hyderabad_hitec", "kolkata", "panaji", "udaipur", "jodhpur"])
+func v9_w_doors9() -> void: await _doors(["shimla", "darjeeling"])
+func v9_w_doors8() -> void: await _doors(["jaisalmer", "amritsar", "shimla", "darjeeling", "leh", "puri", "konark", "khajuraho", "kodaikanal"])
 func v9_w_doors5() -> void: await _doors(["karaikudi", "varkala"])
 func _bake(a: Array, n: String) -> void:
 	for q in [main.kerb, main.holes, main.petrol, main.own, main.stunts, main.arms_yellow]: q.process_mode = Node.PROCESS_MODE_DISABLED

@@ -110,6 +110,7 @@ func offer() -> Dictionary:
 	var w := Sea.height(P.global_position) - P.global_position.y
 	if w > 0.35:
 		if _miss > 0: return {}
+		if World.holy(): return {}
 		var f := closest(); return {"label": "Catch the %s" % KINDS[f[1]][0].to_lower().trim_suffix("s"), "call": grab.bind(f)} if f.size() > 0 else ({"label": "Throw the net", "call": net} if Goods.count("net") > 0 else {})
 	if stall.size() > 0: return {"label": "Pack up the fish", "call": pack}
 	if P.pace() > 0.4: return {}

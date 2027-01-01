@@ -2,8 +2,8 @@ class_name Attire
 ## The dresses of young women, cut out of the bodies that are already there: half sari, lehenga, anarkali with churidar, kurti with jeans,
 ## and the woven wrap skirts of the north-east. Every style is one mesh for all who wear it; only the colours differ.
 ## A dress travels in the tints as who.o (the style) and who.oc (the colour of the shawl or the woven bands).
-const STYLES := {"half": "woman_sari", "lehenga": "woman_sari", "puan": "woman_tee", "mekhela": "woman_sari", "anarkali": "woman_salwar", "kurti": "woman_kurta"}
-const SKIRTS := ["half", "lehenga", "puan", "mekhela", "anarkali"]
+const STYLES := {"half": "woman_sari", "lehenga": "woman_sari", "puan": "woman_tee", "mekhela": "woman_sari", "anarkali": "woman_salwar", "kurti": "woman_kurta", "maxi": "woman_tee", "longskirt": "woman_tee", "rara": "woman_tee"}
+const SKIRTS := ["half", "lehenga", "puan", "mekhela", "anarkali", "maxi", "longskirt", "rara"]
 const NE := ["Assam", "Meghalaya", "Mizoram", "Nagaland", "Manipur", "Tripura", "Arunachal Pradesh", "Sikkim"]
 static var _m := {}
 static func base(s: String) -> String: return STYLES[s]
@@ -15,6 +15,8 @@ static func prints(w: Dictionary) -> Dictionary:
 		"anarkali": o = {"top": [w.a, w.ai], "bottom": ["", 0]}
 		"puan": o = {"bottom": ["ikat", w.ai], "band": ["zigzag", 0], "top": ["", 0]}
 		"mekhela": o = {"bottom": ["temple" if w.ai % 2 else "", w.ai], "drape": [["buti", "paisley", "bloom", "buti"][w.ai], 0]}
+		"maxi": o = {"bottom": [w.a, w.ai], "top": [w.a, w.ai]}
+		"longskirt": o = {"bottom": [w.a, w.ai], "top": ["", 0]}
 		"half": o = {"bottom": [w.a, w.ai], "drape": ["dots" if w.ai == 1 else "", 0]}
 	return o
 static func mesh(s: String) -> ArrayMesh:
@@ -23,7 +25,7 @@ static func mesh(s: String) -> ArrayMesh:
 	var add := func(n: String, a: Array, own := false) -> void:
 		if a.is_empty() or (a[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty(): return
 		o.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); var m: StandardMaterial3D = null; for q in [n, "bottom"]: if m == null and B.at.has(q): m = src.surface_get_material(B.at[q]).duplicate()
-		if own: m.albedo_texture = null; m.normal_enabled = false; m.roughness = 0.72
+		if own: m.albedo_texture = null; m.normal_enabled = false; m.ao_enabled = false; m.ao_texture = null; m.detail_enabled = false; m.emission_enabled = false; m.roughness_texture = null; m.metallic_texture = null; m.roughness = 0.72
 		m.resource_name = n; m.cull_mode = BaseMaterial3D.CULL_DISABLED if n in ["bottom", "band", "drape"] and s in SKIRTS else m.cull_mode; o.surface_set_material(o.get_surface_count() - 1, m)
 	for n in B.at:
 		var a: Array = src.surface_get_arrays(B.at[n])
@@ -38,13 +40,22 @@ static func mesh(s: String) -> ArrayMesh:
 				if n == "accent": continue
 				if n == "bottom": var T := Wardrobe.body("woman_tee"); o.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, Wardrobe.piece("woman_tee", "bottom", J)); o.surface_set_material(o.get_surface_count() - 1, (T.mesh as Mesh).surface_get_material(T.at.bottom)); continue
 				if n == "top": _short(a, J); a[Mesh.ARRAY_COLOR] = _light(a[Mesh.ARRAY_COLOR])
+			"maxi", "longskirt", "rara":      # the shirt is tucked in: what would lie below the waistband goes inward
+				if n == "top": _tuck(a, J)
 		add.call(n, a)
 	match s:
 		"half": _skirt(add, J, 0.275, 0.30, 34, [[0.0, 0.155, "top"], [0.19, 0.205, "top"]])
 		"lehenga": _skirt(add, J, 0.385, 0.42, 44, [[0.0, 0.10, "top"], [0.14, 0.165, "top"], [0.30, 0.318, "top"], [0.45, 0.462, "top"]])
 		"mekhela": _skirt(add, J, 0.215, 0.10, 10, [[0.0, 0.13, "top"]])
+		"maxi": _skirt(add, J, 0.330, 0.34, 22, [])                     # one long dress, top and skirt of the same cloth
+		"longskirt": _skirt(add, J, 0.300, 0.40, 36, [[0.0, 0.07, "accent"], [0.11, 0.125, "accent"]])      # block print, with a border
+		"rara": _skirt(add, J, 0.400, 0.44, 48, [[0.0, 0.05, "accent"], [0.26, 0.285, "accent"], [0.52, 0.54, "accent"]])      # in tiers, each with a ribbon
 		"puan": _skirt(add, J, 0.200, 0.04, 6, [[0.0, 0.05, "accent"], [0.16, 0.30, "band"], [0.42, 0.47, "accent"], [0.60, 0.66, "band"]])
 	_m[s] = o; return o
+static func _tuck(a: Array, J: PackedVector3Array) -> void:
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]; var y0 := J[1].y + 0.088; var c := J[1].z + 0.02
+	for i in v.size(): if v[i].y < y0 and absf(v[i].x) < 0.24: v[i].x *= 0.80; v[i].z = c + (v[i].z - c) * 0.80
+	a[Mesh.ARRAY_VERTEX] = v
 ## Only what reaches above a height: whole pieces, not single triangles.
 static func _keep(a: Array, y0: float) -> Array:
 	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]; var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]; var up := PackedInt32Array(); up.resize(v.size()); var at := {}
@@ -115,6 +126,7 @@ static func pick(kind: String, r: RandomNumberGenerator, reg: String, state: Str
 		"woman_sari": return "half" if x < {"south": 0.50, "kerala": 0.34}.get(reg, 0.08) else ("lehenga" if x > {"desert": 0.55, "punjab": 0.72, "west": 0.78}.get(reg, 0.86) else "")
 		"woman_salwar": return "anarkali" if x < 0.55 else ""
 		"woman_kurta": return "kurti" if x < 0.60 else ""
+		"woman_tee": return "maxi" if x < 0.20 else ("longskirt" if x < 0.38 else ("rara" if x < 0.44 or reg == "desert" and x < 0.60 else ""))
 	return ""
 static func put_on(t: Dictionary, s: String, r: RandomNumberGenerator) -> void:
 	var w: Dictionary = t.who; w["o"] = s; var P: Array = PAIR[r.randi() % PAIR.size()]; var x: Array = w.get("x", []); w.d = ""
@@ -122,6 +134,9 @@ static func put_on(t: Dictionary, s: String, r: RandomNumberGenerator) -> void:
 		"half", "lehenga": t.bottom = P[0]; w["oc"] = P[1]; t.top = ZARI; t.accent = P[1].darkened(0.12) if r.randf() < 0.6 else P[0].darkened(0.10); w.a = [["buti", "paisley", "temple", "bloom", ""], ["buti", "bloom", "paisley", "buti", "leaf"]][int(s == "lehenga")][r.randi() % 5]; w.ai = 1; w.h = ["plait", "bun", "plait", "ponytail01", "braid01"][r.randi() % 5]; w.fl = true; w.m = ["dot", "small", "dot", "kajal"][r.randi() % 4]; x += ["jhumka", "gold"] + (["tikka"] if s == "lehenga" or r.randf() < 0.25 else [])
 		"mekhela": var q: Array = WOVEN[[1, 3, 4, 3, 1][r.randi() % 5]]; t.bottom = Color(0.93, 0.88, 0.74) if r.randf() < 0.6 else q[0]; w["oc"] = Color(0.95, 0.91, 0.80) if r.randf() < 0.5 else q[1]; t.top = Color(0.70, 0.07, 0.10); t.accent = q[1] if q[1].get_luminance() < 0.5 else q[0]; w.h = "bun" if r.randf() < 0.6 else "long01"; w.fl = true; w.m = ["big", "dot", ""][r.randi() % 3]; x += ["jhumka", "gold"]
 		"puan": var q: Array = WOVEN[r.randi() % WOVEN.size()]; t.bottom = q[0]; w["oc"] = q[1]; t.accent = Color(0.92, 0.90, 0.84); t.top = [Color(0.94, 0.93, 0.90), Color(0.10, 0.10, 0.11), q[1], Color(0.70, 0.76, 0.86)][r.randi() % 4]; w.h = ["long01", "ponytail01", "bob02", "braid01"][r.randi() % 4]; w.m = "lips" if r.randf() < 0.4 else ""; w.a = ""; x += ["redrings" if r.randf() < 0.6 else "hoops", "beadrow"] + (["crown"] if r.randf() < 0.5 else [])
+		"maxi": t.bottom = People.KURTA[r.randi() % People.KURTA.size()]; t.top = t.bottom; t.accent = t.bottom.darkened(0.2); w.a = ["petals", "dots", "leaf", "", "bloom"][r.randi() % 5]; w.ai = r.randi() % 3; w.h = ["long01", "bob02", "ponytail01", "long01"][r.randi() % 4]; x += [["hoops", "jhumka"][r.randi() % 2]]
+		"longskirt": t.top = [Color(0.95, 0.94, 0.90), Color(0.10, 0.10, 0.11), Color(0.74, 0.20, 0.18), Color(0.86, 0.78, 0.62)][r.randi() % 4]; t.bottom = P[0]; t.accent = P[1]; w.a = ["buti", "bandhani", "leaf", "ikat", "paisley"][r.randi() % 5]; w.ai = r.randi() % 3; x += ["jhumka"]
+		"rara": t.top = [Color(0.95, 0.94, 0.90), Color(0.10, 0.10, 0.11), P[1]][r.randi() % 3]; t.bottom = P[0]; t.accent = ZARI; w.a = ["bandhani", "buti", "dots"][r.randi() % 3]; w.ai = r.randi() % 3; x += ["jhumka", "gold"]
 		"anarkali": t.bottom = t.accent if r.randf() < 0.5 else Color(0.96, 0.94, 0.88); w.h = "long01" if w.h == "veil" else w.h; x += ["jhumka"]
 		"kurti": t.bottom = People.JEANS[r.randi() % 4]; w.h = ["long01", "ponytail01", "braid01", "bob02", "long01"][r.randi() % 5]; x += [["hoops", "jhumka", "nath"][r.randi() % 3]]
 	w["x"] = x

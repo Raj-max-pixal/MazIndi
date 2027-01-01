@@ -119,7 +119,10 @@ class Bake:
         g = np.linspace(-self.R, self.R, N); X, Z = np.meshgrid(g, g)
         T = samp(X, Z)
         fl = self.c["flat"]
-        if fl: T = nd.gaussian_filter(nd.percentile_filter(T, 25, size=23), 14)     # rooftops and trees are in the radar data
+        if self.c.get("plain"):      # a city on a plain: what the radar shows as hills are roofs of blocks 200 m wide
+            q = T[::2, ::2]; q = nd.gaussian_filter(nd.percentile_filter(nd.percentile_filter(q, 15, size=33), 40, size=21), 14); iy, ix = np.mgrid[0:T.shape[0], 0:T.shape[1]] / 2.0; T = nd.map_coordinates(q, [np.minimum(iy, q.shape[0] - 1), np.minimum(ix, q.shape[1] - 1)], order=1)
+        elif fl and self.c.get("modern"): T = nd.gaussian_filter(nd.percentile_filter(nd.percentile_filter(T, 20, size=33), 30, size=25), 20)     # wide office blocks and towers leave wide bumps
+        elif fl: T = nd.gaussian_filter(nd.percentile_filter(T, 25, size=23), 14)     # rooftops and trees are in the radar data
         else: T = nd.gaussian_filter(nd.percentile_filter(T, 40, size=7), 3.0)
         if fl == 2: T = 1.3 + 0.06 * (T - T.mean())
         self.T, self.X, self.Z, self.N = T, X, Z, N
@@ -238,6 +241,7 @@ class Bake:
             v = self.at(T, pts[:, 0], pts[:, 1]); lvl = float(np.percentile(v, 15)) - 0.45
             if c["flat"] == 2: lvl = 0.55
             flat = np.ptp(v) < 3.5 or r["class"] in ("pond", "swimming_pool", "reservoir", "lake", "water", "basin")
+            if not flat and r["class"] == "river" and g.area > 3e4 and np.ptp(v) < 20 and len(v) and g.buffer(-28).area > 1e4: flat = True; lvl = float(np.percentile(v, 12)) - .45      # a wide river in the plain lies level; the steps in the data are noise
             if sea.area > 100 and lvl < 0.6: lvl, flat = 0.0, True
             if not flat and g.area < 900 and r["subtype"] == "stream": continue
             waters.append((g.difference(road.buffer(1)) if r["class"] not in ("river", "lake") else g, lvl if flat else None))
@@ -281,12 +285,14 @@ class Bake:
             ix, iz = int((ctr.x + R) / FINE), int((ctr.y + R) / FINE)
             if wr[iz, ix] and c["kind"] != "village": continue
             hsh = zlib.crc32(b["id"].encode()); u = (hsh % 1000) / 1000
-            fl = b.get("num_floors"); lo_, hi_ = c["floors"]
+            fl = b.get("num_floors"); lo_, hi_ = c["floors"]; nearmain = rmaj[iz, ix] < (40 if c.get("modern") else 22)
             if not fl:
                 if g.area < 28: fl = 1
                 else:
-                    big_ = g.area > 260; nearmain = rmaj[iz, ix] < 22
+                    big_ = g.area > 260
                     fl = lo_ + int(u ** 1.25 * (hi_ - lo_ + 1)); fl = min(hi_ + (2 if big_ and nearmain else 0), fl + (1 if nearmain and u > .5 else 0) + (1 if big_ and nearmain and u > .3 else 0))
+            hot = c.get("modern") and g.area > 420 and not b.get("height")       # unmeasured large houses of a business quarter: a part of them as office towers
+            if hot and not b.get("num_floors"): z = (hsh >> 9) % 1000 / 1000; q_ = 1 if nearmain or g.area > 1100 else 0; fl = max(fl, int(hi_ * (.7 + 1.1 * z * z)) + 2) if z > (.45 if q_ else .8) else fl
             H = b.get("height") or fl * 3.2
             cls = b.get("class") or ""; sub = b.get("subtype") or ""
             style = 0                                                                              # 0 painted concrete house
@@ -294,6 +300,7 @@ class Bake:
             elif c["kind"] == "ruins" and (cls in ("temple", "shrine", "ruins", "roof")): style = 6
             elif fl <= 2 and g.area < 260 and (hsh >> 10) % 1000 / 1000 < c["tile"]: style = 1       # tiled pitched roof
             elif g.area < 40 and (hsh >> 12) % 10 < (4 if c["kind"] != "city" else 2): style = 2       # tin roof
+            elif c.get("modern") and (H > 15 and g.area > 330 and (hsh >> 7) % 100 < 72 or H > 9 and g.area > 200 and cls in ("office", "commercial")): style = 8   # glass offices
             elif H > 14 and g.area > 200: style = 7                                                # flats, offices
             xy = np.asarray(g.exterior.coords)[:-1]; mid = (xy + np.roll(xy, -1, 0)) / 2; d = np.roll(xy, -1, 0) - xy; ln_ = np.hypot(*d.T); nrm = np.c_[d[:, 1], -d[:, 0]] / np.maximum(ln_, 1e-6)[:, None]
             # orient() guarantees one winding; make sure the normal really points outwards
@@ -481,7 +488,7 @@ class Bake:
         for k in rails: k["p"] = [round(float(v), 2) for p in k["p"] for v in (p[0], float(self.at(T, p[0], p[1])) + 0.05 if k["k"] == "rail" else p[2], p[1])]
         for k in runways:
             for e in "ab": k[e] = [k[e][0], round(float(self.at(T, *k[e])), 2), k[e][1]]
-        head = {"facilities": fac, "rails": rails, "runways": runways, "signals": signals, "pois": pois, "v": 1, "id": self.k, "name": c["name"], "area": c["area"], "state": c["state"], "kind": c["kind"], "lat": self.la, "lon": self.lo, "R": R, "chunk": CH, "nc": nc, "grid": G, "n": self.N, "far": self.F, "far_n": 161, "sea": bool(sea.area > 100), "names": names, "stops": stops, "landmarks": LM, "spawn": [sp[0], float(self.at(T, sp[0], sp[1])), sp[1]], "look": c["look"], "sec": {}}
+        head = {**({"modern": 1} if c.get("modern") else {}), "facilities": fac, "rails": rails, "runways": runways, "signals": signals, "pois": pois, "v": 1, "id": self.k, "name": c["name"], "area": c["area"], "state": c["state"], "kind": c["kind"], "lat": self.la, "lon": self.lo, "R": R, "chunk": CH, "nc": nc, "grid": G, "n": self.N, "far": self.F, "far_n": 161, "sea": bool(sea.area > 100), "names": names, "stops": stops, "landmarks": LM, "spawn": [sp[0], float(self.at(T, sp[0], sp[1])), sp[1]], "look": c["look"], "sec": {}}
         lk = {}
         for e in E: lk[e["c"]] = lk.get(e["c"], 0) + e["g"].length
         if c.get("names"): import names; head["boards"] = names.pick({**r, "n": r["en"], "x": r["g"].x, "z": r["g"].y} for r in place)
@@ -655,6 +662,26 @@ class Bake:
         if k == "suchindram": add("gopuram", 8.15553, 77.46640, g, 17, w=26, d=17, h=40.8, tiers=7, name="Thanumalayan Temple, Suchindram")
         if k == "agra": add("taj", 27.17501, 78.04209, 0, 62, name="Taj Mahal")
         if k == "delhi": add("india_gate", 28.61291, 77.22951, g, 24, name="India Gate")
+        def wall(word, **q):      # the true line of a fort or temple wall
+            G = [r["g"] for r in infra if r["class"] == "city_wall" and word in str(r["en"])]; G = [x for h in G for x in (h.geoms if hasattr(h, "geoms") else [h])]
+            if not G: return
+            h = max(G, key=lambda h: h.length); h = (LineString(h.exterior.coords) if h.geom_type == "Polygon" else h).simplify(1.6); c = h.centroid
+            out.append({"type": "fort", "p": [round(c.x, 2), None, round(c.y, 2)], "yaw": 0, "clear": 0, "ring": [[round(x - c.x, 1), round(y - c.y, 1)] for x, y in h.coords], "name": "", **q})
+        if k == "amritsar": add("golden", 31.61997, 74.87654, -1.70, 24, way=58, name="Golden Temple")
+        if k == "konark": add("konark", 19.88757, 86.09451, g, 44, name="Konark Sun Temple")
+        if k == "khajuraho":
+            for la, lo, h, n in ((24.85304, 79.91963, 31, "Kandariya Mahadeva Temple"), (24.85223, 79.92170, 26, "Lakshmana Temple"), (24.85340, 79.92237, 27, "Vishvanatha Temple"), (24.85439, 79.92010, 20, "Chitragupta Temple"), (24.84491, 79.93651, 20, "Parshvanatha Temple")): add("stonespire", la, lo, g, h * 1.35, h=h, name=n)
+        if k == "puri": add("stonespire", 19.80468, 85.81800, g, 46, h=65, c=[.86, .82, .74], flag=1, name="Jagannath Temple"); wall("Jagannath", h=6.5, c=[.80, .74, .64], thick=1.2)
+        if k == "kolkata": add("howrah", 22.58505, 88.34698, -.259, 0, long=492, name="Howrah Bridge")
+        if k == "udaipur": add("whitepalace", 24.57640, 73.68330, -g, 74, w=150, d=26, h=23, name="City Palace, Udaipur"); add("whitepalace", 24.57480, 73.68000, 0, 44, w=72, d=40, h=8.5, white=1, name="Lake Palace"); add("stonespire", 24.57962, 73.68371, g, 18, h=24, c=[.88, .85, .78], flag=1, name="Jagdish Temple")
+        if k == "jodhpur": wall("Mehrangarh", h=15, c=[.70, .46, .34], thick=2.4); add("rockpalace", 26.29805, 73.01830, g, 52, w=92, d=38, h=32, c=[.74, .50, .38], name="Mehrangarh Fort"); add("clock", 26.29506, 73.02399, 0, 9, h=24, c=[.78, .55, .40], name="Ghanta Ghar")
+        if k == "jaisalmer": wall("Jaisalmer", h=8.5, c=[.85, .67, .40]); add("rockpalace", 26.91265, 70.91295, 0, 17, w=32, d=15, h=17, c=[.88, .70, .43], name="Jaisalmer Fort")
+        if k == "leh": add("lehpalace", 34.16594, 77.58619, 0, 38, w=62, d=38, name="Leh Palace"); add("stupa", 34.17376, 77.57494, 0, 20, name="Shanti Stupa")
+        if k == "shimla": add("church", 31.10433, 77.17603, -g, 22, name="Christ Church")
+        if k == "panaji": add("church", 15.49854, 73.82974, -g, 24, name="Our Lady of the Immaculate Conception")
+        if k == "chennai_central": add("hall", 13.08215, 80.27565, 0, 34, w=96, d=28, h=41, red=1, name="Chennai Central"); add("hall", 13.08172, 80.27158, 0, 34, w=92, d=36, h=43, name="Ripon Building")
+        if k == "chennai_anna": add("stonecar", 13.05455, 80.24180, 0, 20, name="Valluvar Kottam")
+        if k == "hyderabad_hitec": add("cable", 17.43171, 78.38994, .226, 0, long=234, name="Durgam Cheruvu Bridge")
         if k == "mumbai": add("gateway", 18.92196, 72.83456, .66, 22, name="Gateway of India")
         out = [l for l in out if abs(l["p"][0]) < self.R - 20 and abs(l["p"][2]) < self.R - 20]
         return out

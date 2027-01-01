@@ -7,6 +7,12 @@ const GUNS := {
 	"shotgun": {"dmg": 15.0, "gap": 0.95, "mag": 5, "ammo": "ammo_12", "spread": 0.055, "reach": 32.0, "rays": 8, "auto": false, "two": true, "snd": "shot_big", "kick": 0.05},
 	"rifle": {"dmg": 70.0, "gap": 1.1, "mag": 5, "ammo": "ammo_303", "spread": 0.003, "reach": 220.0, "rays": 1, "auto": false, "two": true, "snd": "shot_big", "kick": 0.035},
 	"sniper": {"dmg": 120.0, "gap": 1.9, "mag": 4, "ammo": "ammo_sn", "spread": 0.0008, "reach": 420.0, "rays": 1, "auto": false, "two": true, "snd": "shot_big", "kick": 0.05, "zoom": 22.0},
+	"target": {"dmg": 16.0, "gap": 0.16, "mag": 10, "ammo": "ammo_9", "spread": 0.003, "reach": 95.0, "rays": 1, "auto": false, "two": false, "snd": "shot", "kick": 0.004},
+	"carbine": {"dmg": 42.0, "gap": 0.24, "mag": 15, "ammo": "ammo_303", "spread": 0.007, "reach": 170.0, "rays": 1, "auto": false, "two": true, "snd": "shot", "kick": 0.018},
+	"pump": {"dmg": 17.0, "gap": 0.72, "mag": 7, "ammo": "ammo_12", "spread": 0.042, "reach": 38.0, "rays": 7, "auto": false, "two": true, "snd": "shot_big", "kick": 0.042},
+	"guard": {"dmg": 24.0, "gap": 0.11, "mag": 40, "ammo": "ammo_303", "spread": 0.017, "reach": 130.0, "rays": 1, "auto": true, "two": true, "snd": "shot", "kick": 0.011},
+	"dart": {"dmg": 0.0, "gap": 1.2, "mag": 3, "ammo": "ammo_dart", "spread": 0.004, "reach": 60.0, "rays": 1, "auto": false, "two": true, "snd": "click", "kick": 0.006, "quiet": true, "sleep": 40.0},
+	"flare": {"dmg": 6.0, "gap": 2.0, "mag": 1, "ammo": "ammo_flare", "spread": 0.012, "reach": 120.0, "rays": 1, "auto": false, "two": false, "snd": "shot", "kick": 0.02, "light": true},
 	"country": {"dmg": 30.0, "gap": 1.3, "mag": 1, "ammo": "ammo_12", "spread": 0.03, "reach": 40.0, "rays": 1, "auto": false, "two": false, "snd": "shot_big", "kick": 0.03}}
 const CLUBS := {"lathi": 1.6, "bat": 1.8, "rod": 1.9, "golf": 1.7, "chair": 2.2}
 var main: Node
@@ -131,8 +137,13 @@ func fire() -> bool:
 		var d := (f + c.basis.x * randfn(0, spread) + c.basis.y * randfn(0, spread)).normalized(); var r := ray(o + f * skip, d, G.reach); var hit: Vector3 = r.get("position", o + d * G.reach)
 		if r.is_empty() or not r.collider is Npc: var n := _assist(o + f * skip, d, G.reach); if n: r = {"collider": n, "position": n.global_position + Vector3.UP * 1.2}; hit = r.position
 		var beast: Pets.Beast = main.pets.in_line(o + f * skip, d, (o + f * skip).distance_to(hit)) if r.is_empty() or not r.collider is Npc else null
-		if beast: hit = beast.global_position + Vector3.UP * minf(beast.rig.k.look * 0.7, 1.7); tracer(from, hit); _hitmark = 0.2; feel.mark("hit"); puff(hit, Color(0.55, 0.12, 0.10), 0.22); beast.hurt(player, G.dmg); continue
+		if beast: hit = beast.global_position + Vector3.UP * minf(beast.rig.k.look * 0.7, 1.7); tracer(from, hit); _hitmark = 0.2; feel.mark("hit"); puff(hit, Color(0.55, 0.12, 0.10) if not G.has("sleep") else Color(0.85, 0.85, 0.80), 0.22); (main.soft.doze_beast(beast, float(G.sleep)) if G.has("sleep") else beast.hurt(player, G.dmg)); continue
+		if G.has("sleep"):
+			if r.get("collider") is Npc: _hitmark = 0.2; main.soft.doze(r.collider, float(G.sleep)); feel.mark("hit")
+			continue
+		if G.has("light"): main.soft.burn(from, hit)
 		tracer(from, hit); if not r.is_empty(): _hit(r, d, G.dmg * (1.0 if hit.distance_to(from) < G.reach * 0.5 else 0.7))
+	if G.has("quiet"): Sfx.play("whoosh", -14, 1.5); feel.shot(G, has_part("part_grip")); GameState.count("dart"); return true      # a puff of air: nobody turns round
 	flash(from); Sfx.play(G.snd, -3, randf_range(0.94, 1.06)); feel.shot(G, has_part("part_grip")); GameState.count("shot"); main.pets.noise(player.global_position)
 	main.traffic.event("shot", player.global_position, player); if _loud <= 0: _loud = 3.0; main.traffic.crime("shots", player, player.global_position)
 	return true
@@ -185,17 +196,11 @@ func _draw_hud() -> void:
 	var F := Style.font(false, 700); var w := F.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x; var p := Vector2(_hud.size.x - w - 26, _hud.size.y - 98); _hud.draw_string_outline(F, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 6, Style.INK); _hud.draw_string(F, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Style.MARI)
 ## Shapes for the hand: barrel along -Z, +Y is up when the arm points forward.
 static func shape(b: MeshBuilder, n: String) -> void:
+	if n in GunShapes.LIST: GunShapes.draw(b, n); return
 	var K := Color(0.07, 0.07, 0.08); var W := Color(0.36, 0.20, 0.10); var S := Color(0.45, 0.46, 0.48)
 	match n:
 		"pan": b.box("metal", Vector3(0, 0.10, 0), Vector3(0.026, 0.26, 0.016), K, "fblrtd"); b.box("metal", Vector3(0, 0.375, 0), Vector3(0.30, 0.19, 0.022), K, "fblrtd"); b.box("metal", Vector3(0, 0.375, 0), Vector3(0.21, 0.30, 0.024), K, "fblrtd"); b.box("metal", Vector3(0, 0.375, 0.016), Vector3(0.22, 0.20, 0.012), Color(0.17, 0.17, 0.18), "fblrtd")
-		"pistol": b.box("metal", Vector3(0, 0.045, -0.075), Vector3(0.028, 0.036, 0.19), K); b.box("flat", Vector3(0, -0.005, -0.005), Vector3(0.027, 0.105, 0.045), K.lightened(0.06)); b.box("metal", Vector3(0, 0.018, -0.055), Vector3(0.008, 0.022, 0.05), K)
-		"revolver": b.box("metal", Vector3(0, 0.055, -0.12), Vector3(0.018, 0.020, 0.17), S); b.lathe("metal", Vector3(0, 0.025, -0.03), [Vector2(0, 0), Vector2(0.021, 0), Vector2(0.021, 0.045), Vector2(0, 0.045)], 8, S); b.box("flat", Vector3(0, -0.005, 0.02), Vector3(0.027, 0.095, 0.042), W)
-		"country": b.box("metal", Vector3(0, 0.05, -0.13), Vector3(0.026, 0.026, 0.24), S.darkened(0.4)); b.box("flat", Vector3(0, 0.0, 0.01), Vector3(0.032, 0.09, 0.05), W)
-		"smg": b.box("metal", Vector3(0, 0.05, -0.12), Vector3(0.045, 0.065, 0.34), K); b.box("metal", Vector3(0, 0.055, -0.34), Vector3(0.018, 0.018, 0.12), K); b.box("flat", Vector3(0, -0.10, -0.10), Vector3(0.026, 0.22, 0.036), K); b.box("flat", Vector3(0, -0.005, 0.0), Vector3(0.030, 0.10, 0.045), K); b.box("metal", Vector3(0, 0.05, 0.13), Vector3(0.02, 0.03, 0.18), K)
 		"shield": b.box("gloss", Vector3(0, 0.0, -0.10), Vector3(0.52, 0.95, 0.025), Color(0.08, 0.10, 0.14)); b.box("carglass", Vector3(0, 0.26, -0.115), Vector3(0.34, 0.20, 0.01), Color(0.5, 0.6, 0.7)); b.box("signpaint", Vector3(0, -0.08, -0.116), Vector3(0.36, 0.09, 0.004), Color(0.85, 0.85, 0.80))
-		"shotgun", "rifle", "sniper":
-			var L := {"shotgun": 0.62, "rifle": 0.78, "sniper": 1.0}[n] as float; b.box("metal", Vector3(0, 0.06, -0.10 - L / 2), Vector3(0.022, 0.026, L), K); b.box("flat", Vector3(0, 0.035, -0.32), Vector3(0.036, 0.036, 0.34), W); b.box("metal", Vector3(0, 0.05, -0.04), Vector3(0.036, 0.056, 0.22), K); b.box("flat", Vector3(0, 0.005, 0.20), Vector3(0.034, 0.09, 0.30), W); if n == "sniper": b.lathe("metal", Vector3(0, 0.105, -0.12), [Vector2(0.0, 0), Vector2(0.024, 0), Vector2(0.024, 0.02), Vector2(0, 0.02)], 10, K); b.box("metal", Vector3(0, 0.12, -0.08), Vector3(0.036, 0.036, 0.30), K); b.box("metal", Vector3(0.05, 0.0, -0.62), Vector3(0.012, 0.16, 0.012), S); b.box("metal", Vector3(-0.05, 0.0, -0.62), Vector3(0.012, 0.16, 0.012), S)
-			if n == "rifle": b.box("metal", Vector3(0, 0.115, -0.05), Vector3(0.030, 0.030, 0.20), K)
 		"bat": b.box("flat", Vector3(0, 0.12, 0), Vector3(0.030, 0.30, 0.030), Color(0.75, 0.10, 0.08)); b.box("flat", Vector3(0, 0.52, 0), Vector3(0.105, 0.54, 0.045), Color(0.82, 0.66, 0.42))
 		"golf": b.lathe("metal", Vector3(0, -0.10, 0), [Vector2(0.013, 0), Vector2(0.014, 0.28), Vector2(0.007, 0.30), Vector2(0.006, 0.98)], 7, S); b.lathe("flat", Vector3(0, -0.11, 0), [Vector2(0.015, 0), Vector2(0.014, 0.26)], 7, K); b.box("metal", Vector3(0, 0.90, -0.045), Vector3(0.030, 0.055, 0.115), S.lightened(0.2), "fblrtd", true)
 		"chair":

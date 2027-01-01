@@ -44,11 +44,18 @@ func open(id: String) -> void:
 	if _root: _root.queue_free()
 	_root = Node3D.new(); _root.name = "Place"; add_child(_root); Mats.use_place(P); Props.reset()
 	for n in ["asphalt", "paving", "plaster", "concrete", "apron", "ballast", "rail", "blob", "tile", "treebark", "treepalm", "cloth", "fabric", "signcloth", "gloss", "wood", "signpaint", "trainwin", "beacon", "room_light", "daylight", "rooftile", "carving", "shutter", "posters", "signs", "signs2", "goods", "jet", "drip", "pool", "glass", "flat", "paint", "metal", "wire", "interior", "bulb", "sandstone", "granite", "rock", "gold", "tin", "road", "leaf_a", "leaf_b", "leaf_palm"]: Mats.get_mat(n)
-	_root.add_child(Landmarks.build(P)); _outer(); cover.open(P)
+	_root.add_child(Landmarks.build(P)); _outer(); _rivers(); cover.open(P)
 	sea.open(P)
 	var n := int(ceil(float(P.nc) / TILE)); _far_n = n * n
 	for x in n: for z in n: var k := Vector2i(x, z); _far[k] = null; var c := k * TILE; _jobs["f%d_%d" % [x, z]] = WorkerThreadPool.add_task(_build_far.bind(k, c))
 	_tick = 0
+## Rivers and lakes as far as the eye can see; where the streets are loaded their own water takes over.
+func _rivers() -> void:
+	if P.water.is_empty(): return
+	var n := P.water.size(); var nr := PackedVector3Array(); var uv := PackedVector2Array(); nr.resize(n); nr.fill(Vector3.UP); uv.resize(n)
+	for i in range(0, n - 2, 3): var c := (P.water[i] + P.water[i + 1] + P.water[i + 2]) / 3.0; for k in 3: uv[i + k] = Vector2(c.x, c.z)
+	var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = P.water; a[Mesh.ARRAY_NORMAL] = nr; a[Mesh.ARRAY_TEX_UV] = uv; var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); m.surface_set_material(0, Mats.get_mat("far_water"))
+	var mi := MeshInstance3D.new(); mi.name = "Rivers"; mi.mesh = m; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _root.add_child(mi)
 ## Hills and coast beyond the playable square.
 func _outer() -> void:
 	var F: float = P.head.far; var n := int(P.head.far_n); var st := PackedVector3Array(); var nr := PackedVector3Array(); var ix := PackedInt32Array(); var g := 2 * F / (n - 1)
@@ -246,3 +253,5 @@ func _finish_jobs() -> void:
 	for k in _half: _half[k][1].free()
 	_half.clear(); _jobs.clear(); _ready_q.clear(); cover.stop()
 func _exit_tree() -> void: _finish_jobs()
+## The water of this place belongs to a temple: no boats, no fishing.
+static func holy() -> bool: return P != null and P.head.landmarks.any(func(l): return l.type == "golden")

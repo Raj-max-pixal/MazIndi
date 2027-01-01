@@ -83,3 +83,10 @@ func straps() -> void:
 	for j in 3:
 		for i in pick.size(): GameState.outfit = pick[i]; _hero(Vector3((i - (pick.size() - 1) * 0.5) * 0.62, 0, 0), [0.0, PI, -0.9][j])
 		await _snap(pick.size() * 0.64, 1.1, 1.25, "straps_%d" % j)
+
+func late() -> void:      # the ten newest for men, front; the first five from behind too
+	var a := HeroChoice.jacket() + 2; GameState.more["cut"] = "short02"
+	for i in 10: GameState.outfit = a + i; _hero(Vector3((i % 5 - 2) * 0.95, 0, -1.9 * (i / 5)), 0.15)
+	await _snap(5.2, 2.9, 0.95, "late")
+	for i in 5: GameState.outfit = a + i; _hero(Vector3((i - 2) * 0.95, 0, 1.5), PI - 0.2)
+	await _snap(5.0, 2.0, 0.95, "late_back")

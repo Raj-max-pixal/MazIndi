@@ -80,14 +80,14 @@ static func _hides(p: Place, q: Array, K: Array) -> bool:
 	var a := p.along(q[2], q[3]); var t: Vector3 = a[1]; var n := t.cross(Vector3.UP).normalized() * float(q[4]); var o: Vector3 = a[0] + n * (p.ewidth(q[2]) / 2 + 1.55 + K[1])
 	for i in 5: for j in 5: if Nav.at(p, o + t * K[0] * (i / 4.0 - 0.5) + n * (0.6 + j * 1.3)) >= 0: return true
 	return false
-static func _fits(p: Place, m: Vector3, t: Vector3, n: Vector3, W: float, D: float, e: int, near: Array, out: Array) -> bool:
+static func _fits(p: Place, m: Vector3, t: Vector3, n: Vector3, W: float, D: float, e: int, near: Array, out: Array, steep := 0.05) -> bool:
 	if maxf(absf(m.x), absf(m.z)) > p.R - 25: return false
 	var o := Vector2(m.x, m.z); var R := Vector2(W, D).length() / 2; for q in near: if q[0].distance_to(o) < q[1] + maxf(W, D) / 2: return false
 	for b in out: if Vector2(b[0], b[2]).distance_to(o) < R + Vector2(b[5], b[6]).length() + 3.0: return false
 	var lo := INF; var hi := -INF; var nx := maxi(2, ceili(W / 2.2)); var nz := maxi(2, ceili((D + 1.4) / 2.2))
 	for i in nx + 1:
 		for j in nz + 1:
-			var q := m + t * (W * (float(i) / nx - 0.5) * 1.06) + n * (-D / 2 + (D + 1.4) * j / nz); var y := p.height(q.x, q.z); lo = minf(lo, y); hi = maxf(hi, y); if hi - lo > 0.35 + maxf(W, D) * 0.05: return false
+			var q := m + t * (W * (float(i) / nx - 0.5) * 1.06) + n * (-D / 2 + (D + 1.4) * j / nz); var y := p.height(q.x, q.z); lo = minf(lo, y); hi = maxf(hi, y); if hi - lo > 0.35 + maxf(W, D) * steep: return false
 			var l := p.land_at(q.x, q.z); if l > 15 or l == 3 or l == 8 or p.sea and y < 0.9 or Nav.at(p, q) >= 0: return false
 	for q in [m, m + t * W / 2, m - t * W / 2, m + t * W / 2 + n * D / 2, m - t * W / 2 + n * D / 2, m + n * D / 2, m - n * D / 2, m + t * W / 2 - n * D / 2, m - t * W / 2 - n * D / 2]: if p.on_road(q, 0.5): return false
 	var wt: PackedVector3Array = p.water; var reach := R + 3.0

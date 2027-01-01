@@ -2,6 +2,11 @@ class_name ChunkBuilder
 ## Turns one 100 m square of real map data into meshes, props and collision. Pure data: runs on worker threads.
 const FH := 3.2                      # storey height, also used by the wall shader
 const PAL := {
+	"jaisalmer": [Color(0.90, 0.73, 0.45), Color(0.86, 0.68, 0.40), Color(0.93, 0.78, 0.52), Color(0.82, 0.64, 0.38), Color(0.88, 0.72, 0.48)],      # the golden town
+	"jodhpur": [Color(0.42, 0.60, 0.86), Color(0.52, 0.68, 0.90), Color(0.34, 0.52, 0.80), Color(0.90, 0.88, 0.82), Color(0.60, 0.74, 0.90), Color(0.82, 0.66, 0.52), Color(0.46, 0.64, 0.88)],      # the blue town
+	"udaipur": [Color(0.95, 0.94, 0.90), Color(0.92, 0.89, 0.82), Color(0.96, 0.95, 0.93), Color(0.90, 0.85, 0.75), Color(0.94, 0.90, 0.84), Color(0.86, 0.80, 0.72)],      # the white town
+	"Ladakh": [Color(0.93, 0.91, 0.86), Color(0.90, 0.86, 0.78), Color(0.78, 0.68, 0.54), Color(0.94, 0.92, 0.88), Color(0.70, 0.60, 0.47), Color(0.86, 0.80, 0.70)],
+	"Goa": [Color(0.97, 0.80, 0.38), Color(0.94, 0.55, 0.38), Color(0.55, 0.72, 0.84), Color(0.96, 0.94, 0.88), Color(0.90, 0.46, 0.36), Color(0.72, 0.82, 0.62), Color(0.95, 0.86, 0.60)],
 	"Rajasthan": [Color(0.93, 0.56, 0.44), Color(0.90, 0.52, 0.40), Color(0.96, 0.64, 0.50), Color(0.86, 0.48, 0.38), Color(0.95, 0.70, 0.55), Color(0.92, 0.58, 0.48), Color(0.90, 0.76, 0.58)],
 	"Tamil Nadu": [Color(0.93, 0.84, 0.64), Color(0.86, 0.62, 0.45), Color(0.62, 0.77, 0.72), Color(0.90, 0.88, 0.80), Color(0.92, 0.72, 0.38), Color(0.58, 0.72, 0.82), Color(0.82, 0.55, 0.52), Color(0.70, 0.77, 0.52), Color(0.72, 0.64, 0.76), Color(0.88, 0.86, 0.82), Color(0.80, 0.76, 0.68)],
 	"Kerala": [Color(0.93, 0.92, 0.87), Color(0.88, 0.84, 0.70), Color(0.68, 0.78, 0.66), Color(0.84, 0.70, 0.55), Color(0.72, 0.80, 0.84), Color(0.92, 0.80, 0.58), Color(0.80, 0.78, 0.74)],
@@ -135,8 +140,10 @@ func _area(p: PackedVector2Array) -> float:
 	for i in p.size(): a += p[i].cross(p[(i + 1) % p.size()])
 	return absf(a) / 2
 
+const MODERN := [Color(0.90, 0.89, 0.86), Color(0.80, 0.79, 0.76), Color(0.93, 0.90, 0.83), Color(0.70, 0.66, 0.60), Color(0.84, 0.86, 0.88), Color(0.78, 0.62, 0.50), Color(0.92, 0.91, 0.90), Color(0.60, 0.64, 0.68)]      # flats of a new quarter
 func _buildings(near: bool) -> void:
-	var s := P.span("bld", C); var pal: Array = PAL.get(P.head.state, NORTH); var hot: bool = P.head.kind == "city"
+	var new_: bool = P.head.has("modern")
+	var s := P.span("bld", C); var pal: Array = PAL.get(P.id, PAL.get(P.head.state, NORTH)); var hot: bool = P.head.kind == "city"
 	if near: for f in P.head.get("facilities", []): if f.has("front"): _fronts[f.front.q] = _fronts.get(f.front.q, []) + [f]
 	for q in range(s.x, s.x + s.y):
 		var o := q * 6; var v0 := P.bi[o]; var n := P.bi[o + 1]; var fl := P.bi[o + 2]; var style := P.bi[o + 3]; var sd := P.bi[o + 4]; var poly := PackedVector2Array(); var org := Vector2(O.x, O.z)
@@ -145,11 +152,13 @@ func _buildings(near: bool) -> void:
 		var front := -1; var fl_len := 0.0; for i in n: var L := poly[i].distance_to(poly[(i + 1) % n]); if P.be[v0 + i] & 3 and L * (2 if P.be[v0 + i] & 2 else 1) > fl_len: fl_len = L * (2 if P.be[v0 + i] & 2 else 1); front = i
 		if front >= 0 and g1 - g0 > 0.5: var m := (poly[front] + poly[(front + 1) % n]) / 2; ref = clampf(P.height(m.x + O.x, m.y + O.z) + 0.1, g0, g1)
 		var col: Color = pal[sd % pal.size()]; var k := 0.82 + 0.24 * float((sd / 7) % 100) / 100.0; col = Color(col.r * k, col.g * k, col.b * k); col = {5: Color(0.86, 0.80, 0.70), 6: Color(0.74, 0.64, 0.50), 3: Color(0.92, 0.90, 0.85), 4: Color(0.92, 0.90, 0.85)}.get(style, col)
-		var A := _area(poly); _old = (sd / 3) % OLD.size() if style in [0, 1, 2, 7] and fl <= 3 and A < 190.0 and P.head.state != "Rajasthan" and P.in_old(poly[0].x + O.x, poly[0].y + O.z) else -1
+		if new_ and fl >= 4 and style in [0, 7]: col = MODERN[sd % MODERN.size()]
+		var A := _area(poly); _old = (sd / 3) % OLD.size() if style in [0, 1, 2, 7] and fl <= 3 and A < 190.0 and not P.head.state in ["Rajasthan", "Ladakh"] and P.in_old(poly[0].x + O.x, poly[0].y + O.z) else -1
+		if new_ and _old >= 0 and sd % 5: _old = -1
 		if _old < 0 and style in [0, 1, 7] and A < 700.0 and P.on_steps(poly[0].x + O.x, poly[0].y + O.z): _old = [0, 4, 5, 7, 9, 4, 3][(sd / 3) % 7]
 		if _old >= 0: col = OLD[_old].lerp(Color(0.90, 0.87, 0.80), 0.08 + 0.34 * float((sd / 11) % 100) / 100.0)      # the sun takes the colour away, from one more than from the other
 		var gy := col.get_luminance(); col = col.lerp(Color(gy, gy, gy), 0.30 if _old < 0 else 0.06); var lin := col.srgb_to_linear(); lin.a = seed_; var ob := _obb(poly); var pitched: bool = (style == 1 or style == 2) and A > ob[4] * 0.80
-		var ws: int = {0: 0, 1: 1, 2: 2 if A < 30 else 0, 3: 3, 4: 3, 5: 5, 6: 6, 7: 4}[style] + (10 if _old >= 0 else 0); var top := maxf(ref + (hgt if style != 2 else 2.7), g1 + 2.5); var par := 0.0 if pitched else 0.86
+		var ws: int = {0: 0, 1: 1, 2: 2 if A < 30 else 0, 3: 3, 4: 3, 5: 5, 6: 6, 7: 4, 8: 9}[style] + (10 if _old >= 0 else 0); var top := maxf(ref + (hgt if style != 2 else 2.7), g1 + 2.5); var par := 0.0 if pitched else 0.86
 		for i in n:
 			var a := Vector3(poly[i].x, 0, poly[i].y); var b2 := poly[(i + 1) % n]; var b := Vector3(b2.x, 0, b2.y); var L := a.distance_to(b); if L < 0.05: continue
 			var shop := near and P.be[v0 + i] & 4 != 0 and L > 2.6 and style in [0, 7] and absf(P.height((a.x + b.x) / 2 + O.x, (a.z + b.z) / 2 + O.z) - ref) < 0.9
@@ -162,6 +171,7 @@ func _buildings(near: bool) -> void:
 				_front(a, b, L, ref, top, P.be[v0 + i], shop, style, col, sd + i * 31, ob[3], own)
 		if pitched: _pitched(ob, top, style, sd, near, ctr)
 		else: _roof(poly, top if near else top + par * 0.7, Color(0.80, 0.77, 0.72) if style != 6 else Color(0.72, 0.62, 0.50), ctr)
+		if near and style == 8 and A > 120.0: _tower(ob, top + par, ref, sd, front, poly)
 		if near:
 			_poly.append(poly); var c2 := poly[0].lerp(ob[0], 0.4)
 			if not pitched and style in [0, 7] and Geometry2D.is_point_in_polygon(ob[0], poly) and A > 45:   # stair head room, tanks, washing
@@ -191,6 +201,18 @@ func _tri(w: Walls, f: Array, col: Color, ctr: Vector2, tile: bool) -> void:
 	w.i.append_array([k, k + 2, k + 1]); if f.size() > 3: w.i.append_array([k, k + 3, k + 2])
 func _shrine(ob: Array, y: float) -> void:     # small painted vimana over a street temple
 	base.xf = Transform3D(Basis(Vector3.UP, -atan2(ob[1].y, ob[1].x)), Vector3(ob[0].x, y, ob[0].y)); detail.xf = base.xf; Landmarks.gopuram(self, minf(ob[3] * 1.1, 6.0), minf(ob[3] * 0.9, 5.0), 2, minf(ob[3] * 1.3, 6.5), false); base.xf = Transform3D(); detail.xf = base.xf
+
+## The top and the foot of a glass tower: plant room, cooling units, a mast with a red lamp, and a canopy with pillars over the entrance.
+func _tower(ob: Array, top: float, ref: float, sd: int, front: int, poly: PackedVector2Array) -> void:
+	base.xf = Transform3D(Basis(Vector3.UP, -atan2(ob[1].y, ob[1].x)), Vector3(ob[0].x, top - 0.86, ob[0].y)); var l: float = ob[2] * 0.42; var w: float = ob[3] * 0.42
+	base.box("concrete", Vector3(0, 1.7, 0), Vector3(l, 3.4, w), Color(0.70, 0.70, 0.68), "fblrt"); for i in 3: base.box("metal", Vector3(l * (0.9 + 0.3 * i) * (1 if sd % 2 else -1), 0.9, w * 0.7), Vector3(l * 0.22, 1.5, minf(w * 0.5, 2.4)), Color(0.62, 0.64, 0.66), "fblrt")
+	if top - ref > 24.0: base.box("metal", Vector3(0, 6.4, 0), Vector3(0.14, 6.0, 0.14), Color(0.8, 0.8, 0.8), "fblr"); base.box("beacon", Vector3(0, 9.5, 0), Vector3(0.3, 0.3, 0.3), Color(1, 0.15, 0.1), "fblrt")
+	if front >= 0:
+		var p := poly[front]; var q := poly[(front + 1) % poly.size()]; var L := p.distance_to(q)
+		if L > 7.0:
+			var d := (q - p) / L; base.xf = Transform3D(Basis(Vector3(d.x, 0, d.y), Vector3.UP, Vector3(-d.y, 0, d.x)), Vector3((p.x + q.x) / 2, ref, (p.y + q.y) / 2)); var cw := minf(L * 0.5, 9.0)
+			base.box("metal", Vector3(0, 3.45, 1.1), Vector3(cw, 0.22, 2.2), Color(0.30, 0.31, 0.33), "fblrtd"); base.box("lampw", Vector3(0, 3.33, 1.1), Vector3(cw * 0.8, 0.02, 0.3), Color(1, 0.95, 0.85), "d"); base.box("glass", Vector3(0, 1.25, 0.05), Vector3(minf(3.0, cw * 0.5), 2.5, 0.06), Color(0.75, 0.85, 0.88), "f"); base.box("metal", Vector3(0, 2.56, 0.06), Vector3(minf(3.2, cw * 0.55), 0.1, 0.12), Color(0.75, 0.75, 0.75), "fd")
+	base.xf = Transform3D()
 
 ## Modelled detail on one wall: sunshades, balconies, pipes, air conditioners, and shops at street level.
 func _front(a: Vector3, b: Vector3, L: float, ref: float, top: float, flags: int, shop: bool, style: int, col: Color, sd: int, depth: float, own: Array) -> void:

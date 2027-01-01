@@ -53,7 +53,7 @@ static func passage(a: Vector3, b: Vector3, room: float) -> PackedVector3Array:
 	for k in range(o.size() - 2, 0, -1): o.append(o[k])
 	return o
 static func place(main: Node) -> Array[Boat]:
-	var out: Array[Boat] = []; if water().is_empty(): return out
+	var out: Array[Boat] = []; if water().is_empty() or World.holy(): return out
 	var P := World.P; var r := RandomNumberGenerator.new(); r.seed = hash(P.id); var used: Array = []; var sea := Sea.kind == 1; var kerala: bool = P.head.state == "Kerala"
 	var put := func(k: String, p: Vector3, yaw: float) -> Boat: used.append(p); var b := Boat.launch(k, Transform3D(Basis(Vector3.UP, yaw), p), PAINT[r.randi() % PAINT.size()] if k in ["boat", "jetski", "surf"] else Color.WHITE); b.process_mode = Node.PROCESS_MODE_PAUSABLE; main.add_child(b); out.append(b); return b
 	var face := func(p: Vector3) -> float: var o := Sea.out(p); return atan2(o.x, o.z)

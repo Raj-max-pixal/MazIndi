@@ -1198,3 +1198,19 @@ Looked at in a real browser. Only ideas are taken; no picture, model, text or co
 - [ ] Trial of the stones: remember the safe path and walk it
 - [ ] Heat view in the binoculars: animals are easy to see
 - [ ] Warm painted title picture with falling leaves while the game loads
+
+## Added by the player on GitHub, 1 January 2027 (evening)
+**Cities like the India of today**
+- [ ] Chennai as a modern main city: wide main road, tall glass buildings, offices, not only village style
+- [ ] Many more places in Chennai, main roads too ("5 GB is no problem")
+- [ ] Luxury houses in the cities, high quality
+- [ ] Tourist spots of India, as many as possible
+**People**
+- [ ] Call the girlfriend: she really comes, on the back of a bike taxi
+- [ ] She writes "pick me up at the gate, five minutes, late means block": drive there in time
+- [ ] More dresses for people and for the player
+- [ ] Every person decides for themselves, and one can talk with everybody normally
+**More**
+- [ ] Some more guns
+- [ ] A college campus like the one in the uploaded clip: brick buildings with arcades, green gate, red walls along the road, student march with an invented party
+**Tools looked at:** Claude Code Game Studios (MIT, for browser games), claude-skill (for websites), ActionMesh 2 (licence forbids use in products and it needs a strong graphics card: not used), Nobody (MIT, a face drawn by code for WebGPU), Godogen (MIT, Godot skill: its list of silent traps is useful)

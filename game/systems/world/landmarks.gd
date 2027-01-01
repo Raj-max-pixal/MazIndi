@@ -1,10 +1,11 @@
 class_name Landmarks
 ## Original models of famous places, built from code at their surveyed positions and sizes.
 const M := "carving"
+const MORE := ["golden", "howrah", "cable", "konark", "fort", "rockpalace", "whitepalace", "lehpalace", "stupa", "clock", "hall", "stonecar", "stonespire"]      # in landmarks_more.gd
 static func build(p: Place) -> Node3D:
 	var root := Node3D.new(); root.name = "Landmarks"
 	for l in p.head.landmarks:
-		var b := ChunkBuilder.new(); b.P = p; b.O = Vector3(l.p[0], l.p[1], l.p[2]); b.r.seed = hash(l.type + str(l.p)); var f := Callable(Landmarks, "_" + l.type); if not f.is_valid(): continue
+		var b := ChunkBuilder.new(); b.P = p; b.O = Vector3(l.p[0], l.p[1], l.p[2]); b.r.seed = hash(l.type + str(l.p)); var f := Callable(LandmarksMore if l.type in MORE else Landmarks, l.type if l.type in MORE else "_" + l.type); if not f.is_valid(): print("no landmark ", l.type); continue
 		f.call(b, l); var n := Node3D.new(); n.position = b.O; n.rotation.y = l.yaw; root.add_child(n)
 		for q in [b.base, b.detail]:
 			if q.surfs.is_empty(): continue

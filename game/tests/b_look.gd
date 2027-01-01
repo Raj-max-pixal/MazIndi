@@ -55,3 +55,12 @@ func l_dress() -> void:
 	var i := 0; var K := ["half", "lehenga", "mekhela", "puan", "anarkali", "kurti", "half", "lehenga"]
 	for s in K: var k: String = Attire.base(s); var t := People.wear(k, 200 + i * 37, 22, {"dress": s}); put(k, t, (i - 3.5) * 0.74, 0.0, 0.0 if i < 6 else PI * 0.8, 1.3 if i % 2 else 0.0, 0.4); i += 1
 	cam(Vector3(0, 1.0, 6.4), Vector3(0, 0.85, 0)); await snap("dress1"); cam(Vector3(-2.2, 1.3, 3.0), Vector3(-2.1, 0.95, 0), 40); await snap("dress2"); cam(Vector3(0.9, 1.3, 3.0), Vector3(0.8, 0.95, 0), 40); await snap("dress3"); get_tree().quit()
+func l_dress2() -> void:
+	var i := 0
+	for s in ["maxi", "longskirt", "rara", "maxi", "longskirt", "rara", "maxi", "rara"]: var k: String = Attire.base(s); var t := People.wear(k, 300 + i * 41, 24, {"dress": s}); put(k, t, (i - 3.5) * 0.74, 0.0, 0.0 if i < 6 else PI * 0.8, 1.3 if i % 2 else 0.0, 0.4); i += 1
+	cam(Vector3(0, 1.0, 6.4), Vector3(0, 0.85, 0)); await snap("dress4"); cam(Vector3(-2.2, 1.3, 3.0), Vector3(-2.1, 0.95, 0), 40); await snap("dress5"); get_tree().quit()
+func l_guns() -> void:
+	var i := 0
+	for n in ["pistol", "target", "flare", "revolver", "smg", "carbine", "pump", "guard", "dart", "rifle", "sniper", "shotgun", "country"]:
+		var b := MeshBuilder.new(); Arms.shape(b, n); var m := MeshInstance3D.new(); m.mesh = b.commit(); add_child(m); m.position = Vector3((i % 3 - 1) * 1.25, 1.75 - (i / 3) * 0.42, 0); m.rotation.y = PI / 2 - 0.25; i += 1
+	cam(Vector3(0, 0.95, 5.6), Vector3(0, 0.95, 0), 24); await snap("guns"); get_tree().quit()

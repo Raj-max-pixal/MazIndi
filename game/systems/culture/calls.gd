@@ -171,6 +171,7 @@ func _knob(p: Vector2, r: float, col: Color, up: bool) -> void:
 func rows(ph: Phone, v: Control) -> void:
 	ph._btn(v, "Ringtone and calls", page.bind(ph), "%s, %s" % [TONES[int(book().tone)][0], ["ringing", "only buzzing", "silent"][int(book().quiet)]])
 	for c in [[AMMA, _amma], [APPA, _appa], [NILA, _nila]]: ph._btn(v, c[0].n, dial.bind(c[0], c[1]), c[0].r)
+	if Kin.mate().size() > 0: ph._btn(v, str(Kin.mate().n), func(): dial(main.bike_taxi.caller(), main.bike_taxi.talk), "Come to me, or I pick you up")
 	var l: Array = book().log; if l.size() > 0: ph._text(v, "Recent", 14, Style.MARI); for q in l.slice(0, 4): ph._text(v, "%s, %s    day %d, %02d:%02d" % [q[0], q[1], int(q[2]) + 1, int(q[3]), int(fmod(float(q[3]), 1) * 60)], 13, Style.VERM.lightened(0.3) if q[1] == "missed" else Style.CREAM)
 func page(ph: Phone) -> void:
 	ph.app = "call"; for q in ph._page.get_children(): ph._page.remove_child(q); q.queue_free()

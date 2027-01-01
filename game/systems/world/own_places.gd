@@ -31,13 +31,13 @@ static func plan(P: Place) -> void:
 	for kind: String in GROUND:
 		if kind == "lake" and P.sea and not beach_at(P).is_empty(): continue
 		var done := false
-		for size: float in [1.0, 0.82, 0.68]:      # an old town has little free ground: then a smaller one
+		for size: float in [1.0, 0.82, 0.68] + ([0.67, 0.58] if P.head.kind == "hill" else []):      # an old town has little free ground: then a smaller one; on a mountain a terrace is cut for it
 			var W: float = GROUND[kind][0] * (size if kind != "garage" else maxf(size, 0.8)); var D: float = GROUND[kind][1] * (size if kind != "garage" else maxf(size, 0.8))
 			for q in L:
 				if q[1] < (45.0 if kind != "garage" else 60.0) or P.elen[q[2]] < W * 0.6: continue
 				var a := P.along(q[2], q[3]); var t: Vector3 = a[1]; var n := t.cross(Vector3.UP).normalized() * float(q[4]); var m: Vector3 = a[0] + n * (P.ewidth(q[2]) / 2 + 2.4 + D / 2)
 				if out.any(func(b): return Vector2(b[0] - m.x, b[2] - m.z).length() < 40.0) or Vector2(m.x, m.z).distance_to(c) < W: continue
-				if maxf(absf(m.x), absf(m.z)) > P.R - 25 or Nav.at(P, m) >= 0 or Nav.at(P, m + t * W * 0.4) >= 0 or Nav.at(P, m - t * W * 0.4) >= 0 or P.on_road(m, 2.0) or not Civic._fits(P, m, t, n, W, D, q[2], near, taken) or _rail(P, m, Vector2(W, D).length() / 2): continue
+				if maxf(absf(m.x), absf(m.z)) > P.R - 25 or Nav.at(P, m) >= 0 or Nav.at(P, m + t * W * 0.4) >= 0 or Nav.at(P, m - t * W * 0.4) >= 0 or P.on_road(m, 2.0) or not Civic._fits(P, m, t, n, W, D, q[2], near, taken, 0.05 if size > 0.675 else 0.24) or _rail(P, m, Vector2(W, D).length() / 2): continue
 				var y := P.height((a[0] + n * (P.ewidth(q[2]) / 2 + 1.5)).x, (a[0] + n * (P.ewidth(q[2]) / 2 + 1.5)).z)
 				var b := [m.x, y, m.z, atan2(-n.x, -n.z), kind, W / 2, D / 2, q[2], q[3], q[4]]; out.append(b); taken.append(b); _flat(P, b); done = true; break
 			if done: break

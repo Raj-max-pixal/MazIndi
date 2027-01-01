@@ -101,7 +101,7 @@ static func make(kind: String, tints_ := {}) -> CharacterRig:
 	for i in r.mesh.mesh.get_surface_count():
 		var n: String = r.mesh.mesh.surface_get_material(i).resource_name
 		if true:
-			var c: Color = tints_.get(n, Color.WHITE); var p: Array = pr.get(n, ["", 0]); var k := "%s/%s/%s/%s%d" % [kind + o, n, c.to_html(), p[0], p[1]]
+			var c: Color = tints_.get(n, Color.WHITE); var p: Array = pr.get(n, ["", 0]); var k := "%s/%s/%s/%s%d" % [kind + o, n, c.to_html(), p[0], p[1]] + ("" if (r.mesh.mesh.surface_get_material(i) as StandardMaterial3D).albedo_texture else "/plain")      # trousers and the skirt over them have the same name
 			if not _cache.has(k): var q: StandardMaterial3D = r.mesh.mesh.surface_get_material(i).duplicate(); q.albedo_color = c; q.vertex_color_use_as_albedo = true; q.vertex_color_is_srgb = true; _cache[k] = q; if p[0] != "": People.cloth(q, p[0], People.ink(c, p[1]))
 			r.mesh.set_surface_override_material(i, _cache[k])
 	if many: People.build(r, kind)

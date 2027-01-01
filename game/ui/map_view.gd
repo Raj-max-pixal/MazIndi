@@ -77,7 +77,7 @@ func _work(P: Place, a: Vector2, zm: float, half: Vector2) -> void:
 				var sp := P.span("bld", Vector2i(x, z))
 				for q in range(sp.x, sp.x + sp.y):
 					var pts := PackedVector2Array(); for i in range(P.bi[q * 6], P.bi[q * 6] + P.bi[q * 6 + 1]): pts.append((Vector2(P.bv[i].x, P.bv[i].y) - a) * zm)
-					var col: Color = COLS[clampi(P.bi[q * 6 + 3], 0, 7)]; _fill(pts, Geometry2D.triangulate_polygon(pts), col)
+					var col: Color = COLS[mini(P.bi[q * 6 + 3], 7)]; _fill(pts, Geometry2D.triangulate_polygon(pts), col)
 					if zm > 1.2: pts.append(pts[0]); _band(pts, col.darkened(0.16), 1.0)
 	var see := PackedInt32Array(); var names := []; var said := {}
 	for e in P.elen.size():
