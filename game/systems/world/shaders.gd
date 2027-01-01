@@ -12,7 +12,7 @@ vec3 gnorm(vec2 p){ return normalize(vec3(hgt(p-vec2(4.0,0.0))-hgt(p+vec2(4.0,0.
 ## Ground: one photo layer per land class, borders broken up with noise, large-scale colour variation, wet sand near the sea.
 const GROUND := "shader_type spatial; render_mode diffuse_burley; " + COMMON + "
 uniform sampler2DArray alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2DArray nrm : filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D land : filter_nearest, repeat_disable; uniform sampler2D noise : filter_linear_mipmap, repeat_enable; uniform sampler2D mask : filter_nearest, repeat_disable;
-uniform bool is_far=false; uniform float chunks=20.0; uniform int outer=0; uniform bool sea=false; uniform vec3 tint[10]; uniform float tile[10];
+uniform bool is_far=false; uniform float chunks=20.0; uniform int outer=0; uniform bool sea=false; uniform float red=0.0; uniform vec3 tint[10]; uniform float tile[10];
 varying highp vec3 w; varying vec3 gn;
 void vertex(){ w=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; gn=NORMAL; TANGENT=normalize(vec3(NORMAL.y,-NORMAL.x,0.0)); BINORMAL=normalize(cross(NORMAL,TANGENT)); }
 void fragment(){
@@ -20,7 +20,7 @@ void fragment(){
  if(is_far&&inside&&texture(mask,uv01*(2.0*place.x)/(chunks*100.0)).r>0.5) discard;
  vec2 n1=texture(noise,w.xz*0.021).rg-0.5; vec2 n2=texture(noise,w.xz*0.17).rg-0.5; vec4 big=texture(noise,w.xz*0.0037);
  int c=outer; bool street=false; if(inside){ highp vec2 q=clamp((w.xz+place.x)/place.y+0.5+(n1*1.7+n2*0.9),vec2(0.0),vec2(place.z-1.0)); int v=int(texelFetch(land,ivec2(q),0).r*255.0+0.5); c=v%16; if(is_far){ v=int(texelFetch(land,ivec2((w.xz+place.x)/place.y+0.5),0).r*255.0+0.5); street=v>15; } }
- float slope=1.0-gn.y; if(slope+n2.x*0.10>0.30&&c!=3) c=6;
+ float slope=1.0-gn.y; if(slope+n2.x*0.10>0.30&&c!=3&&red<0.5) c=6; float wall=red*smoothstep(0.17,0.34,slope+n2.x*0.10)*(c==3?0.0:1.0);
  float t=tile[c]; vec3 uv=vec3(w.xz*t,float(c)); vec3 a=texture(alb,uv).rgb; float far=smoothstep(14.0,90.0,d); a=mix(a,texture(alb,vec3(w.xz*t*0.23,float(c))).rgb,0.18+0.52*far); { float mk=1.0-smoothstep(3.0,16.0,d); if(mk>0.0) a*=mix(1.0,0.55+0.9*texture(noise,w.xz*1.9).g,mk*0.55); }
  a*=tint[c]*(0.80+0.45*big.r); if(c==1||c==2||c==9||c==4) a=mix(a,a*vec3(1.25,1.02,0.60),smoothstep(0.52,0.75,big.g)*0.75);
  float rg=0.95; vec3 nm=texture(nrm,uv).xyz;
@@ -28,6 +28,9 @@ void fragment(){
  if(c==3){ float hh=(gn.y<0.985)?w.y/max(0.25,sqrt(1.0-gn.y*gn.y))*1.0:w.x*0.7+w.z*0.7; float r=abs(fract(hh/1.35+n2.x*0.18)-0.5)*2.0; float gap=smoothstep(0.80,0.97,r)*(1.0-0.55*smoothstep(60.0,220.0,d)); a=mix(a*vec3(0.92,1.06,0.75),vec3(0.055,0.050,0.025),gap*0.85); a*=0.85+0.3*n2.y+0.25*big.b; }
  if(c==4){ float r=abs(fract((w.x*0.2+w.z)*0.55)-0.5)*2.0; a*=1.0-0.25*smoothstep(0.7,1.0,r)*(1.0-far); }
  if(c!=3&&c!=7){ vec2 oc=near(w.xz+n2*0.8); float bare=smoothstep(0.02,0.30,oc.g)*(0.75+0.5*n2.y); a=mix(a,mix(vec3(0.40,0.33,0.255),vec3(0.31,0.29,0.265),step(0.5,big.r))*(0.62+0.75*dot(a,vec3(0.6))),clamp(bare,0.0,1.0)*0.75*(1.0-far*0.4)); a=mix(a,vec3(dot(a,vec3(0.33)))*vec3(1.06,1.0,0.92),smoothstep(0.03,0.35,oc.r)*0.45); a*=1.0-0.36*smoothstep(0.02,0.62,near(w.xz).r); }
+ if(wall>0.0){ vec2 sd=abs(gn.x)>abs(gn.z)?w.zy:w.xy; vec3 k=texture(alb,vec3(sd*0.13,6.0)).rgb; vec3 k2=texture(alb,vec3(sd*vec2(0.045,0.06),6.0)).rgb; float ly=w.y+n1.x*1.6+texture(noise,vec2(sd.x*0.012,0.3)).r*3.0; float band=texture(noise,vec2(0.37,ly*0.055)).r; float run=texture(noise,vec2(sd.x*0.11,w.y*0.008)).g;
+  vec3 hi=mix(vec3(0.40,0.145,0.068),vec3(0.56,0.28,0.14),smoothstep(0.35,0.65,band)); vec3 lo=mix(vec3(0.52,0.40,0.26),vec3(0.36,0.25,0.17),smoothstep(0.40,0.62,band)); vec3 rc=mix(lo,hi,smoothstep(3.5,8.5,ly)); float gl=dot(k,vec3(0.33))*1.5+dot(k2,vec3(0.33))*1.1;
+  rc*=clamp(gl,0.35,1.5)*(0.72+0.55*run); rc=mix(rc,vec3(0.10,0.14,0.045)*(0.6+gl*0.6),smoothstep(0.60,0.74,texture(noise,sd*vec2(0.05,0.035)+0.2).b)*0.75); a=mix(a,rc,wall); }      // the red cliffs of Varkala: laterite above, pale sandstone below, green where water runs down
  if(street) a=vec3(0.115,0.115,0.118)*(0.85+0.3*big.r);
  if(sea&&w.y<0.0){ vec2 q1=texture(noise,w.xz*0.11+vec2(TIME*0.021,TIME*0.013)).rg; vec2 q2=texture(noise,w.xz*0.13-vec2(TIME*0.017,TIME*0.023)).gr; float ca=pow(1.0-min(1.0,abs(q1.x-q2.x)*5.0),6.0); a*=1.0+1.5*ca*smoothstep(0.0,-0.5,w.y)*smoothstep(-5.0,-1.0,w.y)*(1.0-night); a*=exp(w.y*vec3(0.42,0.10,0.08)); }
  if(sea){ float wet=smoothstep(1.35,0.25,w.y+n1.x*0.5); a*=mix(1.0,0.52,wet); rg=mix(rg,0.28,wet); }

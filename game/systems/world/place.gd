@@ -98,7 +98,7 @@ static func load_place(n: String) -> Place:
 	for l in p.head.landmarks: if l.has("axis"):          # an open view: no trees between the garden gate and the monument
 		for i in range(0, p.trees.size(), 5): if absf(p.trees[i] - l.p[0]) < l.axis[0] and p.trees[i + 2] - l.p[2] > 0 and p.trees[i + 2] - l.p[2] < l.axis[1]: p.trees[i + 4] = 0.0
 	for k in ["facilities", "own", "civic", "plots", "ways", "gates"]: if not p.head.has(k): p.head[k] = []      # all rows exist before other threads read this table: a new row while they read can end the game
-	p._harden(); p._graph(); p._lift_streets(); p._join_bridges(); p._low_decks(); BusStand.plan(p); Civic.plan(p); OwnPlaces.plan(p); p.names = Names.of(p); p._old_town(); return p
+	p._harden(); p._graph(); p._cliff(); p._lift_streets(); p._join_bridges(); p._low_decks(); BusStand.plan(p); Civic.plan(p); OwnPlaces.plan(p); p.names = Names.of(p); p._old_town(); return p
 ## The old quarter: where the small houses of the real map stand closest together, not far from the middle. x, z and its radius.
 var old := Vector3.ZERO
 func _old_town() -> void:
@@ -116,6 +116,43 @@ func _old_town() -> void:
 var steps := Vector3.ZERO
 func on_steps(x: float, z: float) -> bool: return Vector2(x - steps.x, z - steps.y).length() < steps.z
 func in_old(x: float, z: float) -> bool: return Vector2(x - old.x, z - old.y).length() < old.z
+## The cliff of Varkala. The free height data knows its height, but smooths it into a hill of 100 m. Here the same rise
+## stands in a narrow step again. Streets, paths and houses keep their ground; the step runs out softly beside them.
+const CLIFF := ["varkala"]
+var cliff := PackedByteArray()          # 1 where the ground was made steep
+func _cliff() -> void:
+	if not id in CLIFF: return
+	cliff.resize(N * N); var far_ := PackedByteArray(); far_.resize(N * N); far_.fill(9)
+	var keep := func(x: float, z: float, r: float) -> void:
+		for b in range(maxi(0, floori((z - r + R) / G)), mini(N - 1, ceili((z + r + R) / G)) + 1):
+			for a in range(maxi(0, floori((x - r + R) / G)), mini(N - 1, ceili((x + r + R) / G)) + 1): far_[b * N + a] = 0
+	for e in elen.size():
+		if ebridge(e): continue
+		var o := ei[e * 8 + 2]
+		for i in range(o, o + ei[e * 8 + 3] - 1):
+			var n := ceili(ep[i].distance_to(ep[i + 1]) / 3.0); for k in n + 1: var c := ep[i].lerp(ep[i + 1], float(k) / maxi(n, 1)); keep.call(c.x, c.z, ewidth(e) / 2 + 1.0)
+	for i in bi.size() / 6: for j in range(bi[i * 6], bi[i * 6] + bi[i * 6 + 1]): keep.call(bv[j].x, bv[j].y, 5.0)
+	for a in 2:      # steps to the nearest kept ground, forwards and back
+		for i in N * N:
+			var m := i if a == 0 else N * N - 1 - i; var x := m % N; var z := m / N; var v := far_[m]; var d := -1 if a == 0 else 1
+			if x + d >= 0 and x + d < N: v = mini(v, far_[m + d] + 1)
+			if z + d >= 0 and z + d < N: v = mini(v, far_[m + d * N] + 1)
+			far_[m] = v
+	var was := h.duplicate(); var y_ := func(x: int, z: int) -> float: return was[clampi(z, 0, N - 1) * N + clampi(x, 0, N - 1)]
+	for z in N:
+		for x in N:
+			var m := z * N + x; var y := was[m]; if y < 2.2 or y > 38.0 or far_[m] < 2: continue
+			var end := [y, y]; var open_ := true; var edge := false      # up to the edge, down to the foot: as far as it stays steep
+			for w in 2:
+				var c := Vector2(x, z); for k in 40:
+					var g := Vector2(y_.call(roundi(c.x) + 2, roundi(c.y)) - y_.call(roundi(c.x) - 2, roundi(c.y)), y_.call(roundi(c.x), roundi(c.y) + 2) - y_.call(roundi(c.x), roundi(c.y) - 2)) / (4.0 * G)
+					if g.length() < 0.10 or end[1] < 2.2 and w == 1: break
+					c += g.normalized() * (1.0 if w == 0 else -1.0); end[w] = y_.call(roundi(c.x), roundi(c.y)); if far_[clampi(roundi(c.y), 0, N - 1) * N + clampi(roundi(c.x), 0, N - 1)] == 0: open_ = open_ and w == 0; edge = edge or w == 0
+			if end[1] > 4.0 or end[0] - end[1] < 11.0: continue
+			var t := clampf((y - end[1]) / (end[0] - end[1]), 0, 1); var k := clampf((far_[m] - 1) / (2.0 if open_ and edge else 3.0), 0, 1)
+			var e1 := 0.40 if not open_ else 0.52      # nothing built below: the beach reaches in up to the street, which then runs on the edge
+			h[m] = lerpf(y, lerpf(end[1], end[0], 0.10 * t) if open_ and edge else minf(y + 1.0, lerpf(end[1], end[0], 0.10 * t + 0.90 * smoothstep(e1, e1 + 0.16, t))), k); cliff[m] = 1; if h[m] < 4.2: land[m] = 5      # sand at the foot
+	for m in N * N: if land[m] % 16 == 6: land[m] = land[m] - 6 + 1      # the yellow rock of the map data is this red wall
 ## Nothing grows on runways, tracks and platforms.
 func _harden() -> void:
 	hard.resize(N * N); var F := func(v: Vector3) -> Vector2: return Vector2((v.x + R) / G, (v.z + R) / G)

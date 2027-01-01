@@ -65,3 +65,10 @@ func p_coach() -> void:
 	print("PASS train ", T); if T == null: return
 	var c: Node3D = T.cars[3]; P.teleport(c.global_transform * Vector3(7, 0, 6) + Vector3.UP * 2, 0); main.player.set_physics_process(false); T.set_process(false); await _w(3.0); main.hud.visible = false; var cam := Camera3D.new(); cam.fov = 55; add_child(cam); main.cam.active = false; cam.current = true
 	cam.look_at_from_position(c.global_transform * Vector3(7.5, 2.6, 13), c.global_transform * Vector3(1.5, 2.2, 4)); await _w(0.5); await shot("e_coach0"); cam.look_at_from_position(c.global_transform * Vector3(7.0, 2.5, 1), c.global_transform * Vector3(1.5, 2.4, -1)); await _w(0.5); await shot("e_coach1")
+func G_(v: Vector3) -> Vector3: return Vector3(v.x, World.P.height(v.x, v.z), v.z)
+func p_cliff() -> void:
+	await _start("varkala", 16.5); var P: Player = main.player; var b := OwnPlaces.beach_at(World.P); var n: Vector3 = b[1]; var r := n.cross(Vector3.UP); var o: Vector3 = b[0]; P.teleport(G_(o + n * 4.0) + Vector3.UP * 0.3, 0)
+	await _w(8.0); main.hud.visible = false; var cam := Camera3D.new(); cam.fov = 62; add_child(cam); main.cam.active = false; cam.current = true
+	cam.look_at_from_position(G_(o - n * 12.0 - r * 50.0) + Vector3.UP * 2.2, G_(o - n * 46.0 + r * 60.0) + Vector3.UP * 5.0); await _w(1.0); await shot("e_cliff0")
+	cam.look_at_from_position(o + n * 70.0 - r * 60.0 + Vector3.UP * 26.0, G_(o - n * 50.0 + r * 60.0)); await _w(1.0); await shot("e_cliff1")
+	var top: Vector3 = G_(o - n * 110.0 + r * 30.0); P.teleport(top + Vector3.UP * 0.3, 0); await _w(6.0); cam.look_at_from_position(top + Vector3.UP * 2.2 - n * 4.0, top + n * 60.0 + r * 70.0 - Vector3.UP * 4.0); await _w(1.0); await shot("e_cliff2")

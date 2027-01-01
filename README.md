@@ -10,7 +10,7 @@
 <a href="CHANGELOG.md"><img src="assets%202/button-new.svg" height="52" alt="What is new"></a>
 <a href="docs/PLAY.txt"><img src="assets%202/button-keys.svg" height="52" alt="How to play"></a>
 
-![Godot 4.7](https://img.shields.io/badge/Godot-4.7-478cbf) ![Windows](https://img.shields.io/badge/Windows-0.18.1-f5a623) ![Browser](https://img.shields.io/badge/Browser-0.11.0-c0392b) ![Price](https://img.shields.io/badge/Price-free-2e8b57) ![Places](https://img.shields.io/badge/Places-65-8e44ad)
+![Godot 4.7](https://img.shields.io/badge/Godot-4.7-478cbf) ![Windows](https://img.shields.io/badge/Windows-0.18.2-f5a623) ![Browser](https://img.shields.io/badge/Browser-0.11.0-c0392b) ![Price](https://img.shields.io/badge/Price-free-2e8b57) ![Places](https://img.shields.io/badge/Places-65-8e44ad)
 
 **[Play now](https://rajasaranya.me/MazIndi/)** · [See it move](#see-it-move) · [Why](#why-this-game-exists) · [What you can do](#what-you-can-do) · [Pictures](#pictures) · [Keys](#keys) · [All features](docs/FEATURES.md) · [The list](docs/NEXT_LIST.md) · [Build it](#build-it-yourself)
 

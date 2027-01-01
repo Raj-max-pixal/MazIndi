@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.18.2
+New: the cliff of Varkala: a red wall with layers behind the beach, the street runs on its edge.
 Fixed: buses and lorries no longer drive into streets that lead nowhere for them, where they turned round through a corner house. In tight bends they swing wide, like real buses.
 
 ## 0.18.1

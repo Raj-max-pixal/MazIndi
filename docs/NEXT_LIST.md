@@ -1038,7 +1038,7 @@ Three videos and a text in the repository. They are other people's work and only
 - [x] A bus hits a tiled house: tiles fall, dust rises, later it is repaired **Where a road leads to the house a bus can miss the bend; your own car does it too; repaired the next day**
 - [x] Wind in the rain bends the palms **Trunk and crown bend together, strongest in a storm**
 - [x] Banana plant with a sign in a pothole that nobody repairs **In small streets, with stones round it and a sign; drive over it and the street is angry**
-- [~] Cliff beach as at Varkala, large fishing nets as at Fort Kochi **The nets stand in the water at Kochi and go down and up, you can pull with the men; the cliff beach is still to do**
+- [x] Cliff beach as at Varkala, large fishing nets as at Fort Kochi **The nets stand in the water at Kochi and go down and up, you can pull with the men; 0.18.2: the cliff of Varkala stands as a red wall of 10 to 15 m behind the beach, where the real streets and houses leave room for it**
 
 **Video 2: cloth**
 - [x] Shirts and skirts swing a little with the body, not stiff **The hem of shirts, dhotis, saris and skirts follows the step and the wind, for the six to ten people nearest to the camera**

@@ -120,10 +120,15 @@ func v9_busbends() -> void:
 					turned += int(c.nxt == (c.e * 2 + (1 if c.dirn > 0 else 0))); var w: Array = c._bend(c.nxt); bends += 1; bad += int(w[2] > 0); old += int(w[0] != 0.45 or w[2] > 0); c.e = c.nxt / 2; c.dirn = 1 if c.nxt % 2 == 0 else -1
 				c.free()
 		print("NOTE ", id, " runs ", runs, " bends ", bends, " needed another curve ", old, " still touch ", bad, " turned round ", turned, " size ", sz); ok(runs > 0 and there >= runs * 0.9, id + ": the buses reach their ends", [there, runs]); ok(bad <= bends * 0.01, id + ": bends stay out of houses", [bad, bends])
-func v9_cliffmap() -> void:
-	await go_("varkala"); var P := World.P; var b := OwnPlaces.beach_at(P); print("MAP beach ", b, " G ", P.G, " N ", P.N, " R ", P.R, " spawn ", P.head.spawn); if b.is_empty(): return
-	for z in range(-700, 701, 100):
-		var r: Array = b[1].cross(Vector3.UP); var o: Vector3 = b[0] + r * float(z); var t := "%5d " % z
-		for k in range(-60, 260, 15): var q: Vector3 = o - b[1] * float(k); t += "%6.1f%s" % [P.height(q.x, q.z), "~" if Sea.depth(q) > 0 else ("#" if Nav.at(P, q) >= 0 else ("=" if P.nearest(q, 11, 1)[2] < 4 else " "))]
-		print("MAP ", t)
-	ok(true, "looked")
+## The cliff of Varkala: a real wall in many places, and no street or house left hanging or buried by it.
+func v9_cliff() -> void:
+	await go_("varkala"); var W := World.P; var steep := 0; var n := 0
+	for i in W.cliff.size(): if W.cliff[i]: n += 1; var x := (i % W.N) * W.G - W.R; var z := (i / W.N) * W.G - W.R; if W.normal(x, z).y < 0.75: steep += 1
+	ok(n > 300 and steep > 120, "a wall of rock", [n, steep]); var off := 0; var all := 0; var worst := 0.0
+	for e in W.elen.size():
+		if W.ebridge(e) or W.ecls(e) == 0: continue
+		var s := 2.0
+		while s < W.elen[e]:
+			var q: Vector3 = W.along(e, s, 1)[0]; if W.cliff[roundi((q.z + W.R) / W.G) * W.N + roundi((q.x + W.R) / W.G)]: var d := absf(W.height(q.x, q.z) - q.y); worst = maxf(worst, d); off += int(d > 0.8)
+			all += 1; s += 4.0
+	ok(off == 0, "streets lie on their ground", [off, all, worst]); var b := OwnPlaces.beach_at(W); await at(Vector3(b[0].x, W.height(b[0].x, b[0].z) + 0.3, b[0].z)); await secs(1.0); ok(main.player.is_on_floor(), "the beach carries you")
