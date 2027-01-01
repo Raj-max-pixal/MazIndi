@@ -1,10 +1,10 @@
 # Everything in MAZINDI
 
-Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 560 points are done, 239 partly done and 82 open.
+Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 561 points are done, 238 partly done and 82 open.
 
 ## By version
 
-<details><summary><b>0.18.0</b>: 30 points</summary>
+<details><summary><b>0.18.0</b>: 31 points</summary>
 
 - traffic police under a bridge: helmet, belt, papers.
 - two real towns more, Karaikudi and Varkala (67 places).
@@ -33,6 +33,7 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 - hard blows and crashes are felt: a tiny stop of the picture and a push of the camera (off with Quiet camera).
 - a small temple at the river or the lake in the inland towns. Slippers off, three dips from the stone steps, a prayer, a red mark on the forehead, something for the money box, sweet rice on a leaf.
 - a painted arch greets you where a town begins, in the script of the state, with lamps at night and a flower seller beside it.
+- after the red car chase the director shows you your own drive through his three cameras: at the front wheel, from above through the leaves, low behind the car.
 - flower bushes along the walls and on open ground: hibiscus, marigold, jasmine.
 - white taxis in most states, yellow ones in Mumbai.
 - long hair, plaits and pony tails swing after the body.
@@ -1012,6 +1013,7 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 - Dense traffic in lanes: painted milk van, red city bus, black-yellow autos and taxis, all close together
 - Traffic police stop vehicles in the shade of a bridge, seen from inside an auto
 - Green boards over the whole road; words painted on the rear window of a taxi
+- Chase: the police jeep with a blue light behind the red car; camera at the front wheel, from above through leaves, and low behind the car
 - Red and white posts and black-yellow kerbs in the middle of the road
 
 **The video and the menu picture of 27 December 2026: People**

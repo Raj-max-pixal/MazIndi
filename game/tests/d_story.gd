@@ -61,7 +61,11 @@ func v9_red() -> void:
 		await get_tree().physics_frame; if not is_instance_valid(C.car): break
 		a += C.car.speed / 60.0; if i % 240 == 0: print("NOTE car ", h, " v ", C.car.speed, " goal ", int(h.distance_to(C.goal)), " jeep ", C.jeeps[0].global_position.distance_to(h), " s ", s, " left ", int(C.left), " held ", C.held)
 		if i > 300: worst = maxf(worst, C.jeeps[0].global_position.distance_to(h))
-	GameInput.virtual = {}; ok(C.stats.done == 1, "driven to the end", C.stats); ok(a > 300, "metres", a); ok(worst < 70.0, "the jeeps keep up", worst); ok(C.stats.boxes > 0, "boxes flew", C.stats.boxes); _at_step(2, "next step"); GameInput.virtual = {"back": 0.6}; for i in 40: await secs(0.1); if main.missions.talking() or not P.vehicle or absf(P.vehicle.speed) < 1.0: break
+	GameInput.virtual = {}; ok(C.stats.done == 1, "driven to the end", C.stats); ok(a > 300, "metres", a); ok(worst < 70.0, "the jeeps keep up", worst); ok(C.stats.boxes > 0, "boxes flew", C.stats.boxes); ok(C.st == "film" and C._lens and C._lens.current, "the director shows the take", [C.st, C.track.size()]); var seen := []; for i in 120:
+		await secs(0.1); if C.st != "film" or C._lens == null: break
+		if i % 29 == 12: var q := C._lens.global_position; seen.append([snappedf(q.distance_to(C.car.global_position), 0.1), q.y > World.ground(q) + 0.2, C._lens.is_position_in_frustum(C.car.global_position + Vector3.UP * 0.6)]); print("NOTE film ", seen[-1])
+	ok(seen.size() == 3 and seen.all(func(q): return q[1]) and C._lens == null and main.cam.cam.current and GameInput.enabled and P.vehicle, "three cameras, then you drive on", seen)
+	_at_step(2, "next step"); for i in 60: await secs(0.1); if main.missions.talking() or not P.vehicle or i > 55: break
 	GameInput.virtual = {}; await secs(1.8); await _said(); await secs(1.0); _at_step(3, "now the real police"); ok(main.traffic.law.stars() == 2, "two stars", main.traffic.law.stars()); main.traffic.law.clear(); await secs(1.5); await _finish("032"); ok("032" in GameState.done, "mission done")
 	await mission_("032", 1); await to(C.spot("")); P.enter_vehicle(C.car); await secs(0.3); for i in 16: await secs(0.5); if C.stats.caught > 0: break
 	ok(C.stats.caught == 1 and P.vehicle == null and GameState.step == 1, "standing still: they catch you, once more", [C.stats, GameState.step])

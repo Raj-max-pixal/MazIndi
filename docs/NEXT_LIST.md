@@ -960,7 +960,7 @@ The video shows the trailer of another Indian game, Mumbai Gullies. It is an exa
 - [x] Dense traffic in lanes: painted milk van, red city bus, black-yellow autos and taxis, all close together **Comes with the traffic jam**
 - [x] Traffic police stop vehicles in the shade of a bridge, seen from inside an auto **Two officers with barriers under a bridge wave down cars and you: helmet, belt, papers; who drives past gets the bill on the phone**
 - [x] Green boards over the whole road; words painted on the rear window of a taxi **One board for each way, in two languages; words also on autos, lorries, vans and pickups**
-- [~] Chase: the police jeep with a blue light behind the red car; camera at the front wheel, from above through leaves, and low behind the car **The mission "One Take": red car, two jeeps with lights and siren, boxes that fly. The special cameras are open**
+- [x] Chase: the police jeep with a blue light behind the red car; camera at the front wheel, from above through leaves, and low behind the car **The mission "One Take": after the drive the director shows it once more through these three cameras**
 - [x] Red and white posts and black-yellow kerbs in the middle of the road **On wide roads, between the stones at both ends**
 
 **People**
@@ -1096,7 +1096,7 @@ Films of other people again, used only as ideas: no names, logos, figures or pic
 ## Told in the evening of 31 December (bugs found while playing 0.17, and new wishes)
 
 **First: hanging and lag**
-- [~] The whole game hangs while playing, no button works, only the task manager ends it. Find every way it can stand still and close it **Closed so far: a stopped game is noticed after 4 seconds and starts itself again after 12, dead keys come back by themselves, physics cannot pile up, the sky wheel's endless error, a freed person. Not yet seen on the player's own computer**
+- [~] The whole game hangs while playing, no button works, only the task manager ends it. Find every way it can stand still and close it **Closed so far: a stopped game is noticed after 4 seconds and starts itself again after 12, dead keys come back by themselves, physics cannot pile up, the sky wheel's endless error, a freed person. Not yet seen on the player's own computer. 0.18: one crash was caught in the tests, while a street was built on the side; every list that the builder reads is now kept until it has finished**
 - [x] The map (M) hangs, and zooming takes too long **The streets are now drawn once beside the game and only moved: Nagercoil went from about 200 ms for each picture to about 6**
 - [x] Map: the name list on the left takes too much room, the panel on the right too; moving about on the map must be easier **Both sides narrower, Tab hides them; W A S D, arrows and the gamepad move the map, plus and minus zoom**
 - [~] The game lags now and then **Measured frame by frame while driving: number plates (up to 50 ms), a street dance crowd (30 ms), goods of a bazaar (18 ms) and herds no longer come in one picture. Still to be seen on the real computer with "Measure FPS.bat"**

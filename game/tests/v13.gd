@@ -169,7 +169,7 @@ func v9_film() -> void:      # faces, shots, music, sounds of the town
 	n._leave(); n.state = "talk"; n._t = 60; P.teleport(n.global_position + Vector3(sin(n._heading), 0.1, cos(n._heading)) * 1.7, n._heading + PI); await secs(0.4)
 	var plain: Mesh = n.rig.head.mesh; F.chat(n, "Aah, welcome my friend! Come, have some tea."); var most := 0.0; var smile := 0.0
 	for i in 30: await secs(0.05); most = maxf(most, n.rig.head.get_blend_shape_value(0)); smile = maxf(smile, n.rig.head.get_blend_shape_value(1))
-	ok(most > 0.3 and smile > 0.4, "the lips move and there is a smile", [most, smile]); F.chat_end(); await secs(0.2); ok(n.rig.head.mesh == plain and n.rig.find_children("*", "Face", false, false).is_empty(), "afterwards the light face is back")
+	ok(most > 0.3 and smile > 0.4, "the lips move and there is a smile", [most, smile]); main.faces.set_process(false); F.chat_end(); await secs(0.2); ok(n.rig.head.mesh == plain and n.rig.find_children("*", "Face", false, false).is_empty(), "afterwards the light face is back")
 	main.missions.people["Tester"] = n; var seen := {}
 	for t in ["Wait. I know you.", "Please don't do that. Run!", "Thank you. Really."]:
 		F.line("Tester", t); seen[F.last] = true; await secs(0.9)

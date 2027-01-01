@@ -8,7 +8,8 @@ const NAMES := {"gym": ["Iron Temple Gym", "Veeram Fitness", "Bheema Gym"], "rad
 ## Real companies by plain name; where exactly their door is was not in the map data, so the door is a guess and marked so.
 const FIRMS := {"nagercoil": ["CapeStart"], "bengaluru": ["Google", "Infosys", "Wipro", "Flipkart"], "chennai": ["Zoho", "Tata Consultancy Services"], "hyderabad": ["Google", "Microsoft", "Amazon"]}
 static func add(P: Place, life: Life) -> void:
-	var F: Array = P.head.facilities if P.head.has("facilities") else []; P.head["facilities"] = F; if P.has_meta("venues"): return
+	var F: Array = P.head.facilities if P.head.has("facilities") else []; if not P.head.has("facilities"): P.head["facilities"] = F
+	if P.has_meta("venues"): return
 	P.set_meta("venues", true); Doors.mend(P); var want: Array = WANT.duplicate(); for t in ["police", "fire"]: if not F.any(func(f): return f.t == t): want.append([t, 240.0])
 	for n in FIRMS.get(P.id, []): if not F.any(func(f): return f.t == "office" and str(f.n).to_lower().begins_with(n.to_lower())): want.append(["office", 330.0, n])
 	want.append_array(SMALL)

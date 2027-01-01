@@ -73,6 +73,7 @@ func _free(here: Vector3) -> void:
 		for k in range(1, way.size()):
 			if Geometry3D.get_closest_point_to_segment(p, way[k - 1], way[k]).distance_to(p) < 5.0: C[i].queue_free(); C.remove_at(i); break
 func _clear() -> void:
+	_film_end()
 	for j in jeeps: if is_instance_valid(j): j.queue_free()
 	jeeps.clear(); things.clear(); _smoke.clear(); _bits.clear(); if is_instance_valid(_set): _set.queue_free()
 	_set = null; st = ""; track = PackedVector3Array()
@@ -121,6 +122,7 @@ func step(s: Dictionary, dt: float) -> int:
 	if start == Vector3.INF: return 1
 	if not is_instance_valid(car): begin(s); return 0
 	var P: Player = main.player; var M: Missions = main.missions
+	if st == "film": return 0 if _run(dt) else 1
 	if st == "wait":
 		M.marker = car.global_position; M.objective.emit("Get into the red car", M.mission().title); for p in _smoke: p.emitting = false
 		if P.vehicle == car: st = "run"; Tales.toast("Camera... and GO!", "Through the market to the other end. The jeeps must not touch you."); Sfx.play("horn_car", -4)
@@ -138,6 +140,39 @@ func step(s: Dictionary, dt: float) -> int:
 	if P.vehicle != car and held < CATCH: held += dt * 0.6
 	if held >= CATCH or left <= 0.0: stats.caught += 1; Tales.toast("Cut! Cut! Cut!", "They caught you. The director wants it once more, from the start." if held >= CATCH else "Too slow. My grandmother overtakes you. Once more!", true); if P.vehicle == car: P.leave_vehicle(); P.teleport(at(9.0)[0] + Vector3.UP * 0.2, P.heading)
 	if held >= CATCH or left <= 0.0: begin(s); return 0
-	if Vector2(goal.x - here.x, goal.z - here.z).length() < 13.0: stats.done += 1; GameState.count("red_chase"); Tales.toast("CUT! What a take!", "%d boxes flew. The fruit is already paid." % stats.boxes); return 1
+	if Vector2(goal.x - here.x, goal.z - here.z).length() < 13.0: stats.done += 1; GameState.count("red_chase"); Tales.toast("CUT! What a take!", "%d boxes flew. The fruit is already paid." % stats.boxes); return 0 if _film() else 1
 	return 0
+
+# --- what the director filmed -----------------------------------------------------------------
+## Your own drive once more, through his three cameras: at the front wheel, from above through the leaves, and low behind the car.
+const SHOT := 2.9
+const FILM_V := 13.0
+var _lens: Camera3D = null
+var _leaf: MeshInstance3D = null
+var _ft := 0.0
+var _from := 0.0
+func _film() -> bool:
+	if main.player.vehicle != car or track.size() < 170: return false
+	_from = clampf(track.size() * 0.45, 42.0, track.size() - SHOT * 3.0 * FILM_V - 6.0); _ft = 0.0; _lens = Camera3D.new(); _lens.fov = 62; _lens.near = 0.04; _lens.far = 2600; _set.add_child(_lens); _lens.current = true; var b := MeshBuilder.new(); var r := RandomNumberGenerator.new(); r.seed = 5
+	for i in 46:      # a branch at the edge of the picture
+		var a := r.randf() * TAU; var d := r.randf_range(0.62, 1.05); var c := Vector3(cos(a) * d * 1.5, sin(a) * d * 0.85, -1.25 - r.randf() * 0.3); var u := Vector3(cos(a + 2.6 + r.randf()), sin(a + 2.6 + r.randf()), r.randf_range(-0.4, 0.4)) * 0.17; var w := Vector3(-u.y, u.x, 0) * 0.34; b.quad("flat", c - u, c + w, c + u, c - w, Color(0.13, 0.30, 0.09).lightened(r.randf() * 0.2)); b.quad("flat", c - u, c - w, c + u, c + w, Color(0.13, 0.30, 0.09))
+	_leaf = MeshInstance3D.new(); _leaf.mesh = b.commit(); _leaf.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _lens.add_child(_leaf); _leaf.hide()
+	car.process_mode = Node.PROCESS_MODE_DISABLED; main.cam.active = false; main.hud.visible = false; GameInput.enabled = false; st = "film"; for p in _smoke: p.emitting = false
+	return true
+func _run(dt: float) -> bool:
+	_ft += dt; var n := int(_ft / SHOT); if n > 2 or _ft > 0.6 and Input.is_action_just_pressed("interact"): _film_end(); return false
+	var x := minf(_from + _ft * FILM_V, track.size() - 4.0); var i := int(x); var p := track[i].lerp(track[i + 1], x - i); var d := (track[mini(i + 3, track.size() - 1)] - track[maxi(i - 3, 0)]); if d.length() < 0.5: d = car.global_basis.z
+	car.global_transform = Transform3D(car.global_basis.orthonormalized().slerp(Basis.looking_at(-d.normalized(), Vector3.UP), 1.0 - exp(-9.0 * dt)), p); for w in car._wheels: w.rotate_x(FILM_V * dt / 0.34)
+	for k in 2: jeeps[k].at = clampf(x - 9.5 - k * 8.5, 2.0, track.size() - 3.0); jeeps[k].sp = FILM_V; _pose(jeeps[k], 1.0 - exp(-7.0 * dt))
+	var T := car.global_transform; var from := Vector3.ZERO; var to := Vector3.ZERO; _leaf.visible = n == 1
+	match n:
+		0: from = T * Vector3(1.62, 0.46, 0.35); to = T * Vector3(0.95, 0.42, 2.1)
+		1: var m := track[clampi(int(_from + SHOT * 1.55 * FILM_V), 0, track.size() - 1)]; from = m + Vector3(2.2, 8.5, 1.4); to = p + Vector3.UP * 0.5
+		2: from = T * Vector3(-0.75, 0.36, -4.3); to = T * Vector3(0.1, 0.75, 3.0)
+	from.y = maxf(from.y, World.ground(from) + 0.25); from += Vector3(sin(_ft * 23.0), cos(_ft * 31.0), 0) * (0.006 if n != 1 else 0.0); if from.distance_to(to) > 0.2: _lens.look_at_from_position(from, to, Vector3.UP)
+	return true
+func _film_end() -> void:
+	if _lens == null: return
+	_lens.queue_free(); _lens = null; _leaf = null; GameInput.enabled = true; main.cam.active = true; main.hud.visible = true; main.cam.cam.current = true; if not is_instance_valid(car): return
+	car.process_mode = Node.PROCESS_MODE_PAUSABLE; var p := track[-1]; var d := p - track[maxi(0, track.size() - 5)]; car.global_transform = Transform3D(Basis.looking_at(-d.normalized(), Vector3.UP) if d.length() > 0.5 else car.global_basis, p + Vector3.UP * 0.1); car.speed = 0.0; car.velocity = Vector3.ZERO; car.reset_physics_interpolation(); main.cam.snap()
 func stop() -> void: _clear()

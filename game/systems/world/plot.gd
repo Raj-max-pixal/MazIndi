@@ -69,12 +69,16 @@ static func lowest(P: Place, c: Vector3, yaw: float, hx: float, hz: float) -> fl
 static func settle(P: Place, L: Array, W: Array) -> void:
 	var o := []; for q in L: o.append([q[0].x, q[0].z, q[1]])
 	var w := []; for l: PackedVector2Array in W: for i in range(1, l.size()): w.append([l[i - 1].x, l[i - 1].y, l[i].x, l[i].y])
-	P.head["plots"] = o; P.head["ways"] = w
+	P.put("plots", o); P.put("ways", w); var gone := []
 	for i in range(0, P.trees.size(), 5):      # no tree in the middle of a way
 		if P.trees[i + 4] <= 0: continue
-		for q in w: if absf(P.trees[i] - q[0]) < 130 and absf(P.trees[i + 2] - q[1]) < 130 and Geometry2D.get_closest_point_to_segment(Vector2(P.trees[i], P.trees[i + 2]), Vector2(q[0], q[1]), Vector2(q[2], q[3])).distance_to(Vector2(P.trees[i], P.trees[i + 2])) < 1.3: P.trees[i + 4] = 0.0; break
+		for q in w: if absf(P.trees[i] - q[0]) < 130 and absf(P.trees[i + 2] - q[1]) < 130 and Geometry2D.get_closest_point_to_segment(Vector2(P.trees[i], P.trees[i + 2]), Vector2(q[0], q[1]), Vector2(q[2], q[3])).distance_to(Vector2(P.trees[i], P.trees[i + 2])) < 1.3: gone.append(i); break
+	P.fell(gone)
 static func near_chunk(P: Place, c: Vector3) -> Array:
-	var h := P.CH / 2 + 12.0; return [(P.head.get("plots", []) as Array).filter(func(q): return absf(q[0] - c.x) < h + q[2] and absf(q[1] - c.z) < h + q[2]), (P.head.get("ways", []) as Array).filter(func(q): return minf(q[0], q[2]) < c.x + h and maxf(q[0], q[2]) > c.x - h and minf(q[1], q[3]) < c.z + h and maxf(q[1], q[3]) > c.z - h)]
+	var h := P.CH / 2 + 12.0; var A := []; var B := []; var L: Array = P.head["plots"]; var W: Array = P.head["ways"]
+	for q: Array in L: if absf(q[0] - c.x) < h + q[2] and absf(q[1] - c.z) < h + q[2]: A.append(q)
+	for q: Array in W: if minf(q[0], q[2]) < c.x + h and maxf(q[0], q[2]) > c.x - h and minf(q[1], q[3]) < c.z + h and maxf(q[1], q[3]) > c.z - h: B.append(q)
+	return [A, B]
 static func keep(L: Array, x: float, z: float) -> bool:
 	for q in L[0]: if (q[0] - x) * (q[0] - x) + (q[1] - z) * (q[1] - z) < q[2] * q[2]: return true
 	for q in L[1]: if Geometry2D.get_closest_point_to_segment(Vector2(x, z), Vector2(q[0], q[1]), Vector2(q[2], q[3])).distance_squared_to(Vector2(x, z)) < 2.2: return true

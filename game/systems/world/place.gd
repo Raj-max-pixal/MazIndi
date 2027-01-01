@@ -7,6 +7,17 @@ static var _index: Dictionary = {}
 
 var id := ""
 var head: Dictionary
+var _kept: Array = []               # lists that were exchanged while the streets were being built: whoever still reads the old one may finish
+## Puts a new list in the place of an old one. The old one stays alive, because a builder on another thread may be reading it in this moment.
+func put(key: String, v: Variant) -> void:
+	if head.has(key): _kept.append(head[key]); if _kept.size() > 24: _kept.pop_front()
+	head[key] = v
+## Trees that must go. On a copy, for the same reason.
+func fell(L: Array) -> void:
+	if L.is_empty(): return
+	var t := trees.duplicate(); for i in L: t[i + 4] = 0.0
+	_kept.append(trees); if _kept.size() > 24: _kept.pop_front()
+	trees = t
 var R := 1000.0            # half size of the playable square
 var CH := 100.0
 var nc := 20

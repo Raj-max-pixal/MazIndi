@@ -38,6 +38,7 @@ Better: each time of day has its own colours, golden in the evening, pale in the
 Fixed: after a hard knock a spinning car could now and then put its nose through a house wall.
 New: a small temple at the river or the lake in the inland towns. Slippers off, three dips from the stone steps, a prayer, a red mark on the forehead, something for the money box, sweet rice on a leaf.
 New: a painted arch greets you where a town begins, in the script of the state, with lamps at night and a flower seller beside it.
+New: after the red car chase the director shows you your own drive through his three cameras: at the front wheel, from above through the leaves, low behind the car.
 New: flower bushes along the walls and on open ground: hibiscus, marigold, jasmine.
 New: white taxis in most states, yellow ones in Mumbai.
 New: long hair, plaits and pony tails swing after the body.
@@ -47,6 +48,7 @@ Better: fewer jerks while driving. Number plates, bazaars, crowds and herds no l
 Fixed: dark flickering patches on the inner walls of homes.
 Fixed: a laptop opened from the bag lay under the bag. All 376 things of the game were tried one by one.
 Fixed: in some towns the housing colony had lost its place.
+Fixed: in very rare cases the whole game could end while a street was being built and the town changed at the same moment.
 Fixed: malls, cinemas and garages of Karaikudi and Varkala were missing in the search of the map.
 Fixed: hair came through the white khadi cap, headphones sat inside the hood, bare feet were darker than the face.
 Fixed: Director Balu has his own face and his own Tamil voice; two friends in Delhi and Mumbai no longer look like twins.

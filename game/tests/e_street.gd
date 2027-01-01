@@ -683,3 +683,12 @@ func v9_feetcol() -> void:
 			if im: for p in uv: sum += im.get_pixel(clampi(int(p.x * im.get_width()), 0, im.get_width() - 1), clampi(int(p.y * im.get_height()), 0, im.get_height() - 1))
 			var c: Variant = a[Mesh.ARRAY_COLOR]; var cs := Color(0, 0, 0); if c: for p in c: cs += p
 			print(k, " ", q.resource_name, " tex ", sum / uv.size(), " vcol ", cs / uv.size() if c else "none", " ", q.albedo_texture.resource_path if q.albedo_texture else "")
+## Streets are built again and again while the town around them changes: nothing may end the game.
+func v9_race() -> void:
+	await town("madurai"); var W: World = main.world; var n := 0; var t0 := Time.get_ticks_msec(); var how := OS.get_environment("RACE"); print("NOTE race ", how)
+	while Time.get_ticks_msec() - t0 < 70000:
+		for k in W.chunks.keys(): if W._jobs.size() < 6 and not W._half.has(k): W._drop(k); n += 1
+		W._tick = 0.0
+		if how != "none": main.fair.settle()
+		await get_tree().process_frame
+	ok(n > 30, "streets built again", n)

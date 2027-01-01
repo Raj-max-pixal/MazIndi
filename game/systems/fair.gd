@@ -139,7 +139,7 @@ func settle() -> void:
 		var w := Plot.way(P, g, L.filter(func(z): return z != q).map(func(z): return [Vector2(z[0].x, z[0].z), z[1]]), 4000); if w.size() > 1: W.append(w)
 		if q[2]: G[q[2].kind] = w
 		if h: _way_out(h, PLACES_GATE[q[2].kind][2])
-	Plot.settle(P, L, W); P.head["gates"] = G
+	Plot.settle(P, L, W); P.put("gates", G)
 ## [node, how far out the gate lies, where the sign hangs, seen from inside]
 const PLACES_GATE := {"temple": ["temple", 14.8, Vector3(-4.75, 2.0, 10.12)], "church": ["house", 12.4, Vector3(2.62, 1.75, 11.80)], "mosque": ["house", 12.4, Vector3(2.62, 1.75, 11.80)], "gurdwara": ["house", 12.4, Vector3(2.62, 1.75, 11.80)], "villa": ["villa", 11.0, Vector3(-3.2, 2.0, 10.0)], "manor": ["villa", 11.0, Vector3(-3.2, 2.0, 10.0)]}
 const OUT := {"ta": "வெளியே", "ml": "പുറത്തേക്ക്", "kn": "ಹೊರಗೆ", "te": "బయటకు", "hi": "बाहर", "en": "Exit"}
