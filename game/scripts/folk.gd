@@ -16,6 +16,8 @@ const WORDS := {
 	"rich": ["The driver is late again.", "I only came for the mangoes.", "Call the bank and say I will be there at four."], "modern": ["Wait, I look for the right filter.", "We go for momos after class?", "This song again! Listen.", "My exam is tomorrow and I am here. Perfect."],
 	"load": ["Side, side! Heavy!", "Careful, it is full.", "Only two more streets.", "Move a little, brother."]}
 const FINE := [Color(0.46, 0.05, 0.14), Color(0.04, 0.20, 0.24), Color(0.10, 0.10, 0.26), Color(0.62, 0.46, 0.14), Color(0.88, 0.80, 0.62), Color(0.22, 0.06, 0.24), Color(0.04, 0.26, 0.14)]
+## Every second one is black; the others have the colours that hang in the shops now.
+const PURDAH := [Color(0.040, 0.040, 0.048), Color(0.06, 0.07, 0.16), Color(0.26, 0.05, 0.09), Color(0.05, 0.20, 0.17), Color(0.24, 0.10, 0.26), Color(0.40, 0.34, 0.27), Color(0.34, 0.37, 0.42), Color(0.58, 0.36, 0.38), Color(0.10, 0.26, 0.34), Color(0.33, 0.20, 0.13), Color(0.50, 0.50, 0.36)]
 const SCARF := [Color(0.90, 0.86, 0.78), Color(0.12, 0.13, 0.20), Color(0.55, 0.30, 0.36), Color(0.26, 0.42, 0.42), Color(0.68, 0.60, 0.72), Color(0.42, 0.10, 0.18), Color(0.76, 0.66, 0.54), Color(0.05, 0.05, 0.06)]
 const WRAPS := {"scarf": "", "burqa": "", "niqab": "", "kufi": "short04", "cap": "short04", "sunhat": "short04", "caphair": "ponytail01", "sunhair": "long01"}      # what is wound or worn on the head -> the hair that still shows
 const LOADS := ["sack", "basket", "pots", "case", "gas", "bags"]
@@ -60,7 +62,7 @@ static func put_on(t: Dictionary, k: PackedStringArray, seed_: int) -> void:
 	if "christian" in k: x.append("cross"); if f and w.h == "veil": w.h = "bun"
 	if "kufi" in k: w.h = "kufi"; w.hc = [Color(0.96, 0.95, 0.92), Color(0.96, 0.95, 0.92), Color(0.90, 0.87, 0.78), Color(0.12, 0.13, 0.16)][r.randi() % 4]; if r.randf() < 0.45: w.m = "short" + ("_g" if w.c.r > 0.5 else "")
 	if "kufi" in k and w.k == "man_kurta": t.top = People.PALE[r.randi() % 3]; t.bottom = Color(0.96, 0.95, 0.90); t.accent = t.top; w.a = ""
-	if "burqa" in k or "niqab" in k: w.h = "niqab" if "niqab" in k else "burqa"; var c: Color = [Color(0.040, 0.040, 0.048), Color(0.040, 0.040, 0.048), Color(0.06, 0.07, 0.14), Color(0.16, 0.09, 0.10)][r.randi() % 4]; t.top = c; t.bottom = c; t.accent = c; w.hc = c; w.a = ""; w.d = ""; w.m = ""
+	if "burqa" in k or "niqab" in k: w.h = "niqab" if "niqab" in k else "burqa"; var c: Color = PURDAH[0] if r.randf() < 0.45 else PURDAH[r.randi() % PURDAH.size()]; t.top = c; t.bottom = c; t.accent = c; w.hc = c; w.a = ""; w.d = ""; w.m = ""
 	elif "scarf" in k: w.h = "scarf"; w.hc = SCARF[r.randi() % SCARF.size()]; w.fl = false
 	if "office" in k: x.append("card"); w.g = 1 + r.randi() % 4 if w.g == 0 and r.randf() < 0.65 else w.g
 	if "rich" in k: t.top = FINE[r.randi() % FINE.size()]; x.append("gold"); w.a = ["buti", "paisley", ""][r.randi() % 3]; if f: t.bottom = FINE[r.randi() % FINE.size()]; t.top = People.GOLD; t.accent = People.GOLD if r.randf() < 0.5 else t.bottom.lightened(0.3)
@@ -129,13 +131,13 @@ static func wrap(kind: String, h: String) -> ArrayMesh:
 			for j in M + 1:
 				var a := lerpf(open, TAU - open, float(j) / M); var side := sin(a); var q := 0.004 if i == 0 else reach(P, y, a) + 0.016 + 0.010 * maxf(0.0, -cos(a)) * smoothstep(J.neck.y, top, y)
 				if y < chin: q = maxf(q, prev[j] * (0.992 if y > J.chest.y + 0.12 else 1.0))      # hangs, does not follow the neck
-				if y < J.chest.y + 0.10 and h != "scarf": var g := smoothstep(J.chest.y + 0.10, J.hips.y, y); var e := 1.0 / sqrt(pow(sin(a) / lerpf(0.235, 0.335, g), 2) + pow(cos(a) / lerpf(0.16, 0.215, g), 2)); q = maxf(q, e)
+				if y < J.neck.y - 0.01 and h != "scarf": var g := smoothstep(J.chest.y + 0.10, J.hips.y, y); var e := 1.0 / sqrt(pow(sin(a) / lerpf(0.215, 0.315, g), 2) + pow(cos(a) / lerpf(0.168, 0.215, g), 2)); q = maxf(q, e * lerpf(0.52, 1.0, sin(PI * 0.5 * clampf((J.neck.y - 0.01 - y) / (J.neck.y - 0.01 - J.chest.y), 0.0, 1.0))))      # falls round over the shoulders
 				if h == "scarf" and y < J.neck.y: q = minf(q, lerpf(0.30, absf(J.upperarm_L.x) + 0.005, smoothstep(J.neck.y + 0.02, J.neck.y - 0.05, y)) / maxf(0.35, absf(side)))
 				if h == "scarf" and y < J.neck.y: q *= 1.0 + 0.012 * sin(a * 9.0 + y * 20.0)      # folds
 				elif y < J.neck.y: q *= 1.0 + 0.018 * sin(a * 11.0) * smoothstep(J.neck.y, low, y)
 				prev[j] = q; var yy := y - (0.055 * maxf(0.0, cos(a)) - 0.02 * absf(side) if h == "scarf" and i == ys.size() - 1 else 0.0); row.append(Vector3(sin(a) * q, yy, cos(a) * q + _axis(J, y)))
 			R.append(row)
-		S.grid(R, func(i, _j) -> Color: return Color.WHITE.darkened(0.10 * absf(sin(i * 1.3)) if ys[i] < J.neck.y else 0.0))
+		S.grid(R, func(i, j) -> Color: return Color.WHITE.darkened(0.03 * absf(sin(i * 1.3)) + (0.07 * absf(sin(j * 1.7)) if h != "scarf" else 0.05) if ys[i] < J.neck.y else 0.0))
 	else:
 		var T := {}; var hv: PackedVector3Array = People.hair(kind, base).surface_get_arrays(0)[0]; var ht := top; for p in hv: ht = maxf(ht, p.y)
 		var rim := eye.y + (0.062 if h != "kufi" else 0.070); var M := 28; var r0 := 0.0; var ax := _axis(J, eye.y + 0.05); var rr := PackedFloat32Array(); rr.resize(M + 1)

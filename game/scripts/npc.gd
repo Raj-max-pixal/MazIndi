@@ -452,6 +452,7 @@ func _physics_process(dt: float) -> void:
 	_heading = lerp_angle(_heading, face, 1 - exp(-7 * dt)); rotation.y = _heading
 	if v != 0: _walk(v, dt)
 	global_position.y = move_toward(global_position.y, _floor(), dt * 3.0)
+	if state != "act" and rig.position.y < -0.01 and rig.sit < 0.05 and rig.down <= 0.0 and _low <= 0.0: rig.position.y = move_toward(rig.position.y, 0.0, dt * 2.0)      # whoever gets up from a bench stands on the ground again, not in it
 	rig.guard = move_toward(rig.guard, 0.0, dt * 1.6); if state != "fight": rig.wind = move_toward(rig.wind, 0.0, dt * 4)
 	rig.speed = lerpf(rig.speed, absf(v), 0.25); rig.stance = move_toward(rig.stance, 1.0 if state == "fight" else 0.0, dt * 4); if d < 6400: rig.animate(dt)
 var _low := 0.0      # on hands and knees
@@ -513,7 +514,7 @@ func _limp(dt: float) -> void:
 	if dead or _t > 0 and state == "down": return
 	var c := r.pelvis(); _heading = r.facing(); rig.rise(); rig.top_level = false; rig.transform = Transform3D(); rig.down = 0.85; global_position = Vector3(c.x, c.y - 0.1, c.z); rotation.y = _heading; global_position.y = _floor(); reset_physics_interpolation()
 func _floor() -> float:
-	if spot.size() > 0 and state == "act": var gt := World.surface(spot[1], 1.2, 6.0); return spot[1].y if gt == INF or absf(gt - spot[1].y) < 0.9 else gt + 0.02
+	if spot.size() > 0 and state == "act": var gt := World.surface(spot[1], 1.2, 6.0); return spot[1].y if gt == INF or spot[1].y - gt < 0.9 and spot[1].y > gt - 0.05 else gt + 0.02
 	var P := World.P; var h := P.height(global_position.x, global_position.z)
 	# one step after a journey the people of the old town may still walk
 	if e < 0 or e >= P.elen.size() or state == "go": var gs := World.surface(global_position + Vector3.UP * (h - global_position.y if absf(h - global_position.y) > 1.2 else 0.0), 0.8, 3.0); return (gs if gs != INF else h) + 0.02

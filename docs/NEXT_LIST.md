@@ -1220,7 +1220,7 @@ Looked at in a real browser. Only ideas are taken; no picture, model, text or co
 
 ## Told on 1 January 2027, at night (after playing 0.19.0)
 - [x] The face is not clear, not even in Premium: the player's face and the faces of all people must be clear and easy to see **0.20: the picture is never drawn smaller than 720 lines, faces get a soft light of their own also against the sun, larger eyes; seen in pictures at 5, 13 and 23 metres**
-- [~] The game closes by itself after about five minutes: find it and fix it **0.20: one likely cause found: your graphics chip was taken for a strong gaming card. Now it starts lighter, steps down when memory gets low, saves every 150 seconds and writes closed_by_itself.txt. Whether it is gone only your PC can show**
+- [~] The game closes by itself after about five minutes: find it and fix it **After 0.20: causes found and fixed here (voice helper, memory); only your computer can confirm it**
 - [~] It still hangs and lags sometimes **0.20: lighter settings for built-in graphics. Your file of 1 January says 37 to 67 pictures per second in 0.18.3, with short stops of 0.1 to 0.4 seconds. After 0.20: one cause is gone, a new person took up to 61 ms and now takes at most 12 in our test. Other stops may remain; only a new MAZINDI-FPS.txt from your PC can show it**
 - [x] Some people sink into the ground **0.20: everybody on foot is lifted onto what is built below**
 - [~] The picture of the game is missing in the task bar **0.20: the picture is inside the game file now; to be seen on your PC**
@@ -1276,50 +1276,50 @@ Looked at in a real browser. Only ideas are taken; no picture, model, text or co
 - [~] Tea hills in the morning mist, jeeps on a red stone track **tea, mist and the jeep tour are there; no red stone track**
 - [~] Rice fields, palms, a winding road and a wall of mountains with thin waterfalls **seen from the Orange Express; not yet from the road**
 - [~] Hairpin bends with concrete in the bend and a wall around it **the real roads of the hill towns have them; the concrete surface is missing**
-- [ ] Stone quarry with a tipper on a road along the cliff
+- [~] Stone quarry with a tipper on a road along the cliff **the quarry with its loads is there; not yet on a cliff road**
 - [x] Railway gate with the train going by **0.20**
 - [x] Van on the beach sand **was there**
 - [~] Kerala temple with its wide red roofs and the coaches in front **the temple is there; coaches do not stand in front yet**
 - [x] Motorbike ride from the rider's eyes, with mirrors **was there**
 - [x] Painted arch at the edge of the town **0.20: in every town**
-- [ ] An elephant on the forest road: the bikes stop, lamps on, and wait until it has gone
-- [ ] Tea pickers with baskets ask for a picture with you
+- [x] An elephant on the forest road: the bikes stop, lamps on, and wait until it has gone **After 0.20: **
+- [x] Tea pickers with baskets ask for a picture with you **After 0.20: **
 - [ ] A rest stop on the hill road, open day and night: tea, home-made chocolate, a place for the bikes
 - [~] Yellow and black blocks at the edge of the hill road **kerbs are painted; single blocks are missing**
 
 ## The message before sleeping, 1 January 2027, night
 Bugs first:
 - [ ] The game closes by itself: while playing, and once during the phone call with the sister
-- [ ] Some people are in the ground; one man hit for money was walking in the air / in the floor
-- [ ] Some buildings stand above the ground with a gap; the water temple too
+- [x] Some people are in the ground; one man hit for money was walking in the air / in the floor **After 0.20: nobody walks lying down; whoever gets up from a bench stands on the ground again; checked at 80 places in 12 towns**
+- [~] Some buildings stand above the ground with a gap; the water temple too **After 0.20: foundations go down to the lowest corner, the water temple has a deep base; some big buildings are still being checked**
 - [~] You want to wait at the gate when a train comes **railway gates came with 0.20, where road and rails cross**
-- [ ] Night, normal road, suddenly water, and you fall in
-- [ ] Water does not look like water; it should splash
-- [ ] An animal hit by a vehicle does not die
-- [ ] One vehicle drives inside another one
-- [ ] The electricity office calls although you have no home
-- [ ] Trousers change together with the shirt: both must be separate
-- [ ] City bus: you cannot get in, and no way to be the driver
+- [x] Night, normal road, suddenly water, and you fall in **After 0.20: no road leads into water any more, every street has dry ground under it**
+- [x] Water does not look like water; it should splash **After 0.20: new lakes and rivers: depth, mirrored houses and lamps, waves; splashes, rings, cars float and sink**
+- [x] An animal hit by a vehicle does not die **After 0.20: **
+- [x] One vehicle drives inside another one **After 0.20: a vehicle never steps into another one, it backs off and goes round**
+- [x] The electricity office calls although you have no home **After 0.20: **
+- [x] Trousers change together with the shirt: both must be separate **After 0.20: both separate, also in the shop**
+- [x] City bus: you cannot get in, and no way to be the driver **After 0.20: get in at the halt, sit, ring the bell with F; or be the driver of the day at the bus stop**
 Home, clothes, people:
-- [ ] At home: dresses, shoes, accessories, trousers alone, hair, hair colour, beard, beard colour
-- [ ] Search in "My things"
-- [ ] More different houses; rich houses must feel rich inside and outside, with rich cars
-- [~] Your wife is at home when you come home **came with 0.20 for girlfriend and wife; to be checked**
+- [x] At home: dresses, shoes, accessories, trousers alone, hair, hair colour, beard, beard colour **After 0.20: one wardrobe page with everything**
+- [x] Search in "My things" **After 0.20: **
+- [x] More different houses; rich houses must feel rich inside and outside, with rich cars **After 0.20: three new interiors: marble hall with stair, crystal lamp, piano, sea water tank and car; old pillared house with court and swing; ordinary family hall in changing colours**
+- [x] Your wife is at home when you come home **she is there whenever you come home**
 - [ ] Salwar, and purdah in different colours
-- [ ] Talking to people like a film: the camera goes slowly nearer
+- [x] Talking to people like a film: the camera goes slowly nearer **After 0.20: the camera glides to the faces, comes slowly nearer and changes its side with every answer**
 - [ ] "Old text only showing": newer look for the texts
 - [ ] Faces clearer, also of the people on the street
-- [ ] Helmet: two steps after getting off the bike it is taken off and put away by itself
-- [ ] Standing on the bike; key U: more things to do (sit on the floor with style, dance, folded arms, many more)
+- [x] Helmet: two steps after getting off the bike it is taken off and put away by itself **After 0.20: it is thrown aside, and back on your head for the next ride**
+- [x] Standing on the bike; key U: more things to do (sit on the floor with style, dance, folded arms, many more) **After 0.20: U while riding: up on the saddle. U on foot: 24 poses, among them sitting in three styles, hands tied behind the back, squatting, showing muscles, singing**
 World:
 - [ ] More vehicles again; each with its own sound (a bike sounds like a bike)
-- [ ] Kashmir side: snow
+- [x] Kashmir side: snow **After 0.20: Leh is white all year, Shimla in winter: roads, roofs, trees, falling flakes, footprints, snowmen you can build**
 - [ ] To another city: go there yourself by bus, train or plane, sit in it, besides the quick travel
 - [ ] Plants with real flowers
 - [ ] Detailed geometry, PBR surfaces, planar reflection, blue hour, volumetric fog, colour grading, rain
 - [ ] More Tamil and Indian songs that are free to use
-- [ ] Money at the top right: new colour, digital figures
-- [ ] Map: stays as it is, only the colour of its ring changes ("actually it was good only")
+- [x] Money at the top right: new colour, digital figures **After 0.20: **
+- [x] Map: stays as it is, only the colour of its ring changes ("actually it was good only") **After 0.20: green ring**
 - [ ] Low quality as in your FPS measurement; Premium even better, faces first
 Sources you sent (only what is free and allowed in a game; each one is noted with its licence):
 - [ ] cgtrader.com, blendswap.com, opengamehq/game-character-database, store.godotengine.org (kobo town buildings, SimplexTerrain, Road Generator, Sky3D, Terrain3D), three people from pixabay.com; lastinkerala.com as an idea
@@ -1330,7 +1330,7 @@ From the text in "Reference text for development":
 - [ ] More places in Chennai, and its main roads; the middle of Chennai looks like a modern big city, villages stay villages
 - [ ] More dresses for the people and for the player
 - [~] Every person decides for themselves **each one has a job, a day plan, a temper, a memory of you and a family; more kinds of things to do come**
-- [ ] When you call your girlfriend she really comes, on a bike taxi
+- [x] When you call your girlfriend she really comes, on a bike taxi **"Come to me!" on the phone: a yellow bike taxi brings her**
 - [ ] More tourist places of India
 - [ ] More weapons
 - [ ] Free models from cgtrader for trees, people, clothes, bikes and vehicles (only those whose licence allows a game)

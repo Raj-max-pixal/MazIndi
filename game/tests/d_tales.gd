@@ -560,3 +560,9 @@ func p_snow() -> void:
 	GameState.hour = 19.6; await _w(1.5); _look(p - f * 4.5 + Vector3.UP * 2.0, p + f * 12.0 + Vector3.UP * 1.0, 66); await shot("d_snow4")
 
 func p_digits() -> void: await _start("nagercoil", 17.2); await _w(5.0); GameState.coins = 48250; main.hud.visible = true; await _w(6.0); GameState.coins += 1750; await _w(0.7); await shot("d_digits1")
+
+func p_purdah() -> void:
+	await _start("nagercoil", 9.5); var P: Player = main.player; await _w(3.0); main.hud.visible = false; HeroChoice.be("woman", P); var h := P.heading; var f := Vector3(sin(h), 0, cos(h)); var n := 0
+	for nm in ["Maroon purdah", "Petrol blue purdah", "Parrot green salwar, pink shawl", "Violet chudidar with gold"]:
+		for i in Goods.OUTFITS.size(): if Goods.OUTFITS[i][0] == nm: GameState.outfit = i
+		Goods.dress(P); await _w(1.0); n += 1; _look(P.global_position + f.rotated(Vector3.UP, 0.4) * 2.7 + Vector3.UP * 1.3, P.global_position + Vector3.UP * 0.95, 46); await shot("d_purdah%d" % n)

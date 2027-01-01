@@ -8,6 +8,7 @@ var residents: Array[Brain] = []          # the same people come back, and remem
 var taken := {}                           # used places: position -> person
 var thief: Npc = null
 var victim: Npc = null
+var motors := Engines.Passing.new()      # the engines one hears in the street
 var honks := AudioStreamPlayer3D.new()
 var stats := {}                           # action -> times seen, for the tests
 var fresh := 0.0                          # just arrived: fill the street at once instead of from afar
@@ -22,7 +23,7 @@ var _speaking: Npc = null
 var _t := 0.0
 var _event := 70.0
 var _rng := RandomNumberGenerator.new()
-func _ready() -> void: _rng.seed = 77; honks.unit_size = 6; honks.volume_db = -10; add_child(honks); add_child(law); add_child(_signals); citizens.mgr = self; add_child(citizens)
+func _ready() -> void: _rng.seed = 77; honks.unit_size = 6; honks.volume_db = -10; add_child(honks); motors.mgr = self; add_child(motors); add_child(law); add_child(_signals); citizens.mgr = self; add_child(citizens)
 func clear() -> void:
 	for o in cars + people: o.queue_free()
 	cars.clear(); people.clear(); taken.clear(); _claims.clear(); thief = null; law.clear()

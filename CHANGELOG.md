@@ -1,6 +1,18 @@
 # Changelog
 
 ## Next
+- New: three kinds of rooms in other people's houses. The marble hall of the rich has a stair that parts in two, a crystal lamp, a piano, a long table, a sea water tank and a car on a turning plate; its floor mirrors the room. The old family house has an open court, wooden pillars, a swing and brass lamps. Ordinary families have cane chairs, a prayer corner and a showcase, each house in its own colours.
+- New: snow. Leh is white all year and Shimla in winter: streets, roofs and trees, falling flakes, footprints, and heaps you can turn into a snowman.
+- New: lakes and rivers look like water. You see into the depth, houses and lamps are mirrored in it, people and vehicles splash, and cars float for a moment before they sink.
+- New: get into the town bus, sit at the window and ring the bell with F. At the bus stop you can also be the driver of the day.
+- New: the wardrobe at home has one page for shirts, trousers, shoes, accessories, hair, beard and face. Trousers and shirts are separate now, and the beard has its own colour.
+- New: a talk in the street is filmed like a scene. The camera glides to the faces and changes its side with every answer.
+- New: two steps away from the bike the helmet comes off and is thrown aside. It is back for the next ride.
+- New: U while you ride a bike: stand on the saddle with your arms out. U on foot has 24 poses.
+- New: money, day and time in lit digits, and a green ring around the small map.
+- New: search in "My things".
+- New: an elephant on the forest road stops the bikes; tea pickers ask for a picture with you.
+- Fixed: streets that ran into water, houses with a gap under them, people too low in the ground, vehicles that drove through each other, animals that did not die, and the electricity bill for somebody without a home.
 - New: a cricket stadium in 18 big cities. Buy a ticket, go through the tunnel, take your seat or climb the stands. The match is played ball by ball, the crowd jumps for a four or a six, the big screen counts, and at night the floodlights burn. Once a day you can bat one over for the home side. The teams are invented.
 - New: a journey by train ends in the open door. The town goes by, the train slows, and you jump down on the platform.
 - New: holiday coaches, tall and white, with two glowing eyes over the windscreen, seven lamps on the roof and neon behind the glass. You meet them on the road and can buy one.

@@ -27,6 +27,7 @@ var _fov := 50.0
 var _left := 0.0
 var _who: Node3D
 var _face: Face
+var _chat: Node3D                  # somebody of the street, while you talk
 var _my: Face
 var _drift := Vector3.ZERO
 var _t := 0.0
@@ -39,13 +40,14 @@ var _soft := 0.0
 var _bar := 0.0
 func _draw_bars() -> void: var z := _bars.size; var h := z.y * 0.095 * _bar; _bars.draw_rect(Rect2(0, 0, z.x, h), Color.BLACK); _bars.draw_rect(Rect2(0, z.y - h, z.x, h + 1), Color.BLACK)
 func _scene(dt: float) -> void:
-	var on_: bool = want and (last in TALK and _who != null or last == "reel"); var b := move_toward(_bar, 1.0 if on_ else 0.0, dt / LONG)
+	var on_: bool = want and (last in TALK and (_who != null or _chat != null) or last == "reel"); var b := move_toward(_bar, 1.0 if on_ else 0.0, dt / LONG)
 	if b != _bar:
 		_bar = b; _bars.queue_redraw(); for c in main.hud.root.get_children(): if not c in [main.hud._side, main.hud._prompt, main.hud._banner, main.hud._card] and c is CanvasItem: c.modulate.a = 1.0 - ease_(b)
 	var at: CameraAttributesPractical = main.sky.attributes(); if at == null: return
 	var rich: bool = Settings.v.shadows >= 2
-	if on_ and rich and k > 0.6 and is_instance_valid(_who):
-		var d: float = main.cam.cam.global_position.distance_to(eyes(_who)); _soft = move_toward(_soft, 1.0, dt * 2.0); at.dof_blur_far_distance = d + (0.9 if last != "far" else 3.0); at.dof_blur_far_transition = 7.0; at.dof_blur_amount = 0.045 + 0.05 * _soft
+	var seen: Node3D = _who if _who != null else _chat
+	if on_ and rich and k > 0.6 and is_instance_valid(seen):
+		var d: float = main.cam.cam.global_position.distance_to(eyes(seen)); _soft = move_toward(_soft, 1.0, dt * 2.0); at.dof_blur_far_distance = d + (0.9 if last != "far" else 3.0); at.dof_blur_far_transition = 7.0; at.dof_blur_amount = 0.045 + 0.05 * _soft
 	elif _soft > 0.0: _soft = 0.0; at.dof_blur_far_distance = 140.0; at.dof_blur_far_transition = 420.0; at.dof_blur_amount = 0.045
 func _ready() -> void:
 	var cl := CanvasLayer.new(); cl.layer = 1; add_child(cl); cl.add_child(_bars); _bars.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); _bars.mouse_filter = Control.MOUSE_FILTER_IGNORE; _bars.draw.connect(_draw_bars)
@@ -71,11 +73,15 @@ func line(who: String, t: String) -> void:
 	if _my: _my.feel = {"laugh": "happy", "sad": "sad", "angry": "surprised", "afraid": "surprised"}.get(m, "")
 	if not on() or main.player.vehicle or main.traffic.law.stars() > 0: return
 	view(n, m)
-## The person you talk to in the street gets a moving face, the camera stays where it is.
+## Whoever you talk to in the street is filmed like a scene: the picture glides in over your shoulder, comes slowly closer, and looks from another side at the next answer.
 func chat(n: Npc, t: String) -> void:
 	if _face == null or not is_instance_valid(_face) or _face.rig != n.rig: _quiet(); _face = Face.on(n.rig)
-	if _face: _face.say(t, Face.mood(t) if n.brain.opinion > -0.4 else "angry")
-func chat_end() -> void: if _who == null: _quiet()
+	var m: String = Face.mood(t) if n.brain.opinion > -0.4 else "angry"; if _face: _face.say(t, m)
+	if not on() or main.player.vehicle or main.traffic.law.stars() > 0 or not n.rig or n.rig.rag: return
+	_chat = n; if view(n, m): _left = 9999.0; _drift *= 1.6
+func chat_end() -> void:
+	if _chat != null: _chat = null; stop()
+	if _who == null: _quiet()
 func _quiet() -> void:
 	if is_instance_valid(_face): _face.off()
 	if is_instance_valid(_my): _my.off()

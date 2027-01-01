@@ -183,7 +183,7 @@ func _physics_process(dt: float) -> void:
 		var key: bool = water_() or not get_parent().get("garage") or get_parent().garage.state(self).on
 		if key and _engine.stream and not _engine.playing: _engine.play()
 		if not key: _engine.stop()
-		_engine.pitch_scale = 0.75 + absf(speed) / spec.top * 1.25 + absf(th) * 0.12; _lamp.visible = Cabin.lit(self)
+		Engines.tick(self, dt, th); _lamp.visible = Cabin.lit(self)
 		if GameInput.just("horn"): Sfx.play(Cabin.horn(self), -6); get_tree().call_group("npc", "scare", global_position, 9.0)
 	var gr := 1.0; if driver and not frozen and not water_() and get_parent().get("garage"):
 		var G: Garage = get_parent().garage; th *= G.strength(self); st = clampf(st + G.pull(self) * clampf(absf(speed) / 6.0, 0, 1), -1, 1); gr = G.grip(self); soft_ = G.soft(self)

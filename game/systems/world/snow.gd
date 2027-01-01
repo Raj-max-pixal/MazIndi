@@ -5,7 +5,7 @@ const TOWNS := {"leh": [1.0, 1.0], "srinagar": [1.0, 1.0], "shimla": [0.9, 0.42]
 static var lies := 0.0             # how thick it lies here
 static var fall := 0.0             # how much is falling now
 const FLAKES := "shader_type spatial; render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, skip_vertex_transform; global uniform float night; uniform float fall=0.0; varying float a; " + WaterFx.HASH + WaterFx.DRY + "
-void vertex(){ vec3 r=MODEL_MATRIX[3].xyz; vec3 c=CAMERA_POSITION_WORLD; vec3 b=vec3(26.0,15.0,26.0); float sd=fract(r.x*517.0+r.z*91.0); float v=0.75+0.75*sd; vec3 p=r*b*5.0; p.y-=TIME*v; p.x+=TIME*0.35+0.45*sin(TIME*(0.5+sd)+r.z*40.0); p.z+=0.45*cos(TIME*(0.4+sd*0.8)+r.x*40.0)+TIME*0.12; p=c+mod(p-c,b)-b*0.5; vec3 e=p-c; float l=length(e); float w=0.0065+0.0055*sd+0.00055*l;
+void vertex(){ vec3 r=MODEL_MATRIX[3].xyz; vec3 c=CAMERA_POSITION_WORLD; vec3 b=vec3(26.0,15.0,26.0); float sd=fract(r.x*517.0+r.z*91.0); float v=0.75+0.75*sd; vec3 p=r*b*5.0; p.y-=TIME*v; p.x+=TIME*0.35+0.45*sin(TIME*(0.5+sd)+r.z*40.0); p.z+=0.45*cos(TIME*(0.4+sd*0.8)+r.x*40.0)+TIME*0.12; p=c+mod(p-c,b)-b*0.5; vec3 e=p-c; float l=length(e); float w=0.0105+0.0095*sd+0.0011*l;
  a=(1.0-smoothstep(9.0,13.0,l))*smoothstep(0.35,1.1,l)*step(fract(r.z*91.0+r.y*37.0),fall)*step(roof_at(p.xz),p.y)*wet_at(p); vec4 q=VIEW_MATRIX*vec4(p,1.0); q.xy+=VERTEX.xy*w*step(0.001,a)*2.0; VERTEX=q.xyz; NORMAL=vec3(0.0,0.0,1.0); }
 void fragment(){ float d=length(UV*2.0-1.0); ALBEDO=mix(vec3(0.93,0.95,0.98),vec3(0.36,0.39,0.46),night); ALPHA=a*smoothstep(1.0,0.35,d)*0.92; }"
 const COUNT := 2600
@@ -20,7 +20,7 @@ func _ready() -> void:
 func clear() -> void: if _stuff: _stuff.queue_free(); _stuff = null
 func _push() -> void: RenderingServer.global_shader_parameter_set("snow", 0.0 if DayNight.indoors else lies)
 ## How much falls at this hour: it comes and goes, and it never stops for long.
-static func sky(day: int, hour: float) -> float: return clampf(0.55 + 0.55 * sin(hour * 0.9 + day * 2.1) + 0.25 * sin(hour * 2.3 + day), 0.12, 1.0)
+static func sky(day: int, hour: float) -> float: return clampf(0.62 + 0.45 * sin(hour * 0.9 + day * 2.1) + 0.25 * sin(hour * 2.3 + day), 0.25, 1.0)
 func arrive() -> void:
 	clear(); lies = 0.0; fall = 0.0; if here(): var t: Array = TOWNS[World.P.id]; lies = t[0] if Season.now() == 0 else t[1]; fall = sky(GameState.day, GameState.hour) * (1.0 if lies > 0.6 else 0.25); _heaps()
 	_push(); WaterFx.mat("flakes").set_shader_parameter("fall", fall)
@@ -48,7 +48,7 @@ func _build(h: Dictionary) -> void:
 	var P: Player = main.player
 	if h.man: P.play_act("selfie", 2.5); GameState.toast.emit("A cold friend", "He holds still for the photo. He holds still for everything."); return
 	main.life._do("kneel", 4.5, func(): h.man = true; GameState.count("snowman"); _show(h); Sfx.play("complete", -8); GameState.toast.emit("A snowman", "Carrot from the vegetable man, scarf from you. He looks at the mountains."))
-const W := Color(0.90, 0.93, 0.97)
+const W := Color(0.80, 0.85, 0.92)
 static func heap(b: MeshBuilder) -> void: for q in [[Vector3(0, 0, 0), 0.75, 0.48], [Vector3(0.45, 0, 0.1), 0.5, 0.30], [Vector3(-0.4, 0, -0.1), 0.55, 0.34]]: b.lathe("plaster", q[0] - Vector3(0, 0.05, 0), [Vector2(q[1], 0), Vector2(q[1] * 0.86, q[2] * 0.45), Vector2(q[1] * 0.5, q[2] * 0.85), Vector2(0, q[2])], 14, W)
 static func ball(b: MeshBuilder, c: Vector3, r: float) -> void:
 	var pr := []

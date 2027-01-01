@@ -1555,3 +1555,60 @@ func v9_snow() -> void:
 	P.teleport(h.p + Vector3(sin(h.yaw), 0.2, cos(h.yaw)) * 1.3, h.yaw + PI); await secs(0.5); ok(Marks.soft(P.global_position), "feet leave marks"); main.snow._build(h); await secs(5.5); ok(h.man, "a snowman stands there"); ok(P.busy.is_empty() if "busy" in P else main.life.busy.is_empty(), "and you are free again")
 	await town("nagercoil"); ok(Snow.lies == 0.0 and not main.snow._mm.visible and main.snow.heaps.is_empty() or Snow.lies == 0.0 and main.snow._stuff == null, "none in the south", Snow.lies)
 
+
+## Nobody walks inside the ground or above it: every person in sight is measured against the ground under the feet, in many towns and at many places.
+func v9_feet() -> void:
+	var all := {}; var seen := 0; var L := ["nagercoil", "chennai", "munnar", "leh", "mumbai", "varanasi", "shimla", "ooty", "kanyakumari", "delhi", "kochi", "darjeeling"]; var h := OS.get_environment("HALF"); if h.is_valid_int(): L = L.filter(func(x): return L.find(x) % 4 == int(h))
+	elif h != "": L = [h]
+	for id in L:
+		if not Place.index().has(id): continue
+		await town(id); Settings.v.traffic = 14; Settings.v.npcs = 40; GameState.hour = 11.0; var P: Player = main.player; var R := World.P; var c0 := P.global_position; var bad := {}
+		for spot in 7:
+			var e := R.nearest(c0 + Vector3(cos(spot * 0.9), 0, sin(spot * 0.9)) * (110.0 * spot), 9, 3); if e[0] < 0 or R.ebridge(e[0]): continue
+			var q: Vector3 = R.along(e[0], e[1])[0]; P.teleport(q + Vector3.UP * 0.3, 0.0); await secs(3.5)
+			for k in 4:
+				await secs(0.9); var sp := P.get_world_3d().direct_space_state
+				for r in main.find_children("*", "CharacterRig", true, false):
+					if not r.is_visible_in_tree() or r == P.rig or r.global_position.y > 1500.0 or r.global_position.distance_to(P.global_position) > 90.0 or r.sit > 0.05 or r.rag or r.ride.size() > 0 or r.global_basis.y.y < 0.8 or r.act in ["swim", "climb", "hang", "crawl", "ground", "ground_lie", "pin", "surf", "paddle", "wipe"]: continue
+					var p: Vector3 = r.global_position; var hit := sp.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 1.5, p - Vector3.UP * 3.0, 17)); seen += 1; var y: float = hit.position.y if hit else World.ground(p); var d := p.y - y
+					if (d < -0.22 and p.y - World.ground(p) < -0.15 or d > 0.32) and not (_whose(r).contains("beach") or _whose(r).contains("Train")):
+						var own: Node = r.get_parent(); while own and own.get_script() == null: own = own.get_parent()
+						var key: String = "%s/%s %s" % [own.get_script().resource_path.get_file() if own else "?", String(r.act), "deep" if d < 0 else "high"]; if not bad.has(key): bad[key] = [0, snappedf(d, 0.01), p.round(), snappedf(p.y - World.ground(p), 0.01), _whose(r), _whose(hit.collider) + " " + str(hit.position.round()) if hit else ""]
+						bad[key][0] += 1
+		if not bad.is_empty(): all[id] = bad; print("FEET ", id, " ", bad)
+	ok(all.is_empty(), "everybody stands on the ground (%d looks)" % seen, all.size())
+
+## A talk in the street is filmed: the picture glides to the faces, changes its side with the answers, and comes back to you at the end.
+func v9_filmtalk() -> void:
+	await town("nagercoil"); Settings.v.shots = true; var P: Player = main.player; await secs(1.0); var n: Npc = null; var bd := INF
+	var b0 := Brain.make(4712, "Tamil Nadu", "teacher"); n = main.force.step_out(b0, P.global_position + Vector3(0, 0, 1.2)); n.set_meta("keep", true); bd = 0.0
+	ok(n != null, "somebody is there"); if n == null: return
+	P.teleport(n.global_position + Vector3(0.9, 0.2, 0.9), 0.0); await secs(0.4); main.cam.active = true; n.interact(P); await secs(1.2); ok(main.partner == n and main.film.want and main.film.k > 0.9 and main.film.last in Film.TALK, "the camera is in the scene", [main.film.want, main.film.k, main.film.last]); var a: String = main.film.last; var c: Vector3 = main.cam.cam.global_position
+	ok(c.distance_to(Film.eyes(n)) < 4.5, "near the face", snappedf(c.distance_to(Film.eyes(n)), 0.1)); main._said("The bus is late again, what to do?"); await secs(0.8); ok(main.film.last != a or main.cam.cam.global_position.distance_to(c) > 0.3, "another side at the next answer", [a, main.film.last]); main.end_talk(); await secs(1.5); ok(not main.film.want and main.film.k < 0.05 and main.hud._side.visible, "and back to you", main.film.k)
+
+## The name of the system of the game a node belongs to, and the script of each owner.
+func _whose(n: Node) -> String:
+	var out := ""
+	while n and n != main:
+		var q = n.get_script(); if q: out += " < " + (String(q.get_global_name()) if q.get_global_name() != "" else str(n.get("kind")) + " " + str(n.get_meta_list()) if q.resource_path == "" else q.resource_path.get_file())
+		if n.get_parent() == main: for k in main.get_property_list(): if k.type == TYPE_OBJECT and main.get(k.name) == n: out += " = main." + k.name
+		n = n.get_parent()
+	return out
+
+func v9_engines() -> void:
+	await town("nagercoil"); var P: Player = main.player; var names := {}; var shifts := {}
+	for k in Vehicle.SPECS: if Vehicle.SPECS[k].engine != "": names[Engines.of(k)] = 1; ok(Engines.KIND.has(k) or k in ["boat", "ferry", "heli", "plane", "airliner", "jetski", "houseboat"] or float(Vehicle.SPECS[k].get("top", 0)) <= 0, "engine named", k) if not Engines.KIND.has(k) else null
+	ok(names.size() >= 12, "kinds of engines", names.size())
+	for k in names: ok(Sfx.stream("eng_%s_r" % k) != null and (k == "electric" or Sfx.stream("eng_%s_i" % k) != null), "loops of " + k)
+	for k in ["bike", "car", "lorry", "racer"]:
+		var v := Vehicle.make(k, Transform3D(Basis.IDENTITY, P.global_position + Vector3(0, 0.3, 3)), Color.RED); main.add_child(v); main.vehicles.append(v); await secs(0.3); P.enter_vehicle(v); await secs(0.5)
+		var g := 0; var up := 0; var hi := 0.0; var drop := false; var last := 0.0
+		for i in 300: v.speed = float(v.spec.top) * i / 300.0; Engines.tick(v, 1.0 / 60.0, 1.0); var q: Engines = v.get_meta("eng"); hi = maxf(hi, v._engine.pitch_scale); drop = drop or v._engine.pitch_scale < last - 0.01; last = v._engine.pitch_scale; if q.gear != g: g = q.gear; up += 1
+		shifts[k] = up; ok(up >= 4 and hi > 1.1 and drop, k + " climbs, changes gear and falls back", [up, snappedf(hi, 0.01)]); v.speed = 0.0
+		for i in 120: Engines.tick(v, 1.0 / 60.0, 0.0)
+		var e: Engines = v.get_meta("eng"); ok(e.volume_db > v._engine.volume_db, k + " idles at rest", [snappedf(e.volume_db, 0.1), snappedf(v._engine.volume_db, 0.1)]); P.leave_vehicle(); await secs(0.3); main.vehicles.erase(v); v.queue_free()
+	Settings.v.traffic = maxi(int(Settings.v.traffic), 24); var best := 0; var near := 999.0
+	for i in 30:
+		if i % 10 == 0: for c in main.traffic.cars: if absf(c.speed) > 2.0: P.teleport(c.global_position + c.global_basis.x * 8.0 + Vector3.UP, 0.0); break
+		await secs(0.4); best = maxi(best, main.traffic.motors.heard()); for c in main.traffic.cars: near = minf(near, c.global_position.distance_to(main.get_viewport().get_camera_3d().global_position))
+	ok(best >= 1, "engines of the street are heard", [best, main.traffic.cars.size(), snappedf(near, 0.1)])

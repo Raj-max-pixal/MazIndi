@@ -37,7 +37,23 @@ const LATE := [
 	["Ruby anarkali, gold churidar", Color(0.62, 0.04, 0.16), Color(0.86, 0.66, 0.26), 3100, "woman_salwar", {"k": "Festive", "w": 1, "o": "anarkali", "oc": Color(0.93, 0.72, 0.28), "ac": Color(0.93, 0.72, 0.28), "a": "paisley", "ai": 1, "x": ["jhumka"]}],
 	["White cotton vest, blue jeans", Color(0.93, 0.92, 0.88), Color(0.24, 0.34, 0.55), 190, "hero", {"vest": 1, "grow": 0.003, "len": 0.13, "plain": 1, "bottom": "man_shirt", "patb": "denim", "k": "Heroes"}],
 	["Black gym vest, grey joggers", Color(0.06, 0.06, 0.07), Color(0.34, 0.35, 0.38), 420, "hero", {"vest": 1, "grow": 0.005, "len": 0.13, "plain": 1, "bottom": "man_shirt", "baggy": 0.5, "cuff": 0.3, "k": "Sport"}],
-	["White vest and checked lungi", Color(0.95, 0.94, 0.90), Color(0.16, 0.26, 0.46), 310, "hero", {"vest": 1, "grow": 0.003, "len": 0.06, "plain": 1, "bottom": "man_lungi", "patb": "plaid", "k": "Traditional"}]]
+	["White vest and checked lungi", Color(0.95, 0.94, 0.90), Color(0.16, 0.26, 0.46), 310, "hero", {"vest": 1, "grow": 0.003, "len": 0.06, "plain": 1, "bottom": "man_lungi", "patb": "plaid", "k": "Traditional"}],
+	["Sky blue salwar, white shawl", Color(0.42, 0.66, 0.86), Color(0.42, 0.66, 0.86), 1150, "woman_salwar", {"k": "Everyday", "w": 1, "ac": Color(0.95, 0.95, 0.94), "a": "bloom", "ai": 1, "x": ["jhumka"]}],
+	["Parrot green salwar, pink shawl", Color(0.34, 0.62, 0.16), Color(0.34, 0.62, 0.16), 1300, "woman_salwar", {"k": "Everyday", "w": 1, "ac": Color(0.92, 0.36, 0.54), "a": "buti", "ai": 1, "x": ["jhumka"]}],
+	["Black salwar with silver", Color(0.06, 0.06, 0.07), Color(0.06, 0.06, 0.07), 1900, "woman_salwar", {"k": "Everyday", "w": 1, "ac": Color(0.74, 0.76, 0.80), "a": "paisley", "ai": 1, "x": ["jhumka"]}],
+	["Peach chudidar, mint shawl", Color(0.95, 0.66, 0.52), Color(0.50, 0.74, 0.63), 1250, "woman_salwar", {"k": "Everyday", "w": 1, "ac": Color(0.56, 0.82, 0.70), "a": "petals", "ai": 0, "x": ["jhumka"]}],
+	["Violet chudidar with gold", Color(0.34, 0.12, 0.46), Color(0.34, 0.12, 0.46), 2200, "woman_salwar", {"k": "Everyday", "w": 1, "ac": Color(0.94, 0.74, 0.28), "a": "temple", "ai": 1, "x": ["jhumka"]}],
+	["White chudidar, rainbow dots", Color(0.95, 0.94, 0.91), Color(0.81, 0.27, 0.22), 980, "woman_salwar", {"k": "Everyday", "w": 1, "ac": Color(0.90, 0.30, 0.24), "a": "dots", "ai": 0, "x": ["jhumka"]}],
+	["Maroon and mustard salwar", Color(0.44, 0.05, 0.12), Color(0.44, 0.05, 0.12), 1450, "woman_salwar", {"k": "Everyday", "w": 1, "ac": Color(0.86, 0.62, 0.12), "a": "ikat", "ai": 1, "x": ["jhumka"]}],
+	["Sea green salwar, coral shawl", Color(0.06, 0.44, 0.42), Color(0.06, 0.44, 0.42), 1350, "woman_salwar", {"k": "Everyday", "w": 1, "ac": Color(0.96, 0.46, 0.36), "a": "leaf", "ai": 1, "x": ["jhumka"]}],
+	["Black purdah", Color(0.04, 0.04, 0.05), Color(0.04, 0.04, 0.05), 1600, "woman_elder", {"k": "Traditional", "w": 1, "wrap": "burqa", "ac": Color(0.04, 0.04, 0.05)}],
+	["Navy purdah", Color(0.06, 0.07, 0.16), Color(0.06, 0.07, 0.16), 1700, "woman_elder", {"k": "Traditional", "w": 1, "wrap": "burqa", "ac": Color(0.06, 0.07, 0.16)}],
+	["Maroon purdah", Color(0.26, 0.05, 0.09), Color(0.26, 0.05, 0.09), 1700, "woman_elder", {"k": "Traditional", "w": 1, "wrap": "burqa", "ac": Color(0.26, 0.05, 0.09)}],
+	["Bottle green purdah", Color(0.05, 0.20, 0.17), Color(0.05, 0.20, 0.17), 1700, "woman_elder", {"k": "Traditional", "w": 1, "wrap": "burqa", "ac": Color(0.05, 0.20, 0.17)}],
+	["Plum purdah", Color(0.24, 0.10, 0.26), Color(0.24, 0.10, 0.26), 1750, "woman_elder", {"k": "Traditional", "w": 1, "wrap": "burqa", "ac": Color(0.24, 0.10, 0.26)}],
+	["Sand purdah", Color(0.40, 0.34, 0.27), Color(0.40, 0.34, 0.27), 1750, "woman_elder", {"k": "Traditional", "w": 1, "wrap": "burqa", "ac": Color(0.40, 0.34, 0.27)}],
+	["Dusty rose purdah", Color(0.58, 0.36, 0.38), Color(0.58, 0.36, 0.38), 1800, "woman_elder", {"k": "Traditional", "w": 1, "wrap": "burqa", "ac": Color(0.58, 0.36, 0.38)}],
+	["Petrol blue purdah", Color(0.10, 0.26, 0.34), Color(0.10, 0.26, 0.34), 1800, "woman_elder", {"k": "Traditional", "w": 1, "wrap": "burqa", "ac": Color(0.10, 0.26, 0.34)}]]
 ## [saved as, name on the board, who that is]
 const WHO := [["", "Rayan", "Quick, stubborn, loyal"], ["arjun", "Arjun", "Rayan's friend since the first day of school"], ["woman", "Yazhini", "The black jacket with the peacock is hers"]]
 const ARJUN := {"face": {"tone": 7, "wide": 0.35, "long": -0.25, "jaw": 0.45, "cheek": 0.25, "eye": -0.15}, "cut": "short03", "beard": "stubble", "hair": ""}
@@ -85,6 +101,7 @@ static func dress(P: Player) -> void:
 	var high := h == "high"; if high: h = "ponytail01"
 	var t := {"skin": skin, "feet": skin, "top": o[1], "bottom": o[2], "accent": R.get("ac", Color(0.80, 0.62, 0.25)), "hair": hair, "who": {"k": o[4], "f": clampi(int(H.f), 0, People.FACES - 1), "p": H.p, "t": int(H.t), "c": hair, "h": h, "m": H.m, "fl": false, "hc": Color.TRANSPARENT, "g": 0, "w": [1.0, 1.0, 0.0, 1.0, 1.0], "a": R.get("a", ""), "ai": int(R.get("ai", 0)), "d": R.get("d", ""), "n": 7}}
 	if R.has("o"): t.who["o"] = R.o; t.who["oc"] = R.get("oc", t.accent); t.who["x"] = R.get("x", []); t.who.fl = h in ["bun", "plait", "ponytail01"] and R.o in ["half", "lehenga", "mekhela"]
+	if R.has("wrap"): t.who.h = R.wrap; t.who.hc = o[1]; t.who.m = ""; t.who.fl = false; high = false
 	var sig := str(t); var rig := P.rig
 	if P.look != o[4] or not rig.has_meta("her") or rig.get_meta("her") != sig:
 		var held := rig._held_n; P.set_look(o[4], t); rig = P.rig; rig.set_meta("her", sig); if held != "": rig.hold(held)
