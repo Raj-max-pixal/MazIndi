@@ -1,8 +1,16 @@
 # Everything in MAZINDI
 
-Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 568 points are done, 243 partly done and 71 open.
+Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 572 points are done, 244 partly done and 66 open.
 
 ## By version
+
+<details><summary><b>0.18.2</b>: 3 points</summary>
+
+- hire a water scooter at the river steps of Varanasi. Red buoys lie on every river and sea: behind them "Out of bounds" counts down, then the police boat comes. At night a ride past the steps brings fireworks.
+- after a bad injury the camera rises over the town and comes down at the hospital, where the ambulance has just arrived. Any key skips it.
+- the cliff of Varkala: a red wall with layers behind the beach, the street runs on its edge.
+
+</details>
 
 <details><summary><b>0.18.1</b>: 6 points</summary>
 
@@ -349,6 +357,7 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 
 - In the game: start menu, loading, pause, phone, credits, window title, program file, icon and own logo
 - Opening film: "MULTIMAX presents", then "MAZINDI", own design and own music
+- Zip names, PLAY.txt, README, pictures, animations and all documents
 - Website: page title and pictures; its address changes with the GitHub name, so old links and the new address are tested. Only when the owner allows a website update
 - Old saved games must still open after the change of name
 - Check before release that no other game or company already uses MAZINDI or MULTIMAX
@@ -459,6 +468,7 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 
 - Street food stall: eats, stomach pain, falls; wakes at the hospital in the rain
 - Small rented room: fan, flower bed sheet, steel cupboard, lie down and sleep; morning kitchen with tea and flat bread
+- Water scooter on the river, "Out of bounds" with police boats or jeeps, evening on the dirty river, then lamps and fireworks at night
 - Festival of lights: fireworks, light chains, marigold, lamps, floor patterns, people dancing in the street, "Mission passed: Surviving Delhi"
 
 **Video 8: Delivery rider in Tamil Nadu (AI look, a political advert): We take the street and the actions only: no party names, flags, leaders or faces**
@@ -470,6 +480,10 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 - Third playable hero: adult woman, high ponytail with gold band, gold earrings and bangles, black jacket with an embroidered peacock, short black skirt with shorts
 - Old red motorbike through the market; stretch a leg to push a cycle rider away
 - Cloth market: rolls of cloth, sacks, cloth hanging over the road, spilled bananas, hand carts, bullock
+
+**Video 10: Seven games from one post (screen recording, last one, FAVOURITES: rally car, 500 cities, Kyoto opening): City by bike (post: over 100 helpers coded Manhattan)**
+
+- Start of the game, after dying, and after travel: camera begins high in the clouds, sees the whole city, dives down between the houses and stops behind the player
 
 **Video 10: Seven games from one post (screen recording, last one, FAVOURITES: rally car, 500 cities, Kyoto opening): Rally car (post: every 3D model and its own engine)**
 
@@ -1091,6 +1105,7 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 - A bus hits a tiled house: tiles fall, dust rises, later it is repaired
 - Wind in the rain bends the palms
 - Banana plant with a sign in a pothole that nobody repairs
+- Cliff beach as at Varkala, large fishing nets as at Fort Kochi
 
 **The player's uploads of 29 to 31 December 2026: Video 2: cloth**
 

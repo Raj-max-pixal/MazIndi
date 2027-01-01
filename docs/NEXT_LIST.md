@@ -23,7 +23,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 ## New name: MAZINDI, a game by MULTIMAX (decided; wait for "start")
 - [x] In the game: start menu, loading, pause, phone, credits, window title, program file, icon and own logo **Name done everywhere in the game. Own logo: two temple towers and a road make an M.**
 - [x] Opening film: "MULTIMAX presents", then "MAZINDI", own design and own music
-- [ ] Zip names, PLAY.txt, README, pictures, animations and all documents
+- [x] Zip names, PLAY.txt, README, pictures, animations and all documents **MAZINDI everywhere**
 - [~] GitHub: name and About text of the project. The name itself is changed by the owner in Settings **Name changed by the owner to MazIndi. About text is still open.**
 - [x] Website: page title and pictures; its address changes with the GitHub name, so old links and the new address are tested. Only when the owner allows a website update **Now at rajasaranya.me/MazIndi (capital I). The old address does not open any more.**
 - [x] Old saved games must still open after the change of name
@@ -68,7 +68,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [~] Town buses with destination boards, better bus stands **Boards with number and place. Bus stands still to improve.**
 - [~] Lakeside walk, hills, large statue, village street with small temples **Lake and river banks in inland cities, statues at some places; the hill walk is missing.**
 - [~] Cloudy skies; night with neon and lit bus windows **Neon food corner at night, clouds, and lamps behind the bus windows (checked with a picture)**
-- [ ] Better faces, hair, printed clothes and checked shirts
+- [~] Better faces, hair, printed clothes and checked shirts **Checked, striped and printed clothes and 800 different looks are there; the faces themselves stay simple**
 
 ## Video 4: Morning in an apartment society (FAVOURITE: the first street to build)
 **Inside the building**
@@ -203,7 +203,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [ ] Dream hall in the clouds with a giant judge and golden light, then waking among the holy men. Invented figure, treated with respect
 - [~] Stroke a cow (hand seen close), poor lanes with brick houses, air coolers, water cans, clothes lines **Cows and buffaloes can be stroked and stand still for it. The close view of the hand, air coolers and water cans are missing.**
 - [ ] Run and climb on a blue train, crowded coach inside, people on the roof, large white marble monument across the river
-- [ ] Water scooter on the river, "Out of bounds" with police boats or jeeps, evening on the dirty river, then lamps and fireworks at night
+- [x] Water scooter on the river, "Out of bounds" with police boats or jeeps, evening on the dirty river, then lamps and fireworks at night **0.18.2: hired at the steps of Varanasi; red buoys on every river and sea, "Out of bounds" with a countdown, police boat, fine; at night a ride past the steps brings fireworks**
 - [~] Electronics market at night, take a scooter, handlebar view with working speed dial and mirrors **Missions "Five Hours in Delhi" (scam callers) and "Surviving Delhi" (scooter to the market); handlebar view with speed and mirrors**
 - [x] Festival of lights: fireworks, light chains, marigold, lamps, floor patterns, people dancing in the street, "Mission passed: Surviving Delhi" **Ends the mission "Surviving Delhi": lamps, floor patterns, marigold, dancing, fireworks**
 - [ ] Take a black car, owner shouts "Car thief!", driver's-seat view with hands on the wheel, dashboard, mirrors
@@ -271,7 +271,7 @@ The post says Opus 5.6 made them. How strong the computers were is not told.
 - [ ] Missing shops can be added free to OpenStreetMap; the game gets them at the next map update
 - [x] No copying from Google Maps or Street View: their terms forbid it. Own photos and open data only **A rule, kept: only open map data and own models.**
 - [ ] First full test: one real street in Nagercoil, compared with photos taken by the player
-- [ ] More cities of India step by step (67 now, most in Tamil Nadu)
+- [~] More cities of India step by step (67 now, most in Tamil Nadu) **67 places; the World Maker adds any other Indian place from the open map on your own PC**
 
 ## Ultra look on a weak laptop
 - [ ] Trial of an own small engine: one rainy street, built twice, own engine and Godot, same picture; measure frames on the player's laptop. The better one wins

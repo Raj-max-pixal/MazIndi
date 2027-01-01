@@ -387,10 +387,21 @@ func _walk(dt: float) -> void:
 	# traffic waits behind the crowd, and in front of it
 	if head != Vector3.INF: for k in main.traffic.cars: var h: Vector3 = head - k.global_position; if h.length() < 15 and h.dot(Vector3(sin(k.rotation.y), 0, cos(k.rotation.y))) > 0: k.halted = maxf(k.halted, 1.5)
 	for k in main.traffic.cars: var d: Vector3 = c.global_position - k.global_position; if d.length() < 17 and d.dot(Vector3(sin(k.rotation.y), 0, cos(k.rotation.y))) > 0: k.halted = maxf(k.halted, 1.5)
+## One rocket: a thin trail up, a flash, a ball of stars that sink and go out, and every third one crackles once more.
 func fireworks(at: Vector3) -> void:
-	var col := Color.from_hsv(randf(), 0.75, 1.0); var up := at + Vector3(randf_range(-6, 6), randf_range(26, 42), randf_range(-6, 6)); var p := CPUParticles3D.new(); p.one_shot = true; p.explosiveness = 0.98; p.amount = 70; p.lifetime = 1.9; p.spread = 180; p.initial_velocity_min = 9; p.initial_velocity_max = 13; p.damping_min = 5; p.damping_max = 7; p.gravity = Vector3(0, -3.5, 0); var q := SphereMesh.new(); q.radius = 0.13; q.height = 0.26; q.radial_segments = 6; q.rings = 3; var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.albedo_color = col * 2.0; q.material = m; p.mesh = q; var cv := Curve.new(); cv.add_point(Vector2(0, 1)); cv.add_point(Vector2(1, 0)); p.scale_amount_curve = cv
-	add_child(p); p.global_position = up; p.emitting = true; Sfx.at("cracker", up, 0, randf_range(0.8, 1.2)); get_tree().create_timer(2.6, false).timeout.connect(p.queue_free)
 	if main.player.global_position.distance_to(at) < 30: for b in main.pets.strays: if b.kind in ["dog", "cat"]: b.goal = b.global_position + (b.global_position - at).normalized() * 25
+	var h := randf(); var up := at + Vector3(randf_range(-6, 6), randf_range(30, 46), randf_range(-6, 6)); var late := randf() < 0.34
+	_stars(up - Vector3.UP * 15.0, Color(1.0, 0.72, 0.35), 16, 0.7, 2.0, 0.07, 0.0, 9.0)
+	get_tree().create_timer(0.55, false).timeout.connect(func():
+		_stars(up, Color.from_hsv(h, 0.80, 1.0), 90, 2.1, 13.0, 0.17, 0.98); _stars(up, Color.from_hsv(fmod(h + 0.12, 1.0), 0.35, 1.0), 34, 1.5, 7.0, 0.13, 0.98); Sfx.at("cracker", up, 0, randf_range(0.8, 1.2))
+		var l := OmniLight3D.new(); l.light_color = Color.from_hsv(h, 0.5, 1.0); l.light_energy = 5.0; l.omni_range = 46.0; l.position = up; add_child(l); var w := create_tween(); w.tween_property(l, "light_energy", 0.0, 0.9); w.tween_callback(l.queue_free)
+		if late: get_tree().create_timer(1.1, false).timeout.connect(func(): for k in 4: _stars(up + Vector3(randf_range(-9, 9), randf_range(-6, 4), randf_range(-9, 9)), Color(1.0, 0.95, 0.75), 16, 0.7, 4.5, 0.10, 0.95)))
+func _stars(p: Vector3, c: Color, n: int, life: float, v: float, r: float, burst: float, rise := 0.0) -> void:
+	var s := CPUParticles3D.new(); s.one_shot = true; s.emitting = false; s.explosiveness = burst; s.amount = n; s.lifetime = life; s.spread = 180.0 if rise == 0.0 else 4.0; s.direction = Vector3.UP; s.initial_velocity_min = v * 0.8 if rise == 0.0 else rise * 2.0; s.initial_velocity_max = v if rise == 0.0 else rise * 2.4
+	s.damping_min = v * 0.42; s.damping_max = v * 0.55; s.gravity = Vector3(0, -3.2, 0) if rise == 0.0 else Vector3.ZERO; var q := SphereMesh.new(); q.radius = r; q.height = r * 2.0; q.radial_segments = 6; q.rings = 3; var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.albedo_color = c * 1.8; m.disable_fog = true; q.material = m; s.mesh = q
+	var cv := Curve.new(); cv.add_point(Vector2(0, 1)); cv.add_point(Vector2(0.6, 0.8)); cv.add_point(Vector2(1, 0)); s.scale_amount_curve = cv; s.custom_aabb = AABB(Vector3.ONE * -40.0, Vector3.ONE * 80.0)
+	# it has to stand in its place before it starts: a burst that is added first goes off where the world begins
+	add_child(s); s.global_position = p; s.emitting = true; get_tree().create_timer(life + 0.5, false).timeout.connect(s.queue_free)
 func road_works() -> bool:
 	var p: Vector3 = main.player.global_position; var P := World.P; for i in 30:
 		var a := _r.randf() * TAU; var q := p + Vector3(cos(a), 0, sin(a)) * _r.randf_range(35, 90); var e := P.nearest(q, 6, 2); if e[0] < 0 or P.ebridge(e[0]) or P.ewidth(e[0]) < 7.5 or P.elen[e[0]] < 30: continue
@@ -436,7 +447,7 @@ func _process(dt: float) -> void:
 	_slow = 2.0; if not Settings.v.get("events", true) or main.race.active(): return
 	var f := today(); var h := GameState.hour
 	if f != "" and h > 16.5 and h < 21 and _parade_day != GameState.day and out and main.player.vehicle == null and main.player.air == null: start_parade()
-	if f in ["Diwali", "Pongal", "Independence Day", "New Year"] and h > 18.6 and h < 23 and randf() < 0.45: fireworks(p + Vector3(randf_range(-60, 60), 0, randf_range(-60, 60)))
+	if f in ["Diwali", "Pongal", "Independence Day", "New Year"] and DayNight.dark() and randf() < 0.45: fireworks(p + Vector3(randf_range(-60, 60), 0, randf_range(-60, 60)))
 	if works == null and randf() < 0.012 and out: road_works()
 	elif works and works.global_position.distance_to(p) > 320: works.queue_free(); works = null
 	if not cut and World.night > 0.5 and randf() < 0.0022 * (1 + 3 * Weather.rain): power(false); get_tree().create_timer(randf_range(25, 60), false).timeout.connect(func(): power(true))

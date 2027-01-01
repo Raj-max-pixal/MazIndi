@@ -104,7 +104,7 @@ func _touch(old: Vector3) -> void:
 func crash(why: String) -> void:
 	Sfx.play("hit", 2, 0.45); var at := global_position; speed = 0; flying = false; thr = 0; auto = ""; pitch = 0; roll = 0
 	var s := CPUParticles3D.new(); s.amount = 70; s.lifetime = 3.0; s.one_shot = true; s.explosiveness = 0.55; s.direction = Vector3.UP; s.spread = 60; s.initial_velocity_min = 2; s.initial_velocity_max = 9; s.gravity = Vector3(0, 1.5, 0); s.scale_amount_min = 2; s.scale_amount_max = 6; s.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE; s.emission_sphere_radius = 3
-	var m := StandardMaterial3D.new(); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.albedo_color = Color(0.14, 0.13, 0.13, 0.55); m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES; m.albedo_texture = Boat._dot(); var qm := QuadMesh.new(); qm.material = m; s.mesh = qm; get_parent().add_child(s); s.global_position = at; s.emitting = true; get_tree().create_timer(6.0).timeout.connect(s.queue_free)
+	var m := StandardMaterial3D.new(); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.albedo_color = Color(0.14, 0.13, 0.13, 0.55); m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES; m.albedo_texture = Boat._dot(); var qm := QuadMesh.new(); qm.material = m; s.mesh = qm; s.emitting = false; get_parent().add_child(s); s.global_position = at; s.emitting = true; get_tree().create_timer(6.0).timeout.connect(s.queue_free)
 	var who := driver; global_transform = home; reset_physics_interpolation(); _pose(0); if who: who._hurt = 0; get_tree().call_group("life", "hospital", why)
 func _pose(dt: float) -> void:
 	_model.transform = Transform3D(Basis(Vector3.RIGHT, -pitch) * Basis(Vector3.BACK, roll), Vector3.ZERO)

@@ -172,7 +172,7 @@ func stroke(ok: bool) -> void: _row = clampf(_row + (0.45 if ok else -0.25), 0, 
 
 # --- share auto ---------------------------------------------------------------------------------------------------
 func share_menu() -> void:
-	var L: Life = main.life; var p: Vector3 = main.player.global_position; var o := []; var seen := {}; var night := GameState.hour >= 21.5 or GameState.hour < 5.0
+	var L: Life = main.life; var p: Vector3 = main.player.global_position; var o := []; var seen := {}; var night := DayNight.dark()
 	for t in ["home", "rail", "bus", "hospital", "mall", "market", "food", "cinema", "college"]:
 		var f: Dictionary = L.nearest(t, p); if t == "home": for h in L.homes(): if L.is_mine(h): f = h
 		if f.is_empty() or seen.has(Life.title(f)): continue
@@ -182,7 +182,7 @@ func share_menu() -> void:
 func share(f: Dictionary, fare: int) -> bool:
 	var L: Life = main.life; L.close(); if ride != null or not L.pay(fare, "Share auto"): return false
 	var P: Player = main.player; var to: Array[Vector3] = [World.P.roadside(Life.front(f, 1.6), 0.6)]; ride = Errand.make(main, "auto", Color(0.95, 0.72, 0.05), P.global_position, to); ride.top = 9.0; ride.mine = true; _to = f; _next_talk = 5.0; ride.stopped.connect(func(_i): _get_down(true))
-	var r := RandomNumberGenerator.new(); r.randomize(); var night := GameState.hour >= 21.5 or GameState.hour < 5.0; _talk = []; var idx := range(RIDERS.size()); if not night: idx.erase(7)
+	var r := RandomNumberGenerator.new(); r.randomize(); var night := DayNight.dark(); _talk = []; var idx := range(RIDERS.size()); if not night: idx.erase(7)
 	for i in 2: var k: int = idx[r.randi() % idx.size()]; idx.erase(k); _talk.append(RIDERS[k]); var g := CharacterRig.make(RIDERS[k][0], {"skin": Npc.SKINS[r.randi() % 4]}); ride.add_child(g); g.position = Vector3(-0.30 if i else 0.02, 0.02, -0.55); g.sit = 1.0; _fellows.append(g)
 	L.busy = {"act": "", "sit": 1.0, "left": INF, "at": _seat_at(), "yaw": ride.rotation.y, "line": " ", "auto": true}; L._hold_player(); GameState.count("ride"); GameState.count("share"); return true
 func _seat_at() -> Vector3: return ride.to_global(Vector3(0.36, 0.38, -0.55))

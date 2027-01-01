@@ -72,3 +72,13 @@ func p_cliff() -> void:
 	cam.look_at_from_position(G_(o - n * 12.0 - r * 50.0) + Vector3.UP * 2.2, G_(o - n * 46.0 + r * 60.0) + Vector3.UP * 5.0); await _w(1.0); await shot("e_cliff0")
 	cam.look_at_from_position(o + n * 70.0 - r * 60.0 + Vector3.UP * 26.0, G_(o - n * 50.0 + r * 60.0)); await _w(1.0); await shot("e_cliff1")
 	var top: Vector3 = G_(o - n * 110.0 + r * 30.0); P.teleport(top + Vector3.UP * 0.3, 0); await _w(6.0); cam.look_at_from_position(top + Vector3.UP * 2.2 - n * 4.0, top + n * 60.0 + r * 70.0 - Vector3.UP * 4.0); await _w(1.0); await shot("e_cliff2")
+func p_patrol() -> void:
+	await _start("varanasi", 17.0); var W: RiverPatrol = main.patrol; GameState.coins = 3000; W.hire(); await _w(6.0); var B := W.scooter; main.hud.visible = false; var cam := Camera3D.new(); cam.fov = 60; add_child(cam); main.cam.active = false
+	B.rotation.y += 1.4; GameInput.virtual = {"forward": 1.0}; await _w(1.6); var f := B.global_basis.z; var s := f.cross(Vector3.UP); cam.current = true; cam.look_at_from_position(B.global_position + f * 5.0 + s * 3.4 + Vector3.UP * 1.5, B.global_position + Vector3.UP * 0.9); await get_tree().process_frame; await shot("e_scoot0"); GameInput.virtual = {}
+	B.speed = 0; W.out = 20.0; W._send(B); W.cop.global_position = B.global_position - f * 12.0 + s * 3.0; W.cop.rotation.y = B.rotation.y; await _w(0.3); cam.look_at_from_position(B.global_position + f * 7.0 + s * 2.0 + Vector3.UP * 1.9, B.global_position - f * 6.0 + Vector3.UP * 0.8); await shot("e_scoot1")
+	W._end(); GameState.hour = 3.0; await _w(6.0); var n: Node3D = main.tales.river.n; print("PASS lights ", W.lights, " night ", World.night, " d ", B.global_position.distance_to(W._berth), " v ", main.player.vehicle)
+	cam.look_at_from_position(W._berth + n.global_basis.z * 22.0 + Vector3.UP * 2.4, n.global_position - n.global_basis.z * 20.0 + Vector3.UP * 26.0)
+	for k in 3:
+		for i in 5: main.fair.fireworks(n.global_position + n.global_basis.x * (i * 22.0 - 44.0) - n.global_basis.z * 20.0)
+		await _w(0.45)
+	await shot("e_scoot2"); await _w(0.5); await shot("e_scoot3")

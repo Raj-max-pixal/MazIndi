@@ -173,7 +173,7 @@ func line() -> String:
 	var g := ["%s! I'm %s." % [hi, name], "Welcome to %s. This part is %s." % [P.head.name, P.head.area], "You should see %s. Everyone does." % landmark()]
 	if needs.thirst > 0.75: g.append("So hot. I need something to drink.")
 	if needs.hunger > 0.75: g.append("I haven't eaten since morning.")
-	if h > 23 or h < 5: g.append("Getting late. Go home safe.")
+	if h > 23 or h < 6: g.append("Getting late. Go home safe.")
 	elif h > 16.5: g.append("Best time of the day, this light.")
 	return pick(L) if r.randf() < 0.6 else pick(g)
 ## Their own day, in their own words.

@@ -1,6 +1,9 @@
 # Changelog
 
 ## 0.18.2
+New: hire a water scooter at the river steps of Varanasi. Red buoys lie on every river and sea: behind them "Out of bounds" counts down, then the police boat comes. At night a ride past the steps brings fireworks.
+Fixed: fireworks were never to be seen. They all went off at the middle of the town on the ground. The same for the flowers at the flag and the smoke of a crashed plane. They are also much richer now.
+Fixed: Diwali fireworks, river lamps, bag snatchers, robbers and night talk still followed the old clock and came in daylight. They come when it is dark now.
 New: after a bad injury the camera rises over the town and comes down at the hospital, where the ambulance has just arrived. Any key skips it.
 New: the cliff of Varkala: a red wall with layers behind the beach, the street runs on its edge.
 Fixed: buses and lorries no longer drive into streets that lead nowhere for them, where they turned round through a corner house. In tight bends they swing wide, like real buses.

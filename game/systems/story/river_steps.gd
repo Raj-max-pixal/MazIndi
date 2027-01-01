@@ -173,8 +173,8 @@ func _process(dt: float) -> void:
 	if n == null or main.state != main.PLAY: return
 	_t += dt; var P: Player = main.player; var d := P.global_position.distance_to(n.global_position); var near := d < 170.0; n.visible = d < 750.0; _river(dt, P); if not near: return
 	_slow -= dt; if _slow <= 0:
-		_slow = 0.5; var h := GameState.hour; var dawn := h > 4.8 and h < 8.0; var dusk := h > 18.0 and h < 20.5; _mist.emitting = dawn; _glow.visible = h < 6.6 or h > 18.0
-		for i in folk.size(): var w := folk[i]; w.visible = d < 95 and h > 4.8 and h < 21.0 and (dawn or dusk or i % 2 == 0); w.set_process(w.visible)
+		_slow = 0.5; var h := GameState.hour; var dawn := h > 5.2 and h < 8.0; var dusk := h > 0.4 and h < 3.5; _mist.emitting = dawn; _glow.visible = World.night > 0.15 or dusk
+		for i in folk.size(): var w := folk[i]; w.visible = d < 95 and (not DayNight.dark() or dusk) and (dawn or dusk or i % 2 == 0); w.set_process(w.visible)
 		for w in priests: w.act = "aarti" if dawn or dusk else "fold"; _torch(w, dawn or dusk)
 	for i in _boats.size(): var b := _boats[i]; b.position.y = -D + 0.02 + 0.03 * sin(_t * 1.1 + i); b.rotation.z = 0.03 * sin(_t * 0.9 + i * 2.0); if not b.get_meta("tied"): b.position += b.basis.z * 0.35 * dt; if absf(b.position.x) > 42.0: b.rotation.y += PI; b.position.x = signf(b.position.x) * 41.5
 	if Engine.get_process_frames() % 2 == 0: for i in _lp.size(): var q: Vector3 = _lp[i]; if Engine.get_process_frames() % 2 == 0: q.x = q.x + 0.24 * dt if q.x < 30.0 else -30.0; q.z = q.z + 0.10 * dt if q.z < end_z + 34.0 else end_z + 0.5; _lp[i] = q; _lamps.multimesh.set_instance_transform(i, Transform3D(Basis(Vector3.UP, i), Vector3(q.x, -D + 0.02 + 0.015 * sin(_t * 1.7 + i), q.z)))
@@ -205,7 +205,7 @@ func _river(dt: float, P: Player) -> void:
 func _splash(P: Player, v: Vehicle) -> void:
 	flew = Vector2(v.global_position.x - _air.x, v.global_position.z - _air.z).length() if _air != Vector3.INF else 0.0; _air = Vector3.INF; var f := Vector3(sin(v.rotation.y), 0, cos(v.rotation.y)); var p := v.global_position + f * 2.5; p.y = Sea.height(p) - 0.7; P.leave_vehicle(); v.speed = 0.0; v.hide(); v.global_position = at(0, -30, -20); _gone = 4.0; if v != scooter: v.home = Transform3D(Basis(Vector3.UP, n.rotation.y), at(W - 5.0, 0.15, -5.0)); scooter.show()
 	if v != scooter: get_tree().create_timer(3.0, false).timeout.connect(func(): if is_instance_valid(v): v.show(); v.global_transform = v.home; v.reset_physics_interpolation())
-	P.teleport(p, atan2(f.x, f.z)); P.velocity = f * 3.0 + Vector3.DOWN * 3.0; stats.jumps += 1; GameState.count("riverjump"); Sfx.play("splash", 0, 0.7); Sfx.play("cheer", -8); var fx := WaterFx.drops(90, 0.9); fx.one_shot = true; fx.position = P.global_position; add_child(fx); fx.global_position = p + Vector3.UP * 0.8; fx.emitting = true; get_tree().create_timer(3.0, false).timeout.connect(fx.queue_free)
+	P.teleport(p, atan2(f.x, f.z)); P.velocity = f * 3.0 + Vector3.DOWN * 3.0; stats.jumps += 1; GameState.count("riverjump"); Sfx.play("splash", 0, 0.7); Sfx.play("cheer", -8); var fx := WaterFx.drops(90, 0.9); fx.one_shot = true; fx.emitting = false; add_child(fx); fx.global_position = p + Vector3.UP * 0.8; fx.emitting = true; get_tree().create_timer(3.0, false).timeout.connect(fx.queue_free)
 	if flew > 1.0: var best: float = float(GameState.more.get("riverjump", 0.0)); if flew > best: GameState.more["riverjump"] = snappedf(flew, 0.1)
 	Tales.toast("Into the river!", "%.1f metres through the air. The boatmen clap." % flew if flew > 1.0 else "The scooter gurgles. Boys pull it out for you."); for w in folk: if w.visible: w.act = "clap"
 func begin(_s: Dictionary) -> void: _mark = stats.lamps

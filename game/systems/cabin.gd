@@ -261,7 +261,7 @@ func knock(by: Npc, dt: float) -> void:
 func _tried(v: Vehicle, dt: float) -> void:
 	if not shuts(v) or absf(v.speed) > 0.6 or main.traffic.law.stars() > 0 or not main.life.busy.is_empty(): _grab = maxf(_grab, 12.0); return
 	if is_instance_valid(_hand) or int(GameState.more.get("grab", -9)) == GameState.day: return
-	_grab -= dt * (1.0 if GameState.hour > 18.0 or GameState.hour < 5.0 else 0.25); if _grab <= 0.0: _grab = 40.0; GameState.more["grab"] = GameState.day; snatch(v)
+	_grab -= dt * (1.0 if DayNight.dark() else 0.25); if _grab <= 0.0: _grab = 40.0; GameState.more["grab"] = GameState.day; snatch(v)
 func snatch(v: Vehicle) -> void:
 	var b := Brain.make(randi() & 0xffffff, World.P.head.state, "labourer"); b.kind = 0.1; var p := v.to_global(Vector3(-(v.size.x / 2 + 0.8), 0, 0.2)); p.y = World.ground(p) + 0.1; _hand = main.force.step_out(b, p); var n := _hand; n.state = "stand"; n._t = 5.0; n.set_meta("keep", true); n.rig.act = "point"; Sfx.at("lock", p, -4, 0.8)
 	if sealed(v): n.bark("Oh. Wrong car. Nice weather!"); GameState.toast.emit("Somebody tried your door", "It was locked. He looks at the sky and walks on."); GameState.count("door_held")

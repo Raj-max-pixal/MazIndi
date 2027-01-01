@@ -60,9 +60,9 @@ static func _tell(o: Array, w: int, a: Brain, b: Brain, n: Dictionary) -> void:
 ## What these two would talk about now.
 static func topic(a: Brain, b: Brain) -> String:
 	var h := GameState.hour; var w := {"price": 1.0, "traffic": 1.4, "food": 1.0 + a.needs.hunger + b.needs.hunger, "family": 1.2, "cricket": 0.8 * (a.curious + b.curious), "place": 0.9, "phone": 0.6, "dreams": 0.7, "health": 0.7, "dogs": 0.5, "mall": 0.9, "film": 0.7}; var j := [a.job, b.job]
-	if h > 10.5 and h < 16: w["heat"] = 1.6
-	if h > 19.5 or h < 4: w["night"] = 3.0
-	if h > 4 and h < 8.5: w["morning"] = 3.0
+	if h > 11.5 and h < 18: w["heat"] = 1.6
+	if DayNight.dark() or h > 23.0: w["night"] = 3.0
+	if h > 6 and h < 9.5: w["morning"] = 3.0
 	if "office worker" in j or "labourer" in j or "driver" in j: w["work"] = 1.4
 	if a.job == "student" and b.job == "student": w["study"] = 4.0
 	if "devotee" in j: w["temple"] = 2.0

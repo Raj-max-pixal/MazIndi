@@ -10,7 +10,7 @@ var _fade := ColorRect.new()
 var _spot := Fair.Spot.new()
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; var c := CanvasLayer.new(); c.layer = 0; add_child(c); _fade.color = Color(0, 0, 0, 0); _fade.set_anchors_preset(Control.PRESET_FULL_RECT); _fade.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.add_child(_fade); add_child(_spot); _spot.f = _use
-static func late() -> bool: return GameState.hour >= 19.0 or GameState.hour < 3.0
+static func late() -> bool: return GameState.hour >= 22.0 or GameState.hour < 6.0
 func open(P: Place) -> void:
 	stop(); if is_instance_valid(boss): boss.queue_free()
 	boss = null; if P.head.kind == "island": return
@@ -27,7 +27,7 @@ func _near_fuel(f: Dictionary, r: float) -> Vector3:
 func ask() -> void:
 	var L: Life = main.life
 	if run.size() > 0: L.ask("Load agent", "You are still here? The lorry is there, the road is there!", [["I am going", L.close], ["I cannot do it", func(): L.close(); _end(false, "He finds another driver. He does not greet you for a week.")]]); return
-	if not late(): L.ask("Load agent", "Loads go at night, after seven. By day the big lorries stand and the drivers sleep.", [["I will come tonight", L.close]]); return
+	if not late(): L.ask("Load agent", "Loads go at night, after ten. By day the big lorries stand and the drivers sleep.", [["I will come tonight", L.close]]); return
 	if int(GameState.more.get("haul", -1)) == GameState.day: L.ask("Load agent", "One load a night. I want you alive tomorrow.", [["Good night", L.close]]); return
 	var q: Array = LOADS[absi(hash([World.P.id, GameState.day])) % LOADS.size()]; L.ask("Load agent", "%s. There is a dhaba half way: eat, tea, close the eyes for a moment. Be careful with the load. ₹%s." % [q[0], Store.money(PAY)], [["Give me the key", start.bind(q)], ["Not tonight", L.close]])
 func _node(from: Vector3, d: float, away := Vector3.INF) -> Vector3:

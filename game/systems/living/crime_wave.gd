@@ -38,7 +38,7 @@ func _process(dt: float) -> void:
 	_wait -= dt; if _wait > 0.0 or not auto or not (Settings.persist or main.street_life.auto): return
 	_wait = 30.0; if not _calm() or World.P.head.kind in ["ruins", "island"] or Settings.v.npcs < 7: return
 	var h := GameState.hour; var P: Player = main.player
-	if not P.vehicle and (h > 20.0 or h < 5.0) and _r.randf() < 0.5: if rob_you(): _wait = WAIT; return
+	if not P.vehicle and (DayNight.dark() or h > 23.0 or h < 1.0) and _r.randf() < 0.5: if rob_you(): _wait = WAIT; return
 	if h > 9.5 and h < 17.0 and _r.randf() < 0.25: if rob_bank(): _wait = WAIT * 1.6
 
 # --- people with a gun -----------------------------------------------------------------------------------
