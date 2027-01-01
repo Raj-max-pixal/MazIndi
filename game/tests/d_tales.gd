@@ -294,3 +294,12 @@ func p_hurdle() -> void:
 	var h: Node3D = T._list[0][0]; var z := h.global_basis.z; T._t = 1.0; T.horse.speed = 0.0; T.horse.global_transform = Transform3D(h.global_basis, h.global_position - z * 9.0 + Vector3.UP * 0.3); T.horse.reset_physics_interpolation(); T._last = T.horse.global_position; main.cam.yaw = atan2(z.x, z.z) + PI; main.cam.snap()
 	GameInput.virtual = {"forward": 1.0, "sprint": 1.0}; await _w(0.5); await shot("d_hu2"); for i in 400: await get_tree().physics_frame; if h.to_local(T.horse.global_position).z > -2.2: break
 	GameInput.virtual["jump!"] = 1.0; await _w(0.3); _look(h.to_global(Vector3(4.5, 1.6, 1.0)), h.to_global(Vector3(0, 1.2, 0)), 60); await shot("d_hu3"); GameInput.virtual = {}; print("HURDLE ", T._i, " ", T._miss)
+func p_haze() -> void:
+	await _start("madurai", 1.05); main.sky.running = false; var F: Array = World.P.head.facilities.filter(func(f): return f.t == "bus" and f.has("bays")); var q: Array = F[0].bays; var o := Vector3(q[1], q[2], q[3]); var fw := Vector3(sin(q[4]), 0, cos(q[4])); main.cam.cam.current = true
+	var e := World.P.nearest(main.spawn_point(), 8, 3); var c: Array = World.P.along(e[0], e[1]); var a := DayNight.sun_angle(1.05); var sd := Vector3(cos(a), 0, 0.42).normalized(); var d: Vector3 = c[1] if (c[1] as Vector3).dot(sd) > 0 else -c[1]; _look(c[0] + Vector3.UP * 2.0 - d * 6.0, c[0] + Vector3.UP * 3.0 + d * 30.0, 62); await _w(1.0); await shot("d_hz1")
+	GameState.hour = 10.0; main.sky.update(); main.cam.cam.current = true; main.life.go_in(main.life.homes()[0]); await _w(0.9); await shot("d_hz3"); await _w(2.0); main.life.go_out(); await _w(0.75); await shot("d_hz4"); await _w(3.0); await shot("d_hz5")
+func p_flex() -> void:
+	await _start("coimbatore", 10.0); var b := Vector3(345.6, 412.3, 950.8); main.player.teleport(Vector3(b.x + 8.0, World.ground(b + Vector3(8, 0, 0)) + 0.3, b.z), 0.0); Settings.v.npcs = 1; var l: Label3D = null
+	for i in 150: await get_tree().process_frame; for k in main.stands.crowds.values(): if is_instance_valid(k): for n in k.get_children(): if n is Label3D: l = n
+	print("FLEX ", l); if l: _look(l.to_global(Vector3(1.5, -1.0, 7.0)), l.to_global(Vector3(0, -1.2, 0)), 60); for i in 6: await get_tree().process_frame
+	await shot("d_hz2")

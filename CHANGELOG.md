@@ -1,5 +1,10 @@
 # Changelog
 
+## Next
+- New: golden haze in old streets at sunrise and sunset.
+- New: the eyes need a moment at the door: white daylight when you come out, a dark room when you go in. Off with "Calm picture".
+- New: a printed banner with invented faces over the tea stall of a bus stand.
+
 ## 0.19.0
 **Cities**
 - New: 21 more places, 88 now. Five more districts of Chennai (IT Corridor, T. Nagar, Anna Salai, Central, Guindy), business quarters with glass towers (Gurugram, Mumbai Bandra, Hyderabad HITEC City), and the sights of India: Kolkata, Goa, Udaipur, Jodhpur, Jaisalmer, Amritsar, Shimla, Darjeeling, Leh, Puri, Konark, Khajuraho, Kodaikanal.

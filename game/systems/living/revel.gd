@@ -41,15 +41,18 @@ static func _banner(F: Fair, s: Fair.Site, b: MeshBuilder, o: Vector3) -> void:
 static func _poster(F: Fair, s: Fair.Site, b: MeshBuilder) -> void:
 	var x := -7.6; var z := -1.2; var y := F._y(s, x, z); var r := RandomNumberGenerator.new(); r.seed = 41; b.xf = Transform3D(Basis(Vector3.UP, 0.55), Vector3(x, y, z)); for sd in [-1.7, 1.7]: b.box("wood", Vector3(sd, 1.7, -0.06), Vector3(0.09, 3.4, 0.09), Color(0.46, 0.32, 0.18), "fblrt")
 	b.box("cloth", Vector3(0, 2.35, 0), Vector3(3.5, 2.3, 0.05), STRIPE[3], "fb"); b.box("cloth", Vector3(0, 3.22, 0.03), Vector3(3.4, 0.46, 0.02), RED, "f"); b.box("cloth", Vector3(0, 1.36, 0.03), Vector3(3.4, 0.26, 0.02), RED, "f")
-	for i in 10:
+	faces(b, r, 10)
+	for i in 16: var a := i / 15.0; b.lathe("cloth", Vector3(-1.7 + 3.4 * a, 3.55 - 0.35 * sin(PI * a), 0.07), [Vector2(0, 0), Vector2(0.07, 0.05), Vector2(0, 0.11)], 6, Color(1, 0.55, 0.05) if i % 2 else Color(1, 0.85, 0.15))
+	b.xf = Transform3D()
+## Round pictures of people who do not exist, five in a row, on the front of a board that stands at the origin.
+static func faces(b: MeshBuilder, r: RandomNumberGenerator, n: int) -> void:
+	for i in n:
 		var c := Vector3(-1.32 + (i % 5) * 0.66, 2.62 - int(i / 5) * 0.72, 0.035); var skin: Color = Npc.SKINS[r.randi() % 4]; var hair := Color(0.05, 0.04, 0.04) if r.randf() < 0.75 else Color(0.55, 0.54, 0.52)
 		for q in [[0.29, Color(0.98, 0.95, 0.85), Vector3.ZERO], [0.175, hair, Vector3(0, 0.055, 0.004)], [0.145, skin, Vector3(0, 0.005, 0.008)]]:
 			for k in 14: var a := k * TAU / 14; var e := (k + 1) * TAU / 14; var o: Vector3 = c + q[2]; b.quad("flat", o, o + Vector3(cos(a), sin(a), 0) * q[0], o + Vector3(cos(e), sin(e), 0) * q[0], o, q[1])
 		b.quad("flat", c + Vector3(-0.20, -0.255, 0.012), c + Vector3(0.20, -0.255, 0.012), c + Vector3(0.11, -0.13, 0.012), c + Vector3(-0.11, -0.13, 0.012), Color(0.95, 0.95, 0.93) if i % 3 else RED)
 		for sd in [-0.055, 0.055]: b.box("flat", c + Vector3(sd, 0.02, 0.012), Vector3(0.035, 0.018, 0.006), Color(0.05, 0.03, 0.03), "f")
 		b.box("flat", c + Vector3(0, -0.075, 0.012), Vector3(0.07, 0.014, 0.006), Color(0.50, 0.16, 0.14), "f"); if r.randf() < 0.6: b.box("flat", c + Vector3(0, -0.045, 0.013), Vector3(0.10, 0.022, 0.006), hair, "f")
-	for i in 16: var a := i / 15.0; b.lathe("cloth", Vector3(-1.7 + 3.4 * a, 3.55 - 0.35 * sin(PI * a), 0.07), [Vector2(0, 0), Vector2(0.07, 0.05), Vector2(0, 0.11)], 6, Color(1, 0.55, 0.05) if i % 2 else Color(1, 0.85, 0.15))
-	b.xf = Transform3D()
 ## The fire pot on an orange stand with three legs, garlands and a yellow cloth.
 static func _fire(F: Fair, s: Fair.Site, b: MeshBuilder) -> void:
 	var c := Vector3(4.9, F._y(s, 4.9, s.r * 0.28 + 1.4), s.r * 0.28 + 1.4); for i in 3: var a := i * TAU / 3 + 0.3; b.xf = Transform3D(Basis(Vector3.UP, a) * Basis(Vector3.RIGHT, 0.20), c + Vector3(sin(a), 0, cos(a)) * 0.34); b.box("paint", Vector3(0, 0.52, -0.10), Vector3(0.07, 1.06, 0.07), Color(0.95, 0.42, 0.05), "fblrt")

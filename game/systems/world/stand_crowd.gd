@@ -47,7 +47,7 @@ func _build() -> void:
 	for i in at_.size():
 		var x: float = at_[i][0]; var z: float = at_[i][1]; var face: float = -signf(x) * PI / 2 if absf(x) > W / 2 else 0.0; var h: float = g.call(x, z); var yaw: float = q[4] + face; var p := _here(x, z) + Vector3.UP * h; b.xf = Transform3D(Basis(Vector3.UP, yaw), p); stalls += 1
 		if i == 0: var fc := Carts.make(main, global_position + p, yaw, -2 - int(absf(q[1])), 0); _cart = fc
-		else: _tea(b)
+		else: _tea(b); _flex(b, p, yaw, r_)
 		var cs := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = Vector3(1.9, 1.0, 0.95); cs.shape = bx; cs.transform = Transform3D(Basis(Vector3.UP, yaw), p + Vector3.UP * 0.5); if i > 0: body.add_child(cs)
 		else: cs.free()
 		var B := Basis(Vector3.UP, yaw); var put := func(o: Vector3, t: float, look: String, act: String) -> void: var v := p + B * o; var m := fair._man(self, v.x, v.z, yaw + t, look, act); m.position.y = World.P.height(global_position.x + v.x, global_position.z + v.z) - global_position.y
@@ -73,6 +73,13 @@ func _build() -> void:
 		_lamp = OmniLight3D.new(); _lamp.position = p + Vector3.UP * 11.0; _lamp.omni_range = 26.0; _lamp.light_color = Color(0.94, 0.96, 1.0); _lamp.light_energy = 0.0; _lamp.shadow_enabled = false; _lamp.distance_fade_enabled = true; _lamp.distance_fade_begin = 90; _lamp.distance_fade_length = 30; add_child(_lamp); break
 	b.xf = Transform3D(); if stalls > 0 or fence or _lamp: fair._mesh(self, b)
 	done = true
+## A printed banner on the stall: friends, drawn from numbers, who wish somebody well.
+func _flex(b: MeshBuilder, p: Vector3, yaw: float, r_: RandomNumberGenerator) -> void:
+	var keep := b.xf; var col: Color = [Color(0.10, 0.34, 0.66), Color(0.86, 0.16, 0.20), Color(0.98, 0.74, 0.12)][r_.randi() % 3]; var o := Vector3(0, 0.95, -0.55); b.xf = keep * Transform3D(Basis(), o)
+	for sd in [-1.68, 1.68]: b.box("metal", Vector3(sd, 1.2, -0.05), Vector3(0.06, 4.3, 0.06), Color(0.42, 0.42, 0.44), "fblrt")
+	b.box("cloth", Vector3(0, 2.35, 0), Vector3(3.5, 2.0, 0.05), col, "fb"); b.box("cloth", Vector3(0, 3.10, 0.03), Vector3(3.5, 0.40, 0.02), Color(0.98, 0.95, 0.86), "f"); Revel.faces(b, r_, 10); b.xf = keep
+	var w: String = {"Tamil Nadu": "பிறந்தநாள் வாழ்த்துகள்", "Kerala": "ജന്മദിനാശംസകൾ", "Karnataka": "ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯಗಳು", "Andhra Pradesh": "పుట్టినరోజు శుభాకాంక్షలు", "Telangana": "పుట్టినరోజు శుభాకాంక్షలు"}.get(World.P.head.state, "जन्मदिन की शुभकामनाएँ")
+	var l := Label3D.new(); l.text = w; l.font = Style.font(false, 800); l.font_size = 60; l.pixel_size = minf(0.005, 3.2 / maxf(1.0, l.font.get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, 60).x)); l.modulate = Color(0.72, 0.06, 0.10); l.outline_size = 0; l.visibility_range_end = 60; l.transform = Transform3D(Basis(Vector3.UP, yaw), p) * Transform3D(Basis(), o + Vector3(0, 3.10, 0.05)); add_child(l)
 static func _shade(b: MeshBuilder, c: Vector3, col: Color) -> void:      # a big umbrella with eight panels, every second one lighter
 	b.box("metal", c + Vector3(0, 1.1, 0), Vector3(0.04, 2.3, 0.04), Color(0.75, 0.75, 0.76), "fblr")
 	for i in 8:

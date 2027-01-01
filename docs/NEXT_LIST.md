@@ -57,7 +57,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [x] Delhi: funny roadside barber, wild hair and beard colours **A salon with haircuts and beards is there; the roadside barber is not** **A barber under a tree works on the footpath; wild colours in the salon.**
 - [~] Delhi: steal an auto, seen from the driver's seat **Any auto can be taken and driven from the driver's seat**
 - [x] Varanasi: cycle delivery with a huge tower of boxes that can fall **Mission "Fourteen Boxes".**
-- [~] Crowded old streets: cows, stalls, wires, dust, puddles, golden haze. Normal city areas stay clean **Cows, stalls, wires, dust wind, puddles are there; the golden haze only in the evening.**
+- [x] Crowded old streets: cows, stalls, wires, dust, puddles, golden haze. Normal city areas stay clean **Cows, stalls, wires, dust wind, puddles; the golden haze lies in the old streets at sunrise and sunset, thinner in modern quarters**
 - [x] Emoji reactions above people's heads **Done.**
 
 ## Video 2: Kovai (a friend, Unreal)
@@ -96,7 +96,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [x] Dry leaves and flower petals on the ground, newspapers thrown in the air **six newspapers to throw onto balconies, ₹25 each**
 **Hero, light, screen**
 - [~] Hero: short black hair, plain grey T-shirt, black sling bag that swings, blue jeans, white shoes, wrist watch; natural run **Clothes, bag and watch are there; compare the run once more with the film**
-- [~] Low golden sun at the end of the street, haze, leaf shadows on the road, long shadows, dark to bright when the door opens **Low sun, haze and falling leaves; the dark-to-bright moment is open**
+- [x] Low golden sun at the end of the street, haze, leaf shadows on the road, long shadows, dark to bright when the door opens **Low sun, haze, falling leaves; out of a room the day is white for a moment, a room is dark for a moment**
 - [~] Round map with a thick orange route, time, yellow diamond markers with distance, box "MORNING ROUTINE: Head out of the society" **Round map with an orange marker and the distance; the route itself is drawn on the road and the big map, not thick on the round one.**
 
 ## Video 3: Krishnagiri (looks AI-made)
@@ -127,7 +127,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [~] Private bus, green with white, yellow and purple waves; big white Tamil name on the glass (invented name), stickers, red and green route boards, yellow number plate, garland, large mirrors **Waves, name, garland, stickers and boards. Large mirrors still to check.**
 - [x] Running beside the coming bus, mission line "Reach the bus" **Story mission Reach the Bus: run beside it, jump on at the back door, ride, get off.**
 - [~] Crowd: men in white shirts and dhotis, yellow shirt, women in saris, students with bags; fruit cart with a red umbrella, blue umbrella, tea stalls **At every bus stand with bays: people waiting, sitting and walking, a fruit cart with a red umbrella, a tea stall with a blue one. No students with bags of their own.**
-- [~] Banner with many invented faces on a stall roof, tall mast light, large tree, metal barriers **Mast light and barriers stand at the bus stands; the banner with faces is missing.**
+- [x] Banner with many invented faces on a stall roof, tall mast light, large tree, metal barriers **A banner with ten invented faces stands over the tea stall of the bus stand; mast light and barriers**
 - [~] Hero 4: grey flowered shirt with rolled sleeves, green backpack that bounces, blue jeans, watch **Shirt and jeans in the shop; backpack exists, it does not bounce.**
 **Temple**
 - [x] Gate on two carved pillars painted green, pink, blue; statue on each pillar with joined hands **Before some temples, where the road has room.**

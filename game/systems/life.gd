@@ -133,14 +133,14 @@ func go_in(f: Dictionary) -> void:
 	if player.rig._held_n == "umbrella": player.rig.hold("")
 	var g := f.duplicate(); var st: Array = main.traffic.staff_of(f); if st.size() > 0: g["staff"] = st[0].name
 	room = Interior.make(g); add_child(room); DoorWood.dress(room); for q in room.staff: q.player = player
-	out_at = front(f); DayNight.indoors = true; main.sky.update(); player.teleport(room.position + room.enter, PI); player.cam.pitch = -0.12; main.end_talk(); Sfx.play("click", -8); if f.t == "home": GameState.toast.emit("Home", "Hall with TV, kitchen, bathroom, bedroom and study. The game is saved when you sleep.")
+	out_at = front(f); DayNight.indoors = true; main.sky.update(); main.sky.step_out(false); player.teleport(room.position + room.enter, PI); player.cam.pitch = -0.12; main.end_talk(); Sfx.play("click", -8); if f.t == "home": GameState.toast.emit("Home", "Hall with TV, kitchen, bathroom, bedroom and study. The game is saved when you sleep.")
 	player.cam._want = _reach(); player.cam.snap(); main.kin.settle()
 func go_out(to := Vector3.INF) -> void:
 	if not room: return
 	if room.f.t == "home": main.living.did("out")
 	_stop_busy(); main.store.close(); player.cam.follow_player()
 	if _wake > 0: _wake = 0; player.rig.down = 0; player.rig.rotation = Vector3.ZERO; player.set_physics_process(true)
-	close(); _blink(); var y: float = room.f.yaw; room.queue_free(); room = null; DayNight.indoors = false; main.sky.update(); player.teleport(out_at if to == Vector3.INF else to, y); main.arrive.soon(); main.traffic.fresh = 2.5
+	close(); _blink(); var y: float = room.f.yaw; room.queue_free(); room = null; DayNight.indoors = false; main.sky.update(); main.sky.step_out(true); player.teleport(out_at if to == Vector3.INF else to, y); main.arrive.soon(); main.traffic.fresh = 2.5
 func _blink() -> void: _fade.color.a = 1.0; var t := create_tween(); t.tween_interval(0.12); t.tween_property(_fade, "color:a", 0.0, 0.45)
 func _inside() -> bool:
 	var best: Array = []; var bd := 1.5; var p := player.global_position - room.position

@@ -1047,3 +1047,12 @@ func _rider(T: Node3D, h: Horse) -> Dictionary:
 	if T._t < 0.0: _at = 0.0
 	while T._on(T.course, _at + 1.0).distance_to(h.global_position) <= T._on(T.course, _at).distance_to(h.global_position) and _at < 400.0: _at += 1.0
 	var q: Vector3 = T._on(T.course, _at + 6.0); var w: Vector3 = (T._on(T.course, _at + 7.0) - q).normalized(); q -= w.cross(Vector3.UP) * 1.4; var d := q - h.global_position; var a := angle_difference(h.rotation.y, atan2(d.x, d.z)); return {"forward": 1.0, "sprint": 1.0, "left": clampf(a * 2.0, 0, 1), "right": clampf(-a * 2.0, 0, 1)}
+func v9_flex() -> void:      # a bus stand with a tea stall wears a banner with faces
+	var got := 0
+	for id in ["madurai", "chennai", "coimbatore", "kochi"]:
+		await town(id); Settings.v.npcs = 4; GameState.hour = 10.0; var F: Array = World.P.head.facilities.filter(func(f): return f.has("bays"))
+		for f in F.slice(0, 3):
+			var q: Array = f.bays; var o := Vector3(q[1], q[2], q[3]); await to(o + Vector3(sin(q[4]), 0, cos(q[4])) * 13.0); var c: StandCrowd = null
+			for i in 30: await secs(0.4); for k in main.stands.crowds.values(): if is_instance_valid(k) and k.global_position.distance_to(o) < 3.0 and k.done: c = k; if c: break
+			if c: var l := c.get_children().filter(func(n): return n is Label3D); got += l.size(); print("FLEX ", id, " ", F.find(f), " stalls ", c.stalls, " banners ", l.size(), " ", l[0].global_position if l.size() else "")
+	ok(got > 0, "banners with faces", got)
