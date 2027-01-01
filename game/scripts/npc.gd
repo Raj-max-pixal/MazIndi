@@ -370,6 +370,10 @@ func _physics_process(dt: float) -> void:
 			else:
 				var q := (ride.door(global_position) - global_position) * Vector3(1, 0, 1); face = atan2(q.x, q.z); v = 2.6
 				if q.length() < 0.7: ride.take(self); return
+		"with":      # walks with the player, or up to them: see Company
+			brain.tick(dt); var C: Company = mgr.get_parent().company
+			if C.who != self: _resume()
+			else: var g := C.step(self, dt); var q: Vector3 = (g[0] - global_position) * Vector3(1, 0, 1); v = g[1]; if q.length() > 0.2: face = atan2(q.x, q.z)
 		"go":
 			if to.length() < 0.35: state = "act"; global_position.x = goal.x; global_position.z = goal.z; rig.act = Brain.DO[action][0]
 			else: v = speed * brain.mind.pace(); face = atan2(to.x, to.z) + _avoid(pp)

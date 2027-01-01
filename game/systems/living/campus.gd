@@ -152,6 +152,7 @@ func board() -> void:
 	var B := book(); var D := GameState.day; var o := []
 	if int(B.get("cards", -1)) != D: o.append(["Five lost ID cards (%d found)" % found, func(): main.life.close(); GameState.toast.emit("Lost ID cards", "They glow blue: look on the wall, under the arches and by the gate.")])
 	if int(B.get("walk", -1)) != D: o.append(["Photo walk for the magazine (%d of 4)" % shots.size(), func(): main.life.close(); GameState.toast.emit("Photo walk", "Four places: the gate, the great tree, the clock, the arcade.")])
+	if int(B.get("ride", -1)) != D and ride.is_empty(): o.append(["Hall tickets: a scooter against the clock", start_ride])
 	if int(B.get("roll", -1)) != D: o.append(["Answer the roll call for Karthi", roll])
 	if int(B.get("vote", -1)) < 0 or int(B.get("vote", -1)) < D: o.append(["Student election: vote", vote])
 	var t := "Timetable, a lost umbrella, a poem nobody signed."; if B.has("won") and int(B.get("vote", -1)) < D: t = "The %s party won by %d votes. %s" % [PARTY[int(B.won)][0], int(B.by), "You voted for them." if int(B.won) == int(B.get("for", -1)) else "Next year again."]
@@ -194,6 +195,23 @@ func _answer(yes: bool) -> void:
 	_next()
 func _rolled() -> void: call_ = {}; book()["roll"] = GameState.day; GameState.coins += 200; GameState.count("campus_roll"); main.life.ask("Karthi, awake now", "You are a legend. Here, ₹200 and half a samosa. Next week I answer for you.", [["Sleep well", main.life.close]])
 
+## The printer has the hall tickets, the exam begins soon: there and back on the college scooter.
+var ride := {}                        # {to, back, t, full, v}
+func start_ride() -> void:
+	main.life.close(); var me := gate; var L: Array = []; for k in ["books", "library", "bank", "grocery", "food", "clothes", "pharmacy", "hospital"]: for f in main.life.facilities(k): var d := Life.front(f).distance_to(me); if d > 180.0 and d < 900.0: L.append([absf(d - 400.0), f])
+	L.sort_custom(func(a, b): return a[0] < b[0]); if L.is_empty(): GameState.toast.emit("Hall tickets", "The printer is too far away today."); return
+	var f: Dictionary = L[0][1]; var to := Life.front(f, 2.0); var far := 0.0; var w := World.P.route(me, to); for i in range(1, w.size()): far += w[i - 1].distance_to(w[i])
+	var n := World.P.nearest(me, 9, 2); var q: Array = World.P.along(n[0], n[1]); var p: Vector3 = q[0] - (q[1] as Vector3).cross(Vector3.UP) * (World.P.ewidth(n[0]) / 2 - 0.9); p.y = World.ground(p) + 0.1; var v := Vehicle.make("scooter", Transform3D(Basis(Vector3.UP, atan2(q[1].x, q[1].z)), p), Color(0.86, 0.20, 0.14)); v.process_mode = Node.PROCESS_MODE_PAUSABLE; main.add_child(v); main.vehicles.append(v)
+	var full := clampf(maxf(far, L[0][0]) * 2.0 / 8.5 + 45.0, 70.0, 300.0); ride = {"to": to, "back": p, "t": full, "full": full, "v": v, "n": Life.title(f), "got": false}; main.nav.go(to, Life.title(f)); GameState.toast.emit("Hall tickets", "The red scooter stands at the gate. %s and back in %d seconds!" % [Life.title(f), int(full)])
+func _ride(dt: float) -> void:
+	ride.t -= dt; var p: Vector3 = main.player.global_position; var goal: Vector3 = ride.back if ride.got else ride.to
+	if main.life.room == null and Vector2(p.x - goal.x, p.z - goal.z).length() < 7.0:
+		if not ride.got: ride.got = true; Sfx.play("coin", -6); main.nav.go(ride.back, s.name_); GameState.toast.emit("240 hall tickets, still warm", "Back to the gate! %d seconds." % int(ride.t)); return
+		var left: float = ride.t; _ride_end(); book()["ride"] = GameState.day; GameState.coins += 400 + int(left) * 4; GameState.count("campus_ride"); GameState.toast.emit("In time!", "The exam can begin. Nobody is happy, but you get ₹%d." % (400 + int(left) * 4)); return
+	if ride.t <= 0.0: _ride_end(); book()["ride"] = GameState.day; GameState.toast.emit("Too late", "The exam is moved to next week. Some students call you a hero."); return
+	if Engine.get_process_frames() % 20 == 0: main.hud.say_prompt("%s    %d s" % ["Back to the gate" if ride.got else String(ride.n), ceili(ride.t)])
+func _ride_end() -> void: ride = {}; main.nav.stop(); main.hud.say_prompt("")
+
 # --- the march -------------------------------------------------------------------------------------------------
 func _start_march() -> void:
 	var k := GameState.day % 3; var q: Array = PARTY[k]; _jeep = AnimatableBody3D.new(); _jeep.sync_to_physics = false; _jeep.collision_layer = 16; _jeep.collision_mask = 0; add_child(_jeep); _jeep.add_child(Vehicle.model("jeep", q[1])); var z: Vector3 = Vehicle.SPECS.jeep.size; _solid(_jeep, Transform3D(), Vector3(0, z.y / 2, 0), z); var dr := TrafficCar.driver("jeep", 11); if dr: _jeep.add_child(dr)
@@ -209,6 +227,7 @@ func _walk(dt: float) -> void:
 	for w in _march:
 		var i: int = w[2]; var s_ := 3.2 + (i / 3) * 1.25; var at := _ring(_loop - s_ / float(q[2])); var p: Vector3 = at[0] + (at[1] as Vector3).cross(Vector3.UP) * ((i % 3) - 1) * 0.85; var r: CharacterRig = w[0]; r.position = Vector3(p.x, _y(p.x, p.z) + 0.05, p.z); r.rotation.y = atan2(at[1].x, at[1].z); r.speed = v; r.act = w[1]; if dt > 0.0: r.animate(dt)
 func _process(dt: float) -> void:
+	if ride.size() > 0: _ride(dt)
 	if not is_instance_valid(_jeep): return
 	var d: float = main.player.global_position.distance_to(global_position); var on: bool = not DayNight.dark() and d < 130.0; _jeep.visible = on; for w in _march: w[0].visible = on
 	if not on: return

@@ -143,6 +143,7 @@ func use_tool(what: String) -> String:
 	match what:
 		"rodline": return fish()
 		"binoculars": return main.birds.toggle()
+		"drone": return main.drone.toggle()
 		"tent": return main.outdoors.pitch()
 		"brush":
 			return main.living.brush()

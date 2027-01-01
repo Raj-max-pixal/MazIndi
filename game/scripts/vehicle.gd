@@ -185,7 +185,7 @@ func _physics_process(dt: float) -> void:
 		var G: Garage = get_parent().garage; th *= G.strength(self); st = clampf(st + G.pull(self) * clampf(absf(speed) / 6.0, 0, 1), -1, 1); gr = G.grip(self); soft_ = G.soft(self)
 	if tipped != 0.0: th = 0.0; st = 0.0; speed = move_toward(speed, 0, 7.0 * dt)
 	var mu: float = HOLD.get(kind, 0.95) * gr; var stop: float = minf(spec.brake, 12.5 * mu) * Tuning.brakes(self) if not water_() else spec.brake      # tyres hold only so much, less in rain
-	var hand := driver != null and (GameInput.held("jump") or driver.want_out)
+	var hand := driver != null and (GameInput.held("jump") and kind != "horse" or driver.want_out)
 	var drift := hand and not driver.want_out and absf(st) > 0.25 and speed > 7 and kind in ["car", "sport", "auto", "hatch", "suv", "taxi", "police", "sedan", "luxury", "raja", "rani", "kutti", "jeep", "buggy"]
 	burn = _burning(th, st, dt) if driver else false; _squeal -= dt; if driver and _squeal <= 0.0 and not burn and (sliding or hand and absf(speed) > 6.0) and not water_() and Weather.rain < 0.3 and World.P and World.P.on_road(global_position, 0.5): _squeal = 0.6; Sfx.at("skid", global_position, -11, randf_range(0.9, 1.15))
 	if burn: speed = move_toward(speed, 0, stop * dt)

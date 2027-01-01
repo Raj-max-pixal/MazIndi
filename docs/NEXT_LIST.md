@@ -1188,16 +1188,16 @@ Looked at in a real browser. Only ideas are taken; no picture, model, text or co
 - [x] A short true fact at every part of the way **0.19: one line at each stretch**
 - [x] A view from outside on the whole train **0.19: key V**
 **Campus walk (a college one can walk, ride and fly through)**
-- [ ] A drone: fly over the town, take photos
-- [ ] College tasks: find five lost ID cards by their blue light, a photo walk for the magazine, a scooter ride against the clock, proxy attendance
-- [ ] One task is followed, with its distance, on the screen
+- [x] A drone: fly over the town, take photos **0.19: sold in electronics shops; a paper buys pictures of famous places**
+- [x] College tasks: find five lost ID cards by their blue light, a photo walk for the magazine, a scooter ride against the clock, proxy attendance **0.19: all four, on the campus**
+- [x] One task is followed, with its distance, on the screen **the green card shows the way, the next turn and the metres**
 **Forest island game**
-- [ ] Mist lies over a hill and lifts when the trials are done
-- [ ] Trial of the rings: fly through eight rings in one flight
-- [ ] Trial of the horse: ten hurdles in 50 seconds
-- [ ] Trial of the stones: remember the safe path and walk it
-- [ ] Heat view in the binoculars: animals are easy to see
-- [ ] Warm painted title picture with falling leaves while the game loads
+- [x] Mist lies over a hill and lifts when the trials are done **0.19: the Mist hill, on every town map with free ground**
+- [x] Trial of the rings: fly through eight rings in one flight **0.19: with the big kite**
+- [x] Trial of the horse: ten hurdles in 50 seconds **0.19: horses can jump now: SPACE**
+- [x] Trial of the stones: remember the safe path and walk it **0.19: seven rows**
+- [x] Heat view in the binoculars: animals are easy to see **0.19: key V while looking**
+- [x] Warm painted title picture with falling leaves while the game loads **0.19: evening light and falling leaves, the logo stays**
 
 ## Added by the player on GitHub, 1 January 2027 (evening)
 **Cities like the India of today**
@@ -1209,7 +1209,7 @@ Looked at in a real browser. Only ideas are taken; no picture, model, text or co
 - [x] Call the girlfriend: she really comes, on the back of a bike taxi **0.19: the bike taxi drives her to you**
 - [x] She writes "pick me up at the gate, five minutes, late means block": drive there in time **0.19: too late and she blocks you until tomorrow**
 - [x] More dresses for people and for the player **0.19: 18 outfits for the player, three new cuts and five prints for people**
-- [ ] Every person decides for themselves, and one can talk with everybody normally
+- [x] Every person decides for themselves, and one can talk with everybody normally **0.19: needs, plans, feelings and typed talk were there; new: ask anybody to come along (they decide and say why), walk and drink a tea together, and people come up to you by themselves**
 **More**
 - [x] Some more guns **0.19: six more, and all 13 drawn anew**
 - [x] A college campus like the one in the uploaded clip: brick buildings with arcades, green gate, red walls along the road, student march with an invented party **0.19: brick arcades, green gate, march, election; in every large town**

@@ -70,6 +70,8 @@ var impact := Impact.new()
 var faces := Faces.new()
 var dare_ride := DareRide.new()
 var kite_wing := KiteWing.new()
+var drone := Drone.new()
+var company := Company.new()
 var rays := SunRays.new()
 var sway := Sway.new()
 var surf_trip := SurfTrip.new()
@@ -164,10 +166,10 @@ func _ready() -> void:
 	life.main = self; life.player = player; stands.main = self; carts.main = self; for n in [life, hubs, stands, carts]: n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
 	pets.main = self; pets.player = player; pets.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(pets); robot.main = self; add_child(robot); robot.said.connect(func(t): hud.robot(t)); robot.done.connect(func(): hud.toast("Test robot", robot.line))
 	arms.main = self; arms.player = player; force.main = self; force.player = player; garage.main = self; garage.player = player; cabin.main = self; cabin.player = player; body.main = self; body.player = player
-	for n in [play, journey, work, heist, fair, civic, dwell, shows, trade, motors, mirror, learn, kin, kids, vault, town, identity, season, street, broker, flagday, chatter, signposts, look, soak, jam, sway, bridge_stop, crime_wave, functions, valet, birds, marks, club_night, quarry, shore_walk, free_, stowaway, patrol, crowd_scenes, night_shop, team_bus, pan_cook, get_away, impact, faces, rays, kite_wing, dare_ride, hunted, surf_trip, hill_tour, shore_nets, pylons, holy, gate, fare_talk, mundu, myplace, recorder, board]: n.main = self
-	for n in [civic, dwell, shows, trade, motors, mirror, learn, kin, kids, vault, town, identity, season, street, broker, flagday, chatter, signposts, look, soak, jam, sway, bridge_stop, crime_wave, functions, valet, birds, marks, club_night, quarry, shore_walk, stowaway, patrol, crowd_scenes, night_shop, team_bus, pan_cook, get_away, impact, faces, rays, kite_wing, dare_ride, hunted, surf_trip, hill_tour, shore_nets, pylons, holy, gate, fare_talk, mundu, myplace]: n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
+	for n in [play, journey, work, heist, fair, civic, dwell, shows, trade, motors, mirror, learn, kin, kids, vault, town, identity, season, street, broker, flagday, chatter, signposts, look, soak, jam, sway, bridge_stop, crime_wave, functions, valet, birds, marks, club_night, quarry, shore_walk, free_, stowaway, patrol, crowd_scenes, night_shop, team_bus, pan_cook, get_away, impact, faces, rays, kite_wing, drone, dare_ride, hunted, surf_trip, hill_tour, shore_nets, pylons, holy, gate, fare_talk, mundu, myplace, recorder, board]: n.main = self
+	for n in [civic, dwell, shows, trade, motors, mirror, learn, kin, kids, vault, town, identity, season, street, broker, flagday, chatter, signposts, look, soak, jam, sway, bridge_stop, crime_wave, functions, valet, birds, marks, club_night, quarry, shore_walk, stowaway, patrol, crowd_scenes, night_shop, team_bus, pan_cook, get_away, impact, faces, rays, kite_wing, drone, dare_ride, hunted, surf_trip, hill_tour, shore_nets, pylons, holy, gate, fare_talk, mundu, myplace]: n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
 	add_child(board); add_child(photo); add_child(recorder); dive.main = self; dive.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(dive)
-	for n in [feed, times, herald, seen, shade, pairs, buddy, bike_taxi, soft, rounds, politics, whispers, customs, credit, around, fight, aid, scenes, street_life, palm, finds, heaps, signs, lunch, ventures, wild, monsoon, storm, shoot, forest, haul]: n.main = self; n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
+	for n in [feed, times, herald, seen, shade, pairs, buddy, company, bike_taxi, soft, rounds, politics, whispers, customs, credit, around, fight, aid, scenes, street_life, palm, finds, heaps, signs, lunch, ventures, wild, monsoon, storm, shoot, forest, haul]: n.main = self; n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
 	outdoors.main = self; outdoors.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(outdoors); sport.main = self; add_child(sport); contest.main = self; add_child(contest); social.main = self; add_child(social); firms.main = self; add_child(firms); tutor.main = self; add_child(tutor); film.main = self; add_child(film); growth.main = self; add_child(growth)
 	living.main = self; living.process_mode = Node.PROCESS_MODE_PAUSABLE; player.living = living; add_child(living); house.main = self; house.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(house)
 	for n in [arms, force, garage, cabin, body, play, journey, work, heist, fair]: n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
@@ -370,7 +372,7 @@ func _interact() -> void:
 	elif player.air: hud.set_prompt("", ""); _air_prompt()
 	elif race.active(): hud.set_prompt("")
 	elif life.flight or player.vehicle is Aeroplane and player.vehicle.auto != "": hud.say_prompt("Flight to %s" % (life.flight.get_meta("to") if life.flight else ""))
-	elif tales.tick() or customs.tick() or around.tick() or palm.tick() or jam.tick() or fight.tick() or heaps.tick(): pass
+	elif company.tick() or tales.tick() or customs.tick() or around.tick() or palm.tick() or jam.tick() or fight.tick() or heaps.tick(): pass
 	elif not rate.aside() and life.tick(): pass
 	elif player.vehicle is Aeroplane: _plane_line(player.vehicle)
 	elif player.vehicle:
@@ -484,6 +486,8 @@ func _talk() -> void:
 			else: _ask = Talk.places_near(player.global_position); _said("Where do you want to go?" if not _ask.is_empty() else "I only know this street."); n.rig.act = "talk"
 		elif L[i][0] == "pair": _comment(n); return
 		elif L[i][0] == "story": social.told[n.brain.id] = GameState.day; var tale := whispers.tell(n.brain.id); _said(tale if tale != "" else "I told you everything I know. Now you tell me something."); _choices(); return
+		elif L[i][0] == "come": _reply(n, company.ask(n)); return
+		elif L[i][0] == "leave": end_talk(); company.stop("See you! It was nice.", 0.05); return
 		elif L[i][0] in ["sorry", "promise", "keep"]: _reply(n, social.said(n, L[i][0])); return
 		elif L[i][0] in ["friend", "number", "flirt"]:
 			_reply(n, {"friend": Reply.befriend, "number": Reply.number, "flirt": Reply.flirt}[L[i][0]].call(n.brain))
@@ -501,6 +505,8 @@ func _asks(n: Npc) -> Array:
 	var m := Reply.memory(n.brain); var o: Array = Talk.ASK.duplicate(); o.append(["number", "Can I have your number?"] if m.get("friend", false) and not m.get("phone", false) else ["friend", "Let us be friends"]); o.append(["type", "Say something of my own..."]); if Reply.can_flirt(n.brain): o.append(["flirt", "Pay a compliment"])
 	var x := social.option(n); if x.size() > 0: o[5] = x
 	if told_.get(n.brain.id, -1) == GameState.day: var h := n.brain.mind.answer(n.brain); if h.size() > 0: o[5] = h
+	if company.with(n): o.append(["leave", "I have to go. See you!"])
+	elif company.may(n) and o.size() + int(_gift() != "") < 9: o.append(["come", "Come along with me"])
 	if _pair(n): o[0] = ["pair", "You two look good together!" if Reply.woman(n.brain) != Reply.woman(n.mate.brain) else "What are you two talking about?"]
 	return o
 func _pair(n: Npc) -> bool: return is_instance_valid(n.mate) and not n.mate.dead and n.mate.global_position.distance_to(n.global_position) < 6.0

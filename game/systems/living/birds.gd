@@ -81,17 +81,39 @@ func toggle() -> String:
 	on = true; _view = main.cam.view; main.cam.look_from(2); _lay.show(); zoom = 16.0; _hold = 0.0; Sfx.play("click", -10); return ""
 func down() -> void:
 	if not on: return
-	on = false; _lay.hide(); main.cam.scope = 0.0; main.cam.look_from(_view); seen_now = ""
+	on = false; _lay.hide(); heat = false; _warm(false); main.cam.scope = 0.0; main.cam.look_from(_view); seen_now = ""
 func _unhandled_input(e: InputEvent) -> void:
 	if main.state != main.PLAY: return
 	if on and e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]: zoom = clampf(zoom * (0.84 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 1.19), 4.0, 26.0); get_viewport().set_input_as_handled()
 	elif e.is_action_pressed("spy"): toggle()
+	elif on and e.is_action_pressed("recenter"): heat = not heat; _warm(heat); Sfx.play("click", -12, 1.4); get_viewport().set_input_as_handled()
+## Warm bodies shine through the glasses: everything that lives near you gets a marking colour, and the picture turns it into heat.
+const WARM := "shader_type spatial; render_mode unshaded, fog_disabled, shadows_disabled, depth_draw_never; void fragment(){ ALPHA=0.999; ALBEDO=vec3(1.0,0.0,1.0)*(0.45+0.55*pow(clamp(dot(NORMAL,VIEW),0.0,1.0),0.8)); }"
+const HEAT := "shader_type canvas_item; uniform sampler2D s: hint_screen_texture, filter_linear; void fragment(){ vec3 c=texture(s,SCREEN_UV).rgb; float m=min(c.r,c.b)-c.g; float l=dot(c,vec3(0.3,0.6,0.1)); vec3 cold=mix(vec3(0.01,0.02,0.10),vec3(0.10,0.34,0.52),l); float h=clamp((m-0.25)*1.35,0.0,1.0); vec3 hot=mix(vec3(0.85,0.16,0.05),vec3(1.0,0.95,0.55),h); COLOR=vec4(mix(cold,hot,smoothstep(0.18,0.30,m)),1.0); }"
+var heat := false
+var _ht := 0.0
+var _hot: Array = []
+var _hm: ShaderMaterial
+var _hr: ColorRect
+func bodies(p: Vector3, far: float) -> Array:
+	var o := []; for b in flock: o.append(b.rig)
+	for b in main.pets.strays: o.append(b)
+	for n in get_tree().get_nodes_in_group("npc"): o.append(n)
+	for s in main.fair.sites: for b in s.beasts: o.append(b[0])
+	return o.filter(func(n): return is_instance_valid(n) and n is Node3D and n.is_visible_in_tree() and n.global_position.distance_to(p) < far)
+func _warm(yes: bool) -> void:
+	for g in _hot: if is_instance_valid(g): g.material_overlay = null
+	_hot.clear(); if _hr: _hr.visible = yes
+	if not yes: return
+	if _hm == null: _hm = ShaderMaterial.new(); _hm.shader = Shader.new(); _hm.shader.code = WARM; _hr = ColorRect.new(); var q := ShaderMaterial.new(); q.shader = Shader.new(); q.shader.code = HEAT; _hr.material = q; _hr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); _hr.mouse_filter = Control.MOUSE_FILTER_IGNORE; _lay.add_child(_hr); _lay.move_child(_hr, 0)
+	for n in bodies(main.cam.cam.global_position, 220.0): for g in n.find_children("*", "GeometryInstance3D", true, false): if g.material_overlay == null: g.material_overlay = _hm; _hot.append(g)
 func _glass(dt: float) -> void:
 	if main.life.room or main.player.vehicle or main.player.air: down(); return
 	main.cam.scope = zoom; (_mask.material as ShaderMaterial).set_shader_parameter("asp", _mask.size.x / maxf(1.0, _mask.size.y)); var c: Camera3D = main.cam.cam; var o := c.global_position; var f := -c.global_basis.z; var best := ""; var ba := deg_to_rad(zoom * 0.30); var bd := 0.0; var id := ""; var page := ""
 	for q in around(o, 260.0): var to: Vector3 = q[0] - o; var a := to.angle_to(f); if a < ba: ba = a; best = q[1]; bd = to.length(); id = q[2]; page = q[3]
 	_hold = _hold + dt if best != "" and best == seen_now else 0.0; seen_now = best; var mag := 75.0 / zoom
-	_say.text = "%s   %d m      %.0f ×" % [best, int(bd), mag] if best != "" else "%.0f ×      Wheel: closer. \\ puts them away." % mag
+	_say.text = "%s   %d m      %.0f ×" % [best, int(bd), mag] if best != "" else "%.0f ×      Wheel: closer. V: warm bodies. \\ puts them away." % mag
+	_ht -= dt; if heat and _ht <= 0.0: _ht = 0.6; _warm(true)
 	if _hold > 0.7 and page != "" and not Seen.book()[page].has(id): Seen.add(page, id); GameState.count("spotted")
 ## Everything alive that can be named: [where, name, id, page of the collection].
 func around(p: Vector3, far: float) -> Array:

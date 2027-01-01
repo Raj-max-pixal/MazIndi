@@ -13,8 +13,21 @@ var _title: Label
 
 func _ready() -> void:
 	layer = 5; process_mode = Node.PROCESS_MODE_ALWAYS; for c in [root, _load]: add_child(c); c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var bg := ColorRect.new(); bg.color = Style.INK; bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); _load.add_child(bg); var t := Style.label("MAZINDI", 72, Style.MARI, true, 800); _load.add_child(t); t.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); t.offset_left = 72; t.offset_top = -190
+	var bg := ColorRect.new(); bg.color = Style.INK; bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); _load.add_child(bg); var lv := Leaves.new(); _load.add_child(lv); lv.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); var t := Style.label("MAZINDI", 72, Style.MARI, true, 800); _load.add_child(t); t.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); t.offset_left = 72; t.offset_top = -190
 	_cap = Style.label("Building the neighbourhood…", 18, Style.DIM); _load.add_child(_cap); _cap.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); _cap.offset_left = 76; _cap.offset_top = -88; _title = t; _bar.color = Style.VERM; _load.add_child(_bar); _bar.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); _bar.offset_top = -8; _bar.offset_bottom = 0; root.hide(); var lg := _logo(330); _load.add_child(lg); lg.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT); lg.offset_left = -420; lg.offset_right = -72; lg.offset_top = -210; lg.offset_bottom = 170
+## Warm evening light and leaves that fall while the town is built. They are drawn, so they also move between two slow pictures.
+class Leaves extends Control:
+	var _l: Array = []
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE; var r := RandomNumberGenerator.new(); r.seed = 12; for i in 46: _l.append([r.randf(), r.randf(), r.randf_range(0.5, 1.5), r.randf() * TAU, [Color(0.86, 0.44, 0.10), Color(0.93, 0.66, 0.16), Color(0.70, 0.26, 0.10), Color(0.52, 0.48, 0.14)][i % 4]])
+	func _process(_d: float) -> void: if is_visible_in_tree(): queue_redraw()
+	func _draw() -> void:
+		var t := Time.get_ticks_msec() * 0.001; var W := size.x; var H := size.y; draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(W, 0), Vector2(W, H), Vector2(0, H)]), PackedColorArray([Color(0.20, 0.07, 0.10, 0.9), Color(0.46, 0.17, 0.08, 0.75), Color(0.16, 0.07, 0.06, 0.2), Color(0.05, 0.03, 0.06, 0.1)]))
+		for i in 6: draw_circle(Vector2(W * 0.78, H * 0.30), H * (0.50 - i * 0.07), Color(1.0, 0.56, 0.16, 0.030))
+		for q in _l:
+			var k: float = q[2]; var y := fposmod(q[1] + t * 0.055 * k, 1.15) - 0.07; var x := fposmod(q[0] - t * 0.016 * k + 0.03 * sin(t * 0.9 * k + q[3]), 1.1) - 0.05; var a: float = q[3] + t * 0.8 * k; var w := 0.25 + 0.75 * absf(sin(t * 1.3 * k + q[3])); var s := 11.0 * k; var c := Vector2(x * W, y * H); var P := PackedVector2Array(); for j in 9: var u := j / 8.0 * 2.0 - 1.0; P.append(c + Vector2(u * s, -(1.0 - u * u) * s * 0.42 * w).rotated(a))
+			for j in range(7, 0, -1): var u := j / 8.0 * 2.0 - 1.0; P.append(c + Vector2(u * s, (1.0 - u * u) * s * 0.42 * w).rotated(a))
+			draw_colored_polygon(P, Color(q[4], 0.55 + 0.25 * (k - 0.5))); draw_line(c + Vector2(-s * 1.3, 0).rotated(a), c + Vector2(s * 0.9, 0).rotated(a), Color(0.25, 0.10, 0.04, 0.6), 1.2, true)
 func show_loading(on: bool, info := {}) -> void:
 	_load.visible = on; if on: root.hide()
 	if not info.is_empty(): _title.text = info.name; _cap.text = "%s, %s  ·  %.3f° N  %.3f° E" % [info.area, info.state, info.lat, info.lon]

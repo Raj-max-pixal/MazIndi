@@ -5,6 +5,8 @@ const TROT := 4.4
 const GALLOP := 11.0
 var rig: Animal
 var wind := 1.0                      # breath left for the gallop
+var hop := 0.0                       # height of a jump over the ground
+var _hv := 0.0
 var bob := 0.0                       # how far the back lifts the rider
 var stable := Vector3.INF
 var alone := 0.0
@@ -28,6 +30,9 @@ func _physics_process(dt: float) -> void:
 	if not run and speed > TROT: speed = move_toward(speed, TROT, 3.0 * dt)
 	if driver and GameInput.throttle() < 0.05: speed = move_toward(speed, 0.0, 2.2 * dt)      # no leg, no speed
 	super(dt); rig.speed = speed; rig.nod = move_toward(rig.nod, 0.0, dt); rig.turn = clampf(_steer * 0.6, -0.5, 0.5)
+	if driver and hop <= 0.0 and _hv == 0.0 and speed > 2.4 and GameInput.just("jump"): _hv = 4.1; rig.nod = 0.35; Sfx.at("step1", global_position, -2, 0.7)
+	if _hv != 0.0: hop += _hv * dt; _hv -= 9.8 * dt; if hop <= 0.0: hop = 0.0; _hv = 0.0; Sfx.at("step2", global_position, -2, 0.7)
+	_model.position.y = hop
 	if driver == null: rig.act = "graze" if alone > 4.0 and fmod(alone, 14.0) < 8.0 else ""
 	else: rig.act = ""
 	reins.visible = driver != null; rig.animate(dt); _phase = fmod(_phase + dt * (2.4 + speed * 0.9), TAU); bob = absf(sin(_phase)) * 0.055 * clampf(speed / 4.0, 0, 1.4); alone = 0.0 if driver else alone + dt

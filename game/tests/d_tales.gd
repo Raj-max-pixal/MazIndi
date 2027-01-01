@@ -274,3 +274,11 @@ func p_lux2() -> void:
 	for k: String in ["lux_water", "lux_curve", "lux_court"]:
 		var st: Fair.Site = main.fair.site(k); if st == null: continue
 		var h: Node3D = st.get_node(k); main.player.teleport(h.to_global(h.door + Vector3(0, h._g + 0.2, 1.2)), 0.0); await _w(6.0); main.hud.visible = false; main.player.visible = false; _look(h.to_global(Vector3(2.0, h._g + 3.2, 23.0)), h.to_global(Vector3(-0.5, h._g + 3.4, 0.0)), 58); await _w(0.8); await shot("d_lxn_" + k.substr(4))
+func p_trials() -> void:
+	await _start("nagercoil", 9.0); var T: Node3D = main.fair.site("mist").get_node("trials"); var g := func(x: float, y: float, z: float) -> Vector3: return T.to_global(Vector3(x, T.g0 + y, z))
+	main.player.teleport(g.call(2.0, 0.2, 6.5), 0.0); await _w(5.0); _look(g.call(5.5, 2.4, 13.0), g.call(-0.5, 1.6, -3.0), 60); await _w(0.8); await shot("d_tr1"); T.stones(); _look(g.call(0.0, 3.4, 6.5), g.call(0.0, 0.2, -3.0), 62); await _w(1.0); await shot("d_tr2"); T._end()
+	for k in ["rings", "horse", "stones"]: T.book()[k] = 1.0
+	T._lights(); _look(g.call(5.5, 2.4, 13.0), g.call(-0.5, 1.6, -3.0), 60); await _w(0.6); await shot("d_tr3"); T.rings(); main.cam.cam.current = true; await _w(3.6); await shot("d_tr4"); main.sky_dive.stop(); T.hurdles(); GameInput.virtual = {"forward": 1.0, "sprint": 1.0}; await _w(5.3); GameInput.virtual["jump!"] = 1.0; await _w(0.25); await shot("d_tr5"); GameInput.virtual = {}
+func p_drone() -> void:
+	await _start("madurai", 9.0); for i in 3: main.pets.add_stray(["goat", "dog", "cow"][i], main.player.global_position + Vector3(4 + i * 3, 0, 6 + i * 4))
+	main.birds.toggle(); main.cam.yaw = atan2(7.0, 10.0) + PI; await _w(0.8); main.birds.heat = true; main.birds._warm(true); await _w(0.9); await shot("d_dr1"); main.birds.down(); main.drone.toggle(); main.drone.body.global_position += Vector3.UP * 42.0; main.drone._tilt = -0.5; await _w(1.0); await shot("d_dr2"); main.drone.land(); main.menu.show_loading(true, Place.index()["madurai"]); await _w(0.5); await shot("d_dr3")

@@ -9,7 +9,7 @@ const FIRST := [
 ## id: n name, p price, slot where it is worn, m model, c colour, eat / heal / skill, d description
 static var ITEMS: Dictionary = GoodsMore.items(BASE).merged(Wardrobe.GEAR).merged(_catch())
 static func _catch() -> Dictionary:
-	var o := {"binoculars": {"n": "Binoculars", "p": 850, "slot": "tool", "d": "Bring birds and far things close. Key \\, the wheel zooms"}}; for q in Species.FISH: if not SeaLife.OLD.has(q[0]): o["fs_" + String(q[0]).to_lower().replace(" ", "_")] = {"n": q[0] + ", your catch", "p": q[1], "slot": "catch"}
+	var o := {"binoculars": {"n": "Binoculars", "p": 850, "slot": "tool", "d": "Bring birds and far things close. Key \\, the wheel zooms, V shows warm bodies"}, "drone": {"n": "Camera drone", "p": 14500, "slot": "tool", "d": "Fly it over the roofs and take photos. Not near airports"}}; for q in Species.FISH: if not SeaLife.OLD.has(q[0]): o["fs_" + String(q[0]).to_lower().replace(" ", "_")] = {"n": q[0] + ", your catch", "p": q[1], "slot": "catch"}
 	return o
 static var SOLD: Dictionary = GoodsMore.sold(SELLS, Wardrobe.SHELVES)
 const BASE := {
