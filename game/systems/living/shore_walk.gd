@@ -39,13 +39,15 @@ func open(at: Vector3) -> void:
 func walk() -> void:
 	st = "walk"; _talk.hide(); _last = main.player.global_position; _t = 1.5; stats.walks += 1; GameState.count("shorewalk"); _make_ship(); GameState.toast.emit("Side by side", "Walk along the water. They come with you.")
 ## A cargo ship, far out, slowly passing.
-func _make_ship() -> void:
+static func ship_mesh() -> Mesh:
 	var b := MeshBuilder.new(); var H := Color(0.42, 0.10, 0.08); var L := 62.0; b.box("paint", Vector3(0, 1.0, 0), Vector3(9.5, 2.4, L), H, "fblrt"); b.box("paint", Vector3(0, 4.0, 0), Vector3(10, 3.8, L), Color(0.08, 0.14, 0.24), "fblrt"); b.box("paint", Vector3(0, 6.4, L * 0.46), Vector3(9, 1.6, 6), Color(0.08, 0.14, 0.24), "fblrt")
 	for s in [-1.0, 1.0]: b.quad("paint", Vector3(s * 5, 0, L / 2), Vector3(0, 0, L / 2 + 8), Vector3(0, 7.2, L / 2 + 11), Vector3(s * 5, 5.9, L / 2), Color(0.08, 0.14, 0.24)); b.quad("paint", Vector3(0, 0, L / 2 + 8), Vector3(s * 5, 0, L / 2), Vector3(s * 5, 5.9, L / 2), Vector3(0, 7.2, L / 2 + 11), Color(0.08, 0.14, 0.24))
 	b.box("paint", Vector3(0, 11, -L * 0.40), Vector3(9, 10.5, 7), Color(0.93, 0.92, 0.88), "fblrt"); for k in 3: b.box("paint", Vector3(0, 9 + k * 2.6, -L * 0.40 + 3.52), Vector3(8.2, 0.9, 0.06), Color(0.10, 0.14, 0.18), "f"); b.box("paint", Vector3(4.52, 9 + k * 2.6, -L * 0.40), Vector3(0.06, 0.9, 6), Color(0.10, 0.14, 0.18), "r"); b.box("paint", Vector3(-4.52, 9 + k * 2.6, -L * 0.40), Vector3(0.06, 0.9, 6), Color(0.10, 0.14, 0.18), "l")
 	b.box("paint", Vector3(0, 18, -L * 0.44), Vector3(3, 4.5, 3), Color(0.88, 0.50, 0.10), "fblrt"); var C := [Color(0.72, 0.18, 0.12), Color(0.14, 0.32, 0.56), Color(0.82, 0.56, 0.14), Color(0.20, 0.44, 0.32), Color(0.62, 0.62, 0.60)]
 	for z in 6: for x in 3: var h := 1 + (z * 7 + x * 3) % 3; for y in h: b.box("paint", Vector3(-3 + x * 3, 7.1 + y * 2.5, -L * 0.24 + z * 7.0), Vector3(2.8, 2.4, 6.6), C[(z * 5 + x * 2 + y) % 5], "fblrt")
-	_ship = MeshInstance3D.new(); _ship.mesh = b.commit(); _ship.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(_ship); var side := _sea.cross(Vector3.UP); var p := _home + _sea * 190.0 - side * 70.0; p.y = Sea.height(p) - 0.6; _ship.global_position = p; _ship.rotation.y = atan2(side.x, side.z)
+	return b.commit()
+func _make_ship() -> void:
+	_ship = MeshInstance3D.new(); _ship.mesh = ship_mesh(); _ship.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(_ship); var side := _sea.cross(Vector3.UP); var p := _home + _sea * 190.0 - side * 70.0; p.y = Sea.height(p) - 0.6; _ship.global_position = p; _ship.rotation.y = atan2(side.x, side.z)
 func _bubble(who: int, t: String) -> void:
 	var p := PanelContainer.new(); var s := StyleBoxFlat.new(); s.bg_color = [Color(0.83, 0.96, 0.78, 0.96), Color(1, 1, 1, 0.96), Color(0.98, 0.93, 0.80, 0.96)][who]; s.set_corner_radius_all(14); s.content_margin_left = 14; s.content_margin_right = 14; s.content_margin_top = 7; s.content_margin_bottom = 7; if who == 0: s.corner_radius_bottom_right = 3
 	else: s.corner_radius_bottom_left = 3

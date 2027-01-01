@@ -227,3 +227,11 @@ func p_tinroof() -> void:
 	var b: Vector3 = best + (r[0] - best) * Vector3(1, 0, 1) * 0.5; _look(b + Vector3(6, 8, 6), best + Vector3.UP * 2, 60); await _w(0.8); await shot("d_tr1"); _look(r[0] - t * 9 + Vector3.UP * 1.8, r[0] + t * 9, 65); await _w(0.5); await shot("d_tr2")
 func p_farstreet() -> void:
 	await _start("nagercoil", 10.0); var c: Vector3 = main.player.global_position; _look(Vector3(442, 62, 979) + Vector3(60, 20, 60), Vector3(442, 22, 979), 60); main.player.teleport(Vector3(-600, 40, -600), 0); await _w(4.0); await shot("d_fs1"); _look(c + Vector3(0, 90, 0), c + Vector3(260, 0, 200), 60); await _w(0.6); await shot("d_fs2")
+func p_express() -> void:
+	await _start("chennai", 10.0); var J: Journey = main.journey; var E := J.express; J._begin("express", "Madurai", 500, 999.0, "EX", true, func(): pass); E.auto = false; await _w(0.5); var i := 0
+	for q in [[420, "seat"], [560, "window"], [640, "front"], [1120, "side"], [1400, "window"], [1160, "above"], [1750, "above"], [2260, "far"], [2290, "window"], [2900, "side"], [2960, "window"], [3560, "above"]]:
+		E.s = float(q[0]); E.view = q[1]; E._cut = true; E.speed = 1.0; E._place(0.0); await _w(0.25 if i else 9.0); i += 1; await shot("d_ex%d" % i)
+func p_exseat() -> void:
+	await _start("chennai", 10.0); var J: Journey = main.journey; var E := J.express; J._begin("express", "Madurai", 500, 999.0, "EX", true, func(): pass); E.auto = false; await _w(9.0); var i := 0
+	for q in [[420, "seat"], [470, "window"], [1400, "window"], [1450, "above"]]: E.s = float(q[0]); E.view = q[1]; E._cut = true; E.speed = 1.0; E._place(0.0); await _w(0.25); i += 1; await shot("d_es%d" % i)
+	E.view = "seat"; await _w(0.3); J.set_physics_process(false); var P: Player = main.player; var g := E.seat().origin; print("SIT ", P.rig.sit, " ", P.rig.position, " glob ", P.rig.global_position - g, " proc ", P.is_physics_processing(), " aside ", P.rig._asw, " phys ", P.rig.physics_interpolation_mode); E._lens.look_at_from_position(g + Vector3(1.5, 1.3, 1.9), g + Vector3(0, 0.6, 0.2), Vector3.UP); await _w(0.3); await shot("d_es5")

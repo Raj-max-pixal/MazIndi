@@ -909,3 +909,22 @@ func v9_oven() -> void:
 	Settings.v.npcs = 0; Settings.v.traffic = 0; await street(); await _fake("food"); var R: Node3D = main.life.room; var fire: Array = R.find_children("*", "OmniLight3D", true, false).filter(func(l): return l.get_script() != null); ok(fire.size() == 1, "a fire burns in the oven", fire.size()); var e0: float = fire[0].light_energy; await secs(0.2); ok(fire[0].light_energy != e0, "and it flickers")
 	ok(R.spots.any(func(q): return q[1] == "counter") and R.spots.filter(func(q): return q[1] == "dine").size() >= 4, "counter and tables can be used")
 	for q in R.spots: P.teleport(R.position + q[0] + Vector3.UP * 0.05); await secs(0.2); ok(P.global_position.distance_to(R.position + q[0]) < 0.35, "room to stand: " + q[1], P.global_position - R.position - q[0])
+## The Orange Express: the land is free over the line, all places pass, every view keeps out of the ground, and at the end you arrive.
+func v9_express() -> void:
+	await town("chennai"); var J: Journey = main.journey; var E := J.express; var got := [false]; GameState.coins = 5000; var hour := 12.0; GameState.hour = 21.0
+	J._begin("express", "Madurai", 500, 999.0, "EX", true, func(): got[0] = true); await secs(0.5); ok(J.on and E.on, "the ride has begun"); ok(E._lens.current and not main.cam.active, "its own camera, built in %s ms" % str(E.took)); ok(not DayNight.indoors and GameState.hour < 17.0, "it is day outside  %.1f" % GameState.hour)
+	var low := []; var z := 0.0
+	while z < Express.LONG:
+		if E._ridge(z) < 0.0 and E.h(0.0, z) > -0.2: low.append(z)
+		z += 5.0
+	ok(low.is_empty(), "nothing lies on the rails  %s" % str(low.slice(0, 5))); ok(E.h(0, 2230) < -90.0, "deep gorge under the bridge  %.0f" % E.h(0, 2230)); ok(E.h(0, 2930) < Express.WATER - 5.0, "sea under the bridge")
+	var P: Player = main.player; ok(P.global_position.distance_to(E.seat().origin) < 1.0, "you sit in the coach  %.1f" % P.global_position.distance_to(E.seat().origin)); await secs(1.0); ok(P.rig.sit > 0.9 and P.rig.position.y < -0.3, "you sit  %.1f  %s  act %s top %s busy %s" % [P.rig.sit, str(P.rig.position), P.rig.act, str(P.rig.top_level), str(main.life.busy.keys())]); var bad := []; var t := 0.0; var last := E.s; var back := 0; var wrong := []
+	while J.on and t < 170.0:
+		await get_tree().physics_frame; t += 1.0 / 60.0; if not E.on: break
+		if E.s < last: back += 1
+		last = E.s; var c: Vector3 = E._lens.global_position - Express.O; if not E.view in ["seat", "window"] and not E.inside() and c.y < E.h(c.x, c.z) + 1.0: bad.append([E.view, int(E.s)])
+		if E.inside() and E._shell.visible: wrong.append(int(E.s))
+	ok(back == 0, "the train never goes back"); ok(bad.is_empty(), "no view from inside the ground  %s" % str(bad.slice(0, 4))); ok(wrong.is_empty(), "in a tunnel you look from your seat"); ok(E.seen.size() >= 10, "all places and views  %s" % str(E.seen.keys())); ok(got[0], "arrived after %.0f s" % t)
+	await secs(0.5); ok(main.cam.active and not J.on and main.life.room == null, "back in the town"); ok(GameState.hour > 20.0, "the clock is right again  %.1f" % GameState.hour); ok(E.get_child_count() <= 1, "the land is taken away  %d" % E.get_child_count())
+	# by hand, and out early
+	J._begin("express", "Madurai", 500, 999.0, "EX", true, func(): got[0] = false); await secs(0.5); var v0 := E.view; GameInput.virtual = {"recenter!": 1.0}; await secs(0.3); ok(E.view != v0 and not E.auto, "V changes the view  %s" % E.view); GameInput.virtual = {"dodge_left!": 1.0}; await secs(0.6); GameInput.virtual = {}; ok(not J.on and not got[0], "Q skips to the end"); hour = GameState.hour; ok(hour > 0.0, "clock runs")

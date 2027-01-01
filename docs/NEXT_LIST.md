@@ -1180,3 +1180,21 @@ It is about a sample page with a car in a forest for the browser. The game does 
 **Measuring on the player's own computer**
 - [x] "Measure FPS.bat" (made on another branch): 18 runs of one minute and a text file with the result; bring it into the release
 - [~] A town bus on its fixed line cuts one tight corner in Chennai: for a moment its corner is in a house (measured 1 Jan 2027: 2 of 18,905 moments) **Cause found: long vehicles entered streets that lead nowhere for them and turned round on the spot. Now they never enter those, swing wide in bends and go round the block when a corner is too tight. Measured in four towns, 76,250 moments: buses never, a coach 3 times by 20 to 37 cm**
+
+## The three websites of 1 January 2027 ("check these websites and i need like these too")
+Looked at in a real browser. Only ideas are taken; no picture, model, text or code of these sites is used.
+**Orange train through India (a page one scrolls through)**
+- [ ] The Orange Express: a journey with big views from the window: red roofs and rice fields, green mountains with waterfalls and tunnels, a very high arch bridge over a river, a bridge across the sea, a forest with a banyan
+- [ ] A short true fact at every part of the way
+- [ ] A view from outside on the whole train
+**Campus walk (a college one can walk, ride and fly through)**
+- [ ] A drone: fly over the town, take photos
+- [ ] College tasks: find five lost ID cards by their blue light, a photo walk for the magazine, a scooter ride against the clock, proxy attendance
+- [ ] One task is followed, with its distance, on the screen
+**Forest island game**
+- [ ] Mist lies over a hill and lifts when the trials are done
+- [ ] Trial of the rings: fly through eight rings in one flight
+- [ ] Trial of the horse: ten hurdles in 50 seconds
+- [ ] Trial of the stones: remember the safe path and walk it
+- [ ] Heat view in the binoculars: animals are easy to see
+- [ ] Warm painted title picture with falling leaves while the game loads

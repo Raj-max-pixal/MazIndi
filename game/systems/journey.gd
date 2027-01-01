@@ -26,7 +26,8 @@ var _said := 0.0
 var _bub: Bubble
 var _snd := AudioStreamPlayer.new()
 var metro := Metro.new()
-func _ready() -> void: _snd.volume_db = -14; add_child(_snd); metro.main = main; metro.J = self; add_child(metro)
+var express := Express.new()
+func _ready() -> void: _snd.volume_db = -14; add_child(_snd); metro.main = main; metro.J = self; add_child(metro); add_child(express)
 func wants() -> bool: return Settings.v.get("rides", true) and not main.race.active()
 ## Inside one town: the conductor sells the ticket on the way.
 func town(f: Dictionary, fare_: int, h: float, k: String) -> void:
@@ -38,6 +39,7 @@ func far(id: String, k: String, fare_: int, h: float) -> void:
 	var L: Life = main.life; var nm: String = Place.index()[id].name; var fin := func(): L.skip(h); GameState.arrive = k; GameState.count("ride"); main.travel(id)
 	if k == "rail":
 		var o := []; for c in CLASSES: var p := maxi(20, int(roundf(fare_ * CLASSES[c][1] / 5) * 5)); o.append(["%s · ₹%d" % [CLASSES[c][0], p], func(): if L.pay(p, "Ticket, " + CLASSES[c][0]): _begin("coach", nm, p, 95.0, c, true, fin)])
+		var big := maxi(120, int(roundf(fare_ * 4.6 / 5) * 5)); o.insert(0, ["Orange Express, the way of the big views · ₹%d" % big, func(): if L.pay(big, "Ticket, Orange Express"): _begin("express", nm, big, 999.0, "EX", true, fin)])
 		o.append(["Get in without a ticket", func(): _begin("coach", nm, fare_, 95.0, "GEN", false, fin)]); L._list("Booking office", "To %s, %d hours. Which class?" % [nm, ceili(h)], o)
 	elif k == "bus": _begin("bus", nm, fare_, 70.0, "", false, fin)
 	else:
@@ -45,14 +47,22 @@ func far(id: String, k: String, fare_: int, h: float) -> void:
 		L.ask("Airline counter", "To %s. A window seat?" % nm, [["Economy · ₹%d" % fare_, go.bind("ECO", fare_)], ["Business · ₹%d" % (fare_ * 3), go.bind("BUS", fare_ * 3)], ["Watch the take-off from outside instead · ₹%d" % fare_, L._go_seen.bind(id, k, fare_, h)], ["Not today", L.close]])
 func _begin(k: String, nm: String, fare_: int, secs: float, c: String, paid_: bool, fin: Callable) -> void:
 	var L: Life = main.life; if L.room: L.go_out()
+	if k == "express": _express(nm, fare_, c, fin); return
 	main.end_talk(); kind = k; to_name = nm; fare = fare_; length = secs; cls = c; paid = paid_; checked = false; t = 0; speed = 0; sat = false; _stage = 0; _call = 9.0; _fin = fin; _tun = 0.0; _halt = 0.0; _halted = false; _shouted = false; _riv = 0.0; _mon = -99.0; log_.clear(); var p: Vector3 = main.player.global_position
 	L.go_in({"t": "ride_" + {"bus": "bus", "coach": "train", "plane": "plane", "metro": "metro"}[k], "n": "", "p": [p.x, p.y, p.z], "yaw": main.player.heading, "cls": c, "ride": true}); on = true; _snd.stream = Sfx.stream({"bus": "engine_bus", "coach": "train", "plane": "engine_jet", "metro": "train"}[k]); _snd.play()
 	var S: Vector3 = Interior.SIZE[L.room.kind]; main.player.teleport(L.room.position + Vector3(0.0 if k != "coach" else 0.95, 0.05, S.z / 2 - 1.2), PI); GameState.toast.emit("On the way to " + nm, "Walk inside. Sit where there is place, or stand and hold on.")
 	if k == "coach" and c != "GEN" and paid_:      # a sleeper ticket is a berth: you lie on it from the start
 		var B: Array = L.room.spots.filter(func(q): return q[1] == "berth"); if B.size() > 0: use(B[0]); GameState.toast.emit("Your berth", "Sheet, pillow, window. F to get up and walk about.")
 	staff_ = L.room._who(Vector3(0.0 if k != "coach" else 0.95, 0, -S.z / 2 + (2.2 if k == "bus" else 0.9)), 0, "man_shirt" if k != "plane" else "woman_kurta", "", 0, {"bus": {"top": Color(0.62, 0.52, 0.34), "bottom": Color(0.5, 0.42, 0.28)}, "coach": {"top": Color(0.92, 0.92, 0.92), "bottom": Color(0.08, 0.08, 0.10)}, "plane": {"top": Color(0.55, 0.06, 0.16), "bottom": Color(0.10, 0.10, 0.16)}, "metro": {"top": Color(0.10, 0.36, 0.52), "bottom": Color(0.10, 0.10, 0.14)}}[k]); staff_.player = main.player; staff_.pace = 1.1; _bub = Bubble.on(staff_, 1.95)
+## The Orange Express has its own land and its own camera; the coach of the ordinary train is the room behind it.
+func _express(nm: String, n: int, _c: String, fin: Callable) -> void:
+	var L: Life = main.life; _begin("coach", nm, n, 999.0, "1A", true, fin); if not on: return
+	kind = "express"; checked = true; if staff_: staff_.queue_free(); staff_ = null; L.close(); L._blink(); express.main = main; express.begin(); _seat_(); GameState.toast.emit("Orange Express to " + nm, "Your seat is at the window. V changes the view.")
+func _seat_() -> void:
+	var L: Life = main.life; var q := express.seat(); var yaw: float = q.basis.get_euler().y; L.busy = {"ride": true, "act": "", "sit": 1.0, "left": INF, "at": q.origin, "yaw": yaw, "back": L.room.position + Vector3(0.95, 0.05, 0.0), "back_yaw": yaw}; L._hold_player(); sat = true
 func stop() -> void:
 	if not on: return
+	if kind == "express": express.end(); DayNight.indoors = main.life.room != null; main.sky.update()
 	on = false; _snd.stop(); _fin = Callable(); staff_ = null; main.cam.cam.h_offset = 0; main.cam.cam.v_offset = 0; var L: Life = main.life; if L.busy.has("ride"): L._stop_busy()
 func progress() -> float: return clampf(t / length, 0, 1)
 func _walk_to_me() -> void:
@@ -62,6 +72,9 @@ func _physics_process(dt: float) -> void:
 	var L: Life = main.life; if not L.room or not L.room.f.has("ride"): stop(); return
 	if L.asking(): dt *= 0.25
 	if kind == "metro": metro.step(dt); return
+	if kind == "express":
+		t += dt; var go := express.step(dt); L.busy["at"] = express.seat().origin; main.player.global_position = L.busy.at; _snd.pitch_scale = 0.72 + 0.34 * express.speed / Express.TOP; _snd.volume_db = -13.0 if express.view == "seat" else -7.0; if not go: _arrive()
+		return
 	t += dt; _extras(dt); var halt: bool = kind == "coach" and _halt > 0.0; var top: float = {"bus": 0.55, "coach": 1.4, "plane": 0.35}[kind]; var stopping: bool = kind == "bus" and fmod(t, 16.0) > 13.5 or t > length - 4.0 or halt; speed = move_toward(speed, 0.0 if stopping or t < 2.5 else top, dt * top * 0.5); _way += speed * dt
 	for m in (L.room as RoomsMore).view: m.set_shader_parameter("way", _way); m.set_shader_parameter("tun", _tun)
 	if kind == "coach": _river(L, dt)
@@ -145,6 +158,11 @@ func sit(q: Array) -> void:
 func neighbour() -> void: var L: Life = main.life; var q: String = FELLOW[randi() % FELLOW.size()]; main.hud.set_dialogue("The person beside you", q); Voice.say(q, 99 + randi() % 9, randf() < 0.5, 1.0, true); log_.append("neighbour"); get_tree().create_timer(4.0, false).timeout.connect(func(): if not L.asking() and not main.partner: main.hud.set_dialogue("", ""))
 func seated() -> void:
 	if kind == "metro": metro.seated(); return
+	if kind == "express":
+		main.hud.say_prompt("[V]  View        [E]  Neighbour        [Q]  Skip")
+		if GameInput.just("interact"): neighbour()
+		elif GameInput.just("dodge_left"): _arrive()
+		return
 	var L: Life = main.life; var left := length - t
 	if L.busy.has("berth"):
 		main.hud.say_prompt("[E]  Sleep until %s        [F]  Get up" % to_name)
