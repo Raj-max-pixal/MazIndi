@@ -116,16 +116,33 @@ class Act extends Node3D:
 			if i > 0: await get_tree().process_frame; if over or not is_inside_tree(): return      # they come one by one: seven new people at once stop the game for a moment
 			var g := TAU * (i + 0.5) / k + _r.randf_range(-0.2, 0.2); var w := Vector3(cos(g), 0, sin(g)) * r; if World.P.on_road(global_position + w, 0.0) or Nav.at(World.P, global_position + w) >= 0: continue
 			var q := man(looks[_r.randi() % looks.size()], w * 1.8, atan2(-w.x, -w.z)); q.go = w; q.pace = 1.2; crowd.append(q)
+	## The ones the scene is about, one in every picture: two to six new people at once stopped the game for a moment. It begins when all are there.
+	var full := false; var _seats: Array = []
+	func _come(L: Array) -> void:
+		for i in L.size():
+			if i > 0: await get_tree().process_frame; if over or not is_inside_tree(): return
+			who.append(man(L[i][0], L[i][1], L[i][2]))
+		full = true
 	func cast() -> void:
 		_r.randomize()
 		match kind:
-			"quarrel": var W := _r.randf() < 0.4; who = [man(["man_lungi", "man_shirt", "man_veshti"][_r.randi() % 3] if not W else "woman_sari", Vector3(-0.55, 0, 0), PI / 2), man(["man_shirt", "man_lungi"][_r.randi() % 2] if not W else "woman_elder", Vector3(0.55, 0, 0), -PI / 2)]; ring(5, 3.0, ["man_shirt", "woman_sari", "man_tee", "woman_kurta", "man_veshti"]); step = _r.randi() % Scenes.QUARREL.size(); spot("Calm them down", Vector3(0, 0, 0.9), _peace)
-			"slipper": who = [man("man_shirt", Vector3(-0.65, 0, 0), PI / 2), man("woman_kurta", Vector3(0.65, 0, 0), -PI / 2), man("woman_sari", Vector3(9.0, 0, 1.0), -PI / 2)]; who[2].rig.hold(""); ring(4, 4.2, ["man_shirt", "woman_sari", "man_tee", "woman_tee"])
+			"quarrel":
+				var W := _r.randf() < 0.4; await _come([[["man_lungi", "man_shirt", "man_veshti"][_r.randi() % 3] if not W else "woman_sari", Vector3(-0.55, 0, 0), PI / 2], [["man_shirt", "man_lungi"][_r.randi() % 2] if not W else "woman_elder", Vector3(0.55, 0, 0), -PI / 2]]); if not full: return
+				ring(5, 3.0, ["man_shirt", "woman_sari", "man_tee", "woman_kurta", "man_veshti"]); step = _r.randi() % Scenes.QUARREL.size(); spot("Calm them down", Vector3(0, 0, 0.9), _peace)
+			"slipper":
+				await _come([["man_shirt", Vector3(-0.65, 0, 0), PI / 2], ["woman_kurta", Vector3(0.65, 0, 0), -PI / 2], ["woman_sari", Vector3(9.0, 0, 1.0), -PI / 2]]); if not full: return
+				who[2].rig.hold(""); ring(4, 4.2, ["man_shirt", "woman_sari", "man_tee", "woman_tee"])
 			"dance":
-				for i in 6: who.append(man((Scenes.YOUNG_M if i % 2 else Scenes.YOUNG_W)[_r.randi() % 4], Vector3((i % 3 - 1) * 1.25 + (0.3 if i > 2 else 0.0), 0, 0.7 if i < 3 else -0.7), 0.0))
+				var L := []; for i in 6: L.append([(Scenes.YOUNG_M if i % 2 else Scenes.YOUNG_W)[_r.randi() % 4], Vector3((i % 3 - 1) * 1.25 + (0.3 if i > 2 else 0.0), 0, 0.7 if i < 3 else -0.7), 0.0])
+				await _come(L); if not full: return
 				ring(5, 3.8, ["man_shirt", "woman_sari", "woman_elder", "man_veshti", "woman_kurta"]); song("song_beat"); spot("Dance with them", Vector3(0, 0, 2.0), _with)
 			"stage":
-				build(); for i in 5: who.append(man((Scenes.YOUNG_M if i % 2 else Scenes.YOUNG_W)[_r.randi() % 4], Vector3((i - 2) * 1.35, 0.9, -1.9 if i % 2 else -1.1), 0.0))
+				build(); var L := []; for i in 5: L.append([(Scenes.YOUNG_M if i % 2 else Scenes.YOUNG_W)[_r.randi() % 4], Vector3((i - 2) * 1.35, 0.9, -1.9 if i % 2 else -1.1), 0.0])
+				await _come(L); if not full: return
+				song("song_beat"); spot("Go on stage and dance", Vector3(0, 0, 1.5), _go_up)
+				for q in _seats:
+					await get_tree().process_frame; if over or not is_inside_tree(): return
+					var g := man(q[0], q[1], PI); g.sit = 1.0; crowd.append(g); g.rig.position.y = -0.36
 	func song(n_: String) -> void: _song = AudioStreamPlayer3D.new(); _song.stream = Sfx.stream(n_); _song.unit_size = 7.0; _song.max_distance = 70.0; _song.volume_db = -6; _song.position.y = 1.5; add_child(_song); _song.finished.connect(_song.play); _song.play()
 	func _peace() -> void: _calm = true; _spot.queue_free(); _spot = null; S.main.player._emote = "greet"; get_tree().create_timer(1.8, false).timeout.connect(func(): if S.main.player._emote == "greet": S.main.player._emote = ""); say(who[0], "...You are right. The whole street is looking."); who[0].act = ""; who[1].act = ""; n = 90; t = 0.0; GameState.count("peace"); GameState.toast.emit("Peace in the street", "People remember who calms a quarrel.")
 	func _with() -> void: _join = true; S.main.player._emote = dance; S.main.player.rig._t = who[0].rig._t; GameState.count("dance"); GameState.energy = minf(1.0, GameState.energy + 0.02)
@@ -135,7 +152,7 @@ class Act extends Node3D:
 		for q in who + crowd: q.act = ""; q.pace = v if v > 2 else _r.randf_range(1.0, 1.4); var w: Vector3 = q.position - from; w.y = 0; q.go = q.position + (w.normalized() if w.length() > 0.1 else Vector3.BACK).rotated(Vector3.UP, _r.randf_range(-0.6, 0.6)) * 16.0
 	func _process(dt: float) -> void:
 		var P: Player = S.main.player; var d := global_position.distance_to(P.global_position); var near: bool = d < (62.0 if kind != "stage" else 70.0) and S.main.life.room == null; for q in who + crowd: q.visible = near
-		if not near: return
+		if not near or not full: return
 		t += dt; for q in who + crowd: _move(q, dt, d)
 		_low -= dt; if _low < 0.0: _low = 1.0; for q in who + crowd: if q.sit == 0.0: low(q)
 		if S.main.traffic.law.trouble > 40.0 and n != 99 and kind != "stage" and not kept: gone(to_local(P.global_position)); return
@@ -190,8 +207,7 @@ class Act extends Node3D:
 		var B := StaticBody3D.new(); B.collision_layer = 17; add_child(B); for q in [[Vector3(0, 0.30, -1.6), Vector3(W, 1.2, D)], [Vector3(-W / 2 - 0.55, 0.75, 0.3), Vector3(0.62, 1.5, 0.55)], [Vector3(W / 2 + 0.55, 0.75, 0.3), Vector3(0.62, 1.5, 0.55)]]: var c := CollisionShape3D.new(); var x := BoxShape3D.new(); x.size = q[1]; c.shape = x; c.position = q[0]; B.add_child(c)
 		var ramp := CollisionShape3D.new(); var x := BoxShape3D.new(); x.size = Vector3(1.1, 0.1, 1.75); ramp.shape = x; ramp.position = Vector3(W / 2 - 0.8, 0.40, 1.42); ramp.rotation.x = 0.56; B.add_child(ramp)
 		for i in 2: var l := SpotLight3D.new(); l.position = Vector3(-2.6 + 5.2 * i, 4.0, 1.6); l.light_color = [Color(1.0, 0.80, 0.55), Color(0.75, 0.80, 1.0)][i]; l.light_energy = 3.0; l.spot_range = 9.0; l.spot_angle = 42.0; l.distance_fade_enabled = true; l.distance_fade_begin = 45.0; add_child(l); l.rotate_x(-0.75)
-		for z in 3: for x_ in 7: if x_ != 3 and _r.randf() < 0.55: var q := man(["woman_sari", "man_shirt", "woman_kurta", "man_formal", "woman_elder", "man_tee", "woman_salwar"][_r.randi() % 7], Vector3((x_ - 3) * 0.85, 0, 4.12 + z * 1.05), PI); q.sit = 1.0; crowd.append(q); q.rig.position.y = -0.36
-		song("song_beat"); spot("Go on stage and dance", Vector3(0, 0, 1.5), _go_up)
+		for z in 3: for x_ in 7: if x_ != 3 and _r.randf() < 0.55: _seats.append([["woman_sari", "man_shirt", "woman_kurta", "man_formal", "woman_elder", "man_tee", "woman_salwar"][_r.randi() % 7], Vector3((x_ - 3) * 0.85, 0, 4.12 + z * 1.05)])
 	func _stage(_dt: float, P: Player) -> void:
 		var i := int(t / 9.0); if i != _i or n == 0: _i = i; n = 1; var K := Moves.DANCES.keys(); dance = K[(i + int(position.x)) % K.size()] if int(position.x) >= 0 else K[posmod(i - int(position.x), K.size())]; for q in who: q.act = dance; q.rig._t = who[0].rig._t
 		for q in crowd: q.act = "clap" if fmod(t + q.position.x * 0.2, 11.0) < 4.0 or kept else ""
