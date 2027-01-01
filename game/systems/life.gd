@@ -358,6 +358,15 @@ func hospital(why: String) -> void:
 	player.air = null; player.leave_vehicle(); GameState.health = 55; main.living.restore("hospital"); main.living.book().wounds = []; main.traffic.law.clear(); main.force.clear(); main.traffic.closed = false
 	var h := nearest("hospital", player.global_position); if h.is_empty(): var s: Vector3 = main.spawn_point(); h = {"t": "hospital", "n": "First-aid post", "p": [s.x, s.y, s.z], "yaw": PI - deg_to_rad(World.P.head.look), "guess": 1}
 	var fee := 0 if int(PhoneCalls.book().policy) >= GameState.day else mini(have(), 120); var c := mini(fee, GameState.coins); GameState.coins -= c; if fee > c: GameState.bank.balance -= fee - c; note("Hospital bill", c - fee)
+	if rise and Settings.v.dive and main.state == main.PLAY and main.dive.t < 0:
+		var d := Life.front(h, 3.0); player.teleport(d + Vector3.UP * 0.2, atan2(Life.at(h).x - d.x, Life.at(h).z - d.z)); player.set_physics_process(false); player.visible = false
+		var road := World.P.nearest(d, 8, 2); var wy: Array = World.P.along(road[0], road[1]) if road[0] >= 0 and road[2] < 25.0 else [d, Vector3.FORWARD]; _amb = Vehicle.make("ambulance", Transform3D(Basis(Vector3.UP, atan2(wy[1].x, wy[1].z)), wy[0] + Vector3.UP * 0.1)); _amb.set_physics_process(false); main.add_child(_amb)      # it has just brought you
+		main.dive.carried(_ward.bind(h, why, fee)); return
+	_ward(h, why, fee)
+var _amb: Vehicle = null
+static var rise := DisplayServer.get_name() != "headless"
+func _ward(h: Dictionary, why: String, fee: int) -> void:
+	player.visible = true; player.set_physics_process(true); if is_instance_valid(_amb): _amb.queue_free()
 	skip(3.0); go_in(h); player.set_physics_process(false); player.global_position = room.position + room.bed + Vector3(0, 0, 0.92); player.velocity = Vector3.ZERO; player.heading = 0.0; player.reset_physics_interpolation(); player.cam.yaw = 0.55; player.cam.pitch = -0.35; player.cam.snap(); _wake = 3.6; Sfx.play("fail", -8)
 	GameState.toast.emit(title(h), "%s You were brought here and treated. Bill: ₹%d." % [why, fee])
 

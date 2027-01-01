@@ -236,7 +236,7 @@ The post says Opus 5.6 made them. How strong the computers were is not told.
 - [~] Surfing on big waves: a wave that curls over, blue-green light through the water, thick foam, spray, mist in the low sun
 - [ ] Rider leans, cuts, jumps off the top of the wave, falls and comes up; camera far, then close; green hills and big clouds behind
 **City by bike (post: over 100 helpers coded Manhattan)**
-- [~] Start of the game, after dying, and after travel: camera begins high in the clouds, sees the whole city, dives down between the houses and stops behind the player **Done for start and travel. After dying: still to do.**
+- [x] Start of the game, after dying, and after travel: camera begins high in the clouds, sees the whole city, dives down between the houses and stops behind the player **Done for start and travel. 0.18.2: after a bad injury too: up over the town, down at the hospital where the ambulance stands, then you wake in the ward**
 - [~] Take a cycle from a hire stand: hold the handle, pull it out, swing a leg over, ride, front wheel up **Cycle stand in the towns: deposit, price for each hour, take and give back. Pulling it out of the rack is not shown yet.**
 - [~] Rider's view: hands, handlebar, speed number; own shadow on the road; wind and speed blur **Handlebar with hands, speed, wind blur at speed**
 - [~] Close things in every street: doors, flower pots, steps, railings, window boxes, lamps, name boards, roof tanks, street trees, crossing lights **Kolams, slippers, flower pots, tulsi stands and water pots before the doors**

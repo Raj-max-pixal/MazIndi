@@ -3,6 +3,7 @@ class_name Dive extends Node3D
 const LONG := 5.2
 var main: Node
 var t := -1.0
+var done := Callable()         # what happens when the camera is down
 var _cam := Camera3D.new()
 var _veil := ColorRect.new()
 var _l := CanvasLayer.new()
@@ -16,10 +17,13 @@ func begin() -> void:
 	var p: Vector3 = main.player.global_position; var f := Vector3(sin(main.player.heading), 0, cos(main.player.heading)); _top = p + Vector3.UP * 560.0 - f * 330.0; _mid = p + Vector3.UP * 95.0 - f * 26.0; t = 0.0; main.cam.snap(); _cam.fov = main.cam.cam.fov; _cam.current = true; main.hud.hide(); GameInput.enabled = false;
 	var r := RandomNumberGenerator.new(); r.seed = 7; for i in _puffs.size(): var k := i / 14.0; _puffs[i].global_position = _top.lerp(_mid, 0.10 + 0.35 * k) + Vector3(r.randf_range(-70, 70), r.randf_range(-30, 30), r.randf_range(-70, 70)); var sz := r.randf_range(60, 130) / _puffs[i].texture.get_width(); _puffs[i].scale = Vector3.ONE * sz; _puffs[i].show()
 	_veil.show(); _step()
+## Badly hurt: the camera rises out of the town and comes down at the hospital, then f.
+func carried(f: Callable) -> void: done = f; begin()
 func stop() -> void:
 	if t < 0: return
 	t = -1.0; _veil.hide(); for s in _puffs: s.hide()
 	main.cam.cam.current = true; main.hud.show(); if main.state == main.PLAY: GameInput.enabled = true
+	var f := done; done = Callable(); if f.is_valid(): f.call()
 func _input(e: InputEvent) -> void:
 	if t > 0.3 and (e is InputEventKey and e.pressed and not e.echo or e is InputEventMouseButton and e.pressed or e is InputEventScreenTouch and e.pressed or e is InputEventJoypadButton and e.pressed): stop(); get_viewport().set_input_as_handled()
 func _process(dt: float) -> void:
