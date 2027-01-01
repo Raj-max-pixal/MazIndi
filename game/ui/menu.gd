@@ -49,7 +49,7 @@ func open(p: String) -> void:
 		"numbers": _numbers(v)
 		"credits": _credits(v)
 		"premium": _premium_page(v)
-	var h := v.find_children("*", "Hang", true, false); if h.size() > 0: (h[0] as Hang).first().grab_focus(); return
+	var h := v.find_children("*", "Hang", true, false); if h.size() > 0: (h[0] as Hang).first().grab_focus(); _wire.call_deferred(v); return
 	for c in v.get_children(): if c is Button and not c.disabled: c.grab_focus(); break
 func _btn(v: Control, t: String, f: Callable, size := 23) -> Button: var b := Style.button(t, size, f); b.custom_minimum_size.x = 320; b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN; v.add_child(b); return b
 func _head(v: Control, t: String, sub := "") -> void: v.add_child(Style.label(t, 50, Style.MARI, true, 800)); if sub != "": v.add_child(Style.label(sub, 17, Style.DIM)); _gap(v, 12)
@@ -397,3 +397,18 @@ func _input(e: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 func _bring_out() -> void:
 	main.resume(); var why: String = main.arrive.bring_out(); if why != "": GameState.toast.emit("Not now", why)
+## The arrow keys go to the board that is seen in that direction. Left alone, the boards hung over each other and "right" went down.
+func _wire(v: Control) -> void:
+	await get_tree().process_frame; await get_tree().process_frame
+	if not is_instance_valid(v) or not v.is_inside_tree(): return
+	var L: Array = v.find_children("*", "Button", true, false).filter(func(b): return b.is_visible_in_tree() and b.focus_mode != Control.FOCUS_NONE and not b.disabled)
+	for b: Button in L: for i in 4: var n := beside(b, L, i); if n: b.set_focus_neighbor([SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM][i], b.get_path_to(n))
+static func beside(b: Control, L: Array, i: int) -> Control:      # 0 left, 1 up, 2 right, 3 down
+	var R := b.get_global_rect(); var best: Control = null; var bc := INF; var far: Control = null; var fc := INF
+	for o: Control in L:
+		if o == b: continue
+		var Q := o.get_global_rect(); var d := Q.get_center() - R.get_center(); var flat := i % 2 == 0; var along: float = [-d.x, -d.y, d.x, d.y][i]; var a0 := R.position.y if flat else R.position.x; var a1 := R.end.y if flat else R.end.x; var c0 := Q.position.y if flat else Q.position.x; var c1 := Q.end.y if flat else Q.end.x
+		var gap := maxf(0.0, maxf(c0 - a1, a0 - c1)); var side := absf(d.y if flat else d.x)
+		if along > (30.0 if flat else 18.0) and (gap < 4.0 or flat and maxf(Q.position.x - R.end.x, R.position.x - Q.end.x) > -8.0): var c := along + gap * 4.0 + side * (0.6 if flat else 0.15); if c < bc: bc = c; best = o
+		if not flat and gap < 4.0 and along < 0.0: var c := along + side * 0.15; if c < fc: fc = c; far = o      # past the end of the row: round to its beginning
+	return best if best else far

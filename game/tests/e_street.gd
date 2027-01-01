@@ -608,3 +608,17 @@ func v9_gunfeel() -> void:
 	n.state = "walk"; var a0: float = off.call(); GameInput.virtual = {"aim": 1.0}; await secs(0.3); var y1: float = off.call(); ok(absf(y1 - a0) < 0.10 and y1 > 0.03, "a passer-by is never chosen", [a0, y1]); GameInput.virtual = {}; await secs(0.3)
 	n._start("fight", P, P.global_position); main.cam.yaw = atan2(-f.x, -f.z); await secs(0.05); GameInput.virtual = {"aim": 1.0}; await secs(0.18); ok(off.call() < 0.05, "the raised gun finds the attacker", off.call()); A.reload = 0.0; var k := 0; while is_instance_valid(n) and not n.dead and n.state != "down" and k < 12: k += 1; A._cd = 0; Arms.book().mag["pistol"] = 5; F.help(0.2, 0.0); await get_tree().process_frame; await get_tree().process_frame; A.fire(); await secs(0.3)
 	ok(F.hit != "", "the cross shows the hit", F.hit); GameInput.virtual = {}; if is_instance_valid(n): n.queue_free()
+## every board of the menus can be reached with the arrow keys
+func v9_menukeys() -> void:
+	await town("chennai")
+	for p in ["main", "pause"]:
+		main.menu.open(p); for i in 8: await get_tree().process_frame
+		var all: Array = main.menu.root.find_children("*", "Button", true, false).filter(func(h): return h.is_visible_in_tree() and h.focus_mode != Control.FOCUS_NONE and not h.disabled and h.get_parent() is Hang); var first := get_viewport().gui_get_focus_owner(); ok(first != null, "something is chosen " + p); var seen := {first: 1}; var todo := [first]
+		while todo.size() > 0:
+			var b: Control = todo.pop_front(); for sd in 4: var n := b.find_valid_focus_neighbor(sd); if n and not seen.has(n): seen[n] = 1; todo.append(n)
+		var miss := all.filter(func(b): return not seen.has(b)); ok(miss.is_empty(), "%s: all %d boards" % [p, all.size()], miss.map(func(b): return b.text))
+		for b in all: print("NOTE %s %-26s %s -> %s" % [p, b.text, b.global_position.round(), [0, 1, 2, 3].map(func(sd): var n = b.find_valid_focus_neighbor(sd); return n.text if n is Button else "-")])
+	main.menu.open("pause"); for i in 8: await get_tree().process_frame
+	var by := {}; for b in main.menu.root.find_children("*", "Button", true, false): by[b.text] = b
+	ok(by["Resume"].find_valid_focus_neighbor(SIDE_RIGHT) == by["Map"] and by["Map"].find_valid_focus_neighbor(SIDE_LEFT) == by["Resume"] and by["Resume"].find_valid_focus_neighbor(SIDE_BOTTOM) == by["Travel"] and by["Exit game"].find_valid_focus_neighbor(SIDE_BOTTOM) == by["Resume"], "right goes right, down goes down, round at the end")
+	main.menu.close()

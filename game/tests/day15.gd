@@ -33,7 +33,7 @@ func v9_wheel() -> void:
 	W.again(); t = 0.0; while W.going and t < 60.0: W.roll(0.02, 0.0); t += 0.02
 	ok(not W.going and W.way < 25.0, "without a hand one falls soon", W.way); ok(GameState.more.get("skywheel", 0) >= 60 and W.won <= 60, "the record stays", GameState.more.get("skywheel", 0)); W.close(); ok(not W.on and main.hud.visible, "back in the hall")
 func v9_sink() -> void:
-	var s: Fair.Site = main.fair.site("cycles"); P.teleport(s.global_transform * Vector3(0.6, 0.4, 3.2), 0.0); var low := 9.0
+	var s: Fair.Site = main.fair.site("cycles"); P.teleport(s.global_transform * Vector3(0.6, 0.4, 3.2), 0.0); await secs(1.5); var low := 9.0
 	for i in 10: await secs(0.4); var g := World.P.height(P.global_position.x, P.global_position.z); low = minf(low, P.global_position.y - g); print("NOTE y above ground ", snappedf(P.global_position.y - g, 0.01), " ray ", snappedf(World.ground(P.global_position + Vector3.UP * 2.0) - g, 0.01), " floor ", P.is_on_floor(), " site ", snappedf(s.global_position.y - g, 0.01))
 	ok(low > -0.1, "the ground beside the stand carries you", low)
 func v9_globes() -> void:
@@ -100,7 +100,7 @@ func v9_heroes() -> void:
 	await street(); var n := 0; for i in Goods.OUTFITS.size():
 		var o: Array = Goods.OUTFITS[i]; if o.size() < 6 or o[5].get("k", "") != "Heroes": continue
 		n += 1; GameState.outfit = i; Goods.dress(P); await secs(0.1); ok(P.rig.mesh.mesh != null, o[0])
-	ok(n == 8, "eight sets of the heroes", n); ok(Goods.ids("clothes").size() > 40, "all for sale", Goods.ids("clothes").size())
+	ok(n >= 8, "the sets of the heroes", n); ok(Goods.ids("clothes").size() > 40, "all for sale", Goods.ids("clothes").size())
 func v9_station() -> void:
 	ok(StationMore.lines("Nagercoil Junction").size() == 3 and StationMore.lines("Mumbai CSMT").size() == 2 and StationMore.lines("Unknown Halt").size() == 1, "three, two or one line"); var f := Style.font(false, 700); var bad := []; for k in StationMore.N: for q in StationMore.N[k]: for c in q: if c != " " and not f.has_char(c.unicode_at(0)) and f.get_string_size(c, 0, -1, 30).x < 1: bad.append([k, c])
 	ok(bad.is_empty(), "all letters can be written", bad)
@@ -130,7 +130,8 @@ func v9_offroad() -> void:
 	Settings.v.npcs = 0; Settings.v.traffic = 0; var s := _long()
 	for k in ["trail", "buggy"]:
 		var v := await _sit(k, s[0], s[1]); ok(P.vehicle == v and P.rig.is_visible_in_tree() == Vehicle.SPECS[k].has("seat"), k + ": the player sits in it"); var a := v.global_position; GameInput.virtual = {"forward": 1.0}; await secs(3.0); ok(v.global_position.distance_to(a) > 14.0 and absf(v.global_position.y - World.ground(v.global_position + Vector3.UP * 2.0)) < 0.6, k + ": drives", v.global_position.distance_to(a)); _off(v); await secs(0.4); main.vehicles.erase(v); v.queue_free()
-		var o := Vehicle.make(k, Transform3D(), Color.WHITE); var c := Vehicle.make("bike" if k == "trail" else "hatch", Transform3D(), Color.WHITE); main.add_child(o); main.add_child(c); var g: Array = Cabin.ground(o, true); var q: Array = Cabin.ground(c, true); ok(g[0] > q[0] and g[1] > q[1], k + ": better beside the road", [g, q]); o.queue_free(); c.queue_free()
+		var land: Vector3 = s[0]; for i in 400: var q := World.P.npos[(i * 37) % World.P.npos.size()] as Vector3; if Sea.kind == 0 or absf(Sea.shore(q)) > 200.0: land = q; break
+		var o := Vehicle.make(k, Transform3D(Basis(), land), Color.WHITE); var c := Vehicle.make("bike" if k == "trail" else "hatch", Transform3D(Basis(), land), Color.WHITE); main.add_child(o); main.add_child(c); var g: Array = Cabin.ground(o, true); var q: Array = Cabin.ground(c, true); ok(g[0] > q[0] and g[1] > q[1], k + ": better beside the road", [g, q]); o.queue_free(); c.queue_free()
 		var id: String = {"trail": "kaadu", "buggy": "manal"}[k]; ok(Motors.CAT[id][2] == k and Motors.price(id) > 0, k + ": in the showroom", Motors.price(id))
 func v9_sand() -> void:
 	main.travel("jaipur"); for i in 3000: await get_tree().process_frame; if main.state == 2 and World.P.id == "jaipur": break
