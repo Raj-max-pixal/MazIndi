@@ -257,7 +257,7 @@ var _open_g := ""
 func _peek_panel() -> VBoxContainer:
 	var r := VBoxContainer.new(); r.custom_minimum_size.x = 290; r.add_theme_constant_override("separation", 6); r.visible = false; var h := HBoxContainer.new(); r.add_child(h); _peek_t = Style.label("", 23, Style.CREAM, true, 700); _peek_t.size_flags_horizontal = Control.SIZE_EXPAND_FILL; _peek_t.clip_text = true; h.add_child(_peek_t); h.add_child(Style.button("×", 20, func(): _right.visible = false))
 	_peek = Peek.new(); _peek.custom_minimum_size = Vector2(400, 330); _peek.size_flags_vertical = Control.SIZE_EXPAND_FILL; r.add_child(_peek); _peek_s = Style.label("", 15, Style.DIM); _peek_s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; _peek_s.custom_minimum_size.x = 390; r.add_child(_peek_s)
-	var g := Style.button("Go there", 22, func(): main.travel_pin(GameState.pin)); g.add_theme_stylebox_override("normal", Style.box(Color(Style.VERM, 0.85), 5, 16)); r.add_child(g); return r
+	var g := Style.button("Go there", 22, func(): main.travel_pin(GameState.pin, true)); g.add_theme_stylebox_override("normal", Style.box(Color(Style.VERM, 0.85), 5, 16)); r.add_child(g); return r
 var _peeked := Vector2.INF
 func _peek_pin() -> void:
 	var ll := GameState.pin; var id := Place.at_latlon(ll); if id == "" or not Peek.can(id): _right.visible = false; return
@@ -284,7 +284,7 @@ func _list() -> void:
 		var D := Atlas.districts(_state).keys(); D.sort(); _side_text("Districts", 14); for d in D: _item(d, 16, _district.bind(d), Style.DIM)
 		return
 	var e: Dictionary = Place.index()[_city]; _item("‹  " + _state, 16, _open_state.bind(_state)); _side.add_child(Style.label(e.name, 28, Style.CREAM, true, 700)); _side_text(e.area, 15)
-	if not Peek.can(_city): _side_text("The list of this place comes when you go there.", 15); _act("Go there", main.travel.bind(_city)); return
+	if not Peek.can(_city): _side_text("The list of this place comes when you go there.", 15); _act("Go there", main.journey.ways.bind(_city)); return
 	for g in Atlas.inside(_city):
 		_item("%s  %s   (%d)" % ["▾" if g[0] == _open_g else "▸", g[0], g[1].size()], 18, func(): _open_g = "" if _open_g == g[0] else g[0]; _list(), Style.MARI)
 		if g[0] == _open_g: for q in g[1].slice(0, 60): _item("     " + q[0], 16, _spot.bind(q[0], q[2]))
@@ -302,7 +302,7 @@ func _card() -> void:
 	var pl: bool = main.player.vehicle is Aeroplane; if here:
 		_act("Directions  ·  %s" % Compass.dist(main.nav._flat(main.nav.here(), p)), func(): main.nav.go(p, GameState.pin_name); main.resume()); _act("Take the mark away", func(): main.nav.stop(); _big.pin = Vector2.INF; _big._sync(); _list()); _act("Look from the air", menu_fly.bind(World.clamp_pos(p)))
 	if id != "":
-		_act("Go there", func(): main.travel_pin(ll)); if not here: _side_text("%s: %d real streets, %d buildings." % [Place.index()[id].name, int(Place.index()[id].get("facts", {}).get("streets", 0)), int(Place.index()[id].get("facts", {}).get("buildings", 0))])
+		_act("Go there", func(): main.travel_pin(ll, true)); if not here: _side_text("%s: %d real streets, %d buildings." % [Place.index()[id].name, int(Place.index()[id].get("facts", {}).get("streets", 0)), int(Place.index()[id].get("facts", {}).get("buildings", 0))])
 		if pl and not here: _side_text("In your plane: climb above 250 m and press E to fly on to this pin.")
 		return
 	var near := ""; var bd := INF; for i in Place.index(): var e: Dictionary = Place.index()[i]; var d := Geo.dist(ll, Vector2(e.lat, e.lon)); if d < bd: bd = d; near = i

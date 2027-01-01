@@ -1612,3 +1612,10 @@ func v9_engines() -> void:
 		if i % 10 == 0: for c in main.traffic.cars: if absf(c.speed) > 2.0: P.teleport(c.global_position + c.global_basis.x * 8.0 + Vector3.UP, 0.0); break
 		await secs(0.4); best = maxi(best, main.traffic.motors.heard()); for c in main.traffic.cars: near = minf(near, c.global_position.distance_to(main.get_viewport().get_camera_3d().global_position))
 	ok(best >= 1, "engines of the street are heard", [best, main.traffic.cars.size(), snappedf(near, 0.1)])
+
+func v9_ways() -> void:
+	await town("nagercoil"); var J: Journey = main.journey; var L: Life = main.life; GameState.coins = 90000; main.pause(); main.menu.open("globes"); await secs(0.1); Settings.v["rides"] = true; var X: Dictionary = Place.index().chennai; J.ways("chennai"); await secs(0.3); print("WAYS ", main.state, " ", J.on, " ", J.wants(), " ", X.has("lat"), " ", World.P.id, " ", main.player.air)
+	ok(L.asking() and not main.menu.root.visible, "the map closes and asks how"); var T := J.way_list.map(func(q): return q[0]); ok(T.size() == 5, "bus, train, plane, at once, stay", T)
+	J.way_list[2][1].call(); await secs(0.3); ok(L.asking(), "the train asks for the class"); J.class_list[1][1].call(); await secs(1.0); ok(J.on and J.kind == "coach" and L.room != null, "you are in the train", J.to_name)
+	J.t = J.length - 0.5; for i in 120: await secs(0.5); if World.P and World.P.id == "chennai" and main.state == main.PLAY: break
+	await secs(1.0); ok(World.P.id == "chennai" and not J.on, "you get down in Chennai", World.P.id); ok(GameState.tally.get("sat_far", 0) > 0, "counted")

@@ -286,8 +286,9 @@ func continue_game() -> void:
 	if GameState.load_game(): _enter()
 	else: hud.toast("Save file unreadable", "Starting a new game instead."); new_game()
 ## To any mark on the map: into the built place that holds it, exactly there.
-func travel_pin(ll: Vector2) -> bool:
+func travel_pin(ll: Vector2, ask := false) -> bool:
 	var id := Place.at_latlon(ll); if id == "": return false
+	if ask: journey.ways(id, ll); return true
 	go_to = ll; travel(id); return true
 func travel(id: String) -> void:
 	if state == MENU: if not GameState.load_game(): GameState.reset()

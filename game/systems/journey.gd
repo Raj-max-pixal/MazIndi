@@ -19,6 +19,8 @@ var to_name := ""
 var staff_: Interior.Person = null
 var log_: Array[String] = []       # what happened, for the test
 var _fin := Callable()
+var way_list := []
+var class_list := []
 var _way := 0.0
 var _stage := 0
 var _call := 7.0
@@ -40,11 +42,24 @@ func far(id: String, k: String, fare_: int, h: float) -> void:
 	if k == "rail":
 		var o := []; for c in CLASSES: var p := maxi(20, int(roundf(fare_ * CLASSES[c][1] / 5) * 5)); o.append(["%s · ₹%d" % [CLASSES[c][0], p], func(): if L.pay(p, "Ticket, " + CLASSES[c][0]): _begin("coach", nm, p, 95.0, c, true, fin)])
 		var big := maxi(120, int(roundf(fare_ * 4.6 / 5) * 5)); o.insert(0, ["Orange Express, the way of the big views · ₹%d" % big, func(): if L.pay(big, "Ticket, Orange Express"): _begin("express", nm, big, 999.0, "EX", true, fin)])
-		o.append(["Get in without a ticket", func(): _begin("coach", nm, fare_, 95.0, "GEN", false, fin)]); L._list("Booking office", "To %s, %d hours. Which class?" % [nm, ceili(h)], o)
+		o.append(["Get in without a ticket", func(): _begin("coach", nm, fare_, 95.0, "GEN", false, fin)]); class_list = o; L._list("Booking office", "To %s, %d hours. Which class?" % [nm, ceili(h)], o)
 	elif k == "bus": _begin("bus", nm, fare_, 70.0, "", false, fin)
 	else:
 		var go := func(c: String, p: int): if L.pay(p, "Ticket to " + nm): _begin("plane", nm, p, 85.0, c, true, fin)
 		L.ask("Airline counter", "To %s. A window seat?" % nm, [["Economy · ₹%d" % fare_, go.bind("ECO", fare_)], ["Business · ₹%d" % (fare_ * 3), go.bind("BUS", fare_ * 3)], ["Watch the take-off from outside instead · ₹%d" % fare_, L._go_seen.bind(id, k, fare_, h)], ["Not today", L.close]])
+## From the big map: quickly as before, or really travel there and sit in it. Within a few kilometres there is nothing to choose.
+func ways(id: String, ll := Vector2.INF) -> void:
+	var ix := Place.index(); var go := func(): main.go_to = ll; main.travel(id)
+	if id == "" or not ix.has(id): return
+	if main.state == main.MENU or World.P == null or id == World.P.id or on or not wants() or main.player.air != null or not ix[id].has("lat"): go.call(); return
+	var km := Geo.dist(Vector2(World.P.head.lat, World.P.head.lon), Vector2(ix[id].lat, ix[id].lon)); if km < 12.0: go.call(); return
+	main.resume(); if main.player.vehicle: main.player.leave_vehicle()
+	var has: Array = ix[id].get("has", []); var L: Life = main.life; var o := [["At once, without the journey", go]]; var nm: String = ix[id].name
+	for q in [["bus", "Bus: sit at the window, the conductor comes", km < 1100.0], ["rail", "Train: choose your class, berth or open door", km > 25.0], ["airport", "Aeroplane: window seat over the clouds", km > 140.0]]:
+		if not q[2]: continue
+		var T: Array = L.TRANSIT[q[0]]; var far_ := 0.0 if q[0] == "bus" or q[0] in has and not L.facilities(q[0]).is_empty() else 1.0; var h: float = 0.3 + km / float(T[2]) + far_; var fare := maxi(int(T[3]), int(roundf(km * float(T[1]) / 5.0) * 5))
+		o.append(["%s · %d h %02d · ₹%d%s" % [q[1], int(h), int(fmod(h, 1.0) * 60.0), fare, "" if far_ == 0.0 else " (with a cab to the next station)" if q[0] == "rail" else " (with a cab to the next airport)"], func(): main.go_to = ll; GameState.count("sat_far"); far(id, q[0], fare, h)])
+	o.append(["Stay here", L.close]); way_list = o; L._list("To " + nm, "%d km. How do you want to go? You have ₹%d." % [int(km), L.have()], o)
 func _begin(k: String, nm: String, fare_: int, secs: float, c: String, paid_: bool, fin: Callable) -> void:
 	var L: Life = main.life; if L.room: L.go_out()
 	if k == "express": _express(nm, fare_, c, fin); return

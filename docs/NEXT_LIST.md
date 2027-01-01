@@ -1305,16 +1305,16 @@ Home, clothes, people:
 - [x] Search in "My things" **After 0.20: **
 - [x] More different houses; rich houses must feel rich inside and outside, with rich cars **After 0.20: three new interiors: marble hall with stair, crystal lamp, piano, sea water tank and car; old pillared house with court and swing; ordinary family hall in changing colours**
 - [x] Your wife is at home when you come home **she is there whenever you come home**
-- [ ] Salwar, and purdah in different colours
+- [x] Salwar, and purdah in different colours **After 0.20: purdah in eleven colours on the street and eight in the shop, eight new salwar and chudidar sets**
 - [x] Talking to people like a film: the camera goes slowly nearer **After 0.20: the camera glides to the faces, comes slowly nearer and changes its side with every answer**
 - [ ] "Old text only showing": newer look for the texts
 - [ ] Faces clearer, also of the people on the street
 - [x] Helmet: two steps after getting off the bike it is taken off and put away by itself **After 0.20: it is thrown aside, and back on your head for the next ride**
 - [x] Standing on the bike; key U: more things to do (sit on the floor with style, dance, folded arms, many more) **After 0.20: U while riding: up on the saddle. U on foot: 24 poses, among them sitting in three styles, hands tied behind the back, squatting, showing muscles, singing**
 World:
-- [ ] More vehicles again; each with its own sound (a bike sounds like a bike)
+- [~] More vehicles again; each with its own sound (a bike sounds like a bike) **After 0.20: every kind has its own engine voice, 14 engines with gears, and the traffic around you is heard; more vehicles are still to come**
 - [x] Kashmir side: snow **After 0.20: Leh is white all year, Shimla in winter: roads, roofs, trees, falling flakes, footprints, snowmen you can build**
-- [ ] To another city: go there yourself by bus, train or plane, sit in it, besides the quick travel
+- [x] To another city: go there yourself by bus, train or plane, sit in it, besides the quick travel **After 0.20: "Go there" on the map asks how: at once, by bus, by train (five classes) or by plane; you sit in it and get down at the station**
 - [ ] Plants with real flowers
 - [ ] Detailed geometry, PBR surfaces, planar reflection, blue hour, volumetric fog, colour grading, rain
 - [ ] More Tamil and Indian songs that are free to use

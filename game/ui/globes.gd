@@ -114,7 +114,7 @@ func _process(dt: float) -> void:
 		for c in G.cars:
 			var W: Array = c[1]; c[2] += dt * c[3] / (6.0 * W.size()); if c[2] >= 1.0: c[2] = 0.0
 			var f: float = c[2] * (W.size() - 1); var k := mini(int(f), W.size() - 2); var a: Vector3 = W[k]; var b: Vector3 = W[k + 1]; c[0].position = a.lerp(b, f - k); if a.distance_squared_to(b) > 0.1: c[0].rotation.y = atan2(b.x - a.x, b.z - a.z)
-	if inside >= 0.0: inside = minf(1.0, inside + dt * 0.9); if inside >= 1.0: inside = -1.0; main.travel(ids[at]); return
+	if inside >= 0.0: inside = minf(1.0, inside + dt * 0.9); if inside >= 1.0: inside = -1.0; main.journey.ways(ids[at]); return
 	var z := smoothstep(0.0, 1.0, maxf(0.0, inside)); _cam.position = Vector3(0, 1.75, 4.7).lerp(Vector3(0, 0.12, 0.80), z); _cam.look_at(Vector3(0, lerpf(-0.16, -0.24, z), 0)); _name.modulate.a = 1.0 - z; _sub.modulate.a = 1.0 - z
 func _gui_input(e: InputEvent) -> void:
 	if not (e is InputEventMouseButton) or not e.pressed: return

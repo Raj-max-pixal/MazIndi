@@ -11,6 +11,9 @@
 - New: U while you ride a bike: stand on the saddle with your arms out. U on foot has 24 poses.
 - New: money, day and time in lit digits, and a green ring around the small map.
 - New: search in "My things".
+- New: fourteen engine voices. A commuter bike, an old single, a racing bike, an auto, a small car, a V8, a lorry and a tractor all sound different, climb through their gears and idle. The traffic that passes you is heard too.
+- New: "Go there" on the map asks how you want to travel: at once, or by bus, train or plane, sitting inside until you arrive.
+- New: purdah in many colours, and eight new salwar and chudidar sets.
 - New: an elephant on the forest road stops the bikes; tea pickers ask for a picture with you.
 - Fixed: streets that ran into water, houses with a gap under them, people too low in the ground, vehicles that drove through each other, animals that did not die, and the electricity bill for somebody without a home.
 - New: a cricket stadium in 18 big cities. Buy a ticket, go through the tunnel, take your seat or climb the stands. The match is played ball by ball, the crowd jumps for a four or a six, the big screen counts, and at night the floodlights burn. Once a day you can bat one over for the home side. The teams are invented.
