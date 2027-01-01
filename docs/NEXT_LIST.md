@@ -1221,7 +1221,7 @@ Looked at in a real browser. Only ideas are taken; no picture, model, text or co
 ## Told on 1 January 2027, at night (after playing 0.19.0)
 - [x] The face is not clear, not even in Premium: the player's face and the faces of all people must be clear and easy to see **0.20: the picture is never drawn smaller than 720 lines, faces get a soft light of their own also against the sun, larger eyes; seen in pictures at 5, 13 and 23 metres**
 - [~] The game closes by itself after about five minutes: find it and fix it **0.20: one likely cause found: your graphics chip was taken for a strong gaming card. Now it starts lighter, steps down when memory gets low, saves every 150 seconds and writes closed_by_itself.txt. Whether it is gone only your PC can show**
-- [~] It still hangs and lags sometimes **0.20: lighter settings for built-in graphics. Your file of 1 January says 37 to 67 pictures per second in 0.18.3, with short stops of 0.1 to 0.4 seconds; those are next**
+- [~] It still hangs and lags sometimes **0.20: lighter settings for built-in graphics. Your file of 1 January says 37 to 67 pictures per second in 0.18.3, with short stops of 0.1 to 0.4 seconds. After 0.20: one cause is gone, a new person took up to 61 ms and now takes at most 12 in our test. Other stops may remain; only a new MAZINDI-FPS.txt from your PC can show it**
 - [x] Some people sink into the ground **0.20: everybody on foot is lifted onto what is built below**
 - [~] The picture of the game is missing in the task bar **0.20: the picture is inside the game file now; to be seen on your PC**
 - [x] Hungry or thirsty: the head spins and the picture goes soft, like the blur at speed **0.20**

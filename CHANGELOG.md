@@ -1,6 +1,7 @@
 # Changelog
 
 ## Next
+- Fixed: short stops while you drive or walk. Faces with a beard, faces of young women and nine dresses were only made when the first person with them came along, up to 60 ms each. Now they are ready before you start.
 
 ## 0.20.0
 **From the evening of 1 January**

@@ -1196,3 +1196,27 @@ func v9_hall() -> void:
 		ok(main.player.is_on_floor() and absf(main.player.global_position.y - q.p.y) < 0.25, "you stand on the platform", main.player.global_position.y - q.p.y)
 		var low := 0; for c in q.crowd: for m in c.folk: if World.surface(m.global_position, 1.0, 1.0) - m.global_position.y > 0.1: low += 1
 		ok(low == 0 and q.crowd[0].folk.size() >= 10, "they stand on it too", [low, q.crowd[0].folk.size()]); var a: Vector3 = q.crowd[0]._pace[0][0].position; await secs(3.0); ok(q.crowd[0]._pace[0][0].position.distance_to(a) > 1.5, "some walk up and down"); ok(q.crowd[0]._pace[0][0].global_position.y > q.p.y - 0.3, "still on the platform")
+## How long each step of a new vehicle takes, the first time and later.
+func v9_carcost() -> void:
+	await town("chennai"); var L := []; var ms := func(t: int) -> float: return snappedf((Time.get_ticks_usec() - t) / 1000.0, 0.1)
+	for k in ["car", "suv", "sedan", "bus", "lorry", "racer", "moped", "auto", "tractor", "luxury", "van", "coach", "digger"]:
+		var q := [k]
+		for turn in 2:
+			var t := Time.get_ticks_usec(); var m: Node3D = Vehicle.model(k, Color(0.2 + turn * 0.13, 0.31, 0.47)); q.append("model %s" % ms.call(t)); var p := Makers._prof.has(k); t = Time.get_ticks_usec(); Makers.profile(m, k); q.append("outline%s %s" % ["" if p else "*", ms.call(t)])
+			var A: Array = []; Makers.street(k, 1); A = Makers._by.get(k, []); var id := ""; for a in A: if not Makers._made.has(a): id = a; break
+			if id == "" and A.size() > 0: id = A[0]
+			t = Time.get_ticks_usec(); Makers.wear(m, id); q.append("sign %s" % ms.call(t)); t = Time.get_ticks_usec(); var r := TrafficCar.driver(k, 77 + turn * 31); q.append("driver %s" % ms.call(t)); t = Time.get_ticks_usec(); main.add_child(m); if r: m.add_child(r)
+			q.append("enter %s" % ms.call(t)); await secs(0.1); m.queue_free()
+		print("NOTE cost ", "  ".join(q))
+	for k in ["man_shirt", "woman_sari", "man_formal", "woman_kurta"]:
+		var q := [k]; for i in 4: var t := Time.get_ticks_usec(); var tint := People.wear(k, 1000 + i * 7919, -1, {}, []); q.append("wear %s" % ms.call(t)); t = Time.get_ticks_usec(); var r := CharacterRig.make(k, tint); q.append("make %s" % ms.call(t)); t = Time.get_ticks_usec(); main.add_child(r); q.append("enter %s" % ms.call(t)); await secs(0.1); r.queue_free()
+		print("NOTE cost ", "  ".join(q))
+	for i in 3: var t := Time.get_ticks_usec(); main.scenes._couple(); print("NOTE couple ", ms.call(t)) if "scenes" in main else null
+	ok(true, "measured")
+## Every face is ready before you play: nobody is unpacked while you drive.
+func v9_faces_ready() -> void:
+	await town("nagercoil"); var had := People._heads.size(); var n := 0; var slow := 0.0
+	for k in People.KINDS: for i in 60:
+		var t := Time.get_ticks_usec(); var r := CharacterRig.make(k, People.wear(k, 311 + i * 7919, -1, {}, [])); var ms := (Time.get_ticks_usec() - t) / 1000.0; slow = maxf(slow, ms); n += 1; if ms > 8.0: print("NOTE slow ", k, " ", snappedf(ms, 0.1), " ", r.tints.get("who"))
+		r.free()
+	ok(Attire._m.size() == Attire.STYLES.size(), "every dress is sewn", Attire._m.size()); ok(People._heads.size() == had, "%d new people, no new face to unpack" % n, [had, People._heads.size()]); ok(People._open.is_empty(), "nothing was unpacked"); print("NOTE slowest person ", slow, " ms")
