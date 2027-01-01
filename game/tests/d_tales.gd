@@ -381,3 +381,13 @@ func p_sky() -> void:
 func p_page() -> void:
 	await _start("nagercoil", 10.0); main.pause(); await _w(1.5); await shot("d_page1"); main.resume() if main.has_method("resume") else null
 	for c in main.find_children("*", "", true, false): if c.get_script() and String(c.get_script().resource_path).ends_with("opening.gd"): print("NOTE opening ", c.get_path())
+func p_credits() -> void:
+	await _start("nagercoil", 10.0); main.show_film(); await _w(3.0); var o: Opening = main.opening; o.set_process(false); var i := 0
+	for t in [14.6, 21.0]: i += 1; o.t = t; o._step(0.02); await _w(1.0); await shot("d_cred%d" % i)
+## Faces at 6, 14 and 24 metres, and the dummies of a clothes shop.
+func p_afar() -> void:
+	await _start("nagercoil", 11.0); var P: Player = main.player; var f := Vector3(sin(P.heading), 0, cos(P.heading)); var x := Vector3(f.z, 0, -f.x); var o: Vector3 = P.global_position; P.teleport(o - f * 6.0, P.heading); var i := 0
+	for d in [5.0, 13.0, 23.0]:
+		for k in 3: var q: Vector3 = o + f * d + x * (k - 1) * (0.7 + d * 0.07); q.y = World.ground(q) + 0.05; var c := CharacterRig.make(["man_shirt", "woman_sari", "man_lungi"][k], {"n": i + 3}); main.add_child(c); c.global_position = q; c.rotation.y = P.heading + PI; i += 1
+	await _w(3.0)
+	for d in [5.0, 13.0, 23.0]: var q: Vector3 = o + f * d; q.y = World.ground(q); await _look(o + Vector3.UP * 1.7, q + Vector3.UP * 1.4, 50.0 / (d / 5.0)); await shot("d_afar%d" % int(d))

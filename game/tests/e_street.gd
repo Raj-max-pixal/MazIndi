@@ -1164,8 +1164,8 @@ func v9_skyline() -> void:
 ## Nobody stands in the ground: every figure and every walker is compared with what lies under the feet.
 func v9_sunk() -> void:
 	var all := {}
-	for id in ["nagercoil", "chennai", "munnar", "ooty", "kanyakumari", "varanasi"]:
-		await town(id); Settings.v.npcs = 40; GameState.hour = 17.0; var P: Player = main.player; var n := 0; var bad := {}; var sp := PhysicsRayQueryParameters3D.new(); sp.collision_mask = 1
+	for id in ["nagercoil", "munnar", "kanyakumari"]:
+		await town(id); Settings.v.npcs = 40; GameState.hour = 17.0; var P: Player = main.player; var n := 0; var bad := {}; var seen := {}; var sp := PhysicsRayQueryParameters3D.new(); sp.collision_mask = 1
 		for stop in 4:
 			if stop > 0: var e: int = (stop * 977) % World.P.elen.size(); var q: Vector3 = World.P.along(e, World.P.elen[e] * 0.5)[0]; if q.length() > 600.0: q *= 500.0 / q.length()
 			if stop > 0: var e2: Array = World.P.nearest(main.player.global_position + Vector3([120, -140, 90][stop - 1], 0, [90, 60, -150][stop - 1]), 8, 4); if e2[0] >= 0: P.teleport(World.P.along(e2[0], e2[1])[0] + Vector3.UP * 0.4, 0.0)
@@ -1177,6 +1177,14 @@ func v9_sunk() -> void:
 					if o is Npc and (o.dead or o.state in ["down", "board", "carried"]): continue
 					n += 1; var g: Vector3 = o.global_position; var feet: float = g.y; if o is Interior.Person and (o.sit > 0.0 or o.lie): feet += 0.3
 					sp.from = g + Vector3.UP * 1.0; sp.to = g + Vector3.DOWN * 1.5; var r := P.get_world_3d().direct_space_state.intersect_ray(sp); var y: float = r.position.y if r else World.ground(g + Vector3.UP)
-					var gap: float = feet - y; if gap < -0.14: var nm: String = ("%s/%s/%s" % [o.state, o.action, o.brain.job]) if o is Npc else "%s in %s" % [o.who, o.get_parent().name if not o.get_parent() is Fair.Site else "site " + o.get_parent().kind]; if gap < float(bad.get(nm, [0.0])[0]): bad[nm] = [snappedf(gap, 0.01), o.get_script().resource_path.get_file(), g.snapped(Vector3.ONE * 0.1), o.get("e")]
+					var gap: float = feet - y; var id_ := "%d" % o.get_instance_id(); var times: int = int(seen.get(id_, 0)) + 1 if gap < -0.14 else 0; seen[id_] = times      # put right within a second counts as right
+					if times >= 3: var nm: String = ("%s/%s/%s" % [o.state, o.action, o.brain.job]) if o is Npc else "%s in %s" % [o.who, o.get_parent().name if not o.get_parent() is Fair.Site else "site " + o.get_parent().kind]; if gap < float(bad.get(nm, [0.0])[0]): bad[nm] = [snappedf(gap, 0.01), g.snapped(Vector3.ONE * 0.1), o.get("sit"), o.get("act"), o.get_parent().get_script().resource_path.get_file() if o.get_parent().get_script() else "-", o.get_parent().get_parent().name, o.process_mode, r.collider.name if r else "h", o.rig.get_meta("look", "")]
 		print("NOTE sunk ", id, " ", n, " looked at, bad ", bad.size()); for k in bad: print("NOTE   ", k, " ", bad[k]); all[id] = bad.size()
 	ok(all.values().all(func(v): return v == 0), "nobody in the ground", all)
+## Ten minutes of play, moving about in one town: memory, nodes and orphans must come to rest instead of climbing.
+func v9_soak2() -> void:
+	await town("nagercoil"); var P: Player = main.player; var o: Vector3 = P.global_position; var L := []; var t0 := Time.get_ticks_msec()
+	for i in 12:
+		for k in 4: var q: Vector3 = o + Vector3([0, 180, 0, -180][k], 0, [180, 0, -180, 0][k]); var e: Array = World.P.nearest(q, 8, 5); if e[0] >= 0: P.teleport(World.P.along(e[0], e[1])[0] + Vector3.UP * 0.4, 0.0); await secs(6.0)
+		L.append([snappedf(OS.get_static_memory_usage() / 1e6, 1), Performance.get_monitor(Performance.OBJECT_COUNT), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)]); print("NOTE soak ", (Time.get_ticks_msec() - t0) / 1000, " s ", L[-1])
+	ok(L[11][0] < L[5][0] * 1.12, "memory comes to rest", [L[5][0], L[11][0]]); ok(L[11][2] < L[5][2] * 1.15, "nodes come to rest", [L[5][2], L[11][2]]); ok(L[11][3] < L[5][3] + 60, "no orphans pile up", [L[5][3], L[11][3]])

@@ -108,8 +108,10 @@ static func person(r: CharacterRig, kind: String) -> void:
 static func _part(mi: MeshInstance3D, key: String, t: Dictionary) -> Array:
 	var cols := []; var parts := []; var w: Dictionary = t.get("who", {})
 	for i in mi.mesh.get_surface_count():
-		var m := mi.get_active_material(i); var n: String = (mi.mesh as ArrayMesh).surface_get_name(i) if key.begins_with("head") else mi.mesh.surface_get_material(i).resource_name; if n.contains("brow") or n.contains("lash") or n.contains("eye") or n == "beard" or n == "flower": continue
+		var m := mi.get_active_material(i); var n: String = (mi.mesh as ArrayMesh).surface_get_name(i) if key.begins_with("head") else mi.mesh.surface_get_material(i).resource_name; if n.contains("lash") or n == "beard" or n == "flower": continue
 		var c := colour(m); if n == "skin" and not w.is_empty(): c = (m as StandardMaterial3D).albedo_color * FLESH
+		if n.contains("eye") and not n.contains("brow"): c = Color(0.13, 0.09, 0.07)      # without these a person across the street has no face
+		elif n.contains("brow"): c = Color(0.16, 0.11, 0.09)
 		if m.has_meta("ink"): c = c.lerp(m.get_meta("ink"), People.PATTERN.get(m.get_meta("print"), 0.1))
 		cols.append(c); parts.append([mi.mesh, i, Transform3D(), c])
 	return [key, _j.get(key), [] if _j.has(key) else raw(parts), cols]

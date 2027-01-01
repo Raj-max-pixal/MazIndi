@@ -10,9 +10,9 @@ class Person extends Node3D:           # staff and customers: they stay at their
 	var _foot := randf() * 0.4
 	## Nobody stands in the pavement up to the ankles, or walks inside a slope: whoever is on his feet is lifted onto what is built there.
 	func _stand() -> void:
-		_foot = 0.5 if go != Vector3.INF else 2.5; if sit > 0.0 or lie or global_position.y > 2000.0 or is_queued_for_deletion() or has_meta("float"): return
+		_foot = 0.5 if go != Vector3.INF else 1.0; if sit > 0.0 or lie or global_position.y > 2000.0 or is_queued_for_deletion() or has_meta("float"): return
 		var c := get_viewport().get_camera_3d(); if c == null or c.global_position.distance_squared_to(global_position) > 3600.0: return
-		var y := World.surface(global_position, 0.75, 0.6); if y != INF and y - global_position.y > 0.03: global_position.y = y + 0.01
+		var y := World.surface(global_position, 1.25, 0.6); if y != INF and y - global_position.y > 0.03: global_position.y = y + 0.01
 	func _enter_tree() -> void: add_to_group("figures")
 	func _process(dt: float) -> void:
 		if not is_visible_in_tree() and go == Vector3.INF: return      # nobody sees it
