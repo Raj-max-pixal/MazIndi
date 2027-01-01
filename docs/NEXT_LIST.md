@@ -1264,3 +1264,25 @@ Looked at in a real browser. Only ideas are taken; no picture, model, text or co
 - [~] Somebody you gave a lift rings at your home for a tea **they meet you on the street for now**
 - [~] Forget a birthday and the guests are cold **birthdays, cake and guests are there; being cold is not**
 - [~] The car video (a tool that makes cars with sliders, many shapes, wheels that steer) **we have our own car maker that builds all 172 from numbers; doors, interior and wheels move already. Finer bodies for the sports cars come next**
+
+## From the three videos uploaded on 1 January 2027, night ("Mumbai style", "Kerala, mountain and temple places")
+- [x] Holiday coaches with glowing eyes over the windscreen, lamps on the roof, neon behind the glass, names **After 0.20: a new tall white coach of our own, five eye colours that look about and blink, names in the script of the state; in traffic and in the showroom (Tufan Holiday Coach)**
+- [x] While the police look for you: a sign with lamps, the word in the local script and the metres to the nearest one **After 0.20: under the stars; gone when they give up**
+- [x] The great terminus at the wide crossing, ornate lamps, buses, scooters in a row **After 0.20: the terminus; the rest was there**
+- [ ] The second great building opposite, dark stone with a tall domed tower
+- [ ] Long arcades of old stone along the Mumbai streets
+- [x] Delivery rider with the big yellow box in the evening sun **was there as work**
+- [x] A carriage chase: auto-rickshaw with a round speedometer **was there**
+- [~] Tea hills in the morning mist, jeeps on a red stone track **tea, mist and the jeep tour are there; no red stone track**
+- [~] Rice fields, palms, a winding road and a wall of mountains with thin waterfalls **seen from the Orange Express; not yet from the road**
+- [~] Hairpin bends with concrete in the bend and a wall around it **the real roads of the hill towns have them; the concrete surface is missing**
+- [ ] Stone quarry with a tipper on a road along the cliff
+- [x] Railway gate with the train going by **0.20**
+- [x] Van on the beach sand **was there**
+- [~] Kerala temple with its wide red roofs and the coaches in front **the temple is there; coaches do not stand in front yet**
+- [x] Motorbike ride from the rider's eyes, with mirrors **was there**
+- [x] Painted arch at the edge of the town **0.20: in every town**
+- [ ] An elephant on the forest road: the bikes stop, lamps on, and wait until it has gone
+- [ ] Tea pickers with baskets ask for a picture with you
+- [ ] A rest stop on the hill road, open day and night: tea, home-made chocolate, a place for the bikes
+- [~] Yellow and black blocks at the edge of the hill road **kerbs are painted; single blocks are missing**

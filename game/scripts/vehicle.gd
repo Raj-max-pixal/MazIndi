@@ -32,6 +32,7 @@ const SPECS := {
 	"van": {"size": Vector3(1.75, 1.8, 4.1), "top": 21.0, "acc": 4.8, "brake": 13.0, "base": 2.55, "steer": 0.58, "seat": null, "cam_dist": 6.9, "cam_height": 2.3, "engine": "engine_bus", "horn": "horn_auto", "name": "delivery van"},
 	"tipper": {"size": Vector3(2.45, 2.6, 6.7), "top": 16.0, "acc": 2.4, "brake": 9.0, "base": 4.3, "steer": 0.6, "seat": null, "cam_dist": 10.0, "cam_height": 3.4, "engine": "engine_bus", "horn": "horn_bus", "name": "tipper lorry"},
 	"coach": {"size": Vector3(2.55, 2.9, 10.3), "top": 21.0, "acc": 2.8, "brake": 9.0, "base": 5.9, "steer": 0.66, "seat": null, "cam_dist": 12.5, "cam_height": 3.9, "engine": "engine_bus", "horn": "horn_bus", "name": "private coach"},
+	"tourer": {"size": Vector3(2.5, 3.3, 10.6), "top": 21.0, "acc": 2.8, "brake": 9.0, "base": 5.5, "steer": 0.66, "seat": null, "cam_dist": 12.5, "cam_height": 4.3, "engine": "engine_bus", "horn": "horn_bus", "name": "holiday coach"},
 	"raja": {"size": Vector3(1.64, 1.5, 4.2), "top": 21.0, "acc": 4.6, "brake": 12.0, "base": 2.52, "steer": 0.56, "seat": Vector3(-0.36, 0.56, -0.18), "recline": 0.16, "fit": 0.95, "cam_dist": 6.2, "cam_height": 1.95, "engine": "engine_car", "horn": "horn_auto", "name": "old saloon Raja"},
 	"rani": {"size": Vector3(1.68, 1.33, 4.6), "top": 27.0, "acc": 6.4, "brake": 14.0, "base": 2.74, "steer": 0.54, "seat": Vector3(-0.36, 0.52, -0.18), "recline": 0.28, "fit": 0.90, "cam_dist": 6.5, "cam_height": 1.8, "engine": "engine_car", "horn": "horn_auto", "name": "long saloon Maharani"},
 	"begum": {"size": Vector3(1.84, 1.22, 5.0), "top": 29.0, "acc": 6.8, "brake": 13.0, "base": 2.88, "steer": 0.52, "seat": Vector3(-0.38, 0.47, -0.10), "recline": 0.24, "fit": 0.95, "cam_dist": 6.9, "cam_height": 2.0, "engine": "engine_car", "horn": "horn_auto", "name": "open car Begum"},
@@ -65,18 +66,18 @@ var sliding := false
 var tune := 0              # 0..3, worked on in the garage
 var bumped_ := false       # hit something since somebody last looked
 ## Kilograms, ready to drive. Every crash is worked out from these.
-const MASS := {"auto": 450.0, "car": 1150.0, "sport": 1400.0, "bike": 250.0, "scooter": 190.0, "moped": 180.0, "bus": 9500.0, "hatch": 980.0, "raja": 1150.0, "rani": 1250.0, "begum": 1650.0, "kutti": 660.0, "jeep": 1350.0, "trail": 200.0, "buggy": 780.0, "vandi": 200.0, "suv": 1900.0, "taxi": 1150.0, "police": 1800.0, "police_bike": 270.0, "ambulance": 2800.0, "lorry": 9000.0, "fire_engine": 11000.0, "digger": 7500.0, "tractor": 2300.0, "pickup": 1250.0, "cycle": 85.0, "escooter": 190.0, "cruiser": 290.0, "streetbike": 235.0, "racer": 240.0, "sedan": 1350.0, "luxury": 1950.0, "van": 1700.0, "tipper": 9500.0, "coach": 11500.0}
+const MASS := {"auto": 450.0, "car": 1150.0, "sport": 1400.0, "bike": 250.0, "scooter": 190.0, "moped": 180.0, "bus": 9500.0, "hatch": 980.0, "raja": 1150.0, "rani": 1250.0, "begum": 1650.0, "kutti": 660.0, "jeep": 1350.0, "trail": 200.0, "buggy": 780.0, "vandi": 200.0, "suv": 1900.0, "taxi": 1150.0, "police": 1800.0, "police_bike": 270.0, "ambulance": 2800.0, "lorry": 9000.0, "fire_engine": 11000.0, "digger": 7500.0, "tractor": 2300.0, "pickup": 1250.0, "cycle": 85.0, "escooter": 190.0, "cruiser": 290.0, "streetbike": 235.0, "racer": 240.0, "sedan": 1350.0, "luxury": 1950.0, "van": 1700.0, "tipper": 9500.0, "coach": 11500.0, "tourer": 11500.0}
 ## A change of speed in m/s: below SLIP a rider on two wheels only wobbles, below THROW they fall over beside it, above it they fly.
 const SLIP := 9.0
 const THROW := 15.0
-const HOLD := {"raja": 0.85, "rani": 0.92, "begum": 0.86, "kutti": 0.9, "jeep": 0.9, "trail": 0.88, "buggy": 0.92, "vandi": 0.82, "sport": 1.15, "bus": 0.72, "lorry": 0.70, "fire_engine": 0.68, "digger": 0.65, "tractor": 0.7, "auto": 0.82, "bike": 0.95, "scooter": 0.85, "moped": 0.85, "cycle": 0.75, "escooter": 0.85, "cruiser": 0.9, "racer": 1.02, "luxury": 1.0, "van": 0.85, "tipper": 0.68, "coach": 0.7}      # tyre grip on dry tar
-const TIP := {"auto": 5.0, "bus": 9.0, "lorry": 9.0, "suv": 8.5, "digger": 8.0, "tractor": 6.5, "ambulance": 8.5, "pickup": 7.5, "van": 8.0, "tipper": 8.5, "coach": 8.8}      # sideways push, in m/s, that puts it on its side
+const HOLD := {"raja": 0.85, "rani": 0.92, "begum": 0.86, "kutti": 0.9, "jeep": 0.9, "trail": 0.88, "buggy": 0.92, "vandi": 0.82, "sport": 1.15, "bus": 0.72, "lorry": 0.70, "fire_engine": 0.68, "digger": 0.65, "tractor": 0.7, "auto": 0.82, "bike": 0.95, "scooter": 0.85, "moped": 0.85, "cycle": 0.75, "escooter": 0.85, "cruiser": 0.9, "racer": 1.02, "luxury": 1.0, "van": 0.85, "tipper": 0.68, "coach": 0.7, "tourer": 0.7}      # tyre grip on dry tar
+const TIP := {"auto": 5.0, "bus": 9.0, "lorry": 9.0, "suv": 8.5, "digger": 8.0, "tractor": 6.5, "ambulance": 8.5, "pickup": 7.5, "van": 8.0, "tipper": 8.5, "coach": 8.8, "tourer": 8.8}      # sideways push, in m/s, that puts it on its side
 ## Handbrake and full throttle while standing: the rear tyres turn on the spot, smoke, and paint the road. Steer, and the tail walks round the front wheels. Let go, and it jumps away.
 var burn := false
 var _burn_t := 0.0
 var _squeal := 0.0
 func _burning(th: float, st: float, dt: float) -> bool:
-	var yes: bool = GameInput.held("jump") and th > 0.6 and absf(speed) < 3.0 and not water_() and not frozen and not driver.want_out and spec.has("engine") and not kind in ["cycle", "horse", "camel", "bullock", "bus", "lorry", "tipper", "coach", "tractor", "digger", "fire_engine", "escooter"]
+	var yes: bool = GameInput.held("jump") and th > 0.6 and absf(speed) < 3.0 and not water_() and not frozen and not driver.want_out and spec.has("engine") and not kind in ["cycle", "horse", "camel", "bullock", "bus", "lorry", "tipper", "coach", "tourer", "tractor", "digger", "fire_engine", "escooter"]
 	if yes:
 		_burn_t += dt; if fmod(_burn_t, 0.55) < dt: Sfx.at("skid", global_position, -7, randf_range(0.85, 1.05))
 		if absf(st) > 0.1: var fr: Vector3 = global_position + Vector3(sin(rotation.y), 0, cos(rotation.y)) * spec.base * 0.5; rotation.y -= st * 1.9 * dt; global_position = fr - Vector3(sin(rotation.y), 0, cos(rotation.y)) * spec.base * 0.5
@@ -141,7 +142,7 @@ static func model(k: String, tint := Color.WHITE, glow := true) -> Node3D:
 		var z: float = SPECS[k].size.z; var x: float = SPECS[k].size.x
 		for q in [[z / 2 + 3.6, 7.2, maxf(x * 1.5, 1.6), Color(1.0, 0.86, 0.60), 0.0], [-z / 2 - 1.7, 3.4, maxf(x * 1.05, 0.7), Color(1.0, 0.07, 0.03), 1.0]]:
 			var g := MeshInstance3D.new(); var p := PlaneMesh.new(); p.size = Vector2(q[2], q[1]); g.mesh = p; g.position = Vector3(0, 0.10, q[0]); g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; g.material_override = _pool(q[3], q[4], 2.0 if x > 1.0 else 1.0); g.visibility_range_end = 120; g.name = "pool"; m.add_child(g)
-	if glow: BusDress.put(m, k, own, hash(own) + _buses); _buses += int(k in ["bus", "lorry"]); LorryArt.put(m, k, _buses)
+	if glow: BusDress.put(m, k, own, hash(own) + _buses); _buses += int(k in ["bus", "lorry", "tourer"]); LorryArt.put(m, k, _buses)
 	return m
 static var _buses := 0
 static var _pools := {}

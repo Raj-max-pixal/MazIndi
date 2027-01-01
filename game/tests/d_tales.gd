@@ -488,3 +488,8 @@ func p_again() -> void:
 	var p: Vector3 = A.amma.global_position; var f := Vector3(sin(A.amma.yaw), 0, cos(A.amma.yaw)); main.player.teleport(p + f * 1.6 + Vector3.UP * 0.3, A.amma.yaw + PI); await _w(8.0); A.water(); await _w(1.0); _look(p + f * 2.6 + f.cross(Vector3.UP) * 1.9 + Vector3.UP * 1.7, p + Vector3.UP * 1.1, 55); await _w(1.0); await shot("d_again1"); main.life.close()
 	for i in 20: if A.meet(A.due()): break
 	p = A.who.global_position; main.player.teleport(p + Vector3(2.2, 0.3, 0.6), 0.0); await _w(6.0); A.talk(); _look(p + Vector3(2.6, 1.7, -1.6), p + Vector3.UP * 1.3, 50); await _w(1.0); await shot("d_again2")
+
+func p_tour() -> void:
+	await _start("kochi", 3.0 if OS.get_environment("N") == "1" else 11.0); var p: Vector3 = main.player.global_position; var e: Array = World.P.nearest(p, 7, 3); var a: Array = World.P.along(e[0], World.P.elen[e[0]] * 0.5); main.player.teleport(a[0] + Vector3(0, 1, 0) - a[1] * 16.0, 0.0); await _w(6.0); var sd: Vector3 = a[1].cross(Vector3.UP).normalized(); var n := 0
+	for i in 12: if n < 3: var v := Vehicle.model("tourer", Color(0.95, 0.95, 0.94)); main.add_child(v); v.global_position = a[0] + sd * (n - 1) * 3.3; v.global_position.y = World.ground(v.global_position + Vector3.UP * 3.0); v.rotation.y = atan2(a[1].x, a[1].z); n += 1
+	main.hud.visible = false; main.player.visible = false; _look(a[0] + a[1] * 12.5 + Vector3(0, 1.7, 0), a[0] + a[1] * 5.0 + Vector3(0, 1.6, 0), 62); await _w(2.0); await shot("d_tour1"); _look(a[0] + a[1] * 9.0 + sd * 9.0 + Vector3(0, 2.4, 0), a[0] + sd * 3.0 + Vector3(0, 1.4, 0), 62); await _w(1.0); await shot("d_tour2")

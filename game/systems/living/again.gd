@@ -28,7 +28,7 @@ var _t := 9.0
 var _gate: Node3D = null
 var _r := RandomNumberGenerator.new()
 func _ready() -> void: _r.randomize()
-static func book() -> Dictionary: return GameState.more.get_or_add("again", {"list": [], "water": {}})
+static func book() -> Dictionary: return GameState.more.get_or_add("folk_again", {"list": [], "water": {}})
 func arrive() -> void: _free(); _free_amma(); _t = 9.0
 func _free() -> void:
 	if is_instance_valid(who): who.queue_free()

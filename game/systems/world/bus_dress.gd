@@ -4,7 +4,7 @@ const NAMES := {"Tamil Nadu": ["தென்றல்", "முத்து", "�
 const WAVE := [Color(0.95, 0.95, 0.93), Color(0.98, 0.76, 0.06), Color(0.42, 0.12, 0.52)]
 const BODY := Color(0.05, 0.40, 0.16)      # stands for the private livery, as the two colours in Livery do
 static var _c := {}
-static func has(k: String) -> bool: return k in ["bus", "coach"]
+static func has(k: String) -> bool: return k in ["bus", "coach", "tourer"]
 static func private_(t: Color) -> bool: return Livery.same(t, BODY)
 ## The lamps along the ceiling: seen through the windows after dark, one mesh for all buses.
 static func _lit(k: String) -> MeshInstance3D:
@@ -21,6 +21,7 @@ static func put(m: Node3D, k: String, t: Color, sd: int) -> void:
 	var S: Vector3 = Vehicle.SPECS[k].size; var z := S.z / 2; var L := [_board(m, 1.7, 0.27, Vector3(0, 2.47 if k == "bus" else S.y - 0.42, z + 0.075), 0.0), _board(m, 1.2, 0.22, Vector3(0, 2.47 if k == "bus" else S.y - 0.42, -z - 0.075), PI), _board(m, 1.05, 0.20, Vector3(S.x / 2 + 0.04, 1.27 if k == "bus" else 1.35, z - 2.6), PI / 2)]
 	m.set_meta("boards", L); m.add_child(_lit(k)); for q in [-1.0, 1.0]: m.add_child(_pane(k, q))
 	tell(m, "", ""); if private_(t): _private(m, k, sd)
+	if TourBus.is_tour(k, sd): TourBus.put(m, sd)
 ## Number and place: called when the bus gets its route and when it turns round at the end.
 static func tell(m: Node3D, no: String, to: String) -> void:
 	if not m.has_meta("boards"): return

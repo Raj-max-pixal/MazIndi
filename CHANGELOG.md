@@ -3,6 +3,9 @@
 ## Next
 - New: a cricket stadium in 18 big cities. Buy a ticket, go through the tunnel, take your seat or climb the stands. The match is played ball by ball, the crowd jumps for a four or a six, the big screen counts, and at night the floodlights burn. Once a day you can bat one over for the home side. The teams are invented.
 - New: a journey by train ends in the open door. The town goes by, the train slows, and you jump down on the platform.
+- New: holiday coaches, tall and white, with two glowing eyes over the windscreen, seven lamps on the roof and neon behind the glass. You meet them on the road and can buy one.
+- New: while the police look for you, a sign under the stars says how many metres away the nearest one is.
+- New: people sit on the wall at the sea, most of them in the evening.
 - New in Mumbai: the sea promenade with its long sitting wall and concrete blocks in the water, and the old railway terminus with dome and turrets; the lane runs through its porch.
 - New: people remember. Whoever you helped, or ran over, meets you a day later and speaks to you about it. Amma at the gate gives you water, and the next day she calls you herself.
 - New: big roads with two carriageways have a planted strip between them: kerb stones, flowers, palms, lamps with two arms. Three marked lanes, and the traffic uses all three.

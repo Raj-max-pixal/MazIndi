@@ -94,6 +94,19 @@ func _draw_stars() -> void:
 	for i in 7:
 		var c := Vector2(300 - (6 - i) * 28.0, 14); var p := PackedVector2Array(); for k in 10: var a := -PI / 2 + k * PI / 5; p.append(c + Vector2(cos(a), sin(a)) * (12.0 if k % 2 == 0 else 5.0))
 		draw_star(p, i < _star_n)
+	if _near_police < 0.0: return
+	var t := Time.get_ticks_msec() / 160; var f := Style.font(false, 800); var w := 236.0; var x := 312.0 - w; _stars.draw_style_box(Style.box(Style.INK, 7, 0, Style.MARI, 1), Rect2(x, 34, w, 26))
+	for i in 2: var on := (t % 6 < 3) == (i == 0); var c: Color = [Color(1.0, 0.15, 0.12), Color(0.2, 0.45, 1.0)][i]; _stars.draw_style_box(Style.box(c if on else c.darkened(0.7), 5, 0), Rect2(x + 8 + i * 17, 40, 14, 14))
+	_stars.draw_string(f, Vector2(x + 48, 53), "POLICE  " + str(POLICE.get(World.P.head.state if World.P else "", "पुलिस")), HORIZONTAL_ALIGNMENT_LEFT, 110, 15, Style.CREAM); _stars.draw_string(f, Vector2(x + w - 74, 53), "%d m" % _near_police, HORIZONTAL_ALIGNMENT_RIGHT, 64, 16, Style.MARI)
+## How far the nearest police is while they look for you: -1 when nobody is near or you have shaken them off.
+const POLICE := {"Tamil Nadu": "காவல்", "Puducherry": "காவல்", "Kerala": "പോലീസ്", "Karnataka": "ಪೊಲೀಸ್", "Andhra Pradesh": "పోలీస్", "Telangana": "పోలీస్", "Maharashtra": "पोलीस", "Goa": "पोलीस"}
+var _near_police := -1.0
+func police_distance() -> float:
+	if _star_n == 0: return -1.0
+	var d := 999.0; var me: Vector3 = main.player.global_position
+	for u in main.force.units: if is_instance_valid(u) and Force.is_police(u.kind) and not u.leaving: d = minf(d, u.global_position.distance_to(me))
+	for o in main.traffic.people: if is_instance_valid(o) and o.brain.job == "police" and not o.dead: d = minf(d, o.global_position.distance_to(me))
+	return d if d < 300.0 else -1.0
 func draw_star(p: PackedVector2Array, on: bool) -> void: _stars.draw_colored_polygon(p, Style.MARI if on else Color(Style.INK, 0.6)); p.append(p[0]); _stars.draw_polyline(p, Style.INK, 2.0, true)
 var _big := Style.label("", 150, Style.MARI, true, 800)
 var _pos := Style.label("", 46, Style.MARI, true, 800)
@@ -161,6 +174,7 @@ func _process(_dt: float) -> void:
 	if not visible: return
 	if _caps.get_child_count() > 0: _old_lines(_dt)
 	if GameState.health < _was - 1.0: _hit = maxf(_hit, clampf((_was - GameState.health) / 25.0, 0.45, 1.0))
+	if _star_n > 0 and Engine.get_process_frames() % 8 == 0: _near_police = police_distance(); _stars.queue_redraw()
 	_was = GameState.health; _hit = maxf(0.0, _hit - _dt * 1.1); var ra := maxf(_hit, (0.28 + 0.14 * sin(Time.get_ticks_msec() * 0.005)) if _was < 22.0 and _was > 0.0 else 0.0); _red.visible = ra > 0.01; if _red.visible: _red.material.set_shader_parameter("a", ra)
 	_hp = lerpf(_hp, GameState.health, 0.15); _phone_icon.visible = not main.phone.on and not Touch.on; _phone_icon.queue_redraw(); _bars.queue_redraw(); if Engine.get_process_frames() % 3 == 0: map.queue_redraw()
 	var h := int(GameState.hour); _coins.text = "₹%d%s    Day %d  %02d:%02d" % [GameState.coins, "  ·  bank ₹%d" % GameState.bank.balance if GameState.bank.open else "", GameState.day + 1, h, int(fmod(GameState.hour, 1.0) * 60)]

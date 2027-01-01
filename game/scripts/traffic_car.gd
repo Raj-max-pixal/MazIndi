@@ -1,9 +1,9 @@
 class_name TrafficCar extends AnimatableBody3D
 ## Drives the real street network on the left, slows for bends, queues, yields at junctions and has a driver with a mind.
-const CRUISE := {"raja": 11.0, "rani": 12.5, "begum": 12.0, "kutti": 12.0, "jeep": 12.0, "vandi": 10.0, "auto": 9.0, "car": 13.0, "bus": 9.5, "scooter": 11.0, "bike": 13.0, "sport": 14.0, "hatch": 13.0, "suv": 13.5, "taxi": 12.0, "moped": 10.5, "lorry": 9.0, "pickup": 10.0, "tractor": 5.5, "digger": 5.0, "cycle": 4.2, "escooter": 11.0, "cruiser": 11.5, "streetbike": 13.5, "racer": 14.0, "sedan": 13.0, "luxury": 13.5, "van": 10.5, "tipper": 8.0, "coach": 10.0}
+const CRUISE := {"raja": 11.0, "rani": 12.5, "begum": 12.0, "kutti": 12.0, "jeep": 12.0, "vandi": 10.0, "auto": 9.0, "car": 13.0, "bus": 9.5, "scooter": 11.0, "bike": 13.0, "sport": 14.0, "hatch": 13.0, "suv": 13.5, "taxi": 12.0, "moped": 10.5, "lorry": 9.0, "pickup": 10.0, "tractor": 5.5, "digger": 5.0, "cycle": 4.2, "escooter": 11.0, "cruiser": 11.5, "streetbike": 13.5, "racer": 14.0, "sedan": 13.0, "luxury": 13.5, "van": 10.5, "tipper": 8.0, "coach": 10.0, "tourer": 10.0}
 const STREET := [16.0, 12.5, 11.0, 9.5, 8.0, 6.5, 5.0]
 const HALF := {"vandi": 1, "scooter": 1, "bike": 1, "moped": 1, "cycle": 1, "escooter": 1, "cruiser": 1, "streetbike": 1, "racer": 1}      # two-wheelers slip through gaps others cannot
-const NEED := {"raja": 5.0, "rani": 5.0, "begum": 5.4, "kutti": 4.4, "jeep": 4.8, "vandi": 3.2, "auto": 4.0, "car": 5.0, "bus": 7.0, "scooter": 3.2, "bike": 3.2, "sport": 5.0, "hatch": 4.6, "suv": 5.0, "taxi": 5.0, "moped": 3.2, "lorry": 7.5, "pickup": 4.6, "tractor": 5.0, "digger": 6.0, "cycle": 2.4, "escooter": 3.2, "cruiser": 3.4, "streetbike": 3.2, "racer": 3.2, "sedan": 5.0, "luxury": 5.2, "van": 5.0, "tipper": 7.0, "coach": 7.0}
+const NEED := {"raja": 5.0, "rani": 5.0, "begum": 5.4, "kutti": 4.4, "jeep": 4.8, "vandi": 3.2, "auto": 4.0, "car": 5.0, "bus": 7.0, "scooter": 3.2, "bike": 3.2, "sport": 5.0, "hatch": 4.6, "suv": 5.0, "taxi": 5.0, "moped": 3.2, "lorry": 7.5, "pickup": 4.6, "tractor": 5.0, "digger": 6.0, "cycle": 2.4, "escooter": 3.2, "cruiser": 3.4, "streetbike": 3.2, "racer": 3.2, "sedan": 5.0, "luxury": 5.2, "van": 5.0, "tipper": 7.0, "coach": 7.0, "tourer": 7.0}
 var kind := "auto"
 var tint := Color.WHITE
 var brain: Brain

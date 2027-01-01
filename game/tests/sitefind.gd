@@ -92,3 +92,8 @@ func v9_mumbai5() -> void:
 		var a := P.along(447, s); var n: Vector3 = (a[1] as Vector3).cross(Vector3.UP).normalized() * -1.0; var o := []; for d in [3.35, 6.0, 9.6, 27.0]: var p: Vector3 = a[0] + n * (6.5 + d); o.append([snappedf(P.height(p.x, p.z), 0.1), Nav.at(P, p), P.on_road(p, 0.6, 447)])
 		print("NOTE ", s, " ", snappedf(P.height(a[0].x, a[0].z), 0.1), " ", o)
 	print("NOTE civ ", P.head.get("civic", []).map(func(b): return [int(b[0]), int(b[2]), int(b[5]), int(b[6])]), " own ", P.head.get("own", []).map(func(b): return [int(b[0]), int(b[2]), int(b[5]), int(b[6])])); ok(true, "x")
+func v9_mumbai6() -> void:
+	await town("mumbai"); var P := World.P; var got := {}
+	for x in range(480, 620, 6): for z in range(-900, -700, 6): var i: int = Nav.at(P, Vector3(x, 0, z)); if i >= 0: got[i] = got.get(i, 0) + 1
+	for i in got: if got[i] > 10: print("NOTE bld ", i, " cells ", got[i], " ", Array(P.bi.slice(i * 6, i * 6 + 6)), " h ", Array(P.bf.slice(i * 4, i * 4 + 4)), " pts ", Array(P.bv.slice(P.bi[i * 6], P.bi[i * 6] + P.bi[i * 6 + 1])).map(func(v): return [snappedf(v.x, 0.1), snappedf(v.y, 0.1)]))
+	ok(true, "x")

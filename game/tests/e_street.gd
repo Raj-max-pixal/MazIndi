@@ -1351,8 +1351,8 @@ func v9_oldterm() -> void:
 	var f := -o.basis.z; main.cam.yaw = atan2(f.x, f.z) + PI; GameInput.virtual = {"forward": 1.0}; await secs(4.5); GameInput.virtual = {}; var z: float = (o.affine_inverse() * main.player.global_position).z; ok(z > 0.3 and z < 3.0, "you walk through the great arch to the door", z)
 ## People who remember: a favour and an accident come back the next day, saved as plain data; water at a gate, and the next day she calls you herself.
 func v9_again() -> void:
-	await town("nagercoil"); var A: Again = main.again; GameState.more.erase("again"); GameState.coins = 1000; GameState.hour = 11.0; var R: Array = main.traffic.residents.filter(func(b): return Npc.LOOKS.has(b.look) and not b.job in ["police", "traffic police"])
-	Again.note("photo", R[0]); Again.note("hit", R[1]); ok(Again.book().list.size() == 2 and A.due().is_empty(), "both are noted, nobody comes on the same day"); var s: Variant = JSON.parse_string(JSON.stringify(Again.book())); ok(s is Dictionary and s.list.size() == 2, "fits into a saved game"); GameState.more["again"] = s
+	await town("nagercoil"); var A: Again = main.again; GameState.more.erase("folk_again"); GameState.coins = 1000; GameState.hour = 11.0; var R: Array = main.traffic.residents.filter(func(b): return Npc.LOOKS.has(b.look) and not b.job in ["police", "traffic police"])
+	Again.note("photo", R[0]); Again.note("hit", R[1]); ok(Again.book().list.size() == 2 and A.due().is_empty(), "both are noted, nobody comes on the same day"); var s: Variant = JSON.parse_string(JSON.stringify(Again.book())); ok(s is Dictionary and s.list.size() == 2, "fits into a saved game"); GameState.more["folk_again"] = s
 	GameState.day += 1; var q := A.due(); ok(q.size() > 0 and q.k == "photo", "due on the next day", q.get("k")); var got := false; for i in 20: if A.meet(q): got = true; break
 	ok(got, "stands at the street"); if not got: return
 	var p: Vector3 = A.who.global_position; ok(Nav.at(World.P, p) < 0 and not World.P.on_road(p, 0.2), "not on the road, not in a house"); await to(p + Vector3(2.5, 0.5, 0)); await secs(1.5); ok(A._called, "calls out to you"); A.talk(); ok(main.life.asking(), "speaks"); A.answer(Again.WORDS.photo[2][1]); ok(Again.book().list.size() == 1, "said once, then it is over"); await secs(0.5); A._free()
@@ -1362,3 +1362,15 @@ func v9_again() -> void:
 	ok(w, "the gate stands before a house"); if not w: return
 	main.living.book().thirst = 0.9; await to(A.amma.global_position + Vector3(sin(A.amma.yaw), 0.4, cos(A.amma.yaw)) * 1.2); await secs(1.0); ok(not A._amma_called, "the first time you have to ask"); A.water(); A._drink(); ok(Living.thirst() < 0.2, "no more thirst", Living.thirst())
 	GameState.day += 1; A._amma_called = false; await secs(1.0); ok(A._amma_called, "the next day she calls you"); await secs(2.0); ok(main.player._emote == "", "the glass is given back")
+	var M: Missions = main.missions; ok(not GameState.more.has("again"), "the book of people does not touch the missions"); M.again(1); M.settle(); ok(GameState.mission == 1 and GameState.more.get("again", "") is String, "a mission can still be played once more", GameState.mission); M.enough(); ok(not GameState.more.has("again") and Again.book().has("list"), "and the book of people stays")
+
+func v9_tourbus() -> void:
+	await town("kochi"); var n := 0; var e := {}
+	for i in 30:
+		var v := Vehicle.model("tourer", Color.WHITE); main.add_child(v)
+		if v.has_meta("tour"): n += 1; e[v.get_meta("tour")] = 1
+		v.queue_free()
+	ok(n == 30, "every one has eyes and a name", n); ok(e.size() > 1, "different names", e.size())
+	ok(main.hud.police_distance() < 0.0, "no police sign without stars"); main.traffic.law.add("assault_police", true); main.traffic.law.heat = 3.4; main.traffic.law.changed.emit(2); var seen := false
+	for i in 60: await secs(1.0); main.traffic.law.heat = maxf(main.traffic.law.heat, 3.4); main.traffic.law._seen = 9.0; if main.hud._near_police > 0.0: seen = true; break
+	ok(seen, "the sign shows how near they are", main.hud._near_police); main.traffic.law.clear(); await secs(1.0); ok(main.hud.police_distance() < 0.0, "and is gone when they give up")

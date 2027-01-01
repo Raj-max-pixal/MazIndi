@@ -2,7 +2,7 @@ class_name SeaFolk extends Node3D
 ## People who sit on the long wall at the sea: alone with a phone, two and two, three friends. Only near you, never more than MOST, and they go home late.
 const MOST := 14
 const NEAR := 62.0
-const LOOK := ["man_shirt", "woman_salwar", "man_tee", "woman_saree", "man_kurta", "woman_salwar"]
+const LOOK := ["man_shirt", "woman_salwar", "man_tee", "woman_sari", "man_kurta", "woman_salwar"]
 const ACTS := ["", "talk", "scroll", "look", "", "selfie", "eat"]
 var main: Node
 var sitting := {}                # place -> Interior.Person

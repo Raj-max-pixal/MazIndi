@@ -39,7 +39,8 @@ const OLD := {
 	"mannu": ["Mannu Tipper 10", "Mannu Machines", "tipper", 3, 210000, 1.0, 1.0, "Ten tonnes of sand at a time."],
 	"lorry": ["Bharath Goods 12", "Bharath Commercial", "lorry", 3, 190000, 1.0, 1.0, "Painted by hand, 'Horn OK Please' included."],
 	"nagar": ["Nagar Bus 40", "Bharath Commercial", "bus", 3, 160000, 1.0, 1.0, "Forty seats and standing room for eighty."],
-	"yatra": ["Yatra Coach", "Bharath Commercial", "coach", 3, 260000, 1.15, 1.0, "High floor, big glass, night journeys."]}
+	"yatra": ["Yatra Coach", "Bharath Commercial", "coach", 3, 260000, 1.15, 1.0, "High floor, big glass, night journeys."],
+	"tufan": ["Tufan Holiday Coach", "Bharath Commercial", "tourer", 3, 380000, 1.15, 1.05, "Two glowing eyes, seven lamps on the roof, forty guests singing."]}
 static var CAT: Dictionary = OLD.merged(Makers.models())
 const TRIM := [["Base", 1.0, 1.0, "What it needs"], ["Plus", 1.14, 1.05, "Alloys, better seat, a little more power"], ["Top", 1.32, 1.12, "Everything in the brochure"]]
 const FREE := ["cycle"]              # needs no registration
