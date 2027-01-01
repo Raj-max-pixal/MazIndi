@@ -20,7 +20,7 @@ func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; add_to_group("trains"); top = 15.0 if k == "metro" else 19.0
 	var n := long_(L, k); var d := 0.0
 	for i in n:
-		var t := "metro" if k == "metro" else ("loco" if i == 0 else "coach"); var ln: float = {"loco": 17.6, "coach": 21.4, "metro": 20.2}[t]; var c := Node3D.new(); var m := MeshInstance3D.new(); m.mesh = car(t); m.visibility_range_end = 1500; c.add_child(m); add_child(c); cars.append(c); gap.append(d + ln / 2); d += ln + 0.6
+		var t := "metro" if k == "metro" else ("loco" if i == 0 else "coach"); var ln: float = {"loco": 17.6, "coach": 21.4, "metro": 20.2}[t]; var c := Node3D.new(); var m := MeshInstance3D.new(); m.mesh = car(t); m.visibility_range_end = 1500; c.add_child(m); if t == "coach": _letters(c, i, n); add_child(c); cars.append(c); gap.append(d + ln / 2); d += ln + 0.6
 		var b := AnimatableBody3D.new(); b.sync_to_physics = false; b.collision_layer = 16; b.collision_mask = 0; var cs := CollisionShape3D.new(); var x := BoxShape3D.new(); x.size = Vector3(3.0, 3.6, ln - 0.3); cs.shape = x; cs.position.y = 2.3; b.add_child(cs); c.add_child(b)
 	total = d; if s <= 0.0: speed = top * 0.8
 	_snd.stream = Sfx.stream("train"); _snd.unit_size = 14; _snd.max_distance = 260; _snd.volume_db = -6; cars[0].add_child(_snd); _snd.play(); _place()
@@ -35,6 +35,11 @@ static func long_(l: Dictionary, kind: String) -> int:
 	var room := 1e9; for h in l.halts: room = minf(room, h.len)
 	return 4 if kind == "metro" else clampi(int(minf(room, l.len * 0.5) / 22.0) - 1, 3, 9)
 static func metres(l: Dictionary, kind: String) -> float: var n := long_(l, kind); return n * 20.8 if kind == "metro" else 18.2 + (n - 1) * 22.0
+## Class, coach and number on both sides, in Hindi and English. Only drawn close by.
+func _letters(c: Node3D, i: int, all: int) -> void:
+	var sit := i >= all - 2; for sd in [-1, 1]:
+		for q in [["%s%d" % ["D" if sit else "S", i], Vector3(0, 3.04, 8.2), 0.26], ["द्वितीय कुर्सी यान   SECOND SITTING" if sit else "शयनयान   SLEEPER CLASS", Vector3(0, 3.04, 0), 0.19], ["%05d" % (11000 + i * 137), Vector3(0, 1.32, -6.0), 0.15]]:
+			var l := Label3D.new(); l.text = q[0]; l.font = Style.font(false, 800); l.font_size = 64; l.outline_size = 0; l.pixel_size = q[2] / 64.0; l.modulate = Color(0.96, 0.92, 0.78); l.shaded = true; l.double_sided = false; l.position = Vector3(sd * 1.552, q[1].y, q[1].z * sd); l.rotation.y = sd * PI / 2; l.visibility_range_end = 48.0; c.add_child(l)
 ## The whole run of a train without drawing one: when it stops where, and how long it takes. The timetable is made from this.
 static func run(l: Dictionary, kind: String, way: int) -> Dictionary:
 	var t := Train.make(l, kind, way); t.top = 15.0 if kind == "metro" else 19.0; t.total = metres(l, kind); t.speed = t.top * 0.8; var o := {"stops": [], "long": 0.0}; var T := 0.0; var was := {}

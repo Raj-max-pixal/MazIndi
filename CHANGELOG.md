@@ -6,6 +6,7 @@ New: with a door camera or a number lock at home, your phone (Homes, Your front 
 New: every town has its old quarter, exactly where the real map has the small houses closest together: pink, lilac, green, blue, yellow and white houses, each with a dark foot and light window frames. Search "old quarter" on the map.
 New: the bathing steps of Varanasi are now a long stone front with towers, domes, Hindi words on the walls and painted houses behind.
 New: on a two-wheeler, K stretches out your leg. A rider close beside you goes over (and the police see it as an assault).
+Better: train coaches carry their class in Hindi and English, their coach number and a serial number.
 New in the shops: the delivery rider's set with the big square bag.
 Fixed: tiled roofs were grey concrete in all towns. They are red tiles now, most of all in Kerala.
 New: the government office is full of files: racks up to the ceiling, bundles in red tape, piles on and beside the desks.

@@ -143,7 +143,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [ ] Tall shop posters with a woman model's photo: invented faces, no real actress
 - [x] Small dark helicopter with one rotor crossing the sky; purple route on the map with distance **A small dark helicopter crosses the sky every few minutes; a purple line on the maps leads to the story mark, with the metres.**
 **Railway station**
-- [ ] Blue-cream coach: open door, hand rails, steps, barred windows, Hindi letters and coach number
+- [x] Blue-cream coach: open door, hand rails, steps, barred windows, Hindi letters and coach number **0.18.1: class in Hindi and English, coach number and serial number on every coach; open door, rails, steps and barred windows were there**
 - [~] Hold the rail, look out, step down to the platform, walk away **Holding the rail at the open train door is in "The Last Local"; not on every train.**
 - [x] Yellow name board in the state language, English and Hindi on yellow posts **37 real station names in the state's language, Hindi and English.**
 - [~] Red tiles, worn cement, white edge line, blue roof sheds, footbridge, blue platform number, red benches, tall lights **Red tiles, benches, platform numbers, water taps, coach marks, tall lights, and an iron footbridge over the tracks that can be walked.**
@@ -1179,3 +1179,4 @@ It is about a sample page with a car in a forest for the browser. The game does 
 
 **Measuring on the player's own computer**
 - [x] "Measure FPS.bat" (made on another branch): 18 runs of one minute and a text file with the result; bring it into the release
+- [ ] A town bus on its fixed line cuts one tight corner in Chennai: for a moment its corner is in a house (measured 1 Jan 2027: 2 of 18,905 moments)

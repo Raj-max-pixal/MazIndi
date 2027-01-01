@@ -55,3 +55,13 @@ func p_leg() -> void:
 	var v := Vehicle.make("bike", Transform3D(Basis(Vector3.UP, atan2(d.x, d.z)), p), Color(0.5, 0.05, 0.04)); main.add_child(v); main.vehicles.append(v); P.teleport(p + v.global_basis.x * 2.0, 0); await _w(2.0); P.enter_vehicle(v); await _w(1.0)
 	var b := Brain.make(4711, World.P.head.state, "driver"); b.brave = 0.2; var c := TrafficCar.make("moped", b); c.mgr = T; T.add_child(c); T.cars.append(c); c.set_physics_process(false); main.stunts.set_physics_process(false); main.hud.visible = false; var cam := Camera3D.new(); cam.fov = 45; add_child(cam); main.cam.active = false; cam.current = true
 	c.global_transform = Transform3D(v.global_basis, v.global_position + v.global_basis.x * 1.35); main.stunts.leg = 1.0; await _w(0.6); main.stunts.leg = 1.0; var o := v.global_position; cam.look_at_from_position(o + v.global_basis.z * 4.2 + v.global_basis.x * 0.8 + Vector3.UP * 1.5, o + v.global_basis.x * 0.5 + Vector3.UP * 0.8); await _w(0.5); await shot("e_leg0"); main.stunts.leg = -1.0; await _w(0.4); await shot("e_leg1")
+func p_coach() -> void:
+	await _start("nagercoil", 10.0); var f: Array = main.life.facilities("rail"); var P: Player = main.player; if f.size() > 0: P.teleport(Life.front(f[0], 2.0), 0)
+	await _w(4.0); var T: Train = null
+	for t in 60:
+		for x in get_tree().get_nodes_in_group("trains"): if x.k != "metro": T = x
+		if T: break
+		await _w(1.0)
+	print("PASS train ", T); if T == null: return
+	var c: Node3D = T.cars[3]; P.teleport(c.global_transform * Vector3(7, 0, 6) + Vector3.UP * 2, 0); main.player.set_physics_process(false); T.set_process(false); await _w(3.0); main.hud.visible = false; var cam := Camera3D.new(); cam.fov = 55; add_child(cam); main.cam.active = false; cam.current = true
+	cam.look_at_from_position(c.global_transform * Vector3(7.5, 2.6, 13), c.global_transform * Vector3(1.5, 2.2, 4)); await _w(0.5); await shot("e_coach0"); cam.look_at_from_position(c.global_transform * Vector3(7.0, 2.5, 1), c.global_transform * Vector3(1.5, 2.4, -1)); await _w(0.5); await shot("e_coach1")
