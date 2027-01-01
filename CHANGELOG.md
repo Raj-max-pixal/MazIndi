@@ -10,6 +10,7 @@ Fixed: trains that were already on the way when a town opened had no coaches.
 Fixed: flower pots, water pots, slippers, tulsi stands and coolers before houses floated or sank where the street falls.
 Fixed: the corners of the flat roof of the white monument stood out into the air.
 - New: mission 36 "Salt Water" at the beach of Chennai: two men push Selvi's sundal cart into the sea. Fight them off, then pull the cart out of the water.
+- New: the temple tank in southern cities and towns. Two gate towers, a pond you can walk down into, a long hall with coloured pillars and a painted ceiling, and a great stone bull. Set a lamp on the water, whisper a wish to the bull. When it is dark hundreds of lamps burn, drums play, and you can swing the fire stick yourself.
 - New: the red hall. A vehicle shop with a glass front, a big sign on the roof and an antenna mast, in every city and most towns. Walk in, look at the cars and bikes, try one, buy one.
 - New: yellow and blue buses in the traffic.
 - New: rubbish heaps at the side of the street. Step into one and the foot comes up again. Sweep it away and the corner stays clean for the day.

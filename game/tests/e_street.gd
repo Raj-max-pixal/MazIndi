@@ -845,3 +845,25 @@ func v9_redhalls() -> void:
 		await town(id); var R := RedHall.here(main); if R: n += 1; L.append([id, snappedf(World.P.nearest(R.s.position, 8, 3)[2], 0.1)])
 		else: L.append([id, "none"])
 	ok(n >= 6, "a red hall in most towns", L)
+
+## The temple tank: land, steps down into the water and up again, the hall, lamps, the bull, and the fire men at night.
+func v9_tank() -> void:
+	for id in ["chennai", "madurai", "kochi"]:
+		await town(id); var T := TempleTank.here(main); ok(T != null, id + ": there is a temple tank"); if T == null: continue
+		ok(not World.P.on_road(T.s.position, TempleTank.E), id + ": no street runs through it"); await to(T.at(0, 0.3, TempleTank.E + T.down + 1.5)); await secs(2.5); GameState.hour = 10.0
+		P.teleport(T.at(0.4, -TempleTank.RAISE + 0.6, TempleTank.E + T.down + 0.8), T.global_rotation.y + PI); P.cam.yaw = T.global_rotation.y; await secs(0.6); GameInput.virtual = {"forward": 1.0}; var q := Vector3(0, 0, 99)
+		for i in 90: if q.z > 10.4: await secs(0.1); q = T.to_local(P.global_position)
+		ok(absf(q.y) < 0.15 and q.z < 10.5, id + ": up the steps and through the gate", q)
+		await secs(2.6); q = T.to_local(P.global_position); ok(q.y < -0.5 and q.z < TempleTank.PW.y, id + ": down the steps into the water", q); P.cam.yaw = T.global_rotation.y + PI; P.teleport(P.global_position, T.global_rotation.y)
+		for i in 90: if q.z < 9.6: await secs(0.1); q = T.to_local(P.global_position)
+		ok(q.y > -0.1 and q.z >= 9.6, id + ": and out again", q); GameInput.virtual = {}
+		if id != "chennai": continue
+		P.teleport(T.at(9.2, 0.2, 2.0), T.global_rotation.y + PI / 2); await secs(0.3); P.cam.yaw = T.global_rotation.y - PI / 2; GameInput.virtual = {"forward": 1.0}; await secs(1.0); GameInput.virtual = {}; q = T.to_local(P.global_position); ok(q.y > 0.18 and q.x > 10.2, "into the painted hall", q)
+		GameState.coins = 12; T.lamp(Vector3(TempleTank.PX, 0, 7.6)); await secs(2.4); ok(T.stats.lamps == 1 and GameState.coins == 7 and T.boats.size() == 1, "a lamp floats", [T.stats, GameState.coins]); var b0: Vector3 = T.boats[0][0].position; await secs(2.0); ok(T.boats[0][0].position.distance_to(b0) > 0.2, "and drifts")
+		T.whisper(); await secs(2.6); ok(T.stats.touch == 1, "the bull listens"); T.swing(); ok(T._mine == null, "no fire by day"); ok(T.day_folk[0].visible and not T.night_folk[0].visible, "the people of the day")
+		GameState.hour = 3.0; P.teleport(T.at(-8.6, 0.2, 12.4), 0.0); await secs(1.0); ok(DayNight.dark() and T.night_folk[0].visible and not T.day_folk[0].visible and T._flames.visible and T._drum.playing, "the night: lamps, drums, fire men"); T.swing(); ok(T._mine != null, "you hold the stick"); await secs(5.4); ok(T.stats.fire == 1 and T._mine == null, "and put it down")
+func v9_tanks() -> void:
+	var n := 0; var L := []
+	for id in ["madurai", "kochi", "coimbatore", "nagercoil", "bengaluru", "hyderabad"]:
+		await town(id); var T := TempleTank.here(main); n += int(T != null); L.append([id, snappedf(World.P.nearest(T.s.position, 8, 3)[2], 0.1), int(T.s.position.distance_to(main.spawn_point()))] if T else [id, "none"])
+	ok(n >= 5, "a temple tank in most southern towns", L)

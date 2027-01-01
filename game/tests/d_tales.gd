@@ -182,3 +182,8 @@ func p_buses() -> void:
 func p_bands() -> void:
 	await _start("chennai", 10.0); var R: RedHall = RedHall.here(main); var o := R.to_global(Vector3(0, 0, RedHall.Z + 12.0)); main.player.teleport(R.to_global(Vector3(6.0, 0.5, RedHall.Z + 6.0)), 0.0); await _w(8.0)
 	_look(o + Vector3(0, 16.0, 12.0), o, 70); await _w(1.0); await shot("d_bands1"); _look(R.to_global(Vector3(0, 4.0, RedHall.Z + 5.0)), R.to_global(Vector3(-3, 0, RedHall.Z + 14.0)), 75); await _w(1.0); await shot("d_bands2")
+func p_tank() -> void:
+	await _start("madurai", 9.5); var T := TempleTank.here(main); print("NOTE tank ", T.global_position); main.player.teleport(T.at(6.0, 0.3, 10.0), 0.0); await _w(9.0)
+	_look(T.at(-15.0, 9.5, 27.0), T.at(1.0, 2.0, 0), 62); await _w(0.8); await shot("d_tank1"); _look(T.at(6.6, 1.7, 10.0), T.at(-9.0, 1.2, -2.0), 68); await _w(0.8); await shot("d_tank2")
+	_look(T.at(12.4, 1.9, 9.6), T.at(12.9, 1.9, 0.0), 68); await _w(0.8); await shot("d_tank3"); _look(T.at(-8.2, 1.7, 3.6), T.at(-12.6, 1.6, 0.0), 55); await _w(0.8); await shot("d_tank4")
+	GameState.hour = 3.0; for i in 5: T._float(Vector3(-4.0 + i * 1.7, 0, 5.6 - i * 0.5)); await _w(2.0); _look(T.at(-4.0, 2.4, 10.3), T.at(0, 0.6, -2.0), 68); await _w(0.8); await shot("d_tank5"); _look(T.at(-6.0, 1.7, 10.4), T.at(-12.0, 1.3, 11.8), 60); await _w(0.6); await shot("d_tank6")
