@@ -626,3 +626,12 @@ func p_elebare() -> void:
 	for i in a.skel.get_bone_count(): print("BONE ", a.skel.get_bone_name(i), " ", a.skel.get_bone_global_rest(i).origin)
 	for m in a.find_children("*", "MeshInstance3D", true, false): print("BOX ", m.name, " ", m.get_aabb())
 	main.hud.visible = false; main.player.hide(); var c := a.global_position; _look(c + Vector3(3.2, 2.4, 4.6), c + Vector3(0, 1.4, 0.4), 50); await _w(0.6); await shot("d_ele1"); _look(c + Vector3(5.5, 1.6, 0), c + Vector3(0, 1.4, 0), 50); await _w(0.5); await shot("d_ele2")
+
+func p_pooram() -> void:
+	await _start("kochi", 17.0); var A := Pooram.at(main); if A == null: print("FAIL none"); return
+	main.player.teleport(A.to_global(Vector3(-8, A.y + 0.4, 8)), 0.0); await _w(8.0); main.hud.visible = false; main.player.hide(); var o := A.y
+	_look(A.to_global(Vector3(0.5, o + 2.6, 10.5)), A.to_global(Vector3(0, o + 3.4, -4)), 74); await _w(1.0); await shot("d_poo1"); _look(A.to_global(Vector3(1.2, o + 1.9, 2.6)), A.to_global(Vector3(-0.4, o + 2.6, -2)), 64); await _w(1.0); await shot("d_poo2")
+	_look(A.to_global(Vector3(-7.5, o + 2.0, 5.5)), A.to_global(Vector3(0, o + 2.0, 1.0)), 66); await _w(1.0); await shot("d_poo3"); GameState.hour = 3.0; await _w(3.0); _look(A.to_global(Vector3(2.5, o + 2.4, 13.5)), A.to_global(Vector3(0, o + 5.0, -4)), 74); await _w(1.0); await shot("d_poo4")
+
+func p_snowwall() -> void:
+	await _start("manali", 10.0); main.hud.visible = false; main.player.hide(); await _w(6.0); var c: Vector3 = main.player.global_position; _look(c + Vector3(0, 16, 0), c + Vector3(20, 2, 34), 70); await _w(1.0); await shot("d_snw")

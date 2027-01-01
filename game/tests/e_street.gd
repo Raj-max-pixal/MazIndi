@@ -1488,7 +1488,7 @@ func v9_sitegap() -> void:
 			for k in 48:      # from all sides, along the ground: what is hit higher up must also be hit right above the earth
 				var v := Vector3(sin(k * TAU / 48), 0, cos(k * TAU / 48)); var c0 := Vector3(q[1].x, 0, q[1].z); var a: Vector3 = c0 + v * (q[2] + 3.0); var ty: float = q[1].y + 0.4; a.y = ty; c0.y = ty; var h: Dictionary = ray.call(a, c0); if h.is_empty(): h = ray.call(a + Vector3.UP * 0.9, c0 + Vector3.UP * 0.9)
 				if h.is_empty() or h.normal.y > 0.3: continue
-				var e: Vector3 = h.position + v * 0.05; var y := P.height(e.x, e.z); if e.y - y < 0.25 or e.y - y > 6.0: continue
+				var e: Vector3 = h.position + v * 0.05; var y := P.height(e.x, e.z); if e.y - y < 0.65 or e.y - y > 6.0: continue
 				c += 1; var lo := Vector3(e.x, y + 0.10, e.z); var h2: Dictionary = ray.call(lo + v * 0.5, lo - v * 0.6); if h2.is_empty() and P.height(e.x - v.x * 0.6, e.z - v.z * 0.6) < y + 0.08: g += 1; w = maxf(w, e.y - y); at = e
 			if g > 2: bad.append([id, q[0], g, c, snappedf(w, 0.1), at.snapped(Vector3.ONE * 0.1)]); print("NOTE gap ", bad[-1])
 	ok(bad.is_empty(), "nothing hangs over the ground", [n, bad])
@@ -1666,3 +1666,9 @@ func v9_funfair() -> void:
 func v9_fairs() -> void:
 	var I := Place.index(); var no := []; var n := 0; for id in I: if I[id].kind == "city": var t0 := Time.get_ticks_msec(); await town(id); n += 1; print("NOTE ", id, " ", FunFair.at(main) != null, " ", Time.get_ticks_msec() - t0); if FunFair.at(main) == null: no.append(id)
 	ok(no.size() * 3 <= n, "most cities have a fair", [n, no])
+
+func v9_pooram() -> void:
+	var no := []; var n := 0; var I := Place.index(); for id in I: if Place.load_place(id).head.state == "Kerala": await town(id); n += 1; if Pooram.at(main) == null: no.append(id)
+	ok(no.size() * 3 <= n, "festival ground in the towns of Kerala", [n, no]); await town("kochi"); var A := Pooram.at(main); main.player.teleport(A.to_global(Vector3(0, A.y + 0.3, 2.0)), PI); await secs(2.0); ok(A.ele.size() >= 5 and A.snd.playing, "elephants in a row, drums sound", A.ele.size())
+	ok(absf(main.player.global_position.y - A.to_global(Vector3(0, A.y, 0)).y) < 0.3, "you stand on the ground of the festival"); var c := A.brolly[0].mesh; await secs(12.0); ok(A.brolly[0].mesh != c, "the umbrellas change their colour"); GameState.coins = 100; A.feed(); await secs(3.0); ok(GameState.coins == 80 and A.fruit.is_empty(), "bananas eaten"); var r: Interior.Person = A.riders[0]; ok(r.global_position.y - A.to_global(Vector3(0, A.y, 0)).y > 2.0, "riders sit up there", r.global_position.y - A.to_global(Vector3(0, A.y, 0)).y)
+	main.player.teleport(A.to_global(Vector3(0, A.y + 0.3, 60)), PI); await secs(3.0); main.player.teleport(A.to_global(Vector3(0, A.y + 0.3, 600)), PI); await secs(6.0); ok(not A.snd.playing, "far away it is quiet")

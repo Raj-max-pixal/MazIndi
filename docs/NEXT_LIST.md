@@ -1308,7 +1308,7 @@ Home, clothes, people:
 - [x] Salwar, and purdah in different colours **After 0.20: purdah in eleven colours on the street and eight in the shop, eight new salwar and chudidar sets**
 - [x] Talking to people like a film: the camera goes slowly nearer **After 0.20: the camera glides to the faces, comes slowly nearer and changes its side with every answer**
 - [ ] "Old text only showing": newer look for the texts
-- [ ] Faces clearer, also of the people on the street
+- [x] Faces clearer, also of the people on the street **After 0.20: looked at from 3.6 m: eyes, brows, beards and lips are clear**
 - [x] Helmet: two steps after getting off the bike it is taken off and put away by itself **After 0.20: it is thrown aside, and back on your head for the next ride**
 - [x] Standing on the bike; key U: more things to do (sit on the floor with style, dance, folded arms, many more) **After 0.20: U while riding: up on the saddle. U on foot: 24 poses, among them sitting in three styles, hands tied behind the back, squatting, showing muscles, singing**
 World:
@@ -1347,7 +1347,7 @@ Seen in the videos (ideas only, nothing is copied):
 - [x] Wet night streets: long red and white lights on the tar **After 0.20: every lamp lies as a long light on the tar, with rings of rain in it**
 - [ ] A walk at the water with a giant wheel, a drop tower, two floors of shops, a snow hall and a speed boat
 - [ ] The black lifting bridge of the harbour
-- [ ] A temple festival with a row of decorated elephants, umbrellas that change colour, bananas for the elephants
+- [x] A temple festival with a row of decorated elephants, umbrellas that change colour, bananas for the elephants **After 0.20: in the nine towns of Kerala: five elephants with golden shields, riders, umbrellas that change together, ten drums, a tower of lamps, bananas to give**
 - [ ] A temple in the middle of a lake, a red fort at the sea with a lighthouse, a tower with a clock, a house boat you can ride
 - [x] A fair at night with flags and light chains over the sand road, and a temple tower drawn in lights **After 0.20: an exhibition ground in 32 of 34 cities: giant wheel, drop tower and swinging ship to ride, six stalls**
 - [ ] A ride at dusk: the train passes beside you, palms, lamps mirrored in the water

@@ -1,6 +1,8 @@
 # Changelog
 
 ## Next
+- New: the temple festival in every town of Kerala. Elephants in a row with golden shields, riders with silk umbrellas that all change their colour at once, two rows of drums with their own rolling beat, a tower of lamps behind them, and bananas for you to give.
+- Fixed: in the snow towns the snow lies on the ground, no longer in the middle of high foundations.
 - New: an exhibition ground in 32 cities. Ride the giant wheel, the drop tower and the swinging ship, eat hot bajji under the light chains, and watch a temple tower draw itself in bulbs at night.
 - New: in the city park a grandmother invites you to a cowrie race on the carpet, and the children pass you the ball.
 - New: "Riders' rest" on the hill roads, open day and night: tea, maggi, home-made chocolate, a fire to sit at.
