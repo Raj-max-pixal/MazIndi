@@ -1,6 +1,24 @@
 # Changelog
 
 ## Next
+
+## 0.20.0
+**From the evening of 1 January**
+- Fixed: faces are clear, in every quality. The picture is never drawn smaller than 720 lines, faces have a soft light of their own, and people across the street have eyes and brows.
+- Fixed: people no longer stand in the pavement or inside a slope.
+- Fixed: a built-in graphics chip like the Radeon Vega 11 was treated like a gaming card. It now starts with settings that fit it.
+- New: when the game was closed by itself, the next start writes `closed_by_itself.txt` and starts one step lighter. The game saves every 150 seconds.
+- New: big cities. Glass towers and high flats in 22 cities. The heights are ours, the ground plans and streets come from the open map.
+- New: 171 models of 40 invented makers, each with its own sign and grille.
+- New: railway gates with a bell, lamps and a keeper. Cars wait, and driving through a closed gate costs money.
+- New: hit somebody at a wedding, and the family answers.
+- New: your partner lives at home, and you can marry again with everybody.
+- New: very hungry, thirsty or tired: the picture turns and goes double. Food and water last much longer.
+- New: names like in a film at the start, and a new head for the pause page.
+- New: dummies in clothes shops have a face.
+- New: a picture of the game for the task bar.
+**And**
+- New: a cave temple, more signs at the roadside, and umbrellas that people open in the rain.
 - New: golden haze in old streets at sunrise and sunset.
 - New: the eyes need a moment at the door: white daylight when you come out, a dark room when you go in. Off with "Calm camera".
 - New: a printed banner with invented faces over the tea stall of a bus stand.

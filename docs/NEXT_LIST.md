@@ -1219,20 +1219,20 @@ Looked at in a real browser. Only ideas are taken; no picture, model, text or co
 - [~] Look at the three YouTube videos and take ideas from them **YouTube shows programs only a robot check, so the videos themselves could not be seen; the wishes written beside them were used. Clips uploaded to this repository can be looked at.**
 
 ## Told on 1 January 2027, at night (after playing 0.19.0)
-- [ ] The face is not clear, not even in Premium: the player's face and the faces of all people must be clear and easy to see
-- [ ] The game closes by itself after about five minutes: find it and fix it
-- [ ] It still hangs and lags sometimes
-- [ ] Some people sink into the ground
-- [ ] The picture of the game is missing in the task bar
-- [ ] Hungry or thirsty: the head spins and the picture goes soft, like the blur at speed
-- [ ] Food, rest and water go down slower, not again and again
-- [ ] Hit the bride or the groom at a wedding: the family must react as in real life, nobody just runs away
-- [ ] The wife lives in the player's home, and you can marry her again, as often as you like
-- [ ] 150 and more vehicles, like the famous makes, with invented names and signs: family cars, sports cars, very rich cars, bikes
-- [ ] A gate at every place where a train crosses a road, closed when a train comes
-- [ ] The start shows the town where you are, and on the right side names come in like in a film ("Rayan as ...", "A film by ...")
-- [ ] The pause menu: the text at the top left must fit the look of the rest
-- [ ] Not only villages: real big cities with towers, flats, glass, wide roads and lights, as large as the cities of other countries
-- [ ] Look at the videos which the player uploads to GitHub and build places like that
+- [x] The face is not clear, not even in Premium: the player's face and the faces of all people must be clear and easy to see **0.20: the picture is never drawn smaller than 720 lines, faces get a soft light of their own also against the sun, larger eyes; seen in pictures at 5, 13 and 23 metres**
+- [~] The game closes by itself after about five minutes: find it and fix it **0.20: one likely cause found: your graphics chip was taken for a strong gaming card. Now it starts lighter, steps down when memory gets low, saves every 150 seconds and writes closed_by_itself.txt. Whether it is gone only your PC can show**
+- [~] It still hangs and lags sometimes **0.20: lighter settings for built-in graphics. Your file of 1 January says 37 to 67 pictures per second in 0.18.3, with short stops of 0.1 to 0.4 seconds; those are next**
+- [x] Some people sink into the ground **0.20: everybody on foot is lifted onto what is built below**
+- [~] The picture of the game is missing in the task bar **0.20: the picture is inside the game file now; to be seen on your PC**
+- [x] Hungry or thirsty: the head spins and the picture goes soft, like the blur at speed **0.20**
+- [x] Food, rest and water go down slower, not again and again **0.20: food and water last much longer**
+- [x] Hit the bride or the groom at a wedding: the family must react as in real life, nobody just runs away **0.20: the men of the family come at you, aunts stand round the bride, phones film, the music stops, police come**
+- [x] The wife lives in the player's home, and you can marry her again, as often as you like **0.20: she is always at home, and "Marry again, with everybody" works as often as you like**
+- [x] 150 and more vehicles, like the famous makes, with invented names and signs: family cars, sports cars, very rich cars, bikes **0.20: 171 models of 40 invented makers, each with its own sign and grille**
+- [~] A gate at every place where a train crosses a road, closed when a train comes **0.20: gates with arms, bell, lamps and a keeper where the railway crosses a street on the map (12 in Nagercoil, 2 in Chennai). Madurai and Kochi have no such crossing in the map part of the game**
+- [x] The start shows the town where you are, and on the right side names come in like in a film ("Rayan as ...", "A film by ...") **0.20**
+- [x] The pause menu: the text at the top left must fit the look of the rest **0.20**
+- [~] Not only villages: real big cities with towers, flats, glass, wide roads and lights, as large as the cities of other countries **0.20: glass towers and high flats in 22 cities, 300 in Chennai, 630 in Mumbai BKC. Wider roads and fly-overs are still to come**
+- [~] Look at the videos which the player uploads to GitHub and build places like that **no new video on GitHub yet; I look again and again**
 - [ ] Installing with the .bat file did not work (the player looks at it)
 

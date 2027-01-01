@@ -184,6 +184,7 @@ func _robot(v: VBoxContainer) -> void:
 			var sc := ScrollContainer.new(); sc.size_flags_vertical = Control.SIZE_EXPAND_FILL; v.add_child(sc); var l := Style.label(FileAccess.get_file_as_string(Playtester.DIR + "report.txt"), 15, Style.CREAM); sc.add_child(l)
 			var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); v.add_child(h); h.add_child(Style.button("Copy the report", 19, func(): DisplayServer.clipboard_set(FileAccess.get_file_as_string(Playtester.DIR + "report.txt")); main.hud.toast("Copied", "Paste it to Claude to get the faults fixed."))); h.add_child(Style.button("Open the folder", 19, func(): OS.shell_open(ProjectSettings.globalize_path(Playtester.DIR))))
 	if FileAccess.file_exists(Watchdog.DIR + "hanging.txt"): _btn(v, "Open the report about hanging", func(): main.watch._write(); OS.shell_open(ProjectSettings.globalize_path(Watchdog.DIR)), 20)
+	if FileAccess.file_exists(Watchdog.DIR + "closed_by_itself.txt"): _btn(v, "Open the report about closing by itself", func(): OS.shell_open(ProjectSettings.globalize_path(Watchdog.DIR)))
 	_btn(v, "Back", _back, 20)
 var _big: BigMap
 var _side: VBoxContainer

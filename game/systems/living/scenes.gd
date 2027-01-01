@@ -100,7 +100,11 @@ class Act extends Node3D:
 	func man(look: String, p: Vector3, yaw := 0.0) -> Interior.Person:
 		var q := Interior.Person.new(); var tint := People.wear(look, _r.randi() % 999983, -1, {}, _taken); _taken.append(tint); q.rig = CharacterRig.make(look, tint); q.add_child(q.rig); add_child(q); q.yaw = yaw; q.rotation.y = yaw; q.set_process(false); put(q, p); return q
 	func put(q: Interior.Person, p: Vector3) -> void: q.position = p; low(q)
-	func low(q: Interior.Person) -> void: if not (kind == "stage" and q in who): q.position.y = World.ground(q.global_position + Vector3.UP * 0.3) - global_position.y
+	## Onto what is built there: the pavement is higher than the land. Dancers stay on the platform of the stage.
+	func low(q: Interior.Person) -> void:
+		if kind == "stage" and (q in who or q.position.y > 0.6 and q.sit == 0.0 and q.position.z < 0.8): return
+		var y := World.ground(q.global_position + Vector3.UP * 0.3); var b := World.surface(Vector3(q.global_position.x, y, q.global_position.z), 0.6, 0.5); q.position.y = (b if b != INF else y) - global_position.y
+	var _low := 0.0
 	func say(q: Interior.Person, w: String, keep := 3.2) -> void:
 		if not _bub.has(q): _bub[q] = Bubble.on(q, 1.95)
 		_bub[q].put(w, keep); var d: float = q.global_position.distance_to(S.main.player.global_position); if d < 16.0: Voice.say(w, 230 + who.find(q), q.rig.tints.who.k.begins_with("woman"), clampf(1.0 - d / 16.0, 0.0, 0.7))
@@ -133,6 +137,7 @@ class Act extends Node3D:
 		var P: Player = S.main.player; var d := global_position.distance_to(P.global_position); var near: bool = d < (62.0 if kind != "stage" else 70.0) and S.main.life.room == null; for q in who + crowd: q.visible = near
 		if not near: return
 		t += dt; for q in who + crowd: _move(q, dt, d)
+		_low -= dt; if _low < 0.0: _low = 1.0; for q in who + crowd: if q.sit == 0.0: low(q)
 		if S.main.traffic.law.trouble > 40.0 and n != 99 and kind != "stage" and not kept: gone(to_local(P.global_position)); return
 		if n == 99: over = t > 9.0; return
 		match kind:
