@@ -22,6 +22,7 @@
 **Also**
 - New: falling leaves and evening light while the game loads. The logo is the same.
 - New: the download has a part 4 with the new towns. Parts 2 and 3 are the same as before, and the installer takes them from the installed game when they are not there any more.
+- Fixed: in some towns no path led to the temple at the water, and a hideout stood too close to a house.
 - Fixed: far rivers and lakes were missing from the distance in some towns.
 
 ## 0.18.3
