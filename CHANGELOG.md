@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.18.3
+New: mission 35, "The River Run". A red scooter in Varanasi, two police bikes with two riders each on your left and right, a fruit seller who waves in slow motion, and at the end the stone steps. The bikes fall, you fly into the river.
+New: surfing has jumps. Ride up the face and the crest throws you into the air. Land sideways and you roll under the water and come up again. The camera stands far away when you catch the wave and comes close after that.
+Fixed: in "The Yellow Box" and the train race in Mumbai the second coach stood outside the line; whoever jumped into its door was thrown off at once.
+
 ## 0.18.2
 New: sit with the holy men at the river steps of Varanasi and close your eyes. A hall of golden pillars above the clouds, and the Keeper of the Book knows what you did.
 New: at night two loud men in the shop do not want to pay. Step between them, pay, call 100 or stay out of it.

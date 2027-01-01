@@ -16,6 +16,8 @@ var _to := 0
 var _vy := 0.0
 var _v := Vector3.ZERO               # surfboard: velocity over the water
 var _lost := 0.0
+var _face := 0.0                    # how steep the water under the board was a moment ago
+var lips := 0                       # jumps off the top of a wave in this ride
 var _crew: Array[CharacterRig] = []
 var _wake := MeshInstance3D.new()
 var _trail: Array = []               # [position, direction, strength, age]
@@ -106,16 +108,29 @@ func _surf(dt: float) -> void:
 	if Sea.depth(p + f * 1.2) < 0.08: v = v.move_toward(Vector3.ZERO, 20 * dt)
 	_v = v; speed = v.dot(f); velocity = v; var y := p.y; move_and_slide(); global_position.y = y; global_position = World.clamp_pos(global_position)
 	var face := sl.length(); var had := riding
-	if not riding and sp > 4.2 and face > 0.10 and v.dot(-sl) > 0: riding = true; ride_t = 0; ride_m = 0; points = 0; top_v = 0; Sfx.play("jump", -6)
+	if not riding and sp > 4.2 and face > 0.10 and v.dot(-sl) > 0: riding = true; ride_t = 0; ride_m = 0; points = 0; top_v = 0; lips = 0; _face = 0.0; Sfx.play("jump", -6)
 	if riding:
 		ride_t += dt; ride_m += sp * dt; top_v = maxf(top_v, sp); points += dt * (6.0 + sp * 1.5 + absf(_steer) * sp * 1.2) * (0.5 + minf(face, 0.5) * 2.0); _lost = _lost + dt if sp < 2.4 or face < 0.03 and sp < 3.2 else 0.0
 		if up: air_t += dt
-		elif air_t > 0.0: if air_t > 0.35: points += air_t * 220; Sfx.play("splash", -4); if v.length() > 2 and absf(f.dot(v.normalized())) < 0.45: _wipe(); return
-		if not up: air_t = 0
+		elif air_t > 0.0:
+			if air_t > 0.35:
+				points += air_t * 220; Sfx.play("splash", -4); _spray.restart(); GameState.toast.emit("Off the top!", "%.1f s in the air" % air_t)
+				if v.length() > 2 and absf(f.dot(v.normalized())) < 0.45: _wipe(); return
+		if not up:
+			air_t = 0
+			var out := Sea.out(p); var climb := sl.dot(out)
+			if _face > 0.14 and climb < 0.10 and sp > 1.2 and f.dot(out) > 0.15: lips += 1; _vy = 2.6 + minf(_face, 0.6) * 4.5 + sp * 0.2; _face = 0.0; global_position.y += 0.15; _spray.restart(); Sfx.play("splash", -7, 1.3)      # the nose points up the face and the crest goes under it: over the lip
+			_face = maxf(climb, _face - dt * 0.25)
 		if GameInput.just("jump") and not up and sp > 4: _vy = 3.6 + minf(sp * 0.22, 2.2); global_position.y += 0.15
 		if _lost > 0.7 or aground: _end()
-	elif had: pass
-func _wipe() -> void: points *= 0.5; GameState.toast.emit("Wipe-out", "You landed sideways."); Sfx.play("splash", 0); _end(); var d := driver; if d: d.leave_vehicle()
+	_film(dt, up)
+## Far away when the wave is caught, so that all of it is seen; close to the board a few seconds later; out again in a jump.
+func _film(dt: float, up: bool) -> void:
+	if driver == null or not driver.get("cam"): return
+	var near: float = spec.cam_dist; var w := near if not riding else lerpf(near * 2.1, near * 0.82, smoothstep(1.5, 5.5, ride_t)) + (2.6 if up else 0.0); driver.cam._want = lerpf(driver.cam._want, w, 1 - exp(-1.8 * dt))
+func _wipe() -> void:
+	if driver: driver.rolled = 1.0
+	_spray.restart(); points *= 0.5; GameState.toast.emit("Wipe-out", "You landed sideways."); Sfx.play("splash", 0); _end(); var d := driver; if d: d.leave_vehicle()
 func _end() -> void:
 	riding = false; _lost = 0; if ride_t < 2.0: return
 	var k := World.P.id + "/surf"; var pts := int(points); var rec: float = GameState.best.get(k, 0.0); if pts > rec: GameState.best[k] = float(pts)

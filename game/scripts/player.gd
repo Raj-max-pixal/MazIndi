@@ -39,6 +39,7 @@ var _tumble := 0.0               # seconds left lying after a fall
 var _fall_v := 0.0
 var _parcel: MeshInstance3D
 var _swim := 0.0
+var rolled := 0.0                # thrown off a wave: rolls under the water, then comes up again
 var _flat := 0.0                 # how far the body leans into a swim
 var _prone := 1.0                # on a surfboard: 1 lying and paddling, 0 standing
 var resting: Array = []         # [kind, position, yaw] of the bench being used
@@ -169,6 +170,9 @@ func _physics_process(dt: float) -> void:
 	rig.lame = move_toward(rig.lame, 1.0 if body and body.limp > 0 else 0.0, dt * 2)
 	rig.carry = move_toward(rig.carry, 1.0 if carrying else 0.0, dt * 5); _parcel.visible = carrying; rig.burden = move_toward(rig.burden, heft(), dt * 2)
 	_flat = move_toward(_flat, 1.2 if _swim > 0.5 and (fast > 0.6 or dive) else (0.25 if _swim > 0.5 else 0.0), dt * 2.5); rig.basis = Basis(Vector3.UP, heading) * Basis(Vector3.RIGHT, _flat); rig.position = Vector3.UP * (1.25 - 1.25 * cos(_flat)) - Vector3(sin(heading), 0, cos(heading)) * 1.25 * sin(_flat)
+	if rolled > 0.0:
+		rolled = maxf(0.0, rolled - dt / 1.9); var deep := sin(rolled * PI); rig.basis = rig.basis * Basis(Vector3.RIGHT, (1.0 - rolled) * TAU * 1.5 * rolled) * Basis(Vector3.BACK, deep * 1.1); rig.position.y -= deep * 1.3
+		if rolled == 0.0: Sfx.play("splash", -6, 1.2)
 	if rig.sit > 0.0: rig.position.y -= 0.80 * rig.sit
 	_body(dt); rig.animate(dt); cam.crouch = rig.crouch
 	if velocity.y < -8 and not is_on_floor() and wet < -20 and sky: sky.drop()

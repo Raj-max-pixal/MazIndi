@@ -779,3 +779,16 @@ func v9_double() -> void:
 	for late in [false, true]:
 		Lite.later = late; var r := CharacterRig.make("man_veshti", {"top": Color(0.2, 0.3 + 0.1 * float(late), 0.7)}); add_child(r); r.until(75); for i in 40: await secs(0.1); if r.lite.mesh != Lite._none: break
 		ok(r.mesh.visibility_range_end == Lite.near(true) and r.lite.visibility_range_end == 75.0 and r.lite.mesh.get_surface_count() == 1, "made %s" % ("beside the game" if late else "at once"), [r.mesh.visibility_range_end, r.lite.visibility_range_end]); r.queue_free()
+## Surfing: up the face and off the lip, landing sideways throws you off, you roll under the water and come up.
+func v9_surfjump() -> void:
+	await town("chennai"); main.begin_event("surf"); await secs(0.5); var P: Player = main.player; var b := P.vehicle as Boat; ok(b != null, "on the board"); if not b: return
+	Sea.big = 1.0; var near: float = b.spec.cam_dist; var wide := 0.0; var high := 0.0; var air := 0.0; var lips := 0; var t := 0.0
+	while t < 90.0 and P.vehicle == b and (lips == 0 or air < 0.4):
+		var o := Sea.out(b.global_position); var back := Sea.shore(b.global_position) < 60.0; var up_ := b.riding and b.ride_t > 2.0; var want := atan2(o.x, o.z) + 0.6 if up_ or back else atan2(-o.x, -o.z) + (0.45 if b.riding else 0.0); var wave := Sea.slope(b.global_position).dot(o); var e := angle_difference(b.rotation.y, want)
+		GameInput.virtual = {"forward": 1.0 if b.riding or back or wave > 0.03 else 0.25, "left": clampf(e * 3, 0, 1), "right": clampf(-e * 3, 0, 1)}; await get_tree().physics_frame; t += 1.0 / 60.0
+		lips = maxi(lips, b.lips); air = maxf(air, b.air_t); wide = maxf(wide, P.cam._want); high = maxf(high, b.global_position.y - Sea.height(b.global_position))
+	print("NOTE surf ", t, " s lips ", lips, " air ", air, " high ", high, " cam ", wide, " / ", near)
+	ok(lips > 0 and air > 0.3, "off the top of the wave", "%.1f s, %.1f m high" % [air, high]); ok(wide > near * 1.25, "camera goes far when the wave is caught", wide)
+	GameInput.virtual = {}; if P.vehicle != b: main.begin_event("surf"); await secs(0.5); b = P.vehicle
+	b.riding = true; b.ride_t = 3.0; b._wipe(); ok(P.vehicle == null and P.rolled > 0.9, "thrown off"); await secs(0.9); var low := P.rig.position.y; var roll := P.rig.basis.y.y; await secs(2.2)
+	ok(low < -0.7, "under the water", low); ok(P.rolled == 0.0 and P.rig.position.y > -0.1 and GameState.health > 20.0, "comes up again", "%s, turned %.2f" % [P.rig.position, roll])

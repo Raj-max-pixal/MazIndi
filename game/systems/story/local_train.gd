@@ -37,7 +37,7 @@ func begin(s: Dictionary) -> void:
 		"train_race":
 			_go = false; stop(); var w := find(); if w.is_empty(): return
 			if is_instance_valid(T): T.queue_free()
-			T = Train.make(w.line, "rail", 1); T._done = w.line.halts.duplicate(); T.s = maxf(w.from + 2.0, 30.0); T.process_mode = Node.PROCESS_MODE_PAUSABLE; T.set_meta("duty", -7); T.set_meta("run", 0); main.hubs._root.add_child(T); T.top = 10.5; T.speed = 0.0; T._hold = 1e9
+			T = Train.make(w.line, "rail", 1); T._done = w.line.halts.duplicate(); T.s = maxf(w.from + 2.0, minf(Train.metres(w.line, "rail") + 4.0, w.line.len * 0.4)); T.process_mode = Node.PROCESS_MODE_PAUSABLE; T.set_meta("duty", -7); T.set_meta("run", 0); main.hubs._root.add_child(T); T.top = 10.5; T.speed = 0.0; T._hold = 1e9
 			var h := Hubs.at(w.line, w.from + 18.0); var p: Vector3 = h[0] + Vector3.UP.cross(h[1]).normalized() * w.side * 4.6; p.y = World.ground(p) + 0.1
 			if is_instance_valid(bike): main.vehicles.erase(bike); bike.queue_free()
 			bike = Vehicle.make("bike", Transform3D(Basis(Vector3.UP, atan2(h[1].x, h[1].z)), p), Color(0.05, 0.05, 0.06)); bike.process_mode = Node.PROCESS_MODE_PAUSABLE; main.add_child(bike); main.vehicles.append(bike); _mark = main.tales.train.stats.caught
@@ -52,6 +52,7 @@ func step(s: Dictionary, dt: float) -> int:
 			if way.is_empty(): return 1
 			if not is_instance_valid(T): return -1
 			if _riding(): T.top = 13.0; main.traffic.law.clear(); main.get_tree().create_timer(9.0, false).timeout.connect(func(): if is_instance_valid(bike) and P.vehicle != bike: main.vehicles.erase(bike); bike.queue_free()); Tales.toast("What a jump!", "The police jeeps stay behind."); return 1
+			if not _go and not is_instance_valid(bike): begin(s); return 0
 			main.missions.marker = T.cars[mini(1, T.cars.size() - 1)].global_position
 			if not _go:
 				if P.vehicle == bike and P.global_position.distance_to(bike.home.origin) < 60: _go = true; T._hold = 0.0; Sfx.at("horn_bus", T.cars[0].global_position, 4, 0.62); Tales.toast("Go! Go!", "Stay close beside the train. Press [E] at an open door."); if s.get("police", true): var L: Law = main.traffic.law; L.heat = 2.4; L._seen = 12; L._note(); main.traffic._dispatch()

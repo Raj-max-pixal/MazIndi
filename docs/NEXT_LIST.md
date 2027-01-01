@@ -181,9 +181,9 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [~] Jump on a parked classic motorbike and escape **Parked motorbikes, the classic one too, can be taken and ridden away. The mission around it is missing.**
 **Chase**
 - [~] River walk, narrow lanes, under hanging clothes that brush over the camera, hens fly up, hay on the ground, dogs, people jump aside **Hens fly up from your feet. The river walk with clothes that brush over the camera is missing.**
-- [~] Second part on a scooter: pink, blue and yellow old houses, carved balconies, shutters, cloth roofs, cow in the lane, fruit carts break **Fruit carts tip when a vehicle touches them, balconies and shutters exist; the scooter mission itself is missing.**
-- [ ] Short film moment: she looks back at a smiling fruit seller in an orange sari, then at the police behind her
-- [ ] Out to the river steps: police bikes with two riders crash, scooter rides up the stone steps, four stars
+- [~] Second part on a scooter: pink, blue and yellow old houses, carved balconies, shutters, cloth roofs, cow in the lane, fruit carts break **Fruit carts tip when a vehicle touches them, balconies and shutters exist; the scooter mission is there since 0.18.3: "The River Run".**
+- [x] Short film moment: she looks back at a smiling fruit seller in an orange sari, then at the police behind her **0.18.3: in the mission "The River Run", with our own hero**
+- [~] Out to the river steps: police bikes with two riders crash, scooter rides up the stone steps, four stars **0.18.3: "The River Run": two police bikes with two riders each, one on each side; where the steps begin they fall, and you fly into the river. Riding UP the steps is not part of it**
 - [~] Jump from the steps: scooter and rider part in the air, splash, under water, swim, climb out wet **Stone slide with a plank at the river in Varanasi.**
 - [~] Dirty water warning in the game: "Wash at once", go to a tap. Simple health message, no insult to the river or people **"Wash at once", tap beside the steps.**
 **Look**
@@ -234,7 +234,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 The post says Opus 5.6 made them. How strong the computers were is not told.
 **Surfing (post: in a browser, no game engine)**
 - [~] Surfing on big waves: a wave that curls over, blue-green light through the water, thick foam, spray, mist in the low sun
-- [ ] Rider leans, cuts, jumps off the top of the wave, falls and comes up; camera far, then close; green hills and big clouds behind
+- [x] Rider leans, cuts, jumps off the top of the wave, falls and comes up; camera far, then close; green hills and big clouds behind **0.18.3: ride up the face and the crest throws you into the air; land sideways and you roll under the water. Hills stand behind the sea only where the real coast has them**
 **City by bike (post: over 100 helpers coded Manhattan)**
 - [x] Start of the game, after dying, and after travel: camera begins high in the clouds, sees the whole city, dives down between the houses and stops behind the player **Done for start and travel. 0.18.2: after a bad injury too: up over the town, down at the hospital where the ambulance stands, then you wake in the ward**
 - [~] Take a cycle from a hire stand: hold the handle, pull it out, swing a leg over, ride, front wheel up **Cycle stand in the towns: deposit, price for each hour, take and give back. Pulling it out of the rack is not shown yet.**

@@ -41,7 +41,7 @@ func _finish(id: String) -> void:
 	print("NOTE end step ", GameState.step, " ", main.missions.step().get("type", ""), " stars ", main.traffic.law.stars())
 func _at_step(i: int, n: String) -> void: ok(GameState.step == i, n, "step %d" % GameState.step)
 func v9_box() -> void:
-	await town("mumbai"); var M: Missions = main.missions; var B: BoxRider = T.box; ok(M.people.has("Marudhu"), "the angry cook is there"); ok(B.spot("sea") != Vector3.INF, "water to swim in", [B._sea, B._land, Sea.depth(B._sea), B._sea.distance_to(B._land)]); ok(M.data.missions.size() == 34, "missions", M.data.missions.size())
+	await town("mumbai"); var M: Missions = main.missions; var B: BoxRider = T.box; ok(M.people.has("Marudhu"), "the angry cook is there"); ok(B.spot("sea") != Vector3.INF, "water to swim in", [B._sea, B._land, Sea.depth(B._sea), B._sea.distance_to(B._land)]); ok(M.data.missions.size() == 35, "missions", M.data.missions.size())
 	await to(B.spot("bike")); await mission_("031", 1); ok(is_instance_valid(B.bike) and P.global_position.distance_to(B.bike.global_position) < 8.0, "the yellow motorbike stands there", P.global_position.distance_to(B.bike.global_position)); await secs(0.6); ok(is_instance_valid(B._bag) and B._bag.get_parent() == P.rig.skel, "the box is on the back")
 	P.enter_vehicle(B.bike); GameInput.virtual = {"forward": 1.0, "stance": 1.0}; for i in 40: await secs(0.5); if GameState.step != 1: break
 	GameInput.virtual = {}; _at_step(2, "rode standing"); print("NOTE ", B.stood); await secs(1.0)
@@ -109,3 +109,25 @@ func v9_taken() -> void:
 	await town("chennai"); var o := P.global_position; for k in ["bike", "car", "bus"]:
 		var v: Vehicle = Vehicle.make(k, Transform3D(Basis.IDENTITY, o + Vector3(2, 0.2, 0))); main.add_child(v); main.vehicles.append(v); await secs(0.3); P.enter_vehicle(v); await secs(0.5); ok(P.vehicle == v, k + ": you sit on it"); v.speed = 8.0; await secs(0.2); main.vehicles.erase(v); v.queue_free(); await secs(0.6)
 		ok(P.vehicle == null and P.rig.visible and P.is_on_floor(), k + ": taken away, you stand", [P.vehicle, P.rig.visible, P.is_on_floor()])
+## The River Run: bikes on both sides, the woman with the fruit, over the steps into the water.
+func v9_riverrun() -> void:
+	await town("varanasi"); var C: RiverRun = T.run; var p := C.spot(""); ok(p != Vector3.INF and C.len_ > 250.0, "a way to the river", C.len_); if p == Vector3.INF: return
+	await to(p + Vector3(2, 0, 0)); await mission_("035", 1); ok(is_instance_valid(C.scooter) and C.bikes.size() == 2, "a scooter and two bikes"); ok(C.bikes.all(func(b): return b.has_node("driver") and b.has_node("second")), "two riders on each")
+	P.enter_vehicle(C.scooter); await secs(0.2); ok(C.st == "run", "it starts"); var R: RiverSteps = T.river; var s := 8.0; var stuck := 0; var back := 0; var worst := 0.0; var slow := 0
+	for i in 7000:
+		if C.st != "run" or P.vehicle != C.scooter: break
+		var v := C.scooter; var h := v.global_position; var g: Vector3; while s < C.len_ - 1.0 and (C.at(s)[0] - h).length() < 7.0: s += 1.0
+		var q := R.n.to_local(h); var top := R.at(R.W - 2.0, 0, -4.5); g = C.at(s)[0] - h
+		if s >= C.len_ - 2.0 or absf(q.x) < R.W + 3.0 and q.z > -9.0 and q.z < 40.0: g = (top if Vector2(q.x - R.W + 2.0, q.z + 4.5).length() > 2.5 and q.z < -2.5 else R.at(R.W - 2.0, 0, 60.0)) - h
+		var e := angle_difference(atan2(v.global_basis.z.x, v.global_basis.z.z), atan2(g.x, g.z)); GameInput.virtual = {"forward": 1.0 if v.speed < (11.0 if absf(e) < 0.3 else 4.0) else 0.0, "left": clampf(e * 2.4, 0, 1), "right": clampf(-e * 2.4, 0, 1)}; if v.speed > 7.0 and absf(e) > 0.6: GameInput.virtual["back"] = 1.0
+		stuck = stuck + 1 if absf(v.speed) < 0.8 and i > 120 else 0; if stuck > 40: stuck = 0; back = 75; print("NOTE stuck at ", h, " local ", q, " ", what_(v))
+		if back > 0: back -= 1; GameInput.virtual = {"back": 1.0, "left": clampf(-e * 2.2, 0, 1), "right": clampf(e * 2.2, 0, 1)}
+		await get_tree().physics_frame; slow += int(Engine.time_scale < 0.5); if C.st != "run": break
+		if i % 240 == 0: print("NOTE ", h, " v ", v.speed, " s ", s, "/", int(C.len_), " local ", q, " bikes ", C.bikes.map(func(b): return snappedf(b.global_position.distance_to(h), 0.1)), " off ", C.bikes.map(func(b): return snappedf(b.get_meta("off"), 0.1)))
+		if i > 300 and q.z < -12.0: worst = maxf(worst, C.bikes[0].global_position.distance_to(h))
+	GameInput.virtual = {}; ok(C.stats.both > 120, "one on each side", C.stats.both); ok(worst < 45.0, "they keep up", worst); ok(C.stats.passed == 1, "the woman with the fruit", C.stats); ok(slow > 5 and Engine.time_scale == 1.0 and main.cam.cam.current, "a slow look back, then you drive on", slow)
+	await secs(2.5); ok(C.stats.crashed == 2, "both bikes fall", C.stats); ok(C.st == "swim" and C.stats.jumped == 1, "in the river", [C.st, R.stats, R.flew])
+	for b in C.bikes: var r: CharacterRig = b.get_node("driver"); ok(r.rag != null and r.rag.pelvis().y < World.surface(r.rag.pelvis() + Vector3.UP * 0.5, 0.8, 6.0) + 0.7, "the riders lie on the ground", r.rag.pelvis() if r.rag else null)
+	await to(R.at(R.low.x + 3, R.low.y + 0.1, R.low.z)); await secs(1.0); _at_step(2, "out of the water"); await _said(); await secs(1.0); await _finish("035"); ok("035" in GameState.done, "mission done")
+	await mission_("035", 1); await to(C.spot("")); P.enter_vehicle(C.scooter); await secs(0.3); for i in 20: await secs(0.5); if C.stats.caught > 0: break
+	ok(C.stats.caught == 1 and P.vehicle == null and GameState.step == 1, "standing still: they have you", [C.stats, GameState.step])

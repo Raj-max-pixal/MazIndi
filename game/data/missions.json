@@ -130,7 +130,8 @@
    "look": "man_lungi",
    "seed": 151,
    "near": "food#0"
-  }, "Director Balu": {
+  },
+  "Director Balu": {
    "place": "chennai",
    "look": "man_kurta",
    "seed": 157,
@@ -1866,6 +1867,42 @@
      "lines": [
       "I saw you dance. The whole street saw you dance. My aunt has filmed it three times.",
       "You came with an empty card and you go with a full street. That is how one survives Delhi."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "035",
+   "title": "The River Run",
+   "reward": 2200,
+   "steps": [
+    {
+     "type": "say",
+     "objective": "Answer the phone",
+     "place": "varanasi",
+     "npc": "Farida",
+     "lines": [
+      "You are at the river? Good, listen. My cousin parked my red scooter in the old town and forgot one thing: it is not hers, and not mine.",
+      "Now two police bikes stand around it and drink tea. The boatmen wait at the steps. They say you are brave. I said you are quick, that is better."
+     ]
+    },
+    {
+     "type": "scene",
+     "scene": "riverrun_go",
+     "objective": "Take the red scooter",
+     "place": "varanasi",
+     "at": "@riverrun",
+     "police": false
+    },
+    {
+     "type": "say",
+     "objective": "Answer the phone",
+     "place": "varanasi",
+     "npc": "Farida",
+     "lines": [
+      "You flew! The boatmen sent me eleven videos, and in nine of them you scream.",
+      "Now wash at the tap, at once, with soap. That river is holy, but your skin is not.",
+      "The owner has his scooter back. It smells of fish, so he gave it a new name."
      ]
     }
    ]

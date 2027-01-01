@@ -98,3 +98,28 @@ func p_nightshop() -> void:
 	await _start("nagercoil", 3.0); var P: Player = main.player; var W: NightShop = main.night_shop; var f: Dictionary = main.life.facilities("grocery")[0]; P.teleport(Life.front(f, 1.5), f.yaw); await _w(1.0); main.life.go_in(f); await _w(1.5); W.begin(); var t := 0.0
 	while not main.life.asking() and t < 20.0: await _w(0.25); t += 0.25
 	await _w(0.5); await shot("e_shop0"); main.hud.visible = false; var R: Interior = main.life.room; var cam := Camera3D.new(); cam.fov = 70; add_child(cam); main.cam.active = false; cam.current = true; var m: Vector3 = (W.men[0].position + W.men[1].position) / 2; var d := (R.enter * Vector3(1, 0, 1) - m).normalized(); cam.look_at_from_position(R.to_global(m + d * 2.6 + Vector3(1.2, 1.9, 0)), R.to_global(m + Vector3(0, 1.1, 0) - d)); await _w(0.5); await shot("e_shop1")
+func p_surf() -> void:
+	await _start("chennai", 16.6); main.to_sea("surf"); await _w(0.5); Sea.big = 1.0; var P: Player = main.player; var b := P.vehicle as Boat; var t := 0.0; var did := {}
+	while t < 70.0 and did.size() < 3:
+		if P.vehicle != b: main.to_sea("surf"); await _w(0.2); b = P.vehicle
+		var o := Sea.out(b.global_position); var back := Sea.shore(b.global_position) < 60.0; var go := b.riding and b.ride_t > 2.6 and did.has("ride"); var want := atan2(o.x, o.z) + 0.6 if go or back else atan2(-o.x, -o.z) + (0.45 if b.riding else 0.0); var e := angle_difference(b.rotation.y, want)
+		GameInput.virtual = {"forward": 1.0 if b.riding or back or Sea.slope(b.global_position).dot(o) > 0.03 else 0.25, "left": clampf(e * 3, 0, 1), "right": clampf(-e * 3, 0, 1)}; await get_tree().physics_frame; t += 1.0 / 60.0
+		var c := b.global_position
+		if b.riding and b.ride_t > 2.2 and not did.has("ride"): did.ride = 1; _look(c - o * 8.0 + o.cross(Vector3.UP) * 3.0 + Vector3.UP * 1.3, c + Vector3.UP * 0.9, 48); await shot("d_surf_ride")
+		if b.air_t > 0.28 and not did.has("lip"): did.lip = 1; _look(c - o * 7.0 + o.cross(Vector3.UP) * 3.0 + Vector3.UP * 0.4, c + Vector3.UP * 0.9, 48); await shot("d_surf_lip")
+		if did.has("lip") and b.air_t == 0.0 and not did.has("fall"): did.fall = 1; b.riding = true; b.ride_t = 3.0; b._wipe(); await _w(0.45); c = P.global_position; _look(c - o * 4.5 + o.cross(Vector3.UP) * 2.0 + Vector3.UP * 1.8, c + Vector3.UP * 0.5, 50); await shot("d_surf_fall")
+	GameInput.virtual = {}; print("NOTE ", did, " ", t)
+func p_run() -> void:
+	await _start("varanasi", 16.4); var C: RiverRun = main.tales.run; var P: Player = main.player; P.teleport(C.spot("") + Vector3(2.5, 0.3, 0), 0.0); await _w(4.0); for q in [main.missions, main.tales]: q.process_mode = Node.PROCESS_MODE_DISABLED
+	C.begin({}); await _w(1.0); P.enter_vehicle(C.scooter); await _w(0.4); C.st = "run"; C.track.clear(); var x := 2.0; while x < C.len_ * 0.5: C.track.append(C.at(x)[0]); x += 1.0
+	var a := C.at(x); C.scooter.global_transform = Transform3D(Basis(Vector3.UP, atan2(a[1].x, a[1].z)), a[0] + Vector3.UP * 0.1); C.scooter.speed = 0.0; GameInput.virtual = {"back": 0.3}; await _w(3.0)
+	for i in 2: C.bikes[i].set_meta("at", C.track.size() - 5.0 - i * 1.0); for k in 30: C._pose(C.bikes[i], 0.5)
+	for i in 2: for k: String in ["driver", "second"]: C.bikes[i].get_node(k).animate(0.3)
+	C.scooter.global_transform = Transform3D(Basis(Vector3.UP, atan2(a[1].x, a[1].z)), a[0] + Vector3.UP * 0.1); C.scooter.speed = 0.0; GameInput.virtual = {}; await _w(0.1)
+	var X := C.scooter.global_transform; _look(X * Vector3(-0.9, 1.5, 3.2), X * Vector3(0.1, 1.0, -2.0), 55); await _w(0.4); await shot("d_run_bikes")
+	var s := C._seller.global_transform; P.teleport(s * Vector3(1.0, 0.3, 4.0), 0.0); await _w(3.0); C._seller.act = "wave"; await _w(0.6); _look(s * Vector3(0.9, 1.55, 2.3), s * Vector3(0.0, 1.35, 0.0), 50); await shot("d_run_fruit")
+	var R: RiverSteps = main.tales.river; P.teleport(R.at(6.0, 0.2, -6.0), 0.0); await _w(4.0); for i in 2: var b := C.bikes[i]; b.global_position = R.at(-1.0 + i * 3.0, 0.1, -0.6); b.global_rotation = Vector3(0, R.n.rotation.y, 0); b.set_meta("sp", 9.0); C._crash(b)
+	_look(R.at(7.5, 0.8, 8.0), R.at(0.0, -1.5, 2.5), 60)
+	for i in 45: await get_tree().physics_frame; for b in C.bikes: C._fall(b, 1.0 / 60.0)
+	await shot("d_run_crash"); for i in 170: await get_tree().physics_frame; for b in C.bikes: C._fall(b, 1.0 / 60.0)
+	await shot("d_run_lie")
