@@ -2,6 +2,7 @@
 
 ## 0.18.1
 New: a jeep for the hills of Munnar and Ooty. Three guests, three view points high on the real roads with their true height above the sea; at each of them you see the whole valley.
+New: the government office is full of files: racks up to the ceiling, bundles in red tape, piles on and beside the desks.
 Fixed: jerks while driving and running. New streets were built by four workers at once, which took the processor away from the picture. Now two do it, and old streets go one by one. Measured on four cores over 1.6 km of Nagercoil: 25 slow pictures before, none now; the worst picture 174 ms before, 25 ms now.
 Fixed: the rubbish and gas vehicles stay off the road of the red car chase.
 Fixed: passengers of a taxi and the lunch boxes did not always feel a bump.

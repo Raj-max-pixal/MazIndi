@@ -159,8 +159,30 @@ func _bank(S: Vector3) -> void:
 	_box("paint", Vector3(-S.x / 2 + 0.45, 0.85, 1.6), Vector3(0.7, 1.7, 0.75), Color(0.12, 0.30, 0.50), true); _b.box("screen", Vector3(-S.x / 2 + 0.81, 1.25, 1.6), Vector3(0.01, 0.32, 0.42), Color(0.35, 0.65, 0.85), "r"); _text("ATM", Vector3(-S.x / 2 + 0.82, 1.56, 1.6), PI / 2, 0.4, 0.14, Color.WHITE); spots.append([Vector3(-S.x / 2 + 1.4, 0, 1.6), "atm", "Use the ATM"])
 func _office(S: Vector3) -> void:
 	var z := S.z / 2; for i in 4: var c := Vector3(-3.4 + (i % 2) * 2.7, 0, -z + 1.6 + int(i / 2) * 2.3); _table(c, Vector3(1.5, 0.75, 0.7), Color(0.58, 0.42, 0.28), "wood"); _desk_pc(c + Vector3(0.2, 0.76, 0.05), PI); _b.box("cloth", c + Vector3(-0.5, 0.79, 0), Vector3(0.24, 0.05 + 0.05 * i, 0.32), Color(0.88, 0.82, 0.66), "fblrt"); _chair(c + Vector3(0, 0, -0.65), 0, Color(0.16, 0.16, 0.18)); if i != 1: _who(c + Vector3(0, 0, -0.60), 0, ["man_shirt", "", "woman_kurta", "man_shirt"][i], "scroll", 1.0)
-	for i in 4: _files(Vector3(1.6 + i * 0.98, 0, -z + 0.25), 0)
+	if f.t == "govt": _records(S)
+	else: for i in 4: _files(Vector3(1.6 + i * 0.98, 0, -z + 0.25), 0)
 	_counter(Vector3(3.0, 0, 0.3), 2.8, Color(0.50, 0.40, 0.32), "Enquiry"); staff.reverse(); _who(Vector3(3.0, 0, -0.6), 0, "man_shirt", "", 0, Uniform.tint() if f.t == "police" else {}); staff.reverse(); _work(Vector3(1.0, 0, 0.4)); _window(Vector3(-S.x / 2, 1.8, 0.4), 1.5, 1.1, PI / 2); _window(Vector3(-S.x / 2, 1.8, -2.4), 1.5, 1.1, PI / 2)
+## Forty years of paper: open racks up to the ceiling, bundles tied with red tape, and piles on every desk and beside it.
+const PAPER := [Color(0.86, 0.79, 0.62), Color(0.80, 0.70, 0.52), Color(0.90, 0.86, 0.74), Color(0.72, 0.60, 0.44), Color(0.56, 0.62, 0.66), Color(0.74, 0.52, 0.44)]
+func _bundle(c: Vector3, s: Vector3, yaw := 0.0) -> void:      # c is the middle of its foot
+	var was := _b.xf; _b.xf = was * Transform3D(Basis(Vector3.UP, yaw), c); var k: Color = PAPER[_r.randi() % PAPER.size()] * _r.randf_range(0.86, 1.04); _b.box("cloth", Vector3(0, s.y / 2, 0), s, k, "fblrt"); _b.box("flat", Vector3(0, s.y / 2, 0), Vector3(s.x + 0.006, s.y + 0.006, 0.014), Color(0.62, 0.08, 0.07), "lrt"); _b.box("flat", Vector3(0, s.y / 2, 0), Vector3(0.014, s.y + 0.006, s.z + 0.006), Color(0.62, 0.08, 0.07), "fbt"); _b.xf = was
+func _rack(c: Vector3, yaw: float, w: float) -> void:      # its back stands at the wall, c is the middle of the foot
+	var was := _b.xf; _b.xf = was * Transform3D(Basis(Vector3.UP, yaw), c); var g := Color(0.34, 0.40, 0.38)
+	for x in [-w / 2, w / 2]: for z in [-0.19, 0.19]: _b.box("metal", Vector3(x, 1.25, z), Vector3(0.035, 2.5, 0.035), g, "fblr")
+	for l in 6:
+		var y := 0.12 + l * 0.44; _b.box("metal", Vector3(0, y, 0), Vector3(w, 0.022, 0.42), g, "fblrtd"); var x := -w / 2 + 0.05
+		while x < w / 2 - 0.12:
+			var t := _r.randf_range(0.09, 0.20); if x + t > w / 2 - 0.03: break
+			if _r.randf() < 0.72: _bundle(Vector3(x + t / 2, y + 0.011, 0.02 + _r.randf_range(-0.02, 0.03)), Vector3(t - 0.008, _r.randf_range(0.24, 0.34), 0.33)); x += t      # upright
+			else: for j in 1 + _r.randi() % 3: _bundle(Vector3(x + 0.15, y + 0.011 + j * 0.085, 0.02), Vector3(0.28, 0.08, 0.34), _r.randf_range(-0.05, 0.05))
+			if x < w / 2 - 0.3 and _r.randf() < 0.28: x += 0.30
+	_b.xf = was; var q := Basis(Vector3.UP, yaw) * Vector3(w, 0, 0.42); _solid(c + Vector3(0, 1.25, 0), Vector3(absf(q.x), 2.5, absf(q.z)))
+func _records(S: Vector3) -> void:
+	var z := S.z / 2; for i in 3: _rack(Vector3(1.75 + i * 1.28, 0, -z + 0.24), 0, 1.22)
+	for i in 2: _rack(Vector3(S.x / 2 - 0.24, 0, 1.55 + i * 1.28), -PI / 2, 1.22)
+	for i in 4:      # on the four desks, and beside them on the floor
+		var c := Vector3(-3.4 + (i % 2) * 2.7, 0.76, -z + 1.6 + int(i / 2) * 2.3); for j in 3 + i % 2 * 2: _bundle(c + Vector3(0.60, 0.07 * j, 0.14), Vector3(0.24, 0.066, 0.32), _r.randf_range(-0.18, 0.18))
+		for j in 4 + _r.randi() % 5: _bundle(Vector3(c.x + 0.95, 0.075 * j, c.z + 0.1), Vector3(0.30, 0.07, 0.38), _r.randf_range(-0.25, 0.25))
 func _class(S: Vector3) -> void:
 	var z := S.z / 2; _b.box("wood", Vector3(-0.6, 1.72, -z + 0.03), Vector3(4.6, 1.42, 0.05), Color(0.40, 0.25, 0.15), "fblrtd"); _b.box("flat", Vector3(-0.6, 1.72, -z + 0.062), Vector3(4.4, 1.24, 0.01), Color(0.06, 0.15, 0.11), "f"); var chalk: String = ["a² + b² = c²", "Water cycle", "Today: fractions", "The Himalaya"][_r.randi() % 4]; _text(chalk, Vector3(-0.8, 1.9, -z + 0.08), 0, 2.2, 0.42, Color(0.9, 0.92, 0.88)); _text("Date: %d" % (GameState.day + 1), Vector3(1.1, 2.2, -z + 0.08), 0, 0.5, 0.12, Color(0.9, 0.9, 0.85))
 	_table(Vector3(2.9, 0, -z + 1.5), Vector3(1.3, 0.78, 0.65), Color(0.52, 0.34, 0.20), "wood"); spots.append([Vector3(2.0, 0, -z + 1.7), "counter", "Talk to the teacher"]); _who(Vector3(0.9, 0, -z + 1.2), 0, "woman_sari", "point"); _work(Vector3(-1.6, 0, -z + 1.5))
