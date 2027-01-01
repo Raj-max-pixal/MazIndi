@@ -541,3 +541,22 @@ func p_busride() -> void:
 	await _start("nagercoil", 9.5); var T: Traffic = main.traffic; var P: Player = main.player; var R := World.P; var e := -1; for i in R.elen.size(): if R.ecls(i) <= 4 and R.ewidth(i) >= 8.0 and R.elen[i] > 110.0 and not R.ebridge(i) and not R.eoneway(i): e = i; break
 	P.teleport(R.along(e, R.elen[e] * 0.3)[0] + Vector3.UP * 0.3, 0.0); await _w(6.0); var c := TrafficCar.make("bus", Brain.make(7, R.head.state, "driver")); c.mgr = T; T.add_child(c); c.start(e, 1, 0.3); T.cars.append(c); await _w(0.5); c.halted = 6.0; GameState.coins = 500; main.busride.board(c); await _w(3.0); await shot("d_bus1"); c.halted = 0.0; await _w(4.0); P.cam.yaw = c.rotation.y + PI / 2 + 0.3; P.cam._want = 5.0; await _w(0.8); await shot("d_bus2"); P.cam.view = 2; P.cam.yaw = c.rotation.y + PI + 0.7; await _w(1.0); await shot("d_bus3")
 
+func p_rich() -> void:
+	await _start("nagercoil", 11.0); var P: Player = main.player; var L: Life = main.life
+	for q in [["grand", "Varadharajan House", [[Vector3(1.6, 1.9, 8.4), Vector3(-1.0, 2.4, -5.0), 84], [Vector3(-5.2, 1.7, 0.2), Vector3(-11.0, 1.0, -3.4), 74], [Vector3(6.9, 1.8, 2.6), Vector3(11.0, 1.0, -4.0), 72], [Vector3(-7.0, 5.3, 0.6), Vector3(3.0, 2.0, 5.5), 75]]], ["heritage", "Old", [[Vector3(7.4, 2.2, 7.2), Vector3(-3.0, 1.0, -2.4), 76], [Vector3(-2.6, 1.7, 5.4), Vector3(-7.6, 1.2, -2.0), 70]]], ["family", "A", [[Vector3(4.6, 2.2, 3.9), Vector3(-2.0, 0.9, -2.4), 78]]], ["family", "Cd", [[Vector3(4.6, 2.2, 3.9), Vector3(-2.0, 0.9, -2.4), 78]]]]:
+		L.go_in({"t": "visit", "rk": q[0], "n": q[1], "p": [P.global_position.x, P.global_position.y, P.global_position.z], "yaw": 0.0, "col": {}}); await _w(1.5); main.hud.visible = false; P.rig.hide(); var o: Vector3 = L.room.position; var i := 0
+		for v in q[2]: i += 1; _look(o + v[0], o + v[1], v[2]); await _w(0.5); await shot("d_%s%d%s" % [q[0], i, "b" if q[1] == "Cd" else ""])
+		L.go_out(); await _w(1.0)
+
+func p_poses() -> void:
+	await _start("nagercoil", 9.5); var P: Player = main.player; await _w(4.0); main.hud.visible = false; GameState.worn["cap"] = ""; Goods.dress(P); var h := P.heading; var f := Vector3(sin(h), 0, cos(h)); var n := 0
+	for k in ["arms_back", "arms_head", "flex", "squat", "sit_lean", "sit_knee", "sit_boss", "mic"]: P._emote = k; P._act_t = 0.0; await _w(2.0); _look(P.global_position + f.rotated(Vector3.UP, 0.7) * 2.9 + Vector3.UP * 1.25, P.global_position + Vector3.UP * (0.55 if k.begins_with("sit") or k.begins_with("lie") else 0.95), 46); n += 1; await shot("d_pose%d" % n)
+	P._emote = ""; var v := Vehicle.make("bike", Transform3D(Basis(Vector3.UP, h), P.global_position + Vector3.UP * 0.1), Color.RED); main.add_child(v); main.vehicles.append(v); P.enter_vehicle(v); await _w(0.5); v.speed = 6.0; main.swagger._want = true; main.swagger.tall = 1.0; for i in 4: v.speed = 5.0; await get_tree().process_frame
+	_look(v.global_position + v.basis * Vector3(3.2, 1.6, 3.2), v.global_position + Vector3.UP * 1.1, 50); await shot("d_pose9")
+
+func p_snow() -> void:
+	await _start("leh", 10.5); await _w(4.0); main.hud.visible = false; var P: Player = main.player; var p := P.global_position; var h := P.heading; var f := Vector3(sin(h), 0, cos(h)); _look(p - f * 4.5 + Vector3.UP * 2.0, p + f * 12.0 + Vector3.UP * 1.0, 66); await shot("d_snow1")
+	var q: Dictionary = main.snow.heaps[0]; var g := Vector3(sin(q.yaw), 0, cos(q.yaw)); _look(q.p + g * 3.2 + g.cross(Vector3.UP) * 1.2 + Vector3.UP * 1.5, q.p + Vector3.UP * 0.8, 52); await _w(0.5); await shot("d_snow2"); _look(p + Vector3.UP * 34.0 - f * 20.0, p + f * 60.0, 64); await _w(1.0); await shot("d_snow3")
+	GameState.hour = 19.6; await _w(1.5); _look(p - f * 4.5 + Vector3.UP * 2.0, p + f * 12.0 + Vector3.UP * 1.0, 66); await shot("d_snow4")
+
+func p_digits() -> void: await _start("nagercoil", 17.2); await _w(5.0); GameState.coins = 48250; main.hud.visible = true; await _w(6.0); GameState.coins += 1750; await _w(0.7); await shot("d_digits1")

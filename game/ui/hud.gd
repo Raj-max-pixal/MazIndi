@@ -7,7 +7,7 @@ var _title := Style.label("", 15, Style.MARI, false, 700)
 var _timer := Style.label("", 26, Style.CREAM, true, 800)
 var _fps := Style.label("", 14, Style.CREAM, false, 600)
 var _mode := Style.label("", 14, Style.CREAM, false, 600)
-var _coins := Style.label("", 24, Style.MARI, true, 800)
+var _digits := Digits.new()          # money, day and time in lit segments
 var _place := Style.label("", 15, Style.CREAM, false, 600)
 var _speed := Style.label("", 44, Style.CREAM, true, 800)
 var _prompt := PanelContainer.new()
@@ -42,11 +42,11 @@ var _hit := 0.0
 
 func _ready() -> void:
 	_phone_icon.draw.connect(_draw_phone); layer = 2; process_mode = Node.PROCESS_MODE_ALWAYS; add_child(root); root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for l in [_obj, _title, _timer, _fps, _mode, _coins, _place, _speed]: l.add_theme_color_override("font_outline_color", Color(Style.INK, 0.75)); l.add_theme_constant_override("outline_size", 6)
+	for l in [_obj, _title, _timer, _fps, _mode, _place, _speed]: l.add_theme_color_override("font_outline_color", Color(Style.INK, 0.75)); l.add_theme_constant_override("outline_size", 6)
 	var rs := Shader.new(); rs.code = "shader_type canvas_item; uniform float a; void fragment(){ vec2 p=(UV-0.5)*vec2(1.9,2.0); float d=dot(p*p,p*p); COLOR=vec4(0.55,0.0,0.01,smoothstep(0.25,1.5,d)*a); }"; var rm := ShaderMaterial.new(); rm.shader = rs; _red.material = rm; _red.mouse_filter = Control.MOUSE_FILTER_IGNORE; _red.hide(); root.add_child(_red); _red.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	map.main = main; _put(map, 0, 0, 24, 24, 172, 172); _put(_place, 0, 0, 24, 204, 400, 24)
 	var ob := VBoxContainer.new(); ob.add_theme_constant_override("separation", -2); _put(ob, 0, 0, 216, 26, 520, 90); ob.add_child(_title); _obj.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; _obj.custom_minimum_size.x = 420; ob.add_child(_obj); ob.add_child(_timer)
-	_right(_coins, 24, 22); _right(_mode, 24, 58); _right(_fps, 24, 80); _put(_bars, 0, 1, 24, -62, 300, 44); _bars.draw.connect(_draw_bars); _put(_stars, 1, 0, -416, 104, 316, 30); _stars.draw.connect(_draw_stars)
+	_put(_digits, 1, 0, -310, 18, 286, 62); _right(_mode, 84, 86); _right(_fps, 84, 103); _put(_bars, 0, 1, 24, -62, 300, 44); _bars.draw.connect(_draw_bars); _put(_stars, 1, 0, -416, 126, 316, 30); _stars.draw.connect(_draw_stars)
 	_speed.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; _put(_speed, 1, 1, -264, -84, 240, 60)
 	for l in [_big, _pos, _rt]: l.add_theme_color_override("font_outline_color", Style.INK); l.add_theme_constant_override("outline_size", 14 if l == _big else 8); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_put(_big, 0.5, 0.5, -400, -190, 800, 180); _put(_pos, 0.5, 0, -300, 16, 600, 54); _put(_rt, 0.5, 0, -300, 70, 600, 30); _big.hide()
@@ -177,7 +177,6 @@ func _process(_dt: float) -> void:
 	if _star_n > 0 and Engine.get_process_frames() % 8 == 0: _near_police = police_distance(); _stars.queue_redraw()
 	_was = GameState.health; _hit = maxf(0.0, _hit - _dt * 1.1); var ra := maxf(_hit, (0.28 + 0.14 * sin(Time.get_ticks_msec() * 0.005)) if _was < 22.0 and _was > 0.0 else 0.0); _red.visible = ra > 0.01; if _red.visible: _red.material.set_shader_parameter("a", ra)
 	_hp = lerpf(_hp, GameState.health, 0.15); _phone_icon.visible = not main.phone.on and not Touch.on; _phone_icon.queue_redraw(); _bars.queue_redraw(); if Engine.get_process_frames() % 3 == 0: map.queue_redraw()
-	var h := int(GameState.hour); _coins.text = "₹%d%s    Day %d  %02d:%02d" % [GameState.coins, "  ·  bank ₹%d" % GameState.bank.balance if GameState.bank.open else "", GameState.day + 1, h, int(fmod(GameState.hour, 1.0) * 60)]
 	_fps.visible = Settings.v.show_fps; _fps.text = "%d FPS   %d MB graphics" % [Engine.get_frames_per_second(), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576]; var live := "" if GameInput.mode() == 0 else ("  camera tracking" if BodySync.tracking() else "  " + BodySync.status.left(70)); _mode.text = GameInput.MODE_NAMES[GameInput.mode()] + live; _mode.add_theme_color_override("font_color", Style.CREAM if GameInput.mode() == 0 else (Style.TEAL.lightened(0.4) if BodySync.tracking() else Style.MARI))
 	var busy: bool = main.player.air != null or main.race.active() or main.player.vehicle is Aeroplane; _obj.visible = not busy; _title.visible = not busy
 	if not busy and _pos.text != "": race_line("", "")
@@ -228,6 +227,6 @@ class MiniMap extends Control:
 		for v in main.vehicles: if is_instance_valid(v): var q: Vector2 = to.call(v.global_position.x, v.global_position.z); if q.length() < R - 6 and v != main.player.vehicle: draw_rect(Rect2(c + q - Vector2(3, 3), Vector2(6, 6)), Style.CREAM)
 		var m: Vector3 = main.sky_dive.target if main.player.air else (Vector3.INF if main.race.active() else main.missions.marker)
 		if m != Vector3.INF: var q: Vector2 = to.call(m.x, m.z); q = q.limit_length(R - 9); draw_colored_polygon([c + q + Vector2(0, -9), c + q + Vector2(8, 0), c + q + Vector2(0, 9), c + q + Vector2(-8, 0)], Style.INK); draw_colored_polygon([c + q + Vector2(0, -6), c + q + Vector2(5.5, 0), c + q + Vector2(0, 6), c + q + Vector2(-5.5, 0)], Style.MARI); var far: float = Vector2(m.x - p.x, m.z - p.z).length() if main.nav.story_left <= 0.0 else main.nav.story_left; if far > 15.0: var ft := Style.font(false, 800); var tx := "%d m" % roundi(far) if far < 1000 else "%.1f km" % (far / 1000.0); var tw := ft.get_string_size(tx, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x; var at_ := (c + q + Vector2(-tw / 2, 21 if q.y < R - 34 else -13)); at_.x = clampf(at_.x, c.x - R + 6, c.x + R - 6 - tw); draw_string_outline(ft, at_, tx, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 5, Style.INK); draw_string(ft, at_, tx, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Style.MARI)
-		Signs.me(self, c, -main.player.heading + yaw + PI, 6.0); draw_arc(c, R - 1, 0, TAU, 64, Style.INK, 4, true); draw_arc(c, R - 3.5, 0, TAU, 64, Style.MARI, 1.5, true)
+		Signs.me(self, c, -main.player.heading + yaw + PI, 6.0); draw_arc(c, R - 1, 0, TAU, 72, Style.INK, 5, true); draw_arc(c, R - 3.0, 0, TAU, 72, Color(Digits.GREEN, 0.28), 6.0, true); draw_arc(c, R - 3.0, 0, TAU, 72, Digits.GREEN, 2.2, true)
 		var n: Vector2 = Vector2(0, -1).rotated(yaw) * (R - 12); if GameState.pin != Vector2.INF and P and Place.at_latlon(GameState.pin) == P.id: var pn := P.from_latlon(GameState.pin); var pq: Vector2 = to.call(pn.x, pn.z); Signs.pin(self, c + pq.limit_length(R - 14), 8.0)
 		draw_circle(c + n, 9, Style.INK); draw_string(Style.font(false, 800), c + n + Vector2(-5, 5), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Style.CREAM)

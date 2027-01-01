@@ -133,7 +133,8 @@ func _physics_process(dt: float) -> void:
 	else: _was = false; if _sig != 2: _sig = 0
 	_lamps(v)
 	if GameInput.just("doors") and not menu_on and not main.life.asking() and not main.partner and not main.life.room:
-		if near() == null and player.is_on_floor(): player.next_pose()
+		if player.vehicle and main.swagger.toggle(): pass
+		elif near() == null and player.is_on_floor(): player.next_pose()
 		else: open_menu(near())
 var _ind: Array[OmniLight3D] = []
 func _lamps(v: Vehicle) -> void:

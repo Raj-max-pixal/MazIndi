@@ -18,7 +18,7 @@ func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; var q := QuadMesh.new(); q.size = Vector2(1, 1); var m := MultiMesh.new(); m.transform_format = MultiMesh.TRANSFORM_3D; m.mesh = q; WaterFx.rain_mesh(m)
 	m.custom_aabb = AABB(Vector3(-20, -20, -20), Vector3(40, 40, 40)); _mm.multimesh = m; _mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _mm.top_level = true; add_child(_mm); _mm.hide()
 	_mm.material_override = WaterFx.mat("rain"); _mm.add_child(WaterFx.landing())
-	_h.resize(N * N); _h.fill(-1000.0); _img = Image.create(N, N, false, Image.FORMAT_RF); _img.fill(Color(-1000, 0, 0)); _tex = ImageTexture.create_from_image(_img); for n in ["rain", "land"]: WaterFx.mat(n).set_shader_parameter("roofs", _tex)
+	_h.resize(N * N); _h.fill(-1000.0); _img = Image.create(N, N, false, Image.FORMAT_RF); _img.fill(Color(-1000, 0, 0)); _tex = ImageTexture.create_from_image(_img); for n in ["rain", "land", "flakes"]: WaterFx.mat(n).set_shader_parameter("roofs", _tex)
 	process_physics_priority = 5
 func set_rain(on: bool, now := false) -> void: target = 1.0 if on else 0.0; if now: rain = target; _push()
 var to := -1.0                # the next change, rolled ahead so that the weather office can warn: how much rain it brings
@@ -52,16 +52,17 @@ func _process(dt: float) -> void:
 		_:
 			if Settings.persist: plan(dt)
 	var blow := lerpf(0.3, 1.0, maxf(smoothstep(0.55, 1.0, rain), gathering() * 0.8)); if absf(blow - wind) > 0.001: wind = move_toward(wind, blow, dt / 10.0); RenderingServer.global_shader_parameter_set("wind", wind)
+	if Snow.lies > 0.0: target = 0.0      # up there the clouds bring snow
 	if rain != target: rain = move_toward(rain, target, dt / 14.0); _push()
 	var c := get_viewport().get_camera_3d(); if not c: return
 	_mm.visible = rain > 0.02 and not DayNight.under and not DayNight.indoors; if DayNight.indoors != _was_in: _was_in = DayNight.indoors; _push()
-	if _mm.visible: _dry_spaces(c.global_position)
+	if _mm.visible or Snow.fall > 0.02 and not DayNight.indoors: _dry_spaces(c.global_position)
 	_mm.global_position = Vector3.ZERO; _mm.custom_aabb = AABB(c.global_position - Vector3.ONE * 20, Vector3.ONE * 40)
 	var w: bool = Sea.kind > 0 and c.global_position.y < Sea.height(c.global_position) - 0.05 and Sea.shore(c.global_position) > 0.5
 	if w != DayNight.under: DayNight.under = w; sky.update()
 func _push() -> void: RenderingServer.global_shader_parameter_set("rain", rain if not DayNight.indoors else 0.0)      # no wet floors in a room
 func _physics_process(_dt: float) -> void:
-	if not _mm.visible: return
+	if not _mm.visible and (Snow.fall <= 0.02 or DayNight.indoors): return
 	var c := get_viewport().get_camera_3d(); if not c: return
 	var s := get_world_3d().direct_space_state; var p := c.global_position; var ox := floori(p.x / CELL) - N / 2; var oz := floori(p.z / CELL) - N / 2; var q := PhysicsRayQueryParameters3D.create(Vector3.ZERO, Vector3.ZERO, 17)
 	for k in RAYS:
@@ -85,4 +86,4 @@ func _dry_spaces(c: Vector3) -> void:
 	for u in Umbrella.all:
 		if a.size() >= 8: break
 		if u.is_visible_in_tree() and u.global_position.distance_squared_to(c) < 200.0: a.append(Vector4(u.global_position.x, u.global_position.y, u.global_position.z, Umbrella.R * 0.92 * u.open)); b.append(Vector4(0, 1, Umbrella.R * 0.92 * u.open, 0.70))
-	var n := a.size(); a.resize(8); b.resize(8); for k in ["rain", "land"]: var m := WaterFx.mat(k); m.set_shader_parameter("dries", n); m.set_shader_parameter("drybox", a); m.set_shader_parameter("dry_axis", b)
+	var n := a.size(); a.resize(8); b.resize(8); for k in ["rain", "land", "flakes"]: var m := WaterFx.mat(k); m.set_shader_parameter("dries", n); m.set_shader_parameter("drybox", a); m.set_shader_parameter("dry_axis", b)

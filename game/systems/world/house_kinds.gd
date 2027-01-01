@@ -74,7 +74,7 @@ func knock(p: Vector3) -> void:
 func _open(p: Vector3) -> void:
 	Sfx.play("step2", 0, 1.6); main.life.ask(KIND[kind][0], HOST.get(kind, ""), [["Come in", _in.bind(p)], ["Another time", main.life.close]])
 func _in(p: Vector3) -> void:
-	main.life.close(); var w := to_global(p + Vector3(0, _g, 0)); main.life.go_in({"t": "visit", "rk": {"glass": "villa", "tharavad": "villa", "mansion": "villa"}.get(kind, "flat"), "p": [w.x, w.y, w.z], "yaw": global_rotation.y, "n": KIND[kind][0]}); if main.life.room: GameState.count("visit"); GameState.toast.emit(KIND[kind][0], "A glass of water is in your hand before you can say no.")
+	main.life.close(); var w := to_global(p + Vector3(0, _g, 0)); main.life.go_in({"t": "visit", "rk": {"glass": "grand", "tharavad": "heritage", "mansion": "heritage"}.get(kind, "family"), "p": [w.x, w.y, w.z], "yaw": global_rotation.y, "n": KIND[kind][0]}); if main.life.room: GameState.count("visit"); GameState.toast.emit(KIND[kind][0], "A glass of water is in your hand before you can say no.")
 # --- the houses ------------------------------------------------------------------------------------------
 func _white(R: float) -> void:
 	var r := RandomNumberGenerator.new(); r.seed = 5; _yard(R, WHITE.darkened(0.04), Color(0.34, 0.34, 0.36)); var C := Color(0.93, 0.92, 0.90); var Gy := Color(0.33, 0.34, 0.36)

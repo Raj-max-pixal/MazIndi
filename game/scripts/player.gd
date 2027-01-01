@@ -164,7 +164,7 @@ func _physics_process(dt: float) -> void:
 	elif dir.length() > 0.1: target = atan2(dir.x, dir.z)
 	heading = lerp_angle(heading, target, 1 - exp(-12 * dt)); rig.rotation.y = heading
 	rig.speed = fast if _dodge <= 0 else 0.0; rig.airborne = move_toward(rig.airborne, 0.0 if is_on_floor() else 1.0, dt * 6); rig.rise_ = lerpf(rig.rise_, clampf(velocity.y / 6.4, -1, 1), 0.3); rig.crouch = move_toward(rig.crouch, 1.0 if _crouch else 0.0, dt * 6)
-	rig.stance = move_toward(rig.stance, 1.0 if _stance > 0 and not gun else 0.0, dt * 6); rig.lean = lerpf(rig.lean, (signf(_dodge_dir.rotated(Vector3.UP, -heading).x) * -0.9) if _dodge > 0 else 0.0, 0.2); rig.act = "swim" if _swim > 0.5 else (_emote if fast < 0.3 and _stance <= 0 else ""); var down_ := _emote in ["ground", "ground_lie"] and fast < 0.3; rig.sit = move_toward(rig.sit, 1.0, dt * 3.0) if down_ else 0.0; rig.cross = rig.sit; if arms and rig.act == "": rig.act = arms.pose()
+	rig.stance = move_toward(rig.stance, 1.0 if _stance > 0 and not gun else 0.0, dt * 6); rig.lean = lerpf(rig.lean, (signf(_dodge_dir.rotated(Vector3.UP, -heading).x) * -0.9) if _dodge > 0 else 0.0, 0.2); rig.act = "swim" if _swim > 0.5 else (_emote if fast < 0.3 and _stance <= 0 else ""); var down_ := _emote in ["ground", "ground_lie", "sit_lean", "sit_knee", "sit_boss"] and fast < 0.3; rig.sit = move_toward(rig.sit, 1.0, dt * 3.0) if down_ else 0.0; rig.cross = rig.sit if _emote.begins_with("ground") else 0.0; if arms and rig.act == "": rig.act = arms.pose()
 	if grip != "": rig.act = grip
 	if shield and rig.act == "" and fast < 0.4: rig.act = "shieldup" if rig.guard > 0.4 else "shieldarm"
 	rig.lame = move_toward(rig.lame, 1.0 if body and body.limp > 0 else 0.0, dt * 2)
@@ -233,7 +233,7 @@ func _get_up() -> void:
 var sky: Skydive
 var _emote := ""
 ## U on foot, with no vehicle near: one pose after the other. And whoever stands still for a while does not stand like a post.
-const POSES := {"fold": "Arms folded", "akimbo": "Hands on the hips", "pockets": "Hands in the pockets", "ground": "Sitting on the ground, on the road too", "hair": "A hand through the hair", "collar": "Collar up", "salute": "Salute", "think": "Thinking", "dance": "Dancing. Q and R: another step", "": "Standing"}
+const POSES := {"fold": "Arms folded", "akimbo": "Hands on the hips", "pockets": "Hands in the pockets", "arms_back": "Hands tied behind the back", "arms_head": "Hands behind the head", "flex": "Showing muscles", "squat": "Squatting, street style", "ground": "Sitting on the ground, on the road too", "sit_lean": "Sitting, leaning back", "sit_knee": "Sitting, one knee up", "sit_boss": "Sitting like the boss", "stretch": "Stretching", "tie": "Tying the shoes", "mic": "Singing to the street", "yoga": "Yoga", "pray": "Praying", "clap": "Clapping", "wave": "Waving", "hair": "A hand through the hair", "collar": "Collar up", "salute": "Salute", "think": "Thinking", "dance": "Dancing. Q and R: another step", "": "Standing"}
 const IDLE := ["hair", "pockets", "akimbo", "fold", "watch", "look", "stretch", "neck", "sleeve", "collar", "think"]
 var _idle := 0.0
 var _idle_n := 9.0
@@ -299,6 +299,7 @@ func _ride() -> void:
 			if vehicle.kind == "cycle": _pedal += vehicle.speed * dt * 1.6; rig.ride.pedal = _pedal; if absf(vehicle.speed) < 0.2: rig.ride.erase("pedal")
 		if vehicle is Horse: var T := vehicle._model.transform; rig.position = vehicle.basis * (T * sx.origin); rig.basis = vehicle.basis * Basis.IDENTITY.slerp(T.basis.orthonormalized(), 0.55) * sx.basis; rig.position.y += vehicle.bob      # on a slope the rider moves with the back and leans half as much
 		if vehicle.kind == "surf": _prone = move_toward(_prone, 0.0 if b.riding else 1.0, dt * 3.5); rig.sit = 0; rig.act = "surf" if b.riding else "paddle"; rig.position += rig.basis * Vector3(0, 0.13, -0.98) * _prone; rig.basis = rig.basis * Basis(Vector3.RIGHT, _prone * PI / 2) * Basis(Vector3.UP, -1.05 * (1 - _prone))
-		rig.speed = 0; rig.airborne = 0; rig.crouch = 0; rig.stance = 0; rig.carry = 0; rig.override_w = 0; rig.lean = 0; rig.animate(dt)
+		rig.speed = 0; rig.airborne = 0; rig.crouch = 0; rig.stance = 0; rig.carry = 0; rig.override_w = 0; rig.lean = 0; if get_parent().get("swagger"): get_parent().swagger.pose(rig, vehicle)
+		rig.animate(dt)
 	if want_out and vehicle is Aeroplane and vehicle.flying: want_out = false
 	if want_out and (absf(vehicle.speed) < 1.5 or vehicle.kind == "surf"): leave_vehicle()

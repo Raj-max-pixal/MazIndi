@@ -1528,3 +1528,30 @@ func v9_busride() -> void:
 	ok(not main.busride.on() and absf(P.global_position.y - World.ground(P.global_position)) < 0.6 and P.riding == null, "the bell stops it and you stand beside it", P.global_position); var h := P.global_position; GameInput.virtual = {"forward": 1.0}; await secs(1.0); GameInput.virtual = {}; ok(h.distance_to(P.global_position) > 0.8, "and walk away", h.distance_to(P.global_position))
 	main.busride.drive(); await secs(1.5); ok(main.life.shift.get("id", "") == "bus" and P.vehicle != null and P.vehicle.kind == "bus", "work as the driver: you sit at the wheel", main.life.shift.get("of", 0))
 
+## Other people's houses have their own rooms: one can walk in, up the stair and out again.
+func v9_rich() -> void:
+	await town("nagercoil"); var P: Player = main.player; var L: Life = main.life
+	for k in ["grand", "heritage", "family"]:
+		L.go_in({"t": "visit", "rk": k, "n": k, "p": [P.global_position.x, P.global_position.y, P.global_position.z], "yaw": 0.0, "col": {}}); await secs(0.8); ok(L.room != null and L.room.kind == k and L.room.spots.size() >= 4, "%s has its own room" % k, L.room.spots.size() if L.room else 0); var o: Vector3 = L.room.position; var a := P.global_position; P.cam.yaw = 0.0; GameInput.virtual = {"forward": 1.0}; await secs(1.2); GameInput.virtual = {}; ok(a.distance_to(P.global_position) > 1.5, "you can walk in it", snappedf(a.distance_to(P.global_position), 0.1))
+		var bad := []; for s in L.room.spots: var w: Vector3 = o + s[0]; P.teleport(w + Vector3.UP * 0.1, 0.0); await secs(0.25); if Vector2(P.global_position.x - w.x, P.global_position.z - w.z).length() > 0.5 or absf(P.global_position.y - w.y) > 0.5: bad.append([s[1], s[2], P.global_position - w])
+		ok(bad.is_empty(), "every thing to use stands free", bad)
+		if k == "grand": P.teleport(o + Vector3(0, 0.1, -1.2), PI); P.cam.yaw = 0.0; GameInput.virtual = {"forward": 1.0}; await secs(4.5); GameInput.virtual = {}; ok(P.global_position.y > o.y + 1.5, "up the first stair", P.global_position - o); P.teleport(o + Vector3(-0.8, 1.9, -7.8), -PI / 2); P.cam.yaw = PI / 2; GameInput.virtual = {"forward": 1.0}; await secs(4.0); GameInput.virtual = {}; ok(P.global_position.y > o.y + 3.3, "and to the gallery", P.global_position - o)
+		L.go_out(); await secs(0.6)
+
+## The helmet comes off after two steps and is back for the next ride; standing on the saddle; more poses on U.
+func v9_swagger() -> void:
+	await town("nagercoil"); var P: Player = main.player; var R := World.P; var e := -1; for i in R.elen.size(): if R.ecls(i) <= 5 and R.ewidth(i) >= 6.0 and R.elen[i] > 200.0 and not R.ebridge(i): e = i; break
+	main.traffic.process_mode = Node.PROCESS_MODE_DISABLED; var a := R.along(e, 20.0); P.teleport(a[0] + Vector3.UP * 0.3, atan2(a[1].x, a[1].z)); await secs(0.5); var v := Vehicle.make("bike", Transform3D(Basis(Vector3.UP, atan2(a[1].x, a[1].z)), a[0] + Vector3.UP * 0.1), Color.RED); main.add_child(v); main.vehicles.append(v)
+	Goods.give("lid_r"); GameState.worn["cap"] = "lid_r"; Goods.dress(P); P.enter_vehicle(v); await secs(0.3); GameInput.virtual = {"forward": 1.0}; await secs(2.0); ok(main.swagger.toggle(), "U stands up on the saddle", snappedf(v.speed, 0.1)); await secs(1.2); ok(main.swagger.tall > 0.95 and P.rig.sit < 0.1 and P.rig.act == "tightrope", "he stands", [main.swagger.tall, P.rig.position]); GameInput.virtual = {}; v.speed = 0.0; await secs(1.0); ok(main.swagger.tall < 0.5, "and sits when it stops", main.swagger.tall)
+	P.leave_vehicle(); await secs(0.5); ok(Wardrobe.helmet(), "still on right beside the bike"); P.cam.yaw = P.heading; GameInput.virtual = {"forward": 1.0}; await secs(1.6); GameInput.virtual = {}; await secs(0.8); ok(not Wardrobe.helmet() and main.swagger.stats.thrown == 1 and is_instance_valid(main.swagger._body), "two steps, and the helmet flies"); await secs(1.5); var y: float = main.swagger._body.global_position.y - World.ground(main.swagger._body.global_position); ok(y > -0.1 and y < 1.3, "it lies on the ground", snappedf(y, 0.01))
+	P.enter_vehicle(v); await secs(0.5); ok(Wardrobe.helmet() and Goods.count("lid_r") == 1, "back on your head for the next ride"); P.leave_vehicle(); await secs(0.4); GameInput.virtual = {}; var bad := []
+	for k in Player.POSES: P._emote = k; P._act_t = 0.0; await secs(0.7); if k != "" and P._emote != k: bad.append(k)
+	ok(bad.is_empty() and Player.POSES.size() >= 20, "twenty poses on U", [Player.POSES.size(), bad])
+
+## Snow lies and falls in the far north, feet leave marks in it, one can build a snowman; in the south there is none, and no rain falls where it snows.
+func v9_snow() -> void:
+	await town("leh"); ok(Snow.lies > 0.9 and Snow.fall > 0.05 and main.snow._mm.visible, "snow lies and falls in Leh", [Snow.lies, Snow.fall]); ok(main.snow.heaps.size() >= 4, "heaps to play with", main.snow.heaps.size()); main.weather.set_rain(true); await secs(0.6); ok(Weather.rain < 0.05, "no rain up there", Weather.rain)
+	var P: Player = main.player; var h: Dictionary = {}; for q in main.snow.heaps: if not q.man: h = q; break
+	P.teleport(h.p + Vector3(sin(h.yaw), 0.2, cos(h.yaw)) * 1.3, h.yaw + PI); await secs(0.5); ok(Marks.soft(P.global_position), "feet leave marks"); main.snow._build(h); await secs(5.5); ok(h.man, "a snowman stands there"); ok(P.busy.is_empty() if "busy" in P else main.life.busy.is_empty(), "and you are free again")
+	await town("nagercoil"); ok(Snow.lies == 0.0 and not main.snow._mm.visible and main.snow.heaps.is_empty() or Snow.lies == 0.0 and main.snow._stuff == null, "none in the south", Snow.lies)
+

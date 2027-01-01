@@ -336,6 +336,7 @@ func animate(dt: float) -> void:
 			if side == "R": th = lerpf(th, lerpf(1.35, 1.62, x), a); sh = lerpf(sh, lerpf(1.9, 0.10, x), a)
 			else: th = lerpf(th, 0.12, a); sh = lerpf(sh, 0.34, a)
 		th = lerpf(th, 1.45, sit); sh = lerpf(sh, 1.45 + cross * 0.95, sit); if astride > 0: th = lerpf(th, 0.80, astride); sh = lerpf(sh, 1.00, astride)
+		if G.has("sitlegs") and gw > 0: var sg: Array = G.sitlegs; th = lerpf(th, sg[0 if side == "L" else 2], gw * sit); sh = lerpf(sh, sg[1 if side == "L" else 3], gw * sit)
 		if ride.size() > 0: th = ride.th; sh = ride.sh; if ride.has("pedal"): var pw := sin(float(ride.pedal) + (0.0 if side == "L" else PI)); th += 0.34 * pw; sh += 0.42 * cos(float(ride.pedal) + (0.0 if side == "L" else PI))
 		var lk := clampf(float(ride.get("leg", 0.0)) * (1.0 if side == "L" else -1.0), 0.0, 1.0) if ride.size() > 0 else 0.0; th = lerpf(th, 1.20, lk); sh = lerpf(sh, 0.10, lk)
 		var ft := clampf(sh - th - 0.25 * run * maxf(0.0, -q), -0.5, 0.6); var splay := (0.035 - _splay if side == "L" else _splay - 0.035) + (0.10 if side == "L" else -0.10) * (cr + stance * 0.7 + sit * 0.8 + cross * 7.0 + astride * 3.6) + (spl if side == "L" else -spl) + (float(ride.get("splay", 0.0)) * (1.0 if side == "L" else -1.0)) + 0.95 * lk * (1.0 if side == "L" else -1.0)

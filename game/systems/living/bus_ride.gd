@@ -27,7 +27,7 @@ func board(c: TrafficCar) -> void:
 	if GameState.coins < FARE: GameState.toast.emit("Conductor", "Ten rupees, please. No money, no ride."); return
 	GameState.coins -= FARE; var P: Player = main.player; bus = c; rung = false; far = 0.0; _say = 5.0; _was = c.global_position; c.halted = maxf(c.halted, 1.5); seat = Vector3(0.72, _floor(c), c.size.z * 0.12)
 	P.resting = []; P.velocity = Vector3.ZERO; P.riding = self; _layer = P.collision_layer; P.collision_layer = 0; P.rig.hold(""); P.rig.act = ""; P.rig.speed = 0.0; P.cam.fly(9.5, 3.4); P.cam.pitch = -0.16; P.cam.yaw = c.rotation.y + PI; _v0 = c.rotation.y
-	P.set_meta("aboard", c); _sit(); P.cam.snap(); P.reset_physics_interpolation(); Sfx.play("coin", -6); stats.in += 1; GameState.count("bus_rides"); GameState.toast.emit("In the bus", "Window seat. Look around with the mouse. F rings the bell and you get out.")
+	main.signs.around(null); P.set_meta("aboard", c); _sit(); P.cam.snap(); P.reset_physics_interpolation(); Sfx.play("coin", -6); stats.in += 1; GameState.count("bus_rides"); GameState.toast.emit("In the bus", "Window seat. Look around with the mouse. F rings the bell and you get out.")
 func _floor(c: TrafficCar) -> float: return 0.75 if c.kind == "bus" else 0.95
 func _sit() -> void:
 	var P: Player = main.player; var x := bus.get_global_transform_interpolated() if bus.is_inside_tree() else bus.global_transform; P.global_position = x * seat; P.heading = bus.rotation.y; P.rig.rotation = Vector3(0, bus.rotation.y, 0); P.rig.position = Vector3.ZERO; P.rig.sit = 1.0

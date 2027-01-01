@@ -146,11 +146,11 @@ func talk() -> void:
 	if int(book().tea.get(kind, -1)) != GameState.day: o.append(["May I ask for something for the school?", func(): L.close(); book().tea[kind] = GameState.day; Deeds.add(3); book().trust[kind] = trust() + 1; GameState.toast.emit(W.n, "\"Thirty benches and a roof that does not leak. It will be there on Monday. And do not write my name on it.\"")])
 	o.append(["Good day", L.close]); L.ask(W.n, W.does + " \"Did %s write you down? Then you exist.\"" % W.guard, o)
 func swing() -> void: var L: Life = F.main.life; L._do("", 5.0, func(): L.player.stamina = 1.0; GameState.energy = minf(1, GameState.energy + 0.05); GameState.toast.emit("The swing", "It creaks. Rich or poor, all swings creak."), Vector3.INF, INF, "Slowly, to and fro"); L.busy["sit"] = 1.0; L.busy.at = at(-7.4, -0.55, 0.05); L.busy.yaw = global_rotation.y
-## Inside: the hall with the stair and the glass rail (the villa of rooms_new.gd), without other people's beds and cupboards.
+## Inside: the hall with the stair and the glass rail and the marble hall (rooms_rich.gd), without other people's beds and cupboards.
 func go_in() -> void:
 	var L: Life = F.main.life; if trust() < 2: GameState.toast.emit(W.n, "\"The garden, yes. The house is for people we know. Work here a little, then we know you.\""); return
-	var p := at(-1.5, -3.2); L.go_in({"t": "visit", "rk": "villa", "n": W.h, "p": [p.x, p.y, p.z], "yaw": global_rotation.y, "col": {}}); if L.room == null: return
-	L.out_at = at(-1.5, -1.9, 0.6); L.room.spots = L.room.spots.filter(func(q): return q[1] in ["exit", "tv", "wash", "piano"]); L.room._spot(Vector3(2.4, 0, 3.2), "rich_tea", "Tea at the long table", kind); var w: Dictionary = {"top": W.top, "bottom": W.bottom, "accent": Color(0.90, 0.72, 0.30)}; var q := L.room._who(Vector3(4.4, 0, 4.7), PI, W.look, "", 0.0, w); q.player = L.player
+	var p := at(-1.5, -3.2); L.go_in({"t": "visit", "rk": "grand", "n": W.h, "p": [p.x, p.y, p.z], "yaw": global_rotation.y, "col": {}}); if L.room == null: return
+	L.out_at = at(-1.5, -1.9, 0.6); L.room.spots = L.room.spots.filter(func(q): return q[1] in ["exit", "tv", "rr"]); L.room._spot(Vector3(7.5, 0, -2.2), "rich_tea", "Tea at the long table", kind); var w: Dictionary = {"top": W.top, "bottom": W.bottom, "accent": Color(0.90, 0.72, 0.30)}; var q := L.room._who(Vector3(6.9, 0, -4.0), 0.4, W.look, "", 0.0, w); q.player = L.player
 static func at_spot(main: Node, q: Array) -> bool:
 	if q[1] != "rich_tea": return false
 	var L: Life = main.life; L._do("drink", 4.0, func(): main.living.drink(0.4); GameState.hunger = maxf(0, GameState.hunger - 0.25); GameState.toast.emit("Tea at the long table", ["Six kinds of biscuits. You count them, they count you.", "The cup is so thin that you hold it like a bird.", "They ask what you want to become. You say: a guest."][GameState.day % 3])); return true

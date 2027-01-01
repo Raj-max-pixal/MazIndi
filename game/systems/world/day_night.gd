@@ -53,7 +53,7 @@ func update() -> void:
 	var up := el > -0.03; var dir := Vector3(cos(a), maxf(el, 0.09), 0.42) if up else Vector3(-0.4, 0.62, 0.55); dir = dir.normalized(); sun.look_at_from_position(dir * 50, Vector3.ZERO); sun.light_energy = 2.05 * smoothstep(-0.03, 0.22, el) * (1.0 if rich() else 1.12) if up else 0.34; sun.light_color = Color(1, 0.945, 0.86).lerp(Color(1, 0.56, 0.27), warm) if up else Color(0.55, 0.66, 1.0)
 	var hor := Color(0.085, 0.092, 0.150).lerp(Color(0.66, 0.74, 0.82), day).lerp(Color(0.92, 0.62, 0.42), warm * 0.75)
 	var tw := twilight(el); hor = hor.lerp(Color(0.62, 0.33, 0.47), tw * 0.72)
-	var R := maxf(Weather.rain, Weather.gathering() * 0.75); hor = hor.lerp(Color(0.46, 0.50, 0.54).lerp(Color(0.235, 0.265, 0.31), smoothstep(0.6, 1.0, R)) * lerpf(0.16, 1.0, day), minf(1.0, R * 0.95)); sun.light_energy *= 1.0 - 0.72 * R * day; hor += Color(0.10, 0.075, 0.055) * R * (1.0 - day)
+	var R := maxf(Weather.rain, maxf(Weather.gathering() * 0.75, Snow.fall * 0.30)); hor = hor.lerp(Color(0.46, 0.50, 0.54).lerp(Color(0.235, 0.265, 0.31), smoothstep(0.6, 1.0, R)) * lerpf(0.16, 1.0, day), minf(1.0, R * 0.95)); sun.light_energy *= 1.0 - 0.72 * R * day; hor += Color(0.10, 0.075, 0.055) * R * (1.0 - day)
 	if absf(h - _sky_h) > 0.05 or absf(R - _gloom) > 0.06:       # the sky image and its ambient light refresh a few times a minute, not every frame
 		_sky_h = h; _gloom = R; for q in [["gloom", R], ["day", day], ["warm", warm], ["dusk", tw], ["sun_dir", Vector3(cos(a), el, 0.42).normalized()], ["horizon", hor], ["haze", 0.55]]: sky.set_shader_parameter(q[0], q[1])
 		StillWater.light(hor, day, Vector3(cos(a), maxf(el, 0.05), 0.42).normalized(), sun.light_color * sun.light_energy * 0.5)

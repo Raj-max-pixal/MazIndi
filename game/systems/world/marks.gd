@@ -25,9 +25,10 @@ func _put(k: int, t: Transform3D, life: float, kind: float) -> void:
 	var mm: MultiMesh = _m[k].multimesh; var i: int = _i[k]; mm.set_instance_transform(i, t); mm.set_instance_custom_data(i, Color(_now, life, kind, randf())); _i[k] = (i + 1) % N; _last = maxf(_last, _now + life)
 ## Soft ground that keeps a foot: the beach, the dunes, and earth in the rain.
 static func soft(p: Vector3) -> bool:
-	var P := World.P; if P == null or p.y > World.ground(p) + 0.12 or P.on_road(p, 0.3): return false
+	var P := World.P; if P == null or p.y > World.ground(p) + 0.12 or P.on_road(p, 0.3) and Snow.lies < 0.6: return false
 	if Sea.kind == 1 and P.height(p.x, p.z) < 2.6 and SeaLife.edge(p, 45.0) < INF: return Sea.wade(p) < 0.03
 	if P.head.state == "Rajasthan": return true
+	if Snow.lies > 0.35: return true
 	return Weather.rain > 0.3 and P.land_at(p.x, p.z) != 0 and P.land_at(p.x, p.z) != 16
 func foot(p: Vector3, yaw: float, size := 1.0) -> void:
 	_side = -_side; if not soft(p): return
