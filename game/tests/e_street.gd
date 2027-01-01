@@ -583,3 +583,28 @@ func v9_newcar() -> void:
 			var b := Brain.make(9000 + turn * 131 + hash(k) % 1000, World.P.head.state, "driver"); var t := Time.get_ticks_usec(); var c := TrafficCar.make(k, b); var a: float = ms.call(t); t = Time.get_ticks_usec(); c.mgr = T; T.add_child(c); c.set_physics_process(false); var d: float = ms.call(t); t = Time.get_ticks_usec(); Plates.put(c); var e: float = ms.call(t); c.queue_free()
 			print("NEW %d %-12s make %5.1f  add %5.1f  plate %5.1f" % [turn, k, a, d, e]); if turn == 1: sum[k] = a + d + e
 		await secs(0.3)
+## long hair hangs behind the head like a pendulum: back while running, calm again when standing, aside in a turn, never through the back
+func v9_hairswing() -> void:
+	await town("chennai"); Settings.v.npcs = 0; var r: CharacterRig = null; for sd in 400: var c: Dictionary = People.wear("woman_kurta", sd, 24); if c.get("who", {}).get("h", "") == "long01": r = CharacterRig.make("woman_kurta", c); break
+	ok(r != null, "somebody with long hair"); main.add_child(r); r.global_position = P.global_position + Vector3(0, 0, 2); await get_tree().process_frame
+	Sway.hair_on(r); ok(r.hair.has_meta("hang"), "it gets the hair that swings"); var was := r.hair.get_surface_override_material(0); var a := Vector2.ZERO; var mn := 0.0; var mx := -9.0
+	for i in 60: a = Sway.swing(r, 1 / 60.0)
+	ok(a.length() < 0.02, "still while standing", a); for i in 90: r.global_position += r.global_basis.z * 4.0 / 60.0; a = Sway.swing(r, 1 / 60.0); mn = minf(mn, a.y); mx = maxf(mx, a.y)
+	ok(a.y < -0.04 and mn < -0.10, "behind her while she runs", [a.y, mn]); for i in 240: a = Sway.swing(r, 1 / 60.0); mx = maxf(mx, a.y)
+	ok(a.length() < 0.02 and mx <= 0.061, "calm again, and never into the back", [a, mx]); var s := 0.0; for i in 30: r.global_position += r.global_basis.x * 3.0 / 60.0; a = Sway.swing(r, 1 / 60.0); s = maxf(s, absf(a.x))
+	ok(s > 0.05, "aside", s); Sway.hair_off(r); ok(r.hair.get_surface_override_material(0) != was and not r.hair.has_meta("hang"), "the plain hair is back"); r.queue_free()
+	var b := CharacterRig.make("man_tee", People.wear("man_tee", 3, 24)); main.add_child(b); Sway.hair_on(b); ok(b.hair == null or not b.hair.has_meta("hang"), "short hair stays"); b.queue_free()
+## how a shot feels: the view jumps and comes back, spraying is less exact, shells fall, materials answer, the raised gun looks for the attacker only
+func v9_gunfeel() -> void:
+	await town("chennai"); Settings.v.npcs = 0; main.force._amb = 9999.0; var A: Arms = main.arms; var F: GunFeel = A.feel; for i in ["licence", "pistol", "ammo_9", "smg"]: Goods.give(i)
+	await to(World.P.roadside(main.spawn_point(), 1.0, 0.8)); GameState.bag["ammo_9"] = 90; A.take("pistol"); A.start_reload(); await secs(1.9); main.cam.pitch = 0.0; await secs(0.2); var p0: float = main.cam.pitch
+	GameInput.virtual = {"aim": 1.0}; await secs(0.4); A.fire(); var top := p0; for i in 12: await get_tree().process_frame; top = maxf(top, main.cam.pitch)
+	ok(top > p0 + 0.008, "the view jumps up", top - p0); ok(P.rig.push_back > 0.0 or top > p0, "the hand is pushed"); await secs(1.0); ok(main.cam.pitch < p0 + (top - p0) * 0.45, "and comes back down", main.cam.pitch - p0); ok(F._shell.any(func(q): return q[0].visible), "a shell lies on the road"); ok(F.heat == 0.0, "calm again")
+	A.take("smg"); A.start_reload(); await secs(2.3); var w0 := F.wide(); for i in 8: A._cd = 0; A.fire(); await secs(0.09)
+	ok(F.wide() > w0 * 1.6, "spraying goes wide", [w0, F.wide()]); var hot := F.wide(); P._crouch = true; ok(F.wide() < hot * 0.75, "crouching steadies"); P._crouch = false; await secs(1.2); ok(F.wide() < w0 * 1.1, "a short pause is enough", F.wide())
+	var v: Vehicle = main.vehicles[0]; ok(F.strike(v.global_position, Vector3.UP, v) == "metal" and F.strike(P.global_position, Vector3.UP, null) == "earth" and F.strike(P.global_position, Vector3.RIGHT, null) == "wall", "metal, earth and wall answer differently")
+	GameInput.virtual = {}; await secs(0.3); A.take("pistol"); var near: Array = World.P.nearest(P.global_position, 8, 3); var line: Array = World.P.along(near[0], near[1]); await to(line[0]); var f: Vector3 = line[1]; f.y = 0; f = f.normalized(); main.cam.yaw = atan2(-f.x, -f.z); var n := main.force.step_out(Brain.make(77, "Tamil Nadu", "goon"), P.global_position + f * 7.0 + f.cross(Vector3.UP) * 1.0) as Npc; n.set_meta("keep", true); await secs(0.2); main.cam.yaw = atan2(-f.x, -f.z); main.cam.pitch = -0.05; await secs(0.1)
+	var off := func() -> float: var c: Vector3 = main.cam.cam.global_position; var d: Vector3 = (n.global_position + Vector3.UP * 1.15 - c).normalized(); return absf(angle_difference(main.cam.yaw, atan2(-d.x, -d.z)))
+	n.state = "walk"; var a0: float = off.call(); GameInput.virtual = {"aim": 1.0}; await secs(0.3); var y1: float = off.call(); ok(absf(y1 - a0) < 0.10 and y1 > 0.03, "a passer-by is never chosen", [a0, y1]); GameInput.virtual = {}; await secs(0.3)
+	n._start("fight", P, P.global_position); main.cam.yaw = atan2(-f.x, -f.z); await secs(0.05); GameInput.virtual = {"aim": 1.0}; await secs(0.18); ok(off.call() < 0.05, "the raised gun finds the attacker", off.call()); A.reload = 0.0; var k := 0; while is_instance_valid(n) and not n.dead and n.state != "down" and k < 12: k += 1; A._cd = 0; Arms.book().mag["pistol"] = 5; F.help(0.2, 0.0); await get_tree().process_frame; await get_tree().process_frame; A.fire(); await secs(0.3)
+	ok(F.hit != "", "the cross shows the hit", F.hit); GameInput.virtual = {}; if is_instance_valid(n): n.queue_free()

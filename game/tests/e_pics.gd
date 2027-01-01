@@ -280,3 +280,19 @@ func p_homes2() -> void:
 	for k in ["flat", "villa", "pent", "hotelroom"]:
 		main.life.go_in({"t": k, "rk": k, "n": "", "p": [o.x, o.y, o.z], "yaw": 0.0}); await _w(0.6); var R: Interior = main.life.room; var s: Vector3 = Interior.SIZE[R.kind]; var h := minf(s.y - 0.35, 2.4); print("KIND ", k, " ", R.kind)
 		_look(R.position + Vector3(s.x * 0.46, h, s.z * 0.45), R.position + Vector3(-s.x * 0.18, 0.9, -s.z * 0.2), 78); await _w(0.2); await shot("h2_%s_a" % k); _look(R.position + Vector3(-s.x * 0.46, h, -s.z * 0.42), R.position + Vector3(s.x * 0.18, 0.9, s.z * 0.2), 78); await _w(0.2); await shot("h2_%s_b" % k); main.life.go_out(o); await _w(0.4)
+func p_hang() -> void:
+	await _start("chennai", 16.0); main.hud.hide(); var P: Player = main.player; P.hide(); var o := P.global_position; Settings.v.npcs = 0; var x := 0
+	for h in ["long01", "plait", "braid01", "ponytail01"]:
+		for lean in [Vector2.ZERO, Vector2(0.4, -0.1), Vector2(0.0, -0.5)]:
+			var r: CharacterRig = null
+			for sd in 400:
+				var c: Dictionary = People.wear("woman_kurta", sd, 24); if c.get("who", {}).get("h", "") == h: r = CharacterRig.make("woman_kurta", c); break
+			if r == null: print("NONE ", h); continue
+			main.add_child(r); r.global_position = o + Vector3((x % 6) * 0.75 - 1.9, 0.0, 0.0 if x < 6 else 2.2); r.global_position.y = World.ground(r.global_position); r.rotation.y = PI + 0.35; r.animate(0.1); Sway.hair_on(r); print("HANG ", h, " ", r.hair.has_meta("hang"))
+			r.hair.set_instance_shader_parameter("hang", Vector4(lean.x, lean.y, Sway.long_(r.hair.mesh) - 0.20, 0.0)); x += 1
+	for v in main.vehicles: v.hide()
+	_look(o + Vector3(0, 1.75, 2.15), o + Vector3(0, 1.15, 0), 75); await _w(0.4); await shot("e_hang1"); _look(o + Vector3(0, 1.75, 4.3), o + Vector3(0, 1.15, 2.2), 75); await _w(0.3); await shot("e_hang2")
+func p_gun() -> void:
+	await _start("chennai", 16.0); var P: Player = main.player; Settings.v.npcs = 0; for i in ["licence", "pistol", "ammo_9"]: Goods.give(i)
+	var near: Array = World.P.nearest(P.global_position, 8, 3); var line: Array = World.P.along(near[0], near[1]); P.teleport(line[0] + Vector3.UP * 0.2, 0.0); var f: Vector3 = line[1]; main.cam.yaw = atan2(-f.x, -f.z); main.cam.pitch = -0.06; GameState.bag["ammo_9"] = 60; var A: Arms = main.arms; A.take("pistol"); A.start_reload(); await _w(1.0); await shot("e_gun1"); await _w(1.0); GameInput.virtual = {"aim": 1.0}; await _w(0.5); A.fire(); for i in 3: await get_tree().process_frame
+	A.feel.mark("head"); await shot("e_gun2"); GameInput.virtual = {}

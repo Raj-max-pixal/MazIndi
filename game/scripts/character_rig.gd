@@ -176,8 +176,8 @@ func _gesture(n: String) -> Dictionary:
 		"helm": return {"r": [Vector3(-0.22, -0.72, 0.60), Vector3(0.05, 0.05, 0.98), 0.9], "l": [Vector3(0.22, -0.72, 0.60), Vector3(-0.05, 0.05, 0.98), 0.9], "head": Vector2(a * 0.15, 0)}
 		"splash": return {"r": [Vector3(-0.45, -0.55 + 0.45 * maxf(0, b), 0.65), Vector3(-0.1, -0.1 + 0.8 * maxf(0, b), 0.75), 0.1], "l": [Vector3(0.45, -0.55 + 0.45 * maxf(0, -b), 0.65), Vector3(0.1, -0.1 + 0.8 * maxf(0, -b), 0.75), 0.1], "bend": 0.22, "head": Vector2(0.1 * b, 0.1)}
 		"swim": return {"r": [Vector3(-0.7, 0.2, 0.4 + 0.5 * a), Vector3(-0.35, 0.0, 0.8 * a), 0.0], "l": [Vector3(0.7, 0.2, 0.4 + 0.5 * a), Vector3(0.35, 0.0, 0.8 * a), 0.0], "bend": 0.15, "head": Vector2(0, -0.2)}
-		"aim": var y := sin(aim); return {"r": [Vector3(-0.14, y + 0.02, 1), Vector3(0.10, y + 0.04, 1), 0.9], "l": [Vector3(0.02, y - 0.25, 0.92), Vector3(-0.38, y + 0.14, 0.92), 0.7], "head": Vector2(0, -aim * 0.6), "bend": 0.04}
-		"aim2": var y := sin(aim); return {"r": [Vector3(-0.35, y - 0.55, 0.70), Vector3(0.12, y + 0.35, 0.90), 0.9], "l": [Vector3(-0.05, y - 0.22, 0.95), Vector3(-0.30, y + 0.20, 0.95), 0.8], "head": Vector2(0.08, -aim * 0.6), "bend": 0.06, "twist": -0.25}
+		"aim": var y := sin(aim) + push_back * 0.16; return {"r": [Vector3(-0.14, y + 0.02, 1.0 - push_back * 0.22), Vector3(0.10, y + 0.04, 1), 0.9], "l": [Vector3(0.02, y - 0.25, 0.92), Vector3(-0.38, y + 0.14, 0.92), 0.7], "head": Vector2(0, -aim * 0.6), "bend": 0.04}
+		"aim2": var y := sin(aim) + push_back * 0.07; return {"r": [Vector3(-0.35, y - 0.55, 0.70), Vector3(0.12, y + 0.35, 0.90), 0.9], "l": [Vector3(-0.05, y - 0.22, 0.95), Vector3(-0.30, y + 0.20, 0.95), 0.8], "head": Vector2(0.08, -aim * 0.6), "bend": 0.06, "twist": -0.25}
 		"ready": return {"r": [Vector3(-0.14, -0.92, 0.25), Vector3(0.12, -0.50, 0.85), 0.9]}
 		"reload": return {"r": [Vector3(-0.15, -0.80, 0.45), Vector3(0.20, 0.10, 0.95), 0.9], "l": [Vector3(0.18, -0.80, 0.45), Vector3(-0.42, 0.05 + 0.20 * b, 0.85), 0.8], "head": Vector2(0, 0.35)}
 		"brush": return {"r": [Vector3(-0.55, -0.55, 0.45), Vector3(0.55 + 0.08 * c, 0.75, 0.30), 0.8], "head": Vector2(0.03 * c, 0.05)}
@@ -195,6 +195,7 @@ func _gesture(n: String) -> Dictionary:
 		"wipe": return {"r": [Vector3(-0.30, -0.10, 0.85), Vector3(0.0 + 0.4 * b, 0.35 + 0.2 * a, 0.9), 0.3]}
 		"spray": return {"r": [Vector3(-0.15, -0.65, 0.6), Vector3(0.05, -0.1, 0.98), 0.9], "l": [Vector3(0.10, -0.55, 0.75), Vector3(-0.25, 0.15 + 0.08 * b, 0.95), 0.8]}
 	return Moves.gesture(n, _t)
+var push_back := 0.0             # a shot drives the gun up and the arm back, 1 to 0
 var aim := 0.0                   # how far a gun points up
 ## Puts something in the right hand (or on the head): phone, glass, plate, paper, broom, lathi, bag, load. "" empties it.
 static var _hm := {}

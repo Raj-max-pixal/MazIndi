@@ -22,10 +22,12 @@ var shots := 0
 var _hud := Control.new()
 var _flash := OmniLight3D.new()
 var _hitmark := 0.0
+var feel := GunFeel.new()
+var _up := 9.0                     # how long the gun is raised
 
 func _ready() -> void:
 	var L := CanvasLayer.new(); L.layer = 1; add_child(L); L.add_child(_hud); _hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); _hud.mouse_filter = Control.MOUSE_FILTER_IGNORE; _hud.draw.connect(_draw_hud)
-	_flash.omni_range = 9; _flash.light_color = Color(1, 0.8, 0.45); _flash.light_energy = 0; add_child(_flash)
+	_flash.omni_range = 9; _flash.light_color = Color(1, 0.8, 0.45); _flash.light_energy = 0; add_child(_flash); feel.A = self; add_child(feel)
 static func book() -> Dictionary:      # loaded rounds and armour, saved with the game
 	if not GameState.more.has("arms"): GameState.more["arms"] = {"mag": {}, "armour": 0.0, "id": ""}
 	return GameState.more.arms
@@ -110,6 +112,7 @@ func _physics_process(dt: float) -> void:
 	if not drawn() or main.partner or main.bag.on or player.rig.rag: aiming = false; return
 	var G: Dictionary = GUNS[id]; var was := aiming; aiming = GameInput.held("aim") and reload <= 0
 	if aiming != was: _zoom(aiming); player.cam._want = 1.9 if aiming else 3.4; player.cam.side = 0.55 if aiming else 0.42
+	_up = _up + dt if aiming and was else 0.0; if aiming and not G.has("zoom"): feel.help(dt, _up)
 	player.rig.aim = player.cam.pitch
 	if aiming or _show > 0: player._stance = maxf(player._stance, 0.2)
 	if reload > 0: reload -= dt; if reload <= 0: _loaded()
@@ -123,14 +126,14 @@ func fire() -> bool:
 	if mag() <= 0: Sfx.play("click", -4, 0.5); start_reload(); _cd = 0.3; return false
 	book().mag[id] = mag() - 1; _cd = G.gap; _show = 0.7; shots += 1; player._stance = 0.8; player.heading = lerp_angle(player.heading, player.cam.yaw + PI, 0.8)
 	var c := player.cam.cam.global_transform; var o := c.origin; var f := -c.basis.z; var skip := maxf(0.0, (player.global_position + Vector3.UP * 1.4 - o).dot(f)) + 0.35; var from := muzzle(player.rig)
-	var spread: float = G.spread * (1.0 if aiming else 2.6) * (1.0 + player.pace() * 0.25) * (0.6 if has_part("part_sight") else 1.0) * (1.0 + 1.4 * grime()); soil()
+	var spread: float = G.spread * (1.0 if aiming else 2.6) * (1.0 + player.pace() * 0.25) * (0.6 if has_part("part_sight") else 1.0) * (1.0 + 1.4 * grime()) * feel.wide(); soil()
 	for i in G.rays:
 		var d := (f + c.basis.x * randfn(0, spread) + c.basis.y * randfn(0, spread)).normalized(); var r := ray(o + f * skip, d, G.reach); var hit: Vector3 = r.get("position", o + d * G.reach)
 		if r.is_empty() or not r.collider is Npc: var n := _assist(o + f * skip, d, G.reach); if n: r = {"collider": n, "position": n.global_position + Vector3.UP * 1.2}; hit = r.position
 		var beast: Pets.Beast = main.pets.in_line(o + f * skip, d, (o + f * skip).distance_to(hit)) if r.is_empty() or not r.collider is Npc else null
-		if beast: hit = beast.global_position + Vector3.UP * minf(beast.rig.k.look * 0.7, 1.7); tracer(from, hit); _hitmark = 0.2; puff(hit, Color(0.55, 0.12, 0.10), 0.22); beast.hurt(player, G.dmg); continue
+		if beast: hit = beast.global_position + Vector3.UP * minf(beast.rig.k.look * 0.7, 1.7); tracer(from, hit); _hitmark = 0.2; feel.mark("hit"); puff(hit, Color(0.55, 0.12, 0.10), 0.22); beast.hurt(player, G.dmg); continue
 		tracer(from, hit); if not r.is_empty(): _hit(r, d, G.dmg * (1.0 if hit.distance_to(from) < G.reach * 0.5 else 0.7))
-	flash(from); Sfx.play(G.snd, -3, randf_range(0.94, 1.06)); player.cam.pitch = minf(0.5, player.cam.pitch + G.kick * (0.55 if has_part("part_grip") else 1.0)); GameState.count("shot"); main.pets.noise(player.global_position)
+	flash(from); Sfx.play(G.snd, -3, randf_range(0.94, 1.06)); feel.shot(G, has_part("part_grip")); GameState.count("shot"); main.pets.noise(player.global_position)
 	main.traffic.event("shot", player.global_position, player); if _loud <= 0: _loud = 3.0; main.traffic.crime("shots", player, player.global_position)
 	return true
 static func ray(o: Vector3, d: Vector3, L: float, mask := 29) -> Dictionary: return Life.current.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(o, o + d * L, mask))
@@ -144,8 +147,10 @@ func _assist(o: Vector3, d: Vector3, L: float) -> Npc:
 	return best
 func _hit(r: Dictionary, d: Vector3, dmg: float) -> void:
 	var c: Object = r.collider
-	if c is Npc: _hitmark = 0.2; puff(r.position, Color(0.55, 0.12, 0.10), 0.25); c.on_shot(player, dmg * (1.6 if r.position.y - c.global_position.y > 1.45 else 1.0), d); return
-	puff(r.position, Color(0.75, 0.70, 0.62), 0.5); if c is StaticBody3D and Marks.it: Marks.it.hit(r.position, r.normal)
+	if c is Npc: var top: bool = r.position.y - c.global_position.y > 1.45; _hitmark = 0.2; puff(r.position, Color(0.55, 0.12, 0.10), 0.25); c.on_shot(player, dmg * (1.6 if top else 1.0), d); feel.mark("down" if c.dead or c.state == "down" else ("head" if top else "hit")); return
+	if feel.strike(r.position, r.normal, c) != "metal": puff(r.position, Color(0.75, 0.70, 0.62), 0.5)
+	if c is Vehicle or c is TrafficCar: feel.mark("hit")
+	if c is StaticBody3D and Marks.it: Marks.it.hit(r.position, r.normal)
 	if c.has_method("on_shot"): _hitmark = 0.2; c.on_shot(player, dmg, d)
 	elif c is TrafficCar: c.bumped(player, 1.0); main.traffic.crime("assault", player, c.global_position)
 	elif c is Vehicle: main.garage.dent(c, dmg * 0.25)
@@ -174,9 +179,8 @@ static func _dot() -> Texture2D:
 	return _dt
 func _draw_hud() -> void:
 	if not GUNS.has(id): return
-	var c := _hud.size / 2; var G: Dictionary = GUNS[id]; var g := 5.0 + 140.0 * float(G.spread) * (1.0 if aiming else 2.2) + player.pace() * 1.5; var col := Style.CREAM if _hitmark <= 0 else Style.VERM
-	for d in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]: _hud.draw_line(c + d * g, c + d * (g + 9), Color(0, 0, 0, 0.6), 4.0); _hud.draw_line(c + d * g, c + d * (g + 9), col, 2.0)
-	_hud.draw_circle(c, 1.6, col); var t := "%s   %s / %d" % [Goods.info(id).n, "loading" if reload > 0 else str(mag()), Goods.count(G.ammo)]; var a: float = book().armour; if a > 0: t += "    vest %d%%" % a
+	var c := _hud.size / 2; var G: Dictionary = GUNS[id]; var g := 5.0 + 190.0 * float(G.spread) * (1.0 if aiming else 2.2) * feel.wide() + player.pace() * 1.5
+	feel.draw(_hud, g, clampf(reload / (2.0 if G.two else 1.5), 0.0, 1.0) if reload > 0 else 0.0); var t := "%s   %s / %d" % [Goods.info(id).n, "loading" if reload > 0 else str(mag()), Goods.count(G.ammo)]; var a: float = book().armour; if a > 0: t += "    vest %d%%" % a
 	if grime() > 0.35: t += "    dirty"
 	var F := Style.font(false, 700); var w := F.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x; var p := Vector2(_hud.size.x - w - 26, _hud.size.y - 98); _hud.draw_string_outline(F, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 6, Style.INK); _hud.draw_string(F, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Style.MARI)
 ## Shapes for the hand: barrel along -Z, +Y is up when the arm points forward.
