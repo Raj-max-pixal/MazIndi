@@ -84,6 +84,7 @@ var pylons := Pylons.new()            # the big power line at the edge of the to
 var holy := HolySteps.new()
 var gate := TownGate.new()
 var fare_talk := FareTalk.new()
+var ride_app := RideApp.new()          # the yellow telephone beside the handlebar
 var mundu := Mundu.new()
 var look := ShopLook.new()                # rebuilding your own shops
 var myplace := MyPlace.new()            # your real house or shop
@@ -169,6 +170,7 @@ func _ready() -> void:
 	gates.main = self; gates.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(gates); life.main = self; life.player = player; stands.main = self; carts.main = self; for n in [life, hubs, stands, carts]: n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
 	pets.main = self; pets.player = player; pets.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(pets); robot.main = self; add_child(robot); robot.said.connect(func(t): hud.robot(t)); robot.done.connect(func(): hud.toast("Test robot", robot.line))
 	arms.main = self; arms.player = player; force.main = self; force.player = player; garage.main = self; garage.player = player; cabin.main = self; cabin.player = player; body.main = self; body.player = player
+	ride_app.main = self; add_child(ride_app)
 	for n in [reel, play, journey, work, heist, fair, civic, dwell, shows, trade, motors, mirror, learn, kin, kids, vault, town, identity, season, street, broker, flagday, chatter, signposts, look, soak, jam, sway, bridge_stop, crime_wave, functions, valet, birds, marks, club_night, quarry, shore_walk, free_, stowaway, patrol, crowd_scenes, night_shop, team_bus, pan_cook, get_away, impact, faces, rays, kite_wing, drone, dare_ride, hunted, surf_trip, hill_tour, shore_nets, pylons, holy, gate, fare_talk, mundu, myplace, recorder, board]: n.main = self
 	for n in [reel, civic, dwell, shows, trade, motors, mirror, learn, kin, kids, vault, town, identity, season, street, broker, flagday, chatter, signposts, look, soak, jam, sway, bridge_stop, crime_wave, functions, valet, birds, marks, club_night, quarry, shore_walk, stowaway, patrol, crowd_scenes, night_shop, team_bus, pan_cook, get_away, impact, faces, rays, kite_wing, drone, dare_ride, hunted, surf_trip, hill_tour, shore_nets, pylons, holy, gate, fare_talk, mundu, myplace]: n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
 	add_child(board); add_child(photo); add_child(recorder); dive.main = self; dive.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(dive)

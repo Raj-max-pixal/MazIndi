@@ -1276,3 +1276,14 @@ func v9_bytrain() -> void:
 		while C.T.at_halt.is_empty() and t < 70.0: await secs(0.5); t += 0.5
 		ok(C.T.at_halt.size() > 0 and R.on(), id + ": it stops at the platform", t); var h := C.T.at_halt; await tap("vehicle"); await secs(1.5)
 		var p: Vector3 = main.player.global_position; var pr := Hubs.project(C.T.L, p); var a := Hubs.at(C.T.L, pr[0]); ok(not R.on() and absf(pr[0] - h.s) < h.len / 2 + 2.0, id + ": off, beside the platform", pr[0] - h.s); ok(p.y > a[0].y + 0.6, id + ": and on it, not on the stones", p.y - a[0].y); ok(C.stats.jumped == n, id + ": welcomed")
+## Driving passengers: the yellow telephone shows who calls, where to, the meter, and the money of the day.
+func v9_rideapp() -> void:
+	await town("chennai"); Settings.v.npcs = 12; var A: RideApp = main.ride_app; var K: Tasks = main.tasks; ok(not A.visible, "no telephone while you walk"); var e := World.P.nearest(main.spawn_point(), 6, 3); var a := World.P.along(e[0], e[1])
+	var v := Vehicle.make("auto", Transform3D(Basis(Vector3.UP, atan2(a[1].x, a[1].z)), a[0] + Vector3.UP * 0.3)); main.add_child(v); main.vehicles.append(v); main.player.enter_vehicle(v); await secs(0.5); ok(not A.visible, "nor while you drive for yourself")
+	K.toggle(); K._next = 99.0; await secs(0.6); ok(A.visible and A.job().is_empty(), "on duty: it looks for a passenger"); K._next = 0.0; await _called(A)
+	var j := A.job(); ok(j.get("wait", false), "somebody calls"); if j.is_empty(): return
+	await secs(0.2); ok(A.est >= 25 and A.way > 20.0, "with a way and a price", [A.way, A.est]); A.decline(); ok(A.job().is_empty() and K.duty, "not this one: still on duty"); K._next = 0.0; await _called(A)
+	j = A.job(); ok(not j.is_empty(), "the next one calls"); var n: Npc = K._body(); v.speed = 0.0; v.global_position = n.global_position + Vector3(2.4, 0.2, 0); await secs(1.0); ok(not j.get("wait", false) and j.has("full"), "the passenger sits"); var m0 := A.meter(j); ok(m0 >= 35 and m0 < 35 + int(j.d * 0.11) + 1, "the meter runs", [m0, j.d])
+	var had := GameState.coins; var b0: int = RideApp.book().sum; v.speed = 0.0; v.global_position = j.to + Vector3.UP * 0.3; await secs(1.5); main.life.close(); ok(GameState.coins > had and int(RideApp.book().sum) > b0 and int(RideApp.book().n) == 1, "paid, and written down", [GameState.coins - had, RideApp.book()]); K.toggle(); await secs(0.6); ok(not A.visible, "off duty: the telephone is away")
+func _called(A: RideApp) -> void:
+	var i := 0; while A.job().is_empty() and i < 60: i += 1; await secs(0.3)

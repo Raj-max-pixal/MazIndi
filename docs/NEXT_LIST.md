@@ -1244,7 +1244,7 @@ Looked at in a real browser. Only ideas are taken; no picture, model, text or co
 - [x] No tower stands in the metro line **After 0.20: houses below a metro line or a flyover end under the deck; in 11 cities looked at, 31 were too high**
 - [~] The metro on its pillars over a wide road full of traffic **the line, the trains and the stations are there; the road below is emptier than in the video**
 - [~] The government building with the dome **it stands in our Bengaluru; not yet looked at beside the video**
-- [ ] Driving an auto with a yellow ride app on the phone: pick up, route, fare
+- [x] Driving an auto with a yellow ride app on the phone: pick up, route, fare **After 0.20: the app VAANGA (invented), on the left while you drive passengers. Key Z goes on duty in any vehicle, [Backspace] says no to a ride**
 - [ ] Small eating place with high tables where people stand and eat
 - [ ] A hand-painted lorry with peacocks, flowers and ropes, seen close
 - [ ] Old open car from the fifties with two colours

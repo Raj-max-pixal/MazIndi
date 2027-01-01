@@ -436,3 +436,9 @@ func p_lane() -> void:
 	main.player.teleport(B.to_global(Vector3(-0.6, 0, B.LONG / 2 - 5.0)) * Vector3(1, 0, 1) + Vector3.UP * (World.ground(B.to_global(Vector3(-0.6, 0, B.LONG / 2 - 5.0)) + Vector3.UP * 2.0) + 0.3), B.global_rotation.y + PI); await _w(4.0)
 	for q in [[0.9, 0.0, "1"], [1.72, 0.0, "2"], [3.0, 1.0, "3"]]:
 		GameState.hour = q[0]; main.weather.set_rain(q[1] > 0.5, true); main.sky._sky_h = -9; await _w(2.5); GameState.hour = q[0]; await _look(B.to_global(Vector3(0.3, B.main.fair._y(B.get_parent(), 0, 0) + 1.75, B.LONG / 2 - 2.0)), B.to_global(Vector3(-0.2, B.main.fair._y(B.get_parent(), 0, 0) + 1.9, -B.LONG / 2)), 62.0); await shot("d_lane" + q[2]); print("NOTE glow ", B._glow.map(func(l): return [l.visible, l.light_energy, l.global_position.distance_to(main.player.global_position)]), " cut ", main.fair.cut, " night ", World.night)
+func p_rideapp() -> void:
+	await _start("chennai", 16.5); Settings.v.npcs = 16; var K: Tasks = main.tasks; var e := World.P.nearest(main.spawn_point(), 5, 3); var a := World.P.along(e[0], e[1]); var v := Vehicle.make("auto", Transform3D(Basis(Vector3.UP, atan2(a[1].x, a[1].z)), a[0] + Vector3.UP * 0.3)); main.add_child(v); main.vehicles.append(v); main.player.enter_vehicle(v)
+	K.toggle(); K._next = 99.0; await _w(2.0); await shot("d_ride1"); K._next = 0.0; var t := 0
+	while main.ride_app.job().is_empty() and t < 60: t += 1; await _w(0.25)
+	await _w(1.0); await shot("d_ride2"); var n: Npc = K._body(); v.global_position = n.global_position + Vector3(2.4, 0.3, 0); v.speed = 0.0; await _w(2.0); await shot("d_ride3")
+	v.global_position = K.job.to + Vector3.UP * 0.3; v.speed = 0.0; await _w(1.5); await shot("d_ride4")
