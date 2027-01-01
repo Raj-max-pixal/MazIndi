@@ -32,6 +32,16 @@ var _crest := Menu._logo(250)
 var _by := Style.label("", 24, Style.CREAM, false, 600)
 var _skip := Style.label("Any key: skip", 15, Color(Style.CREAM, 0.55))
 var _rain: MeshInstance3D
+## The names on the right side, one after the other, while the town rises on the left.
+const CAST := [[10.0, "MULTIMAX", "presents"], [13.2, "RAYAN", "as himself"], [16.4, "ARJUN", "his oldest friend"], [19.6, "SURYA", "always two steps behind"], [22.8, "AND ALL OF INDIA", "as the neighbours"], [26.0, "MULTIMAX", "written, built and directed by"]]
+var _cast_a := Style.label("", 58, Style.MARI, true, 800)
+var _cast_b := Style.label("", 21, Style.CREAM, false, 500)
+var _cast_l := ColorRect.new()
+func _cast() -> void:
+	var a := 0.0; var x := 0.0
+	for q in CAST: if t >= q[0] and t < q[0] + 3.0: a = _k(0.0, 0.45, t - q[0]) * (1.0 - _k(2.45, 2.95, t - q[0])); x = pow(1.0 - _k(0.0, 0.8, t - q[0]), 2.0) * 90.0 - _k(2.3, 3.0, t - q[0]) * 30.0; _cast_a.text = q[1]; _cast_b.text = q[2]
+	for l in [[_cast_b, 0.34, 0.0, 34.0], [_cast_a, 0.34, 30.0, 110.0]]: var c: Label = l[0]; c.modulate.a = a; c.anchor_left = 0.45; c.anchor_right = 1.0; c.anchor_top = l[1]; c.anchor_bottom = l[1]; c.offset_left = 0; c.offset_right = -64.0 + x * (1.0 if c == _cast_a else 0.5); c.offset_top = l[2]; c.offset_bottom = l[3]
+	_cast_l.modulate.a = a; _cast_l.anchor_left = 1.0; _cast_l.anchor_right = 1.0; _cast_l.anchor_top = 0.34; _cast_l.anchor_bottom = 0.34; _cast_l.offset_left = -64.0 - 320.0 * a; _cast_l.offset_right = -64.0; _cast_l.offset_top = 114.0; _cast_l.offset_bottom = 117.0
 var _quiet := false
 static func hello(state: String) -> String: return Brain.HELLO.get(state, "Namaste")
 func _ready() -> void:
@@ -41,6 +51,8 @@ func _ready() -> void:
 	_env.background_mode = Environment.BG_COLOR; _env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; _env.tonemap_mode = Environment.TONE_MAPPER_AGX; _env.fog_enabled = true; _env.fog_density = 0.012; var we := WorldEnvironment.new(); we.environment = _env; _vp.add_child(we)
 	add_child(_crest); _crest.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); _crest.offset_left = 36; _crest.offset_right = 286; _crest.offset_top = -280; _crest.offset_bottom = -30; _crest.modulate.a = 0
 	for q in [[_logo, 0.44, 0.0], [_pre, 0.44, 78.0], [_name, 0.30, 0.0], [_by, 0.30, 118.0]]: var l: Label = q[0]; add_child(l); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.set_anchors_preset(Control.PRESET_TOP_WIDE); l.anchor_top = q[1]; l.anchor_bottom = q[1]; l.offset_left = 0; l.offset_right = 0; l.offset_top = q[2] - 90; l.offset_bottom = q[2] + 90; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; l.modulate.a = 0; l.mouse_filter = Control.MOUSE_FILTER_IGNORE; l.add_theme_color_override("font_outline_color", Color(0.10, 0.03, 0.05, 0.85)); l.add_theme_constant_override("outline_size", 14)
+	for l in [_cast_a, _cast_b]: add_child(l); (l as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; (l as Label).modulate.a = 0.0; (l as Label).add_theme_color_override("font_shadow_color", Color(0.10, 0.03, 0.02, 0.9)); (l as Label).add_theme_constant_override("shadow_offset_y", 3)
+	_cast_l.color = Style.VERM; _cast_l.modulate.a = 0.0; add_child(_cast_l)
 	add_child(_skip); _skip.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); _skip.offset_left = -170; _skip.offset_top = -44; hide()
 func play(p: Place) -> void:
 	place = p; var W: Vector2 = get_viewport().get_visible_rect().size; var h := mini(int(Settings.v.target_height), 1080); _vp.size = Vector2i(int(h * W.x / maxf(1.0, W.y)), h); _by.text = "%s, %s    ·    a game by MULTIMAX" % [p.head.name, p.head.state]
@@ -125,6 +137,7 @@ func _add(m: Mesh, gloss: float) -> void: var x := MeshInstance3D.new(); x.mesh 
 # --- the pictures ----------------------------------------------------------------------------------
 static func _k(a: float, b: float, x: float) -> float: return smoothstep(a, b, x)
 func _step(_dt: float) -> void:
+	_cast()
 	_logo.modulate.a = _k(1.0, 2.2, t) * (1 - _k(FAN - 0.9, FAN - 0.2, t)); _pre.modulate.a = _k(2.4, 3.4, t) * (1 - _k(FAN - 0.9, FAN - 0.2, t)); _view.modulate.a = _k(FAN - 0.4, FAN + 0.5, t) * (1 - _k(END - 1.0, END - 0.1, t)); _name.modulate.a = _k(TITLE - 0.05, TITLE + 0.15, t) * (1 - _k(END - 1.0, END - 0.1, t)); _by.modulate.a = _k(TITLE + 0.8, TITLE + 1.5, t) * (1 - _k(END - 1.0, END - 0.1, t)); _crest.modulate.a = _by.modulate.a; _name.pivot_offset = _name.size * 0.5; _name.scale = Vector2.ONE * (1.0 + 0.25 * pow(1.0 - _k(TITLE - 0.05, TITLE + 0.5, t), 3.0)); _skip.modulate.a = _k(2.0, 3.0, t) * (1 - _k(12.0, 13.0, t)); _ink.visible = t < FAN + 0.2; if _ink.visible: _ink.queue_redraw()
 	if t < FAN - 0.5: return
 	for i in 48:      # the slats lie on one another and turn out to both sides

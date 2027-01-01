@@ -2,7 +2,7 @@ class_name Motors extends Node
 ## Vehicles you own: the catalogue of the showroom, trims and colours, registration papers, test rides, exchange and sale.
 ## Makers and models are inventions of this game. A model stands on one of the bodies in Vehicle.SPECS and has its own power, speed and price.
 const GROUPS := ["Cycles and electric", "Motorbikes", "Cars", "Work and transport"]
-const CAT := {
+const OLD := {
 	"meen": ["Meen City 6", "Kuyil Cycles", "cycle", 0, 900, 1.0, 1.0, "Six gears, bell, carrier. Needs no papers."],
 	"vel": ["Vel Sprint", "Kuyil Cycles", "cycle", 0, 2400, 1.3, 1.25, "Light frame for people in a hurry."],
 	"minmini": ["Minmini E1", "Oli Electric", "escooter", 0, 11000, 1.0, 1.0, "Silent, cheap to run, flat floor for the rice bag."],
@@ -39,6 +39,7 @@ const CAT := {
 	"lorry": ["Bharath Goods 12", "Bharath Commercial", "lorry", 3, 190000, 1.0, 1.0, "Painted by hand, 'Horn OK Please' included."],
 	"nagar": ["Nagar Bus 40", "Bharath Commercial", "bus", 3, 160000, 1.0, 1.0, "Forty seats and standing room for eighty."],
 	"yatra": ["Yatra Coach", "Bharath Commercial", "coach", 3, 260000, 1.15, 1.0, "High floor, big glass, night journeys."]}
+static var CAT: Dictionary = OLD.merged(Makers.models())
 const TRIM := [["Base", 1.0, 1.0, "What it needs"], ["Plus", 1.14, 1.05, "Alloys, better seat, a little more power"], ["Top", 1.32, 1.12, "Everything in the brochure"]]
 const FREE := ["cycle"]              # needs no registration
 var main: Node
@@ -67,6 +68,7 @@ static func dress(v: Vehicle, g: Dictionary) -> void:
 	v.set_meta("st", g.st); v.set_meta("called", name_of(g))
 	var id := of(g); if id != "":
 		var t: int = int(g.get("trim", 0)); v.spec = Vehicle.SPECS[g.kind].duplicate(); v.spec.top *= CAT[id][5] * TRIM[t][2]; v.spec.acc *= CAT[id][6] * TRIM[t][2]; v.spec.name = name_of(g)
+	if id != "": Makers.wear(v._model, id)
 	if not fresh and v.is_inside_tree(): (v.get_parent().garage as Garage).look(v)
 	Tuning.fit(v)
 

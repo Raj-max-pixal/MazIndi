@@ -69,7 +69,7 @@ func _head(v: Control, t: String, sub := "") -> void: v.add_child(Style.label(t,
 ## Exit hangs last of all; with the choice on it, it turns red.
 func _exit(H: Hang) -> void: if not Web.on(): H.board("Exit game", main.quit_game, true).name = "exit"
 func _pause(v: VBoxContainer) -> void:
-	_head(v, "Paused", World.place_name(main.player.global_position)); v.offset_top = 14; v.offset_bottom = -12; var two := HBoxContainer.new(); two.add_theme_constant_override("separation", 56); two.size_flags_vertical = Control.SIZE_EXPAND_FILL; v.add_child(two); var A := Hang.make(420); var B := Hang.make(420); two.add_child(A); two.add_child(B); var town: bool = main.state != main.MENU and World.P != null
+	_signboard(v); v.offset_top = 14; v.offset_bottom = -12; var two := HBoxContainer.new(); two.add_theme_constant_override("separation", 56); two.size_flags_vertical = Control.SIZE_EXPAND_FILL; v.add_child(two); var A := Hang.make(420); var B := Hang.make(420); two.add_child(A); two.add_child(B); var town: bool = main.state != main.MENU and World.P != null
 	A.board("Resume", main.resume); A.board("Travel", open.bind("globes")); A.board("Races, flying, sea", open.bind("events")); if main.race.active() or main.player.air: A.board("Leave this event", func(): main.resume(); main.race.stop(); main.quit_dive())
 	A.board("Save game", _save); A.board("Settings", open.bind("settings")); A.board("Controls", open.bind("controls")); if not Web.on(): A.board("Webcam setup", open.bind("webcam"))
 	A.board("Save and go to the main menu", main.to_menu); _exit(A)
@@ -79,6 +79,14 @@ func _pause(v: VBoxContainer) -> void:
 		B.board("Stuck? Bring me out", _bring_out); B.board("My real house or shop", func(): main.resume(); main.myplace.open())
 		for b in B.row([["You are", Callable()]] + HeroChoice.WHO.map(func(q): return [q[1], _be.bind(q[0])])).slice(1):
 			b.disabled = main.missions.talking() or main.life.room != null and main.store.on; if b.text == HeroChoice.title(): b.set_meta("now", 1)
+## The head of the pause page: the shield of the game, the town in carved letters, and a strip with the hero, the day and the money.
+func _signboard(v: VBoxContainer) -> void:
+	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 20); v.add_child(h); var crest := _logo(104); crest.custom_minimum_size = Vector2(104, 104); h.add_child(crest); var c := VBoxContainer.new(); c.add_theme_constant_override("separation", -6); c.alignment = BoxContainer.ALIGNMENT_CENTER; h.add_child(c)
+	var town: String = World.P.head.name if World.P else "MAZINDI"; var t := Style.label(town.to_upper(), 46, Color("ffe2a0"), true, 800); t.add_theme_color_override("font_shadow_color", Color(0.30, 0.10, 0.02, 0.95)); t.add_theme_constant_override("shadow_offset_x", 2); t.add_theme_constant_override("shadow_offset_y", 4); t.add_theme_color_override("font_outline_color", Color(0.20, 0.07, 0.03)); t.add_theme_constant_override("outline_size", 7); c.add_child(t)
+	var line := GradientTexture2D.new(); var g := Gradient.new(); g.set_color(0, Style.MARI); g.set_color(1, Color(Style.MARI, 0.0)); line.gradient = g; line.width = 256; line.height = 4; var l := TextureRect.new(); l.texture = line; l.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; l.custom_minimum_size = Vector2(560, 3); c.add_child(l)
+	var s := HBoxContainer.new(); s.add_theme_constant_override("separation", 14); c.add_child(s); var hr := int(GameState.hour); var where: String = World.place_name(main.player.global_position)
+	for q in [[HeroChoice.title(), Color("fff0d2")], ["Day %d" % (GameState.day + 1), Style.MARI], ["%02d:%02d" % [hr, int((GameState.hour - hr) * 60.0)], Style.MARI], ["₹%s" % Store.money(GameState.coins), Style.MARI], [where if where != town else String(World.P.head.state), Color("e8c99a")]]: s.add_child(Style.label(q[0], 19, q[1], true, 600))
+	_gap(v, 4)
 func _be(id: String) -> void: HeroChoice.be(id, main.player); open("pause")
 func _gap(v: Control, h: float) -> void: var c := Control.new(); c.custom_minimum_size.y = h; v.add_child(c)
 func _save() -> void: main.hud.toast("Saved", "Your progress is safe.") if main.save() else main.hud.toast("Could not save", "Check that your disk is not full.")

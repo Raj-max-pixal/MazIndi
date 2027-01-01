@@ -61,7 +61,7 @@ func update() -> void:
 	var old := 0.0 if indoors or not World.P or World.P.head.kind in ["hill", "hills", "forest", "island"] else 1.0 - (0.75 if World.P.head.has("modern") else 0.0); var dust := warm * day * old * (1.0 - R)      # low sun in the dust of old streets: golden haze
 	env.fog_density += 0.0046 * dust * thin; env.fog_light_color = env.fog_light_color.lerp(Color(1.0, 0.70, 0.36), 0.55 * dust); env.fog_sun_scatter += 0.28 * dust
 	env.adjustment_enabled = Settings.v.glow and not indoors; var gold := warm * day; env.adjustment_saturation = lerpf(0.90, 1.05, day) + 0.12 * gold - 0.16 * R; env.adjustment_contrast = 1.02 + 0.04 * gold + 0.03 * (1.0 - day); env.adjustment_brightness = 1.0      # each time of day has its own colour: deep in the evening, pale in the rain, cool at night
-	env.fog_sky_affect = 0.0; env.ambient_light_energy *= lerpf(1.0 + 0.9 * R, 1.0 - 0.18 * R, day)
+	People.light_faces(day * (1.0 - 0.35 * R)); env.fog_sky_affect = 0.0; env.ambient_light_energy *= lerpf(1.0 + 0.9 * R, 1.0 - 0.18 * R, day)
 	if under: env.fog_light_color = Color(0.03, 0.30, 0.36) * lerpf(0.12, 1.0, day); env.fog_density = 0.085; env.fog_sky_affect = 1.0; env.fog_sun_scatter = 0.0; env.fog_aerial_perspective = 0.0
 	else: env.fog_aerial_perspective = 0.30
 	sun.visible = not indoors

@@ -71,7 +71,9 @@ func together() -> void:
 	_add(rows, {"n": "Go out for real", "c": Style.TEAL, "d": "Walk or ride there together: cafe, beach, park, film, dinner, long ride", "f": main.buddy.places}, "Tomorrow again" if int(m.last) == GameState.day else "")
 	rows.append({"n": "Go home" if main.buddy.along else "Come with me", "d": "%s walks with you, rides behind you and helps" % m.n if not main.buddy.along else "Thank you for today", "f": main.buddy.toggle})
 	if not wed(): _add(rows, {"n": "Ask to marry", "c": Style.MARI, "d": "They say yes when it is real", "f": propose}, "" if love(m.n) >= 0.55 else "Too early, you hardly know each other"); rows.append({"n": "Say goodbye", "c": Style.VERM, "d": "It ends here, without shouting", "f": part})
-	else: rows.append({"n": "Do the housework together", "d": "Clean floor, better mood", "f": chores})
+	else:
+		var again: bool = Functions.book().list.any(func(q): return q.k == "mine"); _add(rows, {"n": "Marry again, with everybody", "c": Style.MARI, "d": "Tent, priest, garlands and dancing, %s" % ("for the first time" if int(m.get("times", 1)) < 1 else "as often as you like"), "f": propose}, "The day is fixed already" if again else "")
+		rows.append({"n": "Do the housework together", "d": "Clean floor, better mood", "f": chores})
 	rows.append({"n": "Back", "f": page}); main.board.open(m.n, _heart(m.n), rows)
 static func _add(rows: Array, q: Dictionary, off: String) -> void:
 	if off != "": q["off"] = off
@@ -86,10 +88,12 @@ func _date_end(x: float) -> void: warm(mate().n, x); main.life.close(); GameStat
 func part() -> void: main.buddy.leave(""); book()["mate"] = {}; page()
 func propose() -> void:
 	var rows := []; for k in HALL: rows.append({"n": HALL[k][0], "p": "₹" + Store.money(HALL[k][1]), "d": "Tomorrow at 10 in the morning, muhurtham by the calendar", "f": book_hall.bind(k)})
-	main.board.open("%s said yes!" % mate().n, "Both families are already arguing about the menu.", rows)
+	main.board.open("%s said yes!" % mate().n if not wed() else "%s laughs: again? Yes!" % mate().n, "Both families are already arguing about the menu.", rows)
 func book_hall(k: String) -> void:
 	if not main.life.pay(HALL[k][1], "Wedding"): return
-	book()["wedding"] = {"k": k, "day": GameState.day + 1}; _plan(); main.board.close(); Phone.msg("Amma", "The wedding is tomorrow at 10. Wear the good clothes. Do NOT be late."); GameState.toast.emit("Wedding tomorrow", "10 in the morning. Amma will call, and a tent stands near you.")
+	var soon := GameState.hour > 6.0 and GameState.hour < 16.0; book()["wedding"] = {"k": k, "day": GameState.day + (0 if soon else 1)}; _plan(); main.board.close()
+	if soon: Phone.msg("Amma", "Today! The priest says today is the best hour of the year. Everybody is coming. Put on the good clothes!"); GameState.toast.emit("Your wedding is TODAY", "Amma rings in a moment. The tent goes up close to you: walk in and take your place."); return
+	Phone.msg("Amma", "The wedding is tomorrow at 10. Wear the good clothes. Do NOT be late."); GameState.toast.emit("Wedding tomorrow", "10 in the morning. Amma will call, and a tent stands near you.")
 ## The wedding itself is one of the Functions: a tent near you, rites, dancing, food. It waits for you, and moves to the next day if you miss it.
 func _plan() -> void:
 	var B := book(); if not B.has("wedding") or Functions.book().list.any(func(q): return q.k == "mine"): return
@@ -132,7 +136,7 @@ func morning() -> void:
 # --- people in your rooms ------------------------------------------------------------------------
 ## Who is at home at this hour, and what they do there.
 static func at_home(h: float) -> Array:
-	var o := []; if wed(): var m := mate(); if h < 9.0 or h > 17.5 or GameState.day % 7 == 6: o.append([m.n, m.look, 1.0, "mate"])
+	var o := []; var mt := mate(); if wed() or mt.size() > 0 and love(mt.n) >= 0.40: o.append([mt.n, mt.look, 1.0, "mate"])      # your home is theirs too: always there when you come
 	for k in book().kids: if baby(k) or h < 8.5 or h > (15.5 if not k.has("job") else 18.0) or GameState.day % 7 == 6: o.append([k.n, k.look, Growth.tall(k), "child"])
 	var g: Dictionary = book().get("guest", {}); if g.size() > 0 and int(g.day) == GameState.day and h > 16 and h < 22: for q in PALS: if q[0] == g.n: o.append([q[0], q[2], 1.0, "guest"])
 	return o

@@ -165,7 +165,7 @@ func _resists(n: Npc) -> void:
 	stats["resist"] = int(stats.get("resist", 0)) + 1; get_tree().create_timer(40.0, false).timeout.connect(func(): if is_instance_valid(n): n.remove_meta("keep"))
 ## GTA's favourite button: take the vehicle from traffic.
 func hijack(c: TrafficCar) -> Vehicle:
-	var v := Vehicle.make(c.kind, c.global_transform, c.tint); Garage.state(v).plate = Plates.number(c); var out_ := driver_out(c, player, true); cars.erase(c); _resists(out_); for k in _claims.keys(): if is_instance_valid(_claims[k][0]) and _claims[k][0] == c: _claims.erase(k)
+	var v := Vehicle.make(c.kind, c.global_transform, c.tint); v.model_id = c.model_id; Makers.wear(v._model, c.model_id); Garage.state(v).plate = Plates.number(c); var out_ := driver_out(c, player, true); cars.erase(c); _resists(out_); for k in _claims.keys(): if is_instance_valid(_claims[k][0]) and _claims[k][0] == c: _claims.erase(k)
 	var dr := c.get_node_or_null("driver"); if dr and dr.has_meta("lid") and dr.get_meta("lid") != "": _lid(String(dr.get_meta("lid")))
 	c.queue_free(); get_parent().add_child(v); v.process_mode = Node.PROCESS_MODE_PAUSABLE; v.stolen = true; crime("theft", player, v.global_position); event("theft", v.global_position, player); return v
 

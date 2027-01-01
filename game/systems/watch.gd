@@ -32,6 +32,7 @@ func begin() -> void:
 	DirAccess.make_dir_recursive_absolute(DIR); _path = ProjectSettings.globalize_path(DIR)
 	var f := DIR + "hanging.txt"; if FileAccess.file_exists(f): DirAccess.copy_absolute(f, DIR + "hanging_before.txt")
 	var o := FileAccess.open(f, FileAccess.WRITE); if o: o.store_string(head())
+	if Settings.persist: _closed()
 	_after()
 	_again = Settings.persist; _th = Thread.new(); _th.start(_guard)
 ## The last time the game had to be started again: what it was doing then is made lighter, and the player is told.
@@ -42,6 +43,30 @@ func _after() -> void:
 	if t.contains("speech"): Voice.off = true; said = "The voices of Windows did not answer. They are off until the next start."; return
 	var i := Settings.STEPS.find(Settings.v.preset); if i > 0: Settings.use_preset(Settings.STEPS[i - 1]); said = "The picture is one step lighter now: %s. Settings, Graphics changes it back." % Settings.STEPS[i - 1].capitalize()
 	else: said = "Everything goes on from the last save."
+## 4. While the game runs, a small file says so; a proper end takes it away. If it is still there at the next start, the game was cut off in the middle:
+## the driver, too little memory, the power. What was going on goes into closed_by_itself.txt, and the picture starts one step lighter, so that it does not happen again and again.
+const RUN := "user://report/running.txt"
+var _run_t := 0.0
+func _closed() -> void:
+	var was := FileAccess.get_file_as_string(RUN) if FileAccess.file_exists(RUN) else ""; var froze := FileAccess.file_exists(DIR + "started_again.txt")
+	if was != "" and not froze:
+		var f := DIR + "closed_by_itself.txt"; var o := FileAccess.open(f, FileAccess.READ_WRITE if FileAccess.file_exists(f) else FileAccess.WRITE)
+		if o and o.get_length() < 300000: o.seek_end(); o.store_string("%s  found at the next start:\n%s\n%s\n\n" % [Time.get_datetime_string_from_system(false, true), was, _tail()]); o.close()
+		said = after_end(was)
+	_running()
+func after_end(was: String) -> String:
+	if was.contains("starting") and not was.contains("forward_plus"): return ""      # ended by hand while loading: nothing to change
+	if was.contains("forward_plus"): return "Premium was too much for this computer. This is the normal picture, with all people and places." if not Settings.premium() else ""
+	if Settings.v.auto: Settings.v.auto_most = maxi(0, mini(Settings.v.auto_most, Settings.STEPS.find(Settings.v.preset)) - 1)
+	var i := Settings.STEPS.find(Settings.v.preset); if i > 0: Settings.use_preset(Settings.STEPS[i - 1]); return "Last time it closed by itself. The picture is one step lighter now: %s. Your last save is safe." % Settings.STEPS[i - 1].capitalize()
+	return "Last time it closed by itself. Your last save is safe."
+func _running() -> void:
+	if not Settings.persist or Web.on(): return
+	_run_t = 0.0; var f := FileAccess.open(RUN, FileAccess.WRITE); if f: f.store_string("%s  %s  %s  %s\nin %s, %s, doing %s, before %s\n%s, free memory %d MB, %d min played" % [Time.get_datetime_string_from_system(false, true), ProjectSettings.get_setting("application/config/version"), RenderingServer.get_current_rendering_method(), RenderingServer.get_video_adapter_name(), World.P.id if World.P else "-", "playing" if _armed and main.state == main.PLAY else "starting", at, " > ".join(PackedStringArray(_trail.slice(-5))), room(), int(OS.get_memory_info().free) / 1048576, Time.get_ticks_msec() / 60000])
+static func _tail() -> String:      # the last lines the engine wrote before it ended
+	var d := "user://logs/"; var best := ""; for n in DirAccess.get_files_at(d): if n != "godot.log" and n.ends_with(".log") and n > best: best = n
+	if best == "": return ""
+	var L := FileAccess.get_file_as_string(d + best).split("\n"); return "\n".join(L.slice(-30))
 static func head() -> String:
 	var R := RenderingServer; var m := OS.get_memory_info()
 	return "MAZINDI %s  %s\n%s\n%s, %d threads\n%s (%s)\nmemory %d MB, free %d MB\npicture: %s, %s\n\n" % [ProjectSettings.get_setting("application/config/version"), Time.get_datetime_string_from_system(false, true), OS.get_name() + " " + OS.get_version(), OS.get_processor_name(), OS.get_processor_count(), R.get_video_adapter_name(), R.get_current_rendering_method(), m.physical / 1048576, m.available / 1048576, Settings.v.preset, DisplayServer.window_get_size()]
@@ -55,7 +80,17 @@ func _process(dt: float) -> void:
 	_last = t; at = "play"; _memt += dt
 	if _memt > 60.0: _memt = 0.0; note("%s  %s, %d pictures a second" % [Time.get_time_string_from_system(), room(), Engine.get_frames_per_second()])
 	_flush += dt; if _flush > 5.0 and _lines.size() > 0: _write()
-	_escape(dt); _dead_keys(dt)
+	_run_t += dt; if _run_t > 10.0 and _path != "": _running()
+	_escape(dt); _dead_keys(dt); _mem(dt)
+## Too little memory ends a game without a word. Long before that the far streets and the old rooms are let go.
+var _mem_t := 0.0
+var _low := 0
+func _mem(dt: float) -> void:
+	_mem_t += dt; if _mem_t < 15.0 or not Settings.persist or main.state != main.PLAY: return
+	_mem_t = 0.0; var free: int = int(OS.get_memory_info().get("available", OS.get_memory_info().free)) / 1048576; if free <= 0 or free > 700: _low = 0; return
+	_low += 1; if _low != 2: return      # twice in a row
+	note("Only %d MB of memory left, the picture goes one step down" % free); var i := Settings.STEPS.find(Settings.v.preset); if i > 0: Settings.use_preset(Settings.STEPS[i - 1])
+	GameState.toast.emit("This computer is almost full", "Close other programs, please. The picture is a little lighter now."); main.save()
 func _write() -> void:
 	_flush = 0.0; if _path == "": return
 	var f := FileAccess.open(DIR + "hanging.txt", FileAccess.READ_WRITE)
@@ -74,13 +109,14 @@ func _guard() -> void:
 		if n == DEAD:
 			_tell("The game stood still for 12 seconds and was started again")
 			_leave_word()
-			if _again and not OS.has_feature("editor"): OS.create_process(OS.get_executable_path(), PackedStringArray(["--rendering-method", RenderingServer.get_current_rendering_method()])); OS.kill(OS.get_process_id())
+			if _again and not OS.has_feature("editor"): OS.create_process(OS.get_executable_path(), Settings.premium_args(false)); OS.kill(OS.get_process_id())
 func _leave_word() -> void: var g := FileAccess.open(_path.path_join("started_again.txt"), FileAccess.WRITE); if g: g.store_string(at); g.close()
 func _tell(t: String) -> void:
 	var f := FileAccess.open(_path.path_join("stood_still.txt"), FileAccess.READ_WRITE if FileAccess.file_exists(_path.path_join("stood_still.txt")) else FileAccess.WRITE); if not f: return
 	f.seek_end(); f.store_string("%s  %s  |  doing: %s  |  before: %s\n" % [Time.get_datetime_string_from_system(false, true), t, at, " > ".join(PackedStringArray(_trail))]); f.close()
 func _exit_tree() -> void:
 	_go = false; if _th: _th.wait_to_finish()
+	if Settings.persist and _path != "" and FileAccess.file_exists(RUN): DirAccess.remove_absolute(RUN)
 	if _path != "" and _sum.pictures > 0: note("End: %d pictures, %d of them slow, the slowest %.0f ms, %s" % [_sum.pictures, _sum.slow, _sum.worst, room()]); _write()
 
 ## Escape held for one second closes everything that holds the keys and opens the pause menu.

@@ -94,7 +94,7 @@ static func make(kind: String, tints_ := {}) -> CharacterRig:
 	var r := CharacterRig.new(); r.set_meta("look", kind); r.tints = tints_; var many := People.has(kind); if many and not tints_.has("who"): r.tints = tints_.duplicate(); r.tints["who"] = People.who(kind, hash([kind, str(tints_)]), -1, {"plain": tints_.get("plain", false), "kid": tints_.get("kid", false)})
 	tints_ = r.tints; var pr := {}; if many: pr = {"top": [tints_.who.a, tints_.who.ai], "bottom": [tints_.who.d, 0 if tints_.who.d == "denim" else tints_.who.ai]} if not kind in ["woman_sari", "woman_elder"] else {"bottom": [tints_.who.a, tints_.who.ai], "accent": [tints_.who.d, 0]}
 	var m: Node3D = load(DIR % kind).instantiate(); r.add_child(m); r.body = m
-	r.skel = m.find_children("*", "Skeleton3D", true, false)[0]; r.mesh = m.find_children("*", "MeshInstance3D", true, false)[0]
+	r.skel = m.find_children("*", "Skeleton3D", true, false)[0]; r.mesh = m.find_children("*", "MeshInstance3D", true, false)[0]; r.mesh.lod_bias = 6.0      # a face is read from ten metres; the many get a coarse body below
 	var o: String = tints_.get("who", {}).get("o", ""); if o != "" and Attire.base(o) == kind: r.mesh.mesh = Attire.mesh(o); pr = Attire.prints(tints_.who); tints_["drape"] = tints_.who.oc if tints_.who.has("oc") else tints_.get("accent", Color.WHITE); tints_["band"] = tints_.drape
 	else: o = ""
 	r.skirt = kind in SKIRTS or o in Attire.SKIRTS; r._setup()
@@ -102,8 +102,12 @@ static func make(kind: String, tints_ := {}) -> CharacterRig:
 		var n: String = r.mesh.mesh.surface_get_material(i).resource_name
 		if true:
 			var c: Color = tints_.get(n, Color.WHITE); var p: Array = pr.get(n, ["", 0]); var k := "%s/%s/%s/%s%d" % [kind + o, n, c.to_html(), p[0], p[1]] + ("" if (r.mesh.mesh.surface_get_material(i) as StandardMaterial3D).albedo_texture else "/plain")      # trousers and the skirt over them have the same name
-			if not _cache.has(k): var q: StandardMaterial3D = r.mesh.mesh.surface_get_material(i).duplicate(); q.albedo_color = c; q.vertex_color_use_as_albedo = true; q.vertex_color_is_srgb = true; _cache[k] = q; if p[0] != "": People.cloth(q, p[0], People.ink(c, p[1]))
+			if not _cache.has(k):
+				var q: StandardMaterial3D = r.mesh.mesh.surface_get_material(i).duplicate(); q.albedo_color = c; q.vertex_color_use_as_albedo = true; q.vertex_color_is_srgb = true
+				if n in ["skin", "eyes"]: People.lit(q, 0.34 if n == "skin" else 0.55)
+				_cache[k] = q; if p[0] != "": People.cloth(q, p[0], People.ink(c, p[1]))
 			r.mesh.set_surface_override_material(i, _cache[k])
+	if many: r.mesh.lod_bias = 1.0
 	if many: People.build(r, kind)
 	Lite.person(r, kind if o == "" else "%s:%s:%s" % [kind, o, tints_.drape.to_html(false)]); return r
 ## The pieces that make up the full figure (not the light one for the distance).

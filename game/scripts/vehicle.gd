@@ -152,9 +152,10 @@ static func seat_xf(k: String) -> Transform3D:
 	var s: Dictionary = SPECS[k]; if not s.has("recline"): return Transform3D(Basis(), s.seat)
 	var b := Basis(Vector3.RIGHT, -s.recline).scaled(Vector3.ONE * s.fit); return Transform3D(b, s.seat - b * Vector3(0, 0.92, -0.06))
 static func make(k: String, xf: Transform3D, tint := Color.WHITE) -> Vehicle:
-	var v := Vehicle.new(); v.kind = k; v.spec = SPECS[k]; v.size = v.spec.size; v.transform = xf; v.home = xf; v.tint = tint; v._model = model(k, tint); v.add_child(v._model); return v
+	var v := Vehicle.new(); v.kind = k; v.spec = SPECS[k]; v.size = v.spec.size; v.transform = xf; v.home = xf; v.tint = tint; v._model = model(k, tint); v.add_child(v._model); v.model_id = Makers.street(k, hash(tint) + int(xf.origin.x * 3.0)); Makers.wear(v._model, v.model_id); return v
 
 var tint := Color.WHITE
+var model_id := ""                     # which model of which maker, see Makers
 func repaint(c: Color) -> void:
 	tint = c; c = Livery.over(kind, c); if has_meta("mats"): for m in [get_meta("mats")[0]] + get_meta("mats")[2].values(): m.set_shader_parameter("tint", c)
 	if has_meta("mats"): return

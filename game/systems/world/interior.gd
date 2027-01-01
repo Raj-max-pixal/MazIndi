@@ -7,11 +7,18 @@ static var SIZE := {"bank": Vector3(14, 3.8, 12), "campus": Vector3(24, 3.6, 16)
 static var PAINT := {"campus": [Color(0.92, 0.90, 0.80), Color(0.40, 0.50, 0.60)], "motors": [Color(0.94, 0.94, 0.95), Color(0.8, 0.82, 0.85)], "flat": [Color(0.93, 0.91, 0.85), Color(0.9, 0.88, 0.8)], "villa": [Color(0.95, 0.94, 0.90), Color(0.9, 0.88, 0.84)], "pent": [Color(0.90, 0.89, 0.86), Color(0.85, 0.84, 0.8)], "lobby": [Color(0.92, 0.88, 0.80), Color(0.86, 0.80, 0.70)], "hotelroom": [Color(0.86, 0.80, 0.70), Color(0.8, 0.74, 0.64)], "station": [Color(0.90, 0.88, 0.80), Color(0.55, 0.16, 0.12)], "gym": [Color(0.24, 0.26, 0.30), Color(0.75, 0.34, 0.06)], "studio": [Color(0.24, 0.20, 0.26), Color(0.16, 0.13, 0.18)], "club": [Color(0.10, 0.06, 0.16), Color(0.07, 0.04, 0.12)], "games": [Color(0.24, 0.32, 0.30), Color(0.15, 0.22, 0.20)], "shed": [Color(0.70, 0.70, 0.66), Color(0.30, 0.36, 0.42)], "den": [Color(0.45, 0.40, 0.34), Color(0.28, 0.24, 0.20)], "bus": [Color(0.80, 0.82, 0.78), Color(0.10, 0.32, 0.30)], "coach": [Color(0.72, 0.78, 0.80), Color(0.16, 0.24, 0.40)], "plane": [Color(0.94, 0.94, 0.95), Color(0.84, 0.85, 0.88)], "metro": [Color(0.92, 0.93, 0.94), Color(0.80, 0.82, 0.85)], "ward": [Color(0.86, 0.92, 0.90), Color(0.45, 0.66, 0.62)], "home": [Color(0.95, 0.92, 0.85), Color(0.93, 0.89, 0.80)], "store": [Color(0.94, 0.93, 0.89), Color(0.88, 0.86, 0.81)], "mall": [Color(0.95, 0.94, 0.92), Color(0.86, 0.84, 0.80)], "cinema": [Color(0.20, 0.09, 0.12), Color(0.13, 0.06, 0.08)], "bank": [Color(0.92, 0.91, 0.86), Color(0.26, 0.46, 0.38)], "office": [Color(0.86, 0.87, 0.82), Color(0.44, 0.50, 0.56)], "class": [Color(0.90, 0.88, 0.74), Color(0.36, 0.54, 0.44)], "food": [Color(0.95, 0.84, 0.62), Color(0.66, 0.22, 0.12)], "hall": [Color(0.88, 0.86, 0.80), Color(0.60, 0.36, 0.18)]}
 class Person extends Node3D:           # staff and customers: they stay at their place, and turn to whoever comes near
 	var rig: CharacterRig; var act := ""; var yaw := 0.0; var sit := 0.0; var who := ""; var _t := randf() * 6.0; var player: Player; var lie := false; var go := Vector3.INF; var pace := 1.0; var drop := 0.36; var slow := 1; var _n := randi() % 6; var _late := 0.0
+	var _foot := randf() * 0.4
+	## Nobody stands in the pavement up to the ankles, or walks inside a slope: whoever is on his feet is lifted onto what is built there.
+	func _stand() -> void:
+		_foot = 0.5 if go != Vector3.INF else 2.5; if sit > 0.0 or lie or global_position.y > 2000.0 or is_queued_for_deletion() or has_meta("float"): return
+		var c := get_viewport().get_camera_3d(); if c == null or c.global_position.distance_squared_to(global_position) > 3600.0: return
+		var y := World.surface(global_position, 0.75, 0.6); if y != INF and y - global_position.y > 0.03: global_position.y = y + 0.01
 	func _enter_tree() -> void: add_to_group("figures")
 	func _process(dt: float) -> void:
 		if not is_visible_in_tree() and go == Vector3.INF: return      # nobody sees it
 		if slow > 1: _n += 1; _late += dt; if _n % slow != 0: return      # further away every second or third picture is enough
 		if _late > 0.0: dt = maxf(dt, _late); _late = 0.0
+		_foot -= dt; if _foot < 0.0: _stand()
 		if go != Vector3.INF:
 			var w := go - position; w.y = 0; if w.length() < 0.08: go = Vector3.INF; rig.speed = 0
 			else: position += w.limit_length(pace * dt); rotation.y = lerp_angle(rotation.y, atan2(w.x, w.z), 1 - exp(-8 * dt)); rig.speed = pace; rig.act = act; rig.animate(dt); return

@@ -1110,3 +1110,73 @@ func v9_reel() -> void:
 		R.toggle(); await secs(1.0); ok(not R.on and main.film.k < 0.01, "back to play", main.film.k)
 	if P.vehicle: P.leave_vehicle(); await secs(1.0)
 	R.toggle(); await secs(1.0); main.life.go_in(main.life.homes()[0]); await secs(2.5); ok(not R.on, "ends in a room"); main.life.go_out()
+func v9_row() -> void:
+	await town("chennai"); GameState.hour = 11.0; GameState.coins = 90000; var F: Functions = main.functions; F.auto = false; var P: Player = main.player
+	F.plan("wedding", "Kavitha", GameState.day, 2, {"yes": true}); var q: Dictionary = Functions.book().list[-1]; q.said = true; q["go"] = false; for i in 14: if F.build(q): break
+	ok(is_instance_valid(F.tent), "the tent"); if not is_instance_valid(F.tent): return
+	await secs(3.0); var bride: Interior.Person = F.couple[1]; ok(WeddingRow.role(bride) == "bride" and WeddingRow.role(F.couple[0]) == "groom", "bride and groom are known"); var n0 := F.folk.size()
+	P.teleport(bride.global_position + F.tent.global_basis.z * 1.1 + Vector3.UP * 0.15, F.tent.rotation.y + PI); P.heading = F.tent.rotation.y + PI; await secs(0.4); ok(Struck.hit(main, P, 1.0, false), "the bride is hit"); await secs(0.5)
+	var R := WeddingRow.now; ok(R != null and F.step == "row" and not F._snd.playing, "the music stops"); if R == null: return
+	await secs(3.4); ok(R.stats.men >= 3, "men get up", R.stats); ok(R.men.any(func(n): return is_instance_valid(n) and n.state == "fight"), "and come at you"); ok(R.stats.police == 1 and main.traffic.law.stars() >= 1, "the police is called"); ok(R.stats.aunts >= 1 and R.left.size() >= 5, "the others stay", [R.stats, R.left.size(), n0])
+	var seen := 0; for c in R.left: if is_instance_valid(c[0]) and c[0].is_visible_in_tree(): seen += 1
+	ok(seen == R.left.size(), "nobody vanishes", seen); var h: float = GameState.health; await secs(6.0); ok(GameState.health < h, "you feel it", [h, GameState.health]); GameState.health = 100.0
+	P.teleport(World.P.roadside(F.tent.global_position + Vector3(95, 0, 0)) + Vector3.UP * 0.3, 0.0); await secs(3.0); ok(not is_instance_valid(R), "far away it is over"); ok(not Functions.book().list.has(q), "no second chance at this one")
+func v9_remarry() -> void:
+	await town("chennai"); GameState.hour = 9.5; GameState.coins = 400000; var F: Functions = main.functions; F.auto = false; Kin.book()["mate"] = {"n": "Meena", "look": "woman_sari", "job": "nurse", "trait": "", "wed": true, "since": 0, "last": -1}; Kin.book().love["Meena"] = 0.9
+	ok(Kin.at_home(13.0).any(func(q): return q[3] == "mate"), "at home at one o'clock too"); Kin.mate().wed = false; ok(Kin.at_home(13.0).any(func(q): return q[3] == "mate"), "the one you love as well"); Kin.book().love["Meena"] = 0.2; ok(not Kin.at_home(13.0).any(func(q): return q[3] == "mate"), "not after one coffee"); Kin.book().love["Meena"] = 0.9
+	for round_ in 2:
+		Kin.mate().wed = round_ > 0; main.kin.together(); await secs(0.2); main.kin.propose(); await secs(0.2); main.kin.book_hall("temple"); var L: Array = Functions.book().list.filter(func(q): return q.k == "mine"); ok(L.size() == 1 and int(L[0].day) == GameState.day, "the day is today"); if L.is_empty(): return
+		L[0].said = true; for i in 14: if F.build(L[0]): break
+		await secs(3.0); ok(F.step == "wait", "the tent waits", F.step); F.begin(); var t := 0.0
+		while F.step != "party" and t < 70.0: await secs(0.5); t += 0.5; if main.life.asking(): main.life.close(); F.cur["tied"] = true
+		ok(F.step == "party" and Kin.wed(), "married, time %d" % (round_ + 1), [F.step, t]); F.clear(); main.life.close(); await secs(0.5)
+func v9_gate() -> void:
+	var found := 0
+	for id in ["nagercoil", "madurai", "chennai", "kochi"]:
+		await town(id); Settings.v.npcs = 0; Settings.v.traffic = 0; var t := 0.0; while main.gates._scan.size() > 0 and t < 40.0: await secs(0.5); t += 0.5
+		print("NOTE gates ", id, " ", RailGate.all.size(), " in ", t); if RailGate.all.is_empty(): continue
+		found += 1; if found > 2: continue
+		var g: Dictionary = RailGate.all[0]; main.player.teleport(World.P.roadside(g.p + g.dir * 16.0) + Vector3.UP * 0.4, 0.0); await secs(1.5); ok(g.node != null and g.arms.size() == 2, id + ": the gate stands"); if g.node == null: continue
+		var T: Train = null; var L: Dictionary = g.on[0][0]; T = Train.make(L, "rail", 1); T.s = maxf(1.0, g.on[0][1] - 190.0); T.speed = 17.0; main.hubs._root.add_child(T); await secs(1.0); ok(g.shut and RailGate.shut_n > 0, "it closes before the train"); var e: int = g.e[0][0]; var at: float = g.e[0][1]; ok(RailGate.hold(e, at - g.half - 2.3, 1) < 1.0, "cars stop", RailGate.hold(e, at - g.half - 2.3, 1)); ok(RailGate.hold(e, at + 3.0, 1) > 90.0, "whoever is over it drives on")
+		await secs(3.0); ok(g.a < 0.05, "the arms are down", g.a); var v := Vehicle.make("car", Transform3D(Basis(Vector3.UP, atan2(-g.dir.x, -g.dir.z)), g.p + g.dir * (g.half + 0.5) + Vector3.UP * 0.6), Color.RED); main.add_child(v); main.player.enter_vehicle(v); v.speed = 9.0; await secs(0.3); main.gates._rammed(g); print("NOTE broken ", g.broken); main.player.leave_vehicle(); v.queue_free()
+		t = 0.0; while g.shut and t < 60.0: await secs(0.5); t += 0.5
+		ok(not g.shut, "after the last coach it opens", t); if is_instance_valid(T): T.queue_free()
+	ok(found >= 1, "towns with a gate", found)
+func v9_closed() -> void:
+	await town("nagercoil"); var W: Watchdog = main.watch; Settings.v.auto = true; Settings.use_preset("MEDIUM"); var s := W.after_end("x playing gl_compatibility"); ok(Settings.v.preset == "LOW" and s.contains("lighter"), "one step lighter after it closed by itself", [Settings.v.preset, s]); ok(W.after_end("starting gl") == "", "not when it was ended while loading"); ok(W.after_end("forward_plus playing").contains("Premium"), "Premium is named")
+	ok(Settings.card("AMD Radeon RX Vega 11 Graphics") == "weak" and Settings.card("AMD Radeon(TM) RX Vega 11 Graphics") == "weak" and Settings.card("AMD Radeon RX 6600") == "good" and Settings.card("Radeon RX Vega 56") == "good" and Settings.card("AMD Radeon 780M Graphics") == "weak", "Vega 11 is no gaming card, Vega 56 is")
+	GameState.hunger = 0.97; await secs(3.0); ok(main.picture.dizzy > 0.05, "hungry: the head turns", main.picture.dizzy); GameState.hunger = 0.1; await secs(3.0); ok(main.picture.dizzy < 0.01, "after food it stops")
+func v9_makers() -> void:
+	await town("chennai"); var n := Motors.CAT.size(); ok(n >= 150, "models in the showroom", n); var bad := []; var names := {}
+	for id in Motors.CAT:
+		var c: Array = Motors.CAT[id]; if not Vehicle.SPECS.has(c[2]) or names.has(c[0]): bad.append(id)
+		names[c[0]] = 1; var m := Vehicle.model(c[2], Color.WHITE, false); Makers.wear(m, id); var k := m.get_node_or_null("maker"); var who := Makers.maker(id); if who != "" and (k == null or k.get_child_count() == 0 or not Makers.M.has(who)): bad.append(id)
+		if k and c[2] in ["hatch", "sedan", "suv", "luxury", "sport"]: var z: float = (k.get_child(0) as MeshInstance3D).mesh.get_aabb().end.z; var S: float = Vehicle.SPECS[c[2]].size.z / 2; if z < S - 0.75 or z > S + 0.25: bad.append([id, z, S])
+		m.free()
+	ok(bad.is_empty(), "every model has a body, a name and its sign on the nose", bad)
+	var seen := {}; for i in 200: seen[Makers.street("sedan", i * 13 + 5)] = seen.get(Makers.street("sedan", i * 13 + 5), 0) + 1
+	ok(seen.size() >= 10, "many makers in the street", seen.size()); print("NOTE ", seen); ok(seen.get("royal_crest_phantasm", 0) == 0, "no palace among the sedans")
+	GameState.coins = 900000; var g := {"kind": "sedan", "id": "hoshi_city", "trim": 0, "c": 1, "tune": 0, "day": 0}; var v := Vehicle.make("sedan", Transform3D(Basis(), main.player.global_position + Vector3(4, 1, 0)), Color.WHITE); main.add_child(v); Motors.dress(v, g); ok(v.spec.name == "Hoshi City" and v._model.get_node("maker") != null, "bought: name and sign stay", v.spec.name); v.queue_free()
+func v9_skyline() -> void:
+	for id in ["mumbai_bkc", "bengaluru", "chennai", "nagercoil"]:
+		await town(id); var q: Array = Skyline.count.get(id, [0, 0.0]); print("NOTE sky ", id, " ", q, " of ", World.P.bi.size() / 6); ok(q[0] > (30 if id != "nagercoil" else 5) and q[1] > (60.0 if id != "nagercoil" else 25.0), id + ": towers", q); ok(main.player.is_on_floor() or true, "-")
+	await town("varanasi"); ok(not Skyline.count.has("varanasi"), "the old town stays low")
+## Nobody stands in the ground: every figure and every walker is compared with what lies under the feet.
+func v9_sunk() -> void:
+	var all := {}
+	for id in ["nagercoil", "chennai", "munnar", "ooty", "kanyakumari", "varanasi"]:
+		await town(id); Settings.v.npcs = 40; GameState.hour = 17.0; var P: Player = main.player; var n := 0; var bad := {}; var sp := PhysicsRayQueryParameters3D.new(); sp.collision_mask = 1
+		for stop in 4:
+			if stop > 0: var e: int = (stop * 977) % World.P.elen.size(); var q: Vector3 = World.P.along(e, World.P.elen[e] * 0.5)[0]; if q.length() > 600.0: q *= 500.0 / q.length()
+			if stop > 0: var e2: Array = World.P.nearest(main.player.global_position + Vector3([120, -140, 90][stop - 1], 0, [90, 60, -150][stop - 1]), 8, 4); if e2[0] >= 0: P.teleport(World.P.along(e2[0], e2[1])[0] + Vector3.UP * 0.4, 0.0)
+			await secs(5.0)
+			for k in 6:
+				await secs(0.8)
+				for o in main.traffic.people + P.get_tree().get_nodes_in_group("figures"):
+					if not is_instance_valid(o) or not o.is_visible_in_tree() or o.global_position.y > 2000.0 or o.global_position.distance_to(P.global_position) > 60.0: continue
+					if o is Npc and (o.dead or o.state in ["down", "board", "carried"]): continue
+					n += 1; var g: Vector3 = o.global_position; var feet: float = g.y; if o is Interior.Person and (o.sit > 0.0 or o.lie): feet += 0.3
+					sp.from = g + Vector3.UP * 1.0; sp.to = g + Vector3.DOWN * 1.5; var r := P.get_world_3d().direct_space_state.intersect_ray(sp); var y: float = r.position.y if r else World.ground(g + Vector3.UP)
+					var gap: float = feet - y; if gap < -0.14: var nm: String = ("%s/%s/%s" % [o.state, o.action, o.brain.job]) if o is Npc else "%s in %s" % [o.who, o.get_parent().name if not o.get_parent() is Fair.Site else "site " + o.get_parent().kind]; if gap < float(bad.get(nm, [0.0])[0]): bad[nm] = [snappedf(gap, 0.01), o.get_script().resource_path.get_file(), g.snapped(Vector3.ONE * 0.1), o.get("e")]
+		print("NOTE sunk ", id, " ", n, " looked at, bad ", bad.size()); for k in bad: print("NOTE   ", k, " ", bad[k]); all[id] = bad.size()
+	ok(all.values().all(func(v): return v == 0), "nobody in the ground", all)

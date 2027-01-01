@@ -3,9 +3,9 @@
   "hospital": {"health": 85, "hunger": 0.0, "thirst": 0.10, "energy": 1.0},
   "jail": {"health": 80, "hunger": 0.0, "thirst": 0.20, "energy": 1.0},
   "work": {"health": 80, "hunger": 0.0, "thirst": 0.30, "energy": 1.0},
-  "hunger_awake": 0.018,
+  "hunger_awake": 0.009,
   "tired_awake": 0.008,
-  "thirst_awake": 0.026,
+  "thirst_awake": 0.012,
   "thirst_asleep": 0.014,
   "fresh_saves_energy": 0.30
 }

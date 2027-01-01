@@ -60,11 +60,11 @@ func _flat(t: String, s: int, hot: bool, f: Callable) -> Button:
 func _fill() -> void:
 	tiles = []; var v := car(); _model(null)
 	if tab == 1:
-		for id in Motors.CAT: if Motors.CAT[id][3] == int(cat): tiles.append({"n": Motors.CAT[id][0], "p": Motors.price(id), "id": id, "pic": ["car", Motors.CAT[id][2], absi(hash(id)) % 9], "d": Motors.CAT[id][7]})
+		for id in Motors.CAT: if Motors.CAT[id][3] == int(cat): tiles.append({"n": Motors.CAT[id][0], "p": Motors.price(id), "id": id, "pic": ["car", "id:" + id, absi(hash(id)) % 9], "d": Motors.CAT[id][7]})
 	elif tab == 2:
 		if v: for q in FIX: var x := cost(q[0]); tiles.append({"n": q[1], "p": x, "fix": q[0], "pic": ["fix", q[0], _state_of(q[0])], "d": _tell(q[0])})
 	elif cat == "car":
-		for i in GameState.garage.size(): var g: Dictionary = GameState.garage[i]; tiles.append({"n": Motors.name_of(g), "p": 0, "own": i, "pic": ["car", g.kind, int(g.c)], "d": "Engine %d%%.  Body %d%%." % [int(g.get("st", {}).get("engine", 100)), int(g.get("st", {}).get("body", 100))]})
+		for i in GameState.garage.size(): var g: Dictionary = GameState.garage[i]; tiles.append({"n": Motors.name_of(g), "p": 0, "own": i, "pic": ["car", "id:" + Motors.of(g) if Motors.of(g) != "" else g.kind, int(g.c)], "d": "Engine %d%%.  Body %d%%." % [int(g.get("st", {}).get("engine", 100)), int(g.get("st", {}).get("body", 100))]})
 	elif cat == "paint": for i in Tasks.PAINT.size(): tiles.append({"n": Tasks.PAINT[i][0], "p": 0, "paint": i, "pic": ["paint", Tasks.PAINT[i][1]], "d": "Free. Touch a colour and it is on. Nobody who is looking for this vehicle will know it again."})
 	elif cat == "horn": for k in Cabin.HORNS: tiles.append({"n": Cabin.HORNS[k][0], "p": Cabin.HORNS[k][1], "horn": k, "pic": ["horn", k], "d": "Touch the picture to hear it."})
 	elif cat == "engine": for i in 4: tiles.append({"n": ["As it came", "Stage 1", "Stage 2", "Stage 3"][i], "p": main.tasks.tune_price(_paper()) if i > 0 else 0, "tune": i, "pic": ["engine", i], "d": "%d%% faster, %d%% quicker." % [i * 7, i * 16]})
@@ -84,7 +84,7 @@ func _draw_strip() -> void:
 func pick(i: int, quiet := false) -> void:
 	if tiles.is_empty(): _fill_side(); return
 	sel = clampi(i, 0, tiles.size() - 1); var q: Dictionary = tiles[sel]; var v := car(); if not quiet: Sfx.play("click", -12); spin = 1.5
-	if q.has("id"): _model(Vehicle.model(Motors.CAT[q.id][2], Tasks.PAINT[tone][1], false))
+	if q.has("id"): var mm := Vehicle.model(Motors.CAT[q.id][2], Tasks.PAINT[tone][1], false); Makers.wear(mm, q.id); _model(mm)
 	elif q.has("own") and not quiet: _bring(q.own)
 	elif q.has("paint") and v:      # a colour costs nothing: it is on as soon as you touch it
 		if not quiet: _apply(q, v, own()); main.save()
@@ -298,5 +298,6 @@ class Thumb extends Object:
 		if _vp == null or not is_instance_valid(_vp):
 			_vp = SubViewport.new(); _vp.size = Vector2i(224, 136); _vp.own_world_3d = true; _vp.transparent_bg = true; _vp.msaa_3d = Viewport.MSAA_4X; page.add_child(_vp); var e := WorldEnvironment.new(); var en := Environment.new(); en.background_mode = Environment.BG_COLOR; en.background_color = Color(0, 0, 0, 0); en.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; en.ambient_light_color = Color(0.75, 0.80, 0.90); en.ambient_light_energy = 0.9; e.environment = en; _vp.add_child(e)
 			var l := DirectionalLight3D.new(); l.rotation = Vector3(-0.8, 0.5, 0); l.light_energy = 1.6; _vp.add_child(l); var cam := Camera3D.new(); cam.name = "c"; cam.fov = 24; _vp.add_child(cam)
-		var q: Array = want.pop_front(); _key = "%s%d" % q; _n = 0; _m = Vehicle.model(q[0], Tasks.PAINT[clampi(q[1], 0, Tasks.PAINT.size() - 1)][1], false); _vp.add_child(_m); var S: Vector3 = Vehicle.SPECS[q[0]].size; var d := maxf(S.z * 1.02, S.y * 1.9) / 2 / tan(deg_to_rad(12)) / 1.64 + S.z * 0.35; var cam: Camera3D = _vp.get_node("c")
+		var q: Array = want.pop_front(); _key = "%s%d" % q; _n = 0; var mid := String(q[0]).trim_prefix("id:") if String(q[0]).begins_with("id:") else ""; if mid != "": q = [Motors.CAT[mid][2], q[1]]
+		_m = Vehicle.model(q[0], Tasks.PAINT[clampi(q[1], 0, Tasks.PAINT.size() - 1)][1], false); _vp.add_child(_m); Makers.wear(_m, mid); var S: Vector3 = Vehicle.SPECS[q[0]].size; var d := maxf(S.z * 1.02, S.y * 1.9) / 2 / tan(deg_to_rad(12)) / 1.64 + S.z * 0.35; var cam: Camera3D = _vp.get_node("c")
 		cam.position = Vector3(-0.72, 0.36, 0.76).normalized() * d + Vector3(0, S.y * 0.45, 0); cam.look_at_from_position(cam.position, Vector3(0, S.y * 0.50, 0)); _vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS

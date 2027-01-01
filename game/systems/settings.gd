@@ -6,9 +6,13 @@ const PREMIUM := {"target_height": 1440, "shadows": 4, "view_chunks": 4, "detail
 ## Ultra Pro is Premium with everything at its top: for a strong gaming PC with 8 GB of graphics memory or more. It is only ever chosen by hand.
 const PRO := {"target_height": 2160, "shadows": 4, "view_chunks": 6, "detail_range": 460.0, "npcs": 120, "traffic": 40, "texture": 2, "msaa": 1, "glow": true}
 var pro := false
+## Premium on graphics inside the processor: the film light stays, what makes such a chip stop answering goes.
+const PREMIUM_LITE := {"target_height": 1080, "shadows": 2, "view_chunks": 2, "detail_range": 110.0, "npcs": 24, "traffic": 12, "texture": 1, "msaa": 0, "glow": true}
+func inside() -> bool: return card(RenderingServer.get_video_adapter_name()) == "weak"
+func _best() -> Dictionary: return PRO if pro else (PREMIUM_LITE if inside() else PREMIUM)
 const PATH := "user://settings.cfg"
 const PRESETS := {
-	"VERY LOW": {"target_height": 600, "shadows": 0, "view_chunks": 1, "detail_range": 45.0, "npcs": 9, "traffic": 5, "texture": 0, "msaa": 0, "glow": false},
+	"VERY LOW": {"target_height": 720, "shadows": 0, "view_chunks": 1, "detail_range": 45.0, "npcs": 9, "traffic": 5, "texture": 0, "msaa": 0, "glow": false},
 	"LOW": {"target_height": 900, "shadows": 1, "view_chunks": 1, "detail_range": 65.0, "npcs": 14, "traffic": 7, "texture": 1, "msaa": 1, "glow": true},
 	"MEDIUM": {"target_height": 1080, "shadows": 2, "view_chunks": 2, "detail_range": 100.0, "npcs": 24, "traffic": 12, "texture": 1, "msaa": 1, "glow": true},
 	"HIGH": {"target_height": 1440, "shadows": 3, "view_chunks": 3, "detail_range": 150.0, "npcs": 38, "traffic": 16, "texture": 2, "msaa": 2, "glow": true},
@@ -43,6 +47,9 @@ func _ready() -> void:
 		v.merge({"target_height": 540 if phone else 720, "shadows": 0 if phone else 1, "view_chunks": 1, "detail_range": 40.0 if phone else 55.0, "npcs": 7 if phone else 10, "traffic": 4 if phone else 5, "texture": 0 if phone else 1, "msaa": 0, "glow": false}, true)
 	var args := OS.get_cmdline_user_args(); if "--ultra" in args and not v.preset in ["HIGH", "ULTRA", "CUSTOM"]: v.preset = "ULTRA"; v.merge(PRESETS.ULTRA, true)
 	if args.size() > 0 and not args[0] in ["--ultra", "--premium", "--normal", "--pro"]: persist = false   # tests never touch the player's options
+	if persist and not premium() and inside() and not c.get_value("settings", "inside_seen", false):      # older versions took a Vega 11 for a gaming card
+		if v.preset in ["HIGH", "ULTRA"] or v.target_height > 1080: v.preset = "MEDIUM"; v.merge(PRESETS.MEDIUM, true)
+		v.auto = true; v.auto_most = mini(v.auto_most, 2); c.set_value("settings", "inside_seen", true); c.save(PATH)
 	_premium_check(c, args)
 	apply.call_deferred()
 
@@ -54,7 +61,9 @@ func shared() -> bool:
 func premium() -> bool: return DayNight.rich()
 ## Words for the menu about the card this computer draws with. Built-in graphics can run Premium, but slowly.
 static func card(n: String) -> String:
-	var t := n.to_lower(); for w in ["geforce", "nvidia", "rtx", "gtx", "quadro", "radeon rx", "radeon pro", "arc a", "arc b", "arc(tm) a", "arc(tm) b"]: if t.contains(w): return "good"
+	var t := n.to_lower().replace("(tm)", "").replace("  ", " ")
+	if RegEx.create_from_string("vega ?(3|5|6|7|8|9|10|11)\\b").search(t) or t.contains("radeon graphics") or RegEx.create_from_string("radeon [6-9][0-9]0m").search(t): return "weak"      # "Radeon RX Vega 11" sounds like a card and sits inside the processor
+	for w in ["geforce", "nvidia", "rtx", "gtx", "quadro", "radeon rx", "radeon pro", "arc a", "arc b", "arc(tm) a", "arc(tm) b"]: if t.contains(w): return "good"
 	for w in ["llvmpipe", "swiftshader", "basic render", "lavapipe"]: if t.contains(w): return "none"
 	return "weak"
 ## The level of the first start: a real graphics card begins high, built-in graphics low, an old processor very low.
@@ -71,14 +80,16 @@ func _mark(t: String) -> void: if persist: var f := FileAccess.open("user://prem
 func _premium_check(c: ConfigFile, args: PackedStringArray) -> void:
 	var was := FileAccess.get_file_as_string("user://premium.txt") if FileAccess.file_exists("user://premium.txt") else ""
 	if "--premium" in args or "--ultra" in args:
-		if premium(): v.preset = "CUSTOM"; v.auto = false; pro = "--pro" in args; var own := _own(); v.merge(PRO if pro else PREMIUM, true); if c.has_section(own): for k in PREMIUM: v[k] = c.get_value(own, k, v[k])
+		if premium():
+			v.preset = "CUSTOM"; v.auto = false; pro = "--pro" in args; var own := _own(); v.merge(_best(), true); if c.has_section(own) and not (inside() and not c.get_value("premium", "lite", false)): for k in PREMIUM: v[k] = c.get_value(own, k, v[k])
+			if inside() and persist: c.set_value("premium", "lite", true); c.save(PATH)
 		else: premium_note = "Premium could not start on this graphics chip, so this is Normal."; _mark("off")
 	elif was == "trying" and persist: premium_note = "Premium closed before it was ready. This is Normal."; _mark("off")
 func _own() -> String: return "ultra_pro" if pro else "premium"
 ## Between Premium and Ultra Pro, while the big renderer runs. Each keeps its own changes.
 func use_pro(yes: bool) -> void:
 	if not premium(): return
-	pro = yes; v.merge(PRO if yes else PREMIUM, true); var c := ConfigFile.new(); if persist and c.load(PATH) == OK and c.has_section(_own()): for k in PREMIUM: v[k] = c.get_value(_own(), k, v[k])
+	pro = yes; v.merge(_best(), true); var c := ConfigFile.new(); if persist and c.load(PATH) == OK and c.has_section(_own()): for k in PREMIUM: v[k] = c.get_value(_own(), k, v[k])
 	v.preset = "CUSTOM"; v.auto = false; _adapt = 1.0; _drops = 0; apply()
 ## The menu is on the screen: Premium works here.
 func premium_ready() -> void: if premium() and persist: _mark("works")
@@ -103,7 +114,7 @@ func apply() -> void:
 	_scale()
 	w.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][v.msaa]
 	w.mesh_lod_threshold = [6.0, 3.0, 1.5, 1.0, 0.5][v.shadows] * (0.5 if pro else 1.0)
-	w.texture_mipmap_bias = [0.5, -0.35, -0.6][v.texture] - (0.25 if pro else 0.0); w.anisotropic_filtering_level = Viewport.ANISOTROPY_16X if pro else Viewport.ANISOTROPY_8X
+	w.texture_mipmap_bias = [0.0, -0.35, -0.6][v.texture] - (0.25 if pro else 0.0); w.anisotropic_filtering_level = Viewport.ANISOTROPY_16X if pro else Viewport.ANISOTROPY_8X
 	RenderingServer.directional_shadow_atlas_set_size(([256, 2048, 2048, 4096, 8192][v.shadows] if not pro else 16384), v.shadows < 4)
 	if DayNight.rich(): _rich(v.shadows)
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(v.volume, 0.0001)))
@@ -117,9 +128,11 @@ func apply() -> void:
 		c.save(PATH)
 	changed.emit()
 
+## How far the picture may shrink when it is slow. Below 720 lines a face is only a brown spot, so people, shadows and distance give way first.
+func floor_() -> float: var h := minf(float(v.target_height), maxf(float(get_window().size.y), 1.0)); return clampf(720.0 / h, 0.75, 1.0) if v.preset != "VERY LOW" else 0.8
 func _scale() -> void:
 	var h := float(get_window().size.y)
-	var w := get_window(); var k := clampf(float(mini(v.target_height, 900) if shared() and v.preset != "CUSTOM" else v.target_height) / maxf(h, 1.0), 0.25, 2.0 if v.target_height >= 2160 else 1.0) * _adapt      # 4K is drawn in full and scaled down on a smaller screen
+	var w := get_window(); var k := clampf(float(mini(v.target_height, 1080) if shared() else v.target_height) / maxf(h, 1.0), 0.25, 2.0 if v.target_height >= 2160 else 1.0) * _adapt      # 4K is drawn in full and scaled down on a smaller screen
 	w.scaling_3d_scale = k; if not DayNight.rich(): return
 	w.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if k < 0.99 else Viewport.SCALING_3D_MODE_BILINEAR; w.use_taa = k >= 0.99 and k < 1.3; w.use_debanding = true
 ## Gaming PCs: how finely light, contact shadows and reflections are computed.
@@ -155,5 +168,5 @@ func _process(dt: float) -> void:
 	_slow = _slow + dt if fps < (30 if v.steady != 1 else 26) and fps > 1 else 0.0
 	_fast = _fast + dt if fps > 50 else 0.0
 	# Every change of size stops the picture for a moment, so it goes down in two big steps and comes back only while that has been working.
-	if _slow > 2.5 and _adapt > 0.65: _adapt = 0.8 if _adapt > 0.85 else 0.65; _slow = 0.0; _drops += 1; _scale()
-	elif _fast > 20.0 and _adapt < 1.0 and _drops < 3: _adapt = 0.8 if _adapt < 0.75 else 1.0; _fast = 0.0; _scale()
+	if _slow > 2.5 and _adapt > floor_(): _adapt = floor_(); _slow = 0.0; _drops += 1; _scale()
+	elif _fast > 20.0 and _adapt < 1.0 and _drops < 3: _adapt = 1.0; _fast = 0.0; _scale()

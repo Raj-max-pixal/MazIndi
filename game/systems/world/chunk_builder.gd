@@ -231,6 +231,12 @@ func _front(a: Vector3, b: Vector3, L: float, ref: float, top: float, flags: int
 	if sd % 3 == 0: var g := _near_at(base.xf.origin); g.xf = base.xf; var sx := (L / 2 - 0.25) * (1 if sd % 2 else -1); var hy := minf(FH, top - ref) - 0.12 + (0.0 if not shop else 0.35); g.box("concrete", Vector3(sx, hy + 0.05, 0.16), Vector3(0.10, 0.07, 0.42), trim, "flrd"); WaterFx.jet(g, Vector3(sx, hy + 0.04, 0.36), Vector3(0, 0, 0.75), sqrt(2 * hy / 9.8), 0.035, 0.11, true); WaterFx.pool(g, Vector3(sx, 0.10, 0.36 + 0.75 * sqrt(2 * hy / 9.8)), 0.42, 0.9, false, true)      # rain runs off the roof through a spout
 	if flags & 3 == 0: base.xf = Transform3D(); detail.xf = base.xf; return
 	var bays := maxi(1, int(L / 3.1)); var bw := L / bays; var balc := sd % 4
+	if fl > 9:      # a tower of flats: one long balcony on each floor, glass or iron before it, instead of four thousand small things
+		var deep := 0.95 + 0.25 * (sd % 2); var run := L * (0.94 if sd % 3 else 0.42)
+		for f in range(2 if shop or own.size() > 0 else 1, fl):
+			for x in ([0.0] if sd % 3 else [-L * 0.26, L * 0.26]):
+				base.box("concrete", Vector3(x, f * FH + 0.02, deep / 2), Vector3(run, 0.14, deep), trim, "ftdlr"); base.box("glass" if sd % 2 else "paint", Vector3(x, f * FH + 0.55, deep - 0.03), Vector3(run, 0.92, 0.04), Color(0.52, 0.62, 0.66) if sd % 2 else trim.lerp(col, 0.5), "fb")
+		fl = 2
 	for f in range(1 if shop else 0, fl):
 		for i in bays:
 			var q := Vector3(-L / 2 + (i + 0.5) * bw, f * FH, 0); if f == 0 and not shop and own.any(func(e): return e.front.k == i): continue

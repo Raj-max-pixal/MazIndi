@@ -135,6 +135,7 @@ static func head(kind: String, f: int, beard: bool, young := false) -> ArrayMesh
 		var a := m.surface_get_arrays(i)
 		if f > 0: var s: Array = _shapes(kind, m, i)[f - 1]; for k in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT]: a[k] = s[k]
 		if young: _soften(a, _eyes_of(kind, m, f))
+		elif n in ["skin", "eyes"]: _wide(a, _eyes_of(kind, m, f))
 		o.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], Props.simpler(m, i)); o.surface_set_name(o.get_surface_count() - 1, n)      # not packed: a packed mesh does not follow the skeleton, the head stayed behind when somebody bent down
 		if n == "eyes":
 			var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]; var b := AABB(v[0], Vector3.ZERO)
@@ -190,6 +191,21 @@ static func _ink(p: String, c: Color) -> Texture2D:      # the pattern is white 
 		for i in d.size(): d[i] = d[i] & 0xFF000000 | q
 		im = Image.create_from_data(128, 128, false, Image.FORMAT_RGBA8, d.to_byte_array()); im.generate_mipmaps(); _inks[k] = ImageTexture.create_from_image(im)
 	return _inks[k]
+## Skin and eyes give back a little of the light around them, as real skin does: a face against the sun stays a face and does not turn into a dark spot.
+static var _lit := []            # [material, strength]
+static var _day := -1.0
+static func lit(m: StandardMaterial3D, k: float) -> void:
+	m.emission_enabled = true; m.emission = m.albedo_color; m.emission_texture = m.albedo_texture; m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY; _lit.append([m, k]); m.emission_energy_multiplier = k * (_day if _day >= 0.0 else 1.0)
+static func light_faces(day: float) -> void:      # as strong as the daylight, in Premium less: there the light bounces by itself
+	var d := lerpf(0.16, 1.0, day) * (0.55 if DayNight.rich() else 1.0); if absf(d - _day) < 0.04: return
+	_day = d; for q in _lit: (q[0] as StandardMaterial3D).emission_energy_multiplier = float(q[1]) * d
+## Eyes a little wider open: they are read from across the street.
+static func _wide(a: Array, e: Vector3) -> void:
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	for i in v.size():
+		var p := v[i]; if p.z < e.z - 0.05: continue
+		var dx := p.x - e.x * signf(p.x); var dy := p.y - e.y; var g := 1.0 - smoothstep(0.012, 0.030, Vector2(dx, dy).length()); p.x += dx * 0.07 * g; p.y += dy * (0.17 if dy > 0 else 0.08) * g; v[i] = p
+	a[Mesh.ARRAY_VERTEX] = v
 static func _std(k: String, f: Callable) -> StandardMaterial3D:
 	if not _mats.has(k): var m := StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.vertex_color_is_srgb = true; f.call(m); _mats[k] = m
 	return _mats[k]
@@ -199,13 +215,13 @@ const PIC := {"horseshoe": "short04", "topi": "short04", "turban": "short04", "b
 ## Puts head and hair on a body that was just made.
 static func build(r: CharacterRig, kind: String) -> void:
 	var t := r.tints; var w: Dictionary = t.who; var full: bool = String(w.m).trim_suffix("_g") == "full"; var par := r.mesh.get_parent(); var hc: Color = t.get("hair", w.c)
-	r.head = MeshInstance3D.new(); r.head.name = "head"; r.head.mesh = head(kind, w.f, full, fem(kind) and String(w.p) in ["f0", "f1", "f2"]); r.hair = MeshInstance3D.new(); r.hair.name = "hair"; r.hair.mesh = hair(kind, w.h, w.fl)
+	r.head = MeshInstance3D.new(); r.head.name = "head"; r.head.lod_bias = 7.0; r.head.mesh = head(kind, w.f, full, fem(kind) and String(w.p) in ["f0", "f1", "f2"]); r.hair = MeshInstance3D.new(); r.hair.name = "hair"; r.hair.lod_bias = 4.0; r.hair.mesh = hair(kind, w.h, w.fl)
 	for o: MeshInstance3D in [r.head, r.hair]: par.add_child(o); o.transform = r.mesh.transform; o.skin = r.mesh.skin; o.skeleton = r.mesh.skeleton
 	var tone: Color = t.get("skin", TONES[w.t]); var mark: String = "short" + String(w.m).substr(4) if full else w.m
 	for i in r.head.mesh.get_surface_count():
 		match (r.head.mesh as ArrayMesh).surface_get_name(i):
-			"skin": r.head.set_surface_override_material(i, _std("skin %s %s %s" % [w.p, mark, tone.to_html()], func(m): m.albedo_texture = tex("skin_%s.jpg" % w.p); m.albedo_color = tone; m.roughness = 0.52; m.backlight_enabled = true; m.backlight = Color(0.06, 0.018, 0.010); m.normal_enabled = true; m.normal_texture = tex("skin_%s_n.jpg" % w.p); if mark != "": m.detail_enabled = true; m.detail_uv_layer = BaseMaterial3D.DETAIL_UV_1; m.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MIX; m.detail_albedo = tex("mark_%s.png" % mark)))
-			"eyes": r.head.set_surface_override_material(i, _std("eyes", func(m): m.albedo_texture = tex("eye.jpg"); m.roughness = 0.08))
+			"skin": r.head.set_surface_override_material(i, _std("skin %s %s %s" % [w.p, mark, tone.to_html()], func(m): m.albedo_texture = tex("skin_%s.jpg" % w.p); m.albedo_color = tone; m.roughness = 0.52; m.backlight_enabled = true; m.backlight = Color(0.06, 0.018, 0.010); m.normal_enabled = true; m.normal_texture = tex("skin_%s_n.jpg" % w.p); lit(m, 0.34); if mark != "": m.detail_enabled = true; m.detail_uv_layer = BaseMaterial3D.DETAIL_UV_1; m.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MIX; m.detail_albedo = tex("mark_%s.png" % mark)))
+			"eyes": r.head.set_surface_override_material(i, _std("eyes", func(m): m.albedo_texture = tex("eye.jpg"); m.roughness = 0.08; lit(m, 0.55)))
 			"beard": r.head.set_surface_override_material(i, _std("beard " + hc.to_html(), func(m): _cards(m, "beard.png", 0.45, hc)))
 	if r.hair.mesh:
 		for i in r.hair.mesh.get_surface_count():

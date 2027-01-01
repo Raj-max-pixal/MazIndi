@@ -313,6 +313,17 @@ func p_rock() -> void:
 	_look(h.to_global(RockHill.spot(TAU * 2 - 1.0, -3.4) + Vector3.UP * (h.g0 + 3.0)), c + Vector3.UP * 11.5, 70); await _w(0.6); await shot("d_rk4")
 	GameState.hour = 2.4; main.sky.update(); _look(c + f * 42.0 + sd * 14.0 + Vector3.UP * 7.0, c + Vector3.UP * 5.0, 50); await _w(1.5); await shot("d_rk5")
 
+func p_clear() -> void:
+	await _start("nagercoil", 11.0); var P: Player = main.player; var c: Vector3 = main.spawn_point(); var W := World.P; var e := W.nearest(c, 8, 3); var g: Array = W.along(e[0], e[1]); var d: Vector3 = g[1]; var n := d.cross(Vector3.UP).normalized(); P.teleport(g[0] + Vector3.UP * 0.3, atan2(d.x, d.z)); main.cam.cam.current = true; await _w(3.0)
+	var L := []
+	for i in 5:
+		var r := CharacterRig.make(["man_shirt", "woman_sari", "man_formal", "woman_kurta", "man_veshti"][i], {"n": i}); main.add_child(r); r.global_position = P.global_position + n * (i - 2) * 0.85 + d * 1.0; r.rotation.y = atan2(d.x, d.z); L.append(r)
+	P.teleport(P.global_position - d * 1.5, atan2(d.x, d.z)); await _w(1.0); _look(P.global_position + d * 5.0 + Vector3.UP * 1.55, P.global_position + Vector3.UP * 1.35, 45); await _w(1.0); await shot("d_fc1")
+	for r in L: r.queue_free()
+	_look(P.global_position + d * 1.3 + n * 0.25 + Vector3.UP * 1.62, P.global_position + Vector3.UP * 1.55, 40); await _w(1.0); await shot("d_fc2")
+	_look(P.global_position + d * 3.0 + n * 0.8 + Vector3.UP * 1.62, P.global_position + Vector3.UP * 1.2, 55); await _w(0.5); await shot("d_fc3")
+	P.teleport(P.global_position, atan2(-d.x, -d.z)); await _w(1.0); _look(P.global_position - d * 1.3 + Vector3.UP * 1.62, P.global_position + Vector3.UP * 1.55, 40); await _w(1.0); await shot("d_fc4")
+
 func p_cave() -> void:
 	await _start("chennai", 9.0); var h := CaveTemple.here(main); print("CAVE ", h, " ", h.global_position if h else Vector3.ZERO)
 	if h == null: return
@@ -348,3 +359,25 @@ func p_banana() -> void:
 		for i in m.multimesh.instance_count: var x: Transform3D = m.global_transform * m.multimesh.get_instance_transform(i); n += 1; var d: float = x.origin.distance_to(main.player.global_position); if d < best: best = d; at = x
 	print("BANANA ", n, " ", best); if n == 0: return
 	_look(at.origin + Vector3(4.2, 1.7, 2.4), at.origin + Vector3.UP * 1.6, 55); await _w(0.5); await shot("d_bn1"); _look(at.origin + Vector3(-9, 2.2, 9), at.origin + Vector3.UP * 1.5, 50); await _w(0.5); await shot("d_bn2")
+func p_gate() -> void:
+	await _start("nagercoil", 10.0); var t := 0.0; while main.gates._scan.size() > 0 and t < 40.0: await _w(0.5); t += 0.5
+	if RailGate.all.is_empty(): print("NOTE no gate"); return
+	var g: Dictionary = RailGate.all[0]; var side: Vector3 = g.dir.cross(Vector3.UP); main.player.teleport(World.P.roadside(g.p + g.dir * 20.0) + Vector3.UP * 0.4, 0.0); await _w(2.5); await _look(g.p + g.dir * 17.0 + side * 1.5 + Vector3.UP * 2.4, g.p + Vector3.UP * 1.3, 60.0); await shot("d_gate1")
+	var T := Train.make(g.on[0][0], "rail", 1); T.s = maxf(1.0, g.on[0][1] - 110.0); T.speed = 9.0; main.hubs._root.add_child(T); await _w(5.0); await _look(g.p + g.dir * 15.0 - side * 5.0 + Vector3.UP * 3.0, g.p + Vector3.UP * 1.5, 65.0); await shot("d_gate2")
+func p_makers() -> void:
+	await _start("chennai", 10.0); Settings.v.traffic = 0; Settings.v.npcs = 0; var P := World.P; var at: Vector3 = main.player.global_position; var e: Array = P.nearest(at, 7, 2); var a := P.along(e[0], P.elen[e[0]] * 0.5); var side: Vector3 = a[1].cross(Vector3.UP).normalized()
+	var L := [["hoshi_city", Color(0.75, 0.76, 0.78)], ["haneul_creta-vana", Color(0.10, 0.20, 0.42)], ["bergfalk_320", Color(0.06, 0.06, 0.07)], ["thalaivar_nexa-puyal", Color(0.10, 0.42, 0.44)], ["royal_crest_phantasm", Color(0.05, 0.06, 0.16)], ["furioso_huracane", Color(0.85, 0.42, 0.02)], ["maveeran_thaar", Color(0.55, 0.05, 0.05)], ["sternau_g_eckig", Color(0.10, 0.11, 0.11)]]
+	for k in 2:
+		var all := []; for i in 4:
+			var q: Array = L[k * 4 + i]; var kind: String = Motors.CAT[q[0]][2]; var m := Vehicle.model(kind, q[1], false); Makers.wear(m, q[0]); main.add_child(m); all.append(m); m.global_position = a[0] + side * (i - 1.5) * 2.5 + a[1] * (i % 2) * 0.6; m.global_position.y = World.ground(m.global_position + Vector3.UP * 2) + 0.03; m.rotation.y = atan2(a[1].x, a[1].z) + 0.25
+		await _look(a[0] + a[1] * 7.2 + side * 1.6 + Vector3.UP * 1.9, a[0] + Vector3.UP * 0.6, 52.0); await shot("d_makers%d" % (k + 1)); for m in all: m.queue_free()
+func p_sky() -> void:
+	for id in ["mumbai_bkc", "bengaluru"]:
+		await _start(id, 17.0 if id == "bengaluru" else 10.5); var P := World.P; var best := [-1, 0.0]; var at: Vector3 = main.player.global_position
+		for q in P.bi.size() / 6: if P.bf[q * 4 + 1] > 50.0: var v: Vector2 = P.bv[P.bi[q * 6]]; if v.length() < 700.0 and P.bf[q * 4 + 1] > best[1]: best = [q, P.bf[q * 4 + 1]]
+		if best[0] < 0: print("NOTE none"); continue
+		var v2: Vector2 = P.bv[P.bi[best[0] * 6]]; var road: Vector3 = P.roadside(Vector3(v2.x, 0, v2.y)); main.player.teleport(road + Vector3.UP * 0.4, 0.0); await _w(6.0); var e: Array = P.nearest(road, 9, 3); var a: Array = P.along(e[0], e[1]); var d: Vector3 = a[1]
+		await _look(a[0] - d * 12.0 + Vector3.UP * 2.2, a[0] + d * 40.0 + Vector3.UP * 16.0, 68.0); await shot("d_sky_%s1" % id.left(3)); await _look(a[0] + Vector3(40, 75, 60), a[0] + d * 120.0 + Vector3.UP * 20.0, 62.0); await shot("d_sky_%s2" % id.left(3)); print("NOTE ", at)
+func p_page() -> void:
+	await _start("nagercoil", 10.0); main.pause(); await _w(1.5); await shot("d_page1"); main.resume() if main.has_method("resume") else null
+	for c in main.find_children("*", "", true, false): if c.get_script() and String(c.get_script().resource_path).ends_with("opening.gd"): print("NOTE opening ", c.get_path())

@@ -224,6 +224,7 @@ func _run(dt: float) -> void:
 	if step == "build": return
 	if not is_instance_valid(tent): clear(); return
 	var P: Player = main.player; var d := P.global_position.distance_to(tent.global_position); tent.visible = main.life.room == null; if main.life.room: _snd.stream_paused = true; return
+	if step == "row": return      # a fight: the wedding stands still, WeddingRow leads
 	_snd.stream_paused = false; if not _snd.playing: _snd.play()
 	var tick := int(_t * (3.2 if step == "party" else 1.4)) % 3; for i in _mats.size(): var on: bool = i == tick or step != "party" and i != (tick + 1) % 3; (_mats[i] as StandardMaterial3D).albedo_color = Color(1.35, 1.35, 1.35) if on else Color(0.55, 0.52, 0.48)
 	var dark: bool = DayNight.dark()

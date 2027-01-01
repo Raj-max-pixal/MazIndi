@@ -16,6 +16,8 @@ var fly := FlyView.new()
 var weather := Weather.new()
 var life := Life.new()
 var hubs := Hubs.new()
+var picture: Picture
+var gates := RailGate.new()            # where the road crosses the rails
 var stands := BusStand.new()
 var carts := Carts.new()
 var maker := Maker.new()
@@ -164,7 +166,7 @@ func _ready() -> void:
 	watch.main = self; add_child(watch); add_child(sky); add_child(world); add_child(focus); add_child(menu_cam); menu_cam.far = 5000; menu_cam.fov = 55; menu_cam.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	player.add_to_group("player"); add_child(player); cam.target = player; player.cam = cam; add_child(cam)
 	missions.player = player; add_child(missions); tasks.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(tasks); tasks.setup(self); traffic.player = player; add_child(traffic); for n in [race, sky_dive, fly]: n.player = player; n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
-	life.main = self; life.player = player; stands.main = self; carts.main = self; for n in [life, hubs, stands, carts]: n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
+	gates.main = self; gates.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(gates); life.main = self; life.player = player; stands.main = self; carts.main = self; for n in [life, hubs, stands, carts]: n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
 	pets.main = self; pets.player = player; pets.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(pets); robot.main = self; add_child(robot); robot.said.connect(func(t): hud.robot(t)); robot.done.connect(func(): hud.toast("Test robot", robot.line))
 	arms.main = self; arms.player = player; force.main = self; force.player = player; garage.main = self; garage.player = player; cabin.main = self; cabin.player = player; body.main = self; body.player = player
 	for n in [reel, play, journey, work, heist, fair, civic, dwell, shows, trade, motors, mirror, learn, kin, kids, vault, town, identity, season, street, broker, flagday, chatter, signposts, look, soak, jam, sway, bridge_stop, crime_wave, functions, valet, birds, marks, club_night, quarry, shore_walk, free_, stowaway, patrol, crowd_scenes, night_shop, team_bus, pan_cook, get_away, impact, faces, rays, kite_wing, drone, dare_ride, hunted, surf_trip, hill_tour, shore_nets, pylons, holy, gate, fare_talk, mundu, myplace, recorder, board]: n.main = self
@@ -178,7 +180,7 @@ func _ready() -> void:
 	own.main = self; own.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(own); garage_page.main = self; add_child(garage_page)
 	arrive.main = self; guide.main = self; warm.main = self; arrive.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(arrive); add_child(guide); add_child(warm)
 	add_child(reply); bag.main = self; typing.main = self; add_child(bag); add_child(typing); Profiles.use()
-	var pict := Picture.new(); pict.main = self; add_child(pict); var air_ := Air.new(); air_.main = self; sky_wheel.main = self; add_child(sky_wheel); air_.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(air_); var spr := Spray.new(); spr.main = self; spr.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(spr); spray = spr; add_child(maker); player.sky = sky_dive; var ls := Loose.new(self); ls.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(ls); player.loose = ls; wreck = Wreck.new(self); wreck.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(wreck); weather.sky = sky; add_child(weather)
+	picture = Picture.new(); var pict := picture; pict.main = self; add_child(pict); var air_ := Air.new(); air_.main = self; sky_wheel.main = self; add_child(sky_wheel); air_.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(air_); var spr := Spray.new(); spr.main = self; spr.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(spr); spray = spr; add_child(maker); player.sky = sky_dive; var ls := Loose.new(self); ls.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(ls); player.loose = ls; wreck = Wreck.new(self); wreck.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(wreck); weather.sky = sky; add_child(weather)
 	hud.main = self; menu.main = self; add_child(hud); add_child(menu); for n in [rate, petcare, sealife, morning, feast, busrun]: n.main = self; n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
 	culture.main = self; add_child(culture); tales.main = self; tales.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(tales); nav.main = self; nav.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(nav); plates.main = self; plates.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(plates); store.main = self; phone.main = self; add_child(store); add_child(phone); touch.main = self; add_child(touch); helper.main = self; add_child(helper); helper.ui = HelperUi.new(helper); add_child(helper.ui)
 	Settings.picked.connect(func(p): hud.toast("Graphics: " + p.capitalize(), "Chosen by itself for this computer. Settings, Graphics can switch that off.")); missions.objective.connect(hud.set_objective); missions.dialogue.connect(hud.set_dialogue); missions.dialogue.connect(_speak); missions.completed.connect(hud.mission_done); GameState.toast.connect(hud.toast)
@@ -201,7 +203,7 @@ func _load_then(f: Callable) -> void:
 			_load_then(open_menu); return
 	if not World.P or World.P.id != GameState.place:
 		for v in vehicles: if is_instance_valid(v): v.queue_free()
-		tasks.leave(); vehicles.clear(); traffic.clear(); force.clear(); world.open(GameState.place); Venues.add(World.P, life); Shops.find(World.P); hubs.open(World.P); fair.open(World.P); kerb.arrive(); holes.arrive(); petrol.arrive(); own.open(World.P); identity.open(World.P); morning.open(World.P); haul.open(World.P); quarry.open(World.P); stands.open(World.P); carts.clear(); carts.gone.clear(); traffic.settle(World.P); _park(); missions.people_here()
+		tasks.leave(); vehicles.clear(); traffic.clear(); force.clear(); world.open(GameState.place); Venues.add(World.P, life); Shops.find(World.P); hubs.open(World.P); gates.open(hubs); fair.open(World.P); kerb.arrive(); holes.arrive(); petrol.arrive(); own.open(World.P); identity.open(World.P); morning.open(World.P); haul.open(World.P); quarry.open(World.P); stands.open(World.P); carts.clear(); carts.gone.clear(); traffic.settle(World.P); _park(); missions.people_here()
 	life.arrive(); look.arrive(); finds.arrive(); heaps.arrive(); signs.arrive(); jam.arrive(); bike_taxi.arrive(); soft.arrive(); town.arrive(); season.arrive(); street.arrive(); civic.arrive(); flagday.arrive(); growth.arrive(); outdoors.arrive(); shade.arrive(); pairs.arrive(); buddy.arrive(); rounds.arrive(); politics.arrive(); whispers.arrive(); customs.arrive(); around.arrive(); ventures.arrive(); street_life.arrive(); wild.arrive(); forest.stop(); culture.arrive(); tales.arrive(); FishFarm.place(fair); Grove.place(fair); TileHouse.place(fair); shore_nets.arrive(); birds.arrive(); marks.arrive(); shore_walk.arrive(); crime_wave.arrive(); functions.arrive(); valet.arrive(); bridge_stop.arrive(); surf_trip.arrive(); NightStreet.place(fair); GardenWedding.place(fair); stowaway.place(tales.river); patrol.arrive(); crowd_scenes.arrive(); night_shop.arrive(); HouseKinds.place(fair); fair.settle(); pylons.arrive(); holy.arrive(); gate.arrive(); hill_tour.arrive(); if go_to != Vector2.INF: _at_pin()
 	if GameState.position == Vector3.ZERO: GameState.position = spawn_point(); GameState.yaw = PI - deg_to_rad(World.P.head.look)
 	player.respawn = spawn_point(); player.teleport(GameState.position, GameState.yaw); focus.position = GameState.position; world.focus = focus; _t = 0; traffic.fresh = 2.5; _after_load = f
@@ -327,7 +329,7 @@ var _kept := 0.0
 ## Every five minutes, when nothing is going on.
 func _keep(dt: float) -> void:
 	var d := player.pace() * dt if player.vehicle == null else absf(player.vehicle.speed) * dt; if life.room == null and d < 5.0 and d > 0.001: var k := "wheels" if player.vehicle else "foot"; GameState.tally[k] = float(GameState.tally.get(k, 0.0)) + d
-	_kept += dt; if _kept > 300.0 and Settings.persist and player.air == null and not race.active() and GameState.health > 20 and traffic.law.stars() == 0 and not life.asking() and not player.vehicle: save()
+	_kept += dt; if _kept > 150.0 and Settings.persist and player.air == null and not race.active() and GameState.health > 20 and traffic.law.stars() == 0 and not life.asking() and not player.vehicle: save()
 func _notification(w: int) -> void:
 	if w == NOTIFICATION_WM_CLOSE_REQUEST and state in [PLAY, PAUSED]: save()
 	if w == NOTIFICATION_APPLICATION_FOCUS_OUT and state == PLAY and Settings.persist and not (garage_page.on or sky_wheel.on or store.on or phone.on or bag.on or typing.on or helper.ui.on): pause()
@@ -393,7 +395,7 @@ func _interact() -> void:
 		if veh and not _near and offer.is_empty(): offer = garage.behind(veh)
 		signs.around(veh if veh else jack)
 		var say := ""
-		if veh: say = ({"scooter": "Ride ", "moped": "Ride ", "vandi": "Ride ", "bike": "Ride ", "police_bike": "Ride ", "surf": "Take the ", "jetski": "Ride ", "cycle": "Ride ", "horse": "Ride ", "camel": "Climb on the ", "bullock": "Climb on the ", "escooter": "Ride ", "cruiser": "Ride ", "streetbike": "Ride ", "racer": "Ride ", "trail": "Ride "}.get(veh.kind, "Drive ")) + veh.spec.name
+		if veh: say = ({"scooter": "Ride ", "moped": "Ride ", "vandi": "Ride ", "bike": "Ride ", "police_bike": "Ride ", "surf": "Take the ", "jetski": "Ride ", "cycle": "Ride ", "horse": "Ride ", "camel": "Climb on the ", "bullock": "Climb on the ", "escooter": "Ride ", "cruiser": "Ride ", "streetbike": "Ride ", "racer": "Ride ", "trail": "Ride "}.get(veh.kind, "Drive ")) + (("the " + String(Motors.CAT[veh.model_id][0])) if veh.get("model_id") and Motors.CAT.has(veh.model_id) and Motors.CAT[veh.model_id].size() > 8 else veh.spec.name)
 		elif jack: say = "Take the " + jack.prompt_name()
 		if say == "" and not _near and offer.is_empty() and pets.mine and pets.mine.visible and pets.mine.global_position.distance_to(p) < 1.6 and player.pace() < 0.3: say = "[N]  " + String(pets.mine.own.name)
 		if say.begins_with("[N]"): hud.set_prompt(""); hud.say_prompt(say)

@@ -5,7 +5,7 @@ static var _c := {}
 static var _avg := {}
 static var _j := {}
 ## From this distance on the light version is drawn, by quality.
-static func near(person := false) -> float: return ([13.0, 16.0, 26.0, 40.0, 120.0] if person else [18.0, 24.0, 36.0, 60.0, 180.0])[Settings.v.shadows]
+static func near(person := false) -> float: return ([18.0, 23.0, 32.0, 44.0, 120.0] if person else [18.0, 24.0, 36.0, 60.0, 180.0])[Settings.v.shadows]
 static func colour(m: Material) -> Color:
 	if m is ShaderMaterial: return Color(0.10, 0.12, 0.14)
 	var s := m as StandardMaterial3D; if s == null: return Color(0.5, 0.5, 0.5)

@@ -11,7 +11,7 @@ static func hit(main: Node, P: Player, power: float, last: bool) -> bool:
 	Sfx.play("hit", -3); if P.arms: P.arms.used()
 	if main.life.room: _indoors(main, best); return true
 	var n := awake(main, best); if n == null: return false
-	n.on_punched(P, power, last); P.hit_something.emit(n); return true
+	n.on_punched(P, power, last); WeddingRow.begin(main, best, n); P.hit_something.emit(n); return true
 static func grown(q: Interior.Person) -> bool: return not q.has_meta("child") and q.rig != null and q.rig.scale.y > 0.85 and q.scale.y > 0.85
 ## The figure steps out of its scene as a full person, in the same clothes and with the same face.
 static func awake(main: Node, q: Interior.Person) -> Npc:

@@ -258,8 +258,8 @@ const FACE := [["wide", "Face", "narrow", "wide"], ["long", "Face length", "shor
 static func _b(p: Vector3, c: Vector3, r: float) -> float: return exp(-p.distance_squared_to(c) / (r * r))
 ## Moves the points of the hero's head. Every slider goes from -1 to 1; what is not set stays as it is.
 static func face(a: Array, F: Dictionary, part: String) -> void:
-	if F.is_empty(): return
 	var g := {}; for q in FACE: g[q[0]] = clampf(float(F.get(q[0], 0.0)), -1.0, 1.0)
+	g.eye = minf(float(g.eye) + 0.45, 1.3)      # the eyes are read from behind the shoulder camera too
 	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]; var Y := 1.704; var hairy := part == "hair"
 	for i in v.size():
 		var p := v[i]; if p.y < 1.50: continue

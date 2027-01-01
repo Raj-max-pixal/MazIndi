@@ -38,9 +38,10 @@ var _trip := 0.0
 var _say: Bubble = null
 var line := {}                  # a bus: the route it drives, from end to end and back
 var heading_to := 0
+var model_id := ""
 static func make(k: String, b: Brain) -> TrafficCar:
 	var c := TrafficCar.new(); c.kind = k; c.brain = b; c._rng.seed = b.id * 7 + 1; c.size = Vehicle.SPECS[k].size; var paint := [Color(0.86, 0.86, 0.84), Color(0.45, 0.05, 0.06), Color(0.08, 0.14, 0.28), Color(0.50, 0.52, 0.55), Color(0.10, 0.10, 0.11), Color(0.30, 0.10, 0.06)]
-	c.tint = paint[c._rng.randi() % 6] if k in ["car", "scooter", "bike", "hatch", "suv", "moped", "pickup", "cycle", "escooter", "cruiser", "streetbike", "racer", "sedan", "luxury", "tipper"] else Color.WHITE; c.tint = Livery.common(k, c._rng, c.tint); c._model = Vehicle.model(k, c.tint); c.add_child(c._model); for w in c._model.find_children("wheel*", "", true, false): c._wheels.append(w)
+	c.tint = paint[c._rng.randi() % 6] if k in ["car", "scooter", "bike", "hatch", "suv", "moped", "pickup", "cycle", "escooter", "cruiser", "streetbike", "racer", "sedan", "luxury", "tipper"] else Color.WHITE; c.tint = Livery.common(k, c._rng, c.tint); c._model = Vehicle.model(k, c.tint); c.add_child(c._model); c.model_id = Makers.street(k, b.id * 13 + 5); Makers.wear(c._model, c.model_id); for w in c._model.find_children("wheel*", "", true, false): c._wheels.append(w)
 	var r := driver(k, b.id); if r: c.add_child(r)
 	return c
 const TWO := ["scooter", "moped", "bike", "police_bike", "escooter", "cruiser", "streetbike", "racer", "trail"]
@@ -135,7 +136,7 @@ func _physics_process(dt: float) -> void:
 	var was := lat; lat = move_toward(lat, _lat_to, dt * minf(speed * 0.35, 1.7)); if _rider: _trip -= dt; if _trip <= 0 and _curve.is_empty() and _gap > 5: halted = 3.0; _drop()
 	if yielding > 0.0: want = minf(want, 1.2 if _lat_to == lat else 4.0)
 	if _curve.is_empty():
-		var left := end - s; want = minf(want, _stop_for(left)); var ahead: Vector3 = at(minf(s + 9, P.elen[e]))[1]; want = minf(want, lerpf(3.0, 16.0, clampf(ahead.dot(f), 0, 1)))
+		var left := end - s; want = minf(want, minf(_stop_for(left), RailGate.hold(e, s, dirn))); var ahead: Vector3 = at(minf(s + 9, P.elen[e]))[1]; want = minf(want, lerpf(3.0, 16.0, clampf(ahead.dot(f), 0, 1)))
 		if left < 14: want = minf(want, 5.5)
 		var red := left < 22 and not mgr._signals.go(node, f); waiting = red and left < 3
 		if red: want = minf(want, maxf(0, left - 0.5) * 0.7)
