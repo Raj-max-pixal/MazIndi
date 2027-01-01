@@ -4,7 +4,7 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 
 ## By version
 
-<details><summary><b>0.18.0</b>: 31 points</summary>
+<details><summary><b>0.18.0</b>: 32 points</summary>
 
 - traffic police under a bridge: helmet, belt, papers.
 - two real towns more, Karaikudi and Varkala (67 places).
@@ -37,6 +37,7 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 - flower bushes along the walls and on open ground: hibiscus, marigold, jasmine.
 - white taxis in most states, yellow ones in Mumbai.
 - long hair, plaits and pony tails swing after the body.
+- the download has three parts now (game, webcam and world maker, towns); MAZINDI-FIX.bat puts them together as before.
 
 </details>
 
