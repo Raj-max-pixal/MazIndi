@@ -16,7 +16,7 @@ func v9_boards() -> void:
 			main.menu.open(p); for i in 5: await get_tree().process_frame
 			var all := []; for h in main.menu.root.find_children("*", "Button", true, false): if h.is_visible_in_tree() and h.focus_mode != Control.FOCUS_NONE and not h.disabled and h.get_parent() is Hang: all.append(h)
 			var seen := {}; var dirs := ["down", "right", "down", "left", "down", "right", "right"]
-			for i in 160:
+			for i in 700:
 				var o := get_viewport().gui_get_focus_owner(); if o: seen[o] = 1
 				var d: String = ["down", "right", "up", "left"][randi() % 4] if i > 40 else ("down" if i % 14 != 13 else "right"); var e: InputEvent
 				if pad: var j := InputEventJoypadButton.new(); j.button_index = {"down": JOY_BUTTON_DPAD_DOWN, "up": JOY_BUTTON_DPAD_UP, "left": JOY_BUTTON_DPAD_LEFT, "right": JOY_BUTTON_DPAD_RIGHT}[d]; e = j

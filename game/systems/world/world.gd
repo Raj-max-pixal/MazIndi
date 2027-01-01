@@ -110,7 +110,10 @@ var _half := {}                      # block -> [steps still to do, node]
 func _commit(k: Vector2i, b: ChunkBuilder) -> void:
 	Watchdog.mark("streets %s" % k)
 	var n := Node3D.new(); var body := StaticBody3D.new(); n.set_meta("body", body); n.add_child(body)
-	var steps: Array[Callable] = [_put_ground.bind(n, b), _put_houses.bind(n, b), _put_goods.bind(n, b), _props.bind(n, b), _put_floor.bind(n, b), _put_solids.bind(n, b, body), _put_in.bind(k, n, b)]
+	var steps: Array[Callable] = [_put_ground.bind(n, b), _put_houses.bind(n, b), _put_goods.bind(n, b, "base"), _put_goods.bind(n, b, "detail")]
+	var K := b.near.keys(); for i in range(0, K.size(), 3): steps.append(_put_near.bind(n, b, K.slice(i, i + 3)))      # the goods of a whole bazaar at once were 10 to 18 ms
+	steps.append_array([_props.bind(n, b)]); for i in range(0, b.floor_.size(), 12000): steps.append(_put_floor.bind(n, b.floor_.slice(i, i + 12000)))
+	steps.append_array([_put_solids.bind(n, b, body), _put_in.bind(k, n, b)])
 	if not Lite.later or focus and k == chunk_of(focus.global_position): for s in steps: s.call()
 	else: _half[k] = [steps, n]
 func _steps() -> void:
@@ -129,14 +132,14 @@ func _put_ground(n: Node3D, b: ChunkBuilder) -> void:
 func _put_houses(n: Node3D, b: ChunkBuilder) -> void:
 	var wm := ArrayMesh.new(); _surf(wm, b.walls, "wall", false); _surf(wm, b.roofs, "roof", false)
 	if wm.get_surface_count() > 0: var w := MeshInstance3D.new(); w.mesh = wm; n.add_child(w)
-func _put_goods(n: Node3D, b: ChunkBuilder) -> void:
-	for q in [["base", b.base], ["detail", b.detail]]:
-		if q[1].surfs.is_empty(): continue
-		var m := MeshInstance3D.new(); m.name = q[0]; m.mesh = q[1].commit(); m.set_meta("k", 1.0 if q[0] == "detail" else 3.2); n.add_child(m); if q[0] == "detail": m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	n.set_meta("shops", b._trades.map(func(q): return [q[0] + b.O, q[1]]))      # where which trade stands
-	for c in b.near: var g2 := MeshInstance3D.new(); g2.name = "goods"; g2.mesh = b.near[c].commit(); g2.set_meta("k", 0.3); g2.set_meta("close", true); g2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.add_child(g2)
-func _put_floor(n: Node3D, b: ChunkBuilder) -> void:
-	var ground_ := StaticBody3D.new(); var c := CollisionShape3D.new(); var cs := ConcavePolygonShape3D.new(); cs.set_faces(b.floor_); c.shape = cs; ground_.add_child(c); n.add_child(ground_)
+func _put_goods(n: Node3D, b: ChunkBuilder, what: String) -> void:
+	var q: MeshBuilder = b.base if what == "base" else b.detail; if what == "base": n.set_meta("shops", b._trades.map(func(o): return [o[0] + b.O, o[1]]))      # where which trade stands
+	if q.surfs.is_empty(): return
+	var m := MeshInstance3D.new(); m.name = what; m.mesh = q.commit(); m.set_meta("k", 1.0 if what == "detail" else 3.2); n.add_child(m); if what == "detail": m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+func _put_near(n: Node3D, b: ChunkBuilder, K: Array) -> void:
+	for c in K: var g2 := MeshInstance3D.new(); g2.name = "goods"; g2.mesh = b.near[c].commit(); g2.set_meta("k", 0.3); g2.set_meta("close", true); g2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.add_child(g2)
+func _put_floor(n: Node3D, f: PackedVector3Array) -> void:
+	var ground_ := StaticBody3D.new(); var c := CollisionShape3D.new(); var cs := ConcavePolygonShape3D.new(); cs.set_faces(f); c.shape = cs; ground_.add_child(c); n.add_child(ground_)
 func _put_solids(_n: Node3D, b: ChunkBuilder, body: StaticBody3D) -> void:
 	body.collision_layer = 16; body.collision_mask = 0
 	if b.hull.size() > 0: var hc := CollisionShape3D.new(); var hs := ConcavePolygonShape3D.new(); hs.backface_collision = true; hs.set_faces(b.hull); hc.shape = hs; body.add_child(hc)

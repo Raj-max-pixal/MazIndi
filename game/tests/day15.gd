@@ -130,7 +130,7 @@ func v9_offroad() -> void:
 	Settings.v.npcs = 0; Settings.v.traffic = 0; var s := _long()
 	for k in ["trail", "buggy"]:
 		var v := await _sit(k, s[0], s[1]); ok(P.vehicle == v and P.rig.is_visible_in_tree() == Vehicle.SPECS[k].has("seat"), k + ": the player sits in it"); var a := v.global_position; GameInput.virtual = {"forward": 1.0}; await secs(3.0); ok(v.global_position.distance_to(a) > 14.0 and absf(v.global_position.y - World.ground(v.global_position + Vector3.UP * 2.0)) < 0.6, k + ": drives", v.global_position.distance_to(a)); _off(v); await secs(0.4); main.vehicles.erase(v); v.queue_free()
-		var land: Vector3 = s[0]; for i in 400: var q := World.P.npos[(i * 37) % World.P.npos.size()] as Vector3; if Sea.kind == 0 or absf(Sea.shore(q)) > 200.0: land = q; break
+		var land: Vector3 = s[0]; for q: Vector3 in World.P.npos.values() if World.P.npos is Dictionary else []: if Sea.kind == 0 or absf(Sea.shore(q)) > 200.0: land = q; break
 		var o := Vehicle.make(k, Transform3D(Basis(), land), Color.WHITE); var c := Vehicle.make("bike" if k == "trail" else "hatch", Transform3D(Basis(), land), Color.WHITE); main.add_child(o); main.add_child(c); var g: Array = Cabin.ground(o, true); var q: Array = Cabin.ground(c, true); ok(g[0] > q[0] and g[1] > q[1], k + ": better beside the road", [g, q]); o.queue_free(); c.queue_free()
 		var id: String = {"trail": "kaadu", "buggy": "manal"}[k]; ok(Motors.CAT[id][2] == k and Motors.price(id) > 0, k + ": in the showroom", Motors.price(id))
 func v9_sand() -> void:

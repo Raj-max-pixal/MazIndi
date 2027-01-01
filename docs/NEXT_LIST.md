@@ -33,7 +33,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [x] Rain falls inside homes and hospitals: the rain follows the camera and never checks for a room. Stop it in every room, under roofs, in cars, buses and trains; only the sound stays, softer
 - [x] Umbrella cannot be seen when opened: it has no 3D shape at all. Make it for the player and for people: opens, closes, held over the head, local colours
 - [x] Rain still falls through the umbrella: keep a dry space under it, drops run off the edge; test that clothes stay dry
-- [ ] The player says there are more bugs: test every room and every bag item in the running game, with pictures, and write each fault here
+- [~] The player says there are more bugs: test every room and every bag item in the running game, with pictures, and write each fault here **All 28 kinds of rooms photographed from two corners and looked at: one fault, dark patches on inner walls of homes, is repaired. The bag items are still to do with pictures**
 
 **Rules of the game the player finds wrong (numbers read in the code)**
 - [x] Night is too long: now dark for about 11 of 24 game hours. New: night is 4 hours on the game clock, from 2 to 6; sunrise 1 hour, 6 to 7; full daylight 7 to 1 at night; sunset 1 hour, 1 to 2. One game hour is one real minute
@@ -48,7 +48,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [x] Hitting people still has results: they shout, run, hit back, remember it, neighbours like the player less
 - [~] Hairstyles: fit the head, no gaps, no floating, no bending; every style checked in a picture from four sides
 - [~] Player shakes while choosing goods in a shop; game hangs or gets stuck: worked on before, test all again on the player's laptop
-- [x] Roads too narrow: two vehicles must pass each other; main roads wider. The line of the real road stays **Done: about a quarter wider in all 65 towns; 1 to 3 percent of the houses had to go for it.**
+- [x] Roads too narrow: two vehicles must pass each other; main roads wider. The line of the real road stays **Done: about a quarter wider in all towns (67 by now); 1 to 3 percent of the houses had to go for it.**
 
 ## Video 1: Indian cities (looks AI-made)
 - [x] Mumbai: bike race beside the train, police jeeps behind, jump into the train door **Mission "The Last Local".**
@@ -95,7 +95,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [~] Scooters parked, one outlined in green as "can be used"; brown dog lying down; pigeons that walk and fly up **parked and usable, dog, pigeons fly up; no green outline**
 - [x] Dry leaves and flower petals on the ground, newspapers thrown in the air **six newspapers to throw onto balconies, ₹25 each**
 **Hero, light, screen**
-- [ ] Hero: short black hair, plain grey T-shirt, black sling bag that swings, blue jeans, white shoes, wrist watch; natural run
+- [~] Hero: short black hair, plain grey T-shirt, black sling bag that swings, blue jeans, white shoes, wrist watch; natural run **Clothes, bag and watch are there; compare the run once more with the film**
 - [~] Low golden sun at the end of the street, haze, leaf shadows on the road, long shadows, dark to bright when the door opens **Low sun, haze and falling leaves; the dark-to-bright moment is open**
 - [~] Round map with a thick orange route, time, yellow diamond markers with distance, box "MORNING ROUTINE: Head out of the society" **Round map with an orange marker and the distance; the route itself is drawn on the road and the big map, not thick on the round one.**
 
@@ -219,7 +219,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [x] Tamil Nadu street: Tamil shop boards, yellow cloth banner across the road, brown-yellow autos, red-cream and green buses, tea stall with gas cylinder and stool, parked bikes, wire coils on poles, torn paper on the ground, warm dust **Tamil boards, autos, buses, tea stalls and parked bikes are there; gas cylinder and cloth banner still missing.** **Tamil boards, cloth banner across the road, autos, buses, tea stalls and parked bikes are there; the gas cylinder at the tea stall is missing.** **Tamil boards, cloth banner across the road, autos, buses, tea stalls with gas cylinder and stools, parked bikes, wires, posters.**
 
 ## Video 9: Peacock-jacket girl (FAVOURITE, looks AI-made)
-- [ ] Third playable hero: adult woman, high ponytail with gold band, gold earrings and bangles, black jacket with an embroidered peacock, short black skirt with shorts
+- [x] Third playable hero: adult woman, high ponytail with gold band, gold earrings and bangles, black jacket with an embroidered peacock, short black skirt with shorts **Yazhini, chosen in the pause menu; her jacket with the peacock is a set of its own**
 - [~] River steps at sunrise: mist, sun path, boats, umbrellas, small fires, lamps, woman washing clothes, priests **Steps, boats, umbrellas, lamps, bathers, priests in Varanasi.**
 - [ ] A man asks for a photo; then many men come around her; she pushes two away with both arms and runs, they run behind (camera in front)
 - [~] Runs along the platform beside a green train, catches the door, climbs to the roof, walks between people, sits down **Catch the door, climb to the roof, walk, sit down. The train has its own colours.**
@@ -271,7 +271,7 @@ The post says Opus 5.6 made them. How strong the computers were is not told.
 - [ ] Missing shops can be added free to OpenStreetMap; the game gets them at the next map update
 - [x] No copying from Google Maps or Street View: their terms forbid it. Own photos and open data only **A rule, kept: only open map data and own models.**
 - [ ] First full test: one real street in Nagercoil, compared with photos taken by the player
-- [ ] More cities of India step by step (65 now, most in Tamil Nadu)
+- [ ] More cities of India step by step (67 now, most in Tamil Nadu)
 
 ## Ultra look on a weak laptop
 - [ ] Trial of an own small engine: one rainy street, built twice, own engine and Godot, same picture; measure frames on the player's laptop. The better one wins
@@ -636,7 +636,7 @@ Every point has its own line. The mark `[~]` comes from reading the code, not fr
 - [~] Festival and season decorations come and go
 - [~] Finished missions change what happens later **People speak about it and shops in the three story towns get cheaper; no new branches in the story yet.**
 - [~] More characters with new faces that do not repeat; modern, traditional, new Indian and American clothes. Two people with the same face are never next to each other **People near each other never look the same**
-- [ ] More clothes and accessories for the player: modern, traditional, Indian and American
+- [~] More clothes and accessories for the player: modern, traditional, Indian and American **40 and more sets, jackets, hooded shirt, jewellery, hats, glasses**
 
 ## Reported by the player on 25 December
 Every point the player reported on 25 December 2026, after playing 0.12.0. Bugs first.
@@ -931,7 +931,7 @@ Written down as told. The work on it starts when the player says so. A video fol
 - [x] A calendar with all festivals and dates **In the phone: festivals, birthdays, payments, days without water, and the real year of India**
 - [x] Apartments: go inside, and rent a flat there **One-bedroom flats and flats on the roof, with stairs and neighbours**
 - [x] Better jump of the hero **0.16**
-- [ ] Shooting made better
+- [x] Shooting made better **The view jumps and comes back, spraying is less exact, shells fall and ring, metal throws sparks and walls dust, marks for hit, head and down, loading ring, and the raised gun turns to an attacker near the middle, never to a passer-by**
 
 **Characters and story**
 - [x] The main hero is called Rayan **0.16**
@@ -1067,12 +1067,12 @@ They are fan films and adverts of other people. Nothing in them is copied: no na
 - [x] Shop with shelves up to the ceiling, jars on the counter, and the owner behind them **Old provision store: eight boards on three walls, 13 jars, sacks, ladder, packets on a rod; in more than half of the grocery shops**
 - [x] Take a passenger in the auto; when you do not speak the language of the state, the passenger gets angry **Nine languages, three sentences each; guess or be taught, learned words stay; Bengali, Gujarati and Punjabi are written by sound only**
 - [ ] Kerala: jeep on a dam between water, tea hills with a jeep, an office full of files, eating rice in a restaurant, driving a painted bus from the driver's seat
-- [ ] Karaikudi with its great merchant houses, town gate, flower seller with painted cart, steam engine, evening sky in pink and violet
+- [~] Karaikudi with its great merchant houses, town gate, flower seller with painted cart, steam engine, evening sky in pink and violet **The houses and the steam engine stand there; town gate, painted flower cart and the evening sky are open**
 - [~] Faces: a face that blinks, laughs and turns when talking; light that shines through ears and skin; better eyes **The two to four people nearest to you blink, their lips move with their words and the mood shows; a little light through the skin. Eyes and ears can still be better**
 - [ ] Hands: fingers that close round things without going into each other
 - [~] Wide cloth in the wind: shawl and half sari move like cloth **The shawl of sari and dhoti wearers moves with step and wind; no free cloth yet**
 - [x] Rayan's new clothes from the shop pictures: washed maroon jeans with wide legs, and an olive hooded sweatshirt with a slanting front, cream hood and cuffs
-- [ ] The free tools in the two screenshots: look which of them help. The game uses Jolt for its physics already; the others are for engines that the player's computer would not run faster
+- [~] The free tools in the two screenshots: look which of them help. The game uses Jolt for its physics already; the others are for engines that the player's computer would not run faster **Jolt is in use; Recast, meshoptimizer and FastNoise are built into Godot. Terrain3D, Voxel Tools and Wicked Engine would make it heavier on a computer without a graphics card; the others not tried**
 
 **Three videos of the night of 31 December**
 Films of other people again, used only as ideas: no names, logos, figures or pictures are taken over.
@@ -1099,7 +1099,7 @@ Films of other people again, used only as ideas: no names, logos, figures or pic
 - [~] The whole game hangs while playing, no button works, only the task manager ends it. Find every way it can stand still and close it **Closed so far: a stopped game is noticed after 4 seconds and starts itself again after 12, dead keys come back by themselves, physics cannot pile up, the sky wheel's endless error, a freed person. Not yet seen on the player's own computer**
 - [x] The map (M) hangs, and zooming takes too long **The streets are now drawn once beside the game and only moved: Nagercoil went from about 200 ms for each picture to about 6**
 - [x] Map: the name list on the left takes too much room, the panel on the right too; moving about on the map must be easier **Both sides narrower, Tab hides them; W A S D, arrows and the gamepad move the map, plus and minus zoom**
-- [ ] The game lags now and then
+- [~] The game lags now and then **Measured frame by frame while driving: number plates (up to 50 ms), a street dance crowd (30 ms), goods of a bazaar (18 ms) and herds no longer come in one picture. Still to be seen on the real computer with "Measure FPS.bat"**
 
 **Bugs**
 - [x] Eating fills the food but not the health: a meal must heal too **A meal closes the smallest wound, bigger ones after three meals**
@@ -1172,7 +1172,7 @@ It is about a sample page with a car in a forest for the browser. The game does 
 - [x] Water: waves with foam, light patterns on the sea floor, splashes; thousands of grass blades in one go; wind in grass, leaves and palms; fireflies
 - [x] Camera that follows softly, jump just after an edge, short stop at a hard hit
 - [~] Dark corners (ambient occlusion), light that bounces, light beams in mist, sharp near and soft far, mirror-like water **In Premium and High only: they are too heavy for a computer without a graphics card**
-- [~] Light that shines through leaves and skin; movement of cloth and hair after the body **Skin and cloth are there; hair and ear-rings are open** **ear-rings swing after the head; long hair does not swing by itself yet**
+- [~] Light that shines through leaves and skin; movement of cloth and hair after the body **Cloth, ear-rings and long hair (plait, pony tail, open) follow the body; light through the skin, and through leaves only a little**
 - [x] A little blur at the edge of the picture at high speed, with a switch **Settings, "Blur at speed"**
 - [x] Footprints in the sand and marks of blows and shots that fade **On the beach, in the dunes and on wet earth; they fade after 45 seconds**
 - [x] The body gives way softly when landing from a jump **Knees give way from 4.5 m/s on, a roll from higher up**

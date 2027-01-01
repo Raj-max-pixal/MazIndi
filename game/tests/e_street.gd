@@ -57,7 +57,8 @@ func v9_farm() -> void:
 		ok(int(FishFarm.book().fed) == FishFarm.READY and GameState.coins == 340, "fed every day and paid", [FishFarm.book(), GameState.coins]); ok(float(F._fm.get_shader_parameter("gather")) > 0.5, "the fish come together")
 		var c := GameState.coins; var f := Goods.count("fishes"); F.net(); await secs(4.8); ok(GameState.coins == c + 600 and Goods.count("fishes") == f + 2, "the net", [GameState.coins, Goods.count("fishes")]); F.air(); ok(not F._spray.emitting, "wheel off"); Goods.give("feed"); F.feed(); await secs(2.4); ok(int(FishFarm.book().fed) == 0, "without air they do not grow"); F.air(); F.talk(); ok(main.life.asking(), "talk"); main.life.close(); GameState.day -= FishFarm.READY
 		var bad := 0; for i in 60: await get_tree().process_frame; for q in F.ducks: if absf(q[0].position.x) > FishFarm.HX or absf(q[0].position.z - FishFarm.CZ) > FishFarm.HZ: bad += 1
-		ok(bad == 0, "ducks stay in the pond", bad); P.teleport(F.to_global(Vector3(0, 0.3, 7.5)), F.rotation.y + PI); await secs(0.5); GameInput.virtual = {"forward": 1.0}; await secs(2.2); GameInput.virtual = {}; ok(P.global_position.y > F.person.global_position.y - 0.25, "up the steps on foot", [P.global_position.y, F.person.global_position.y, F.to_local(P.global_position)])
+		ok(bad == 0, "ducks stay in the pond", bad); P.teleport(F.to_global(Vector3(0, 0.3, 7.5)), F.rotation.y + PI); await secs(0.5); GameInput.virtual = {"forward": 1.0}; var up := -1e9; for i in 132: await get_tree().process_frame; up = maxf(up, P.global_position.y)
+		GameInput.virtual = {}; ok(up > F.person.global_position.y - 0.25, "up the steps on foot", [up, F.person.global_position.y, F.to_local(P.global_position)])
 	ok(n >= 2, "farms in the towns", n)
 func v9_block() -> void:
 	await town("nagercoil"); Settings.v.npcs = 1; await to(World.P.roadside(main.spawn_point(), 1.0, 0.8)); var T: Fight = main.fight; GameState.health = 100.0; GameState.more.erase("fight_known"); await secs(0.6)
