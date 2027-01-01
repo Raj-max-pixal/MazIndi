@@ -90,7 +90,7 @@ func remark(b: Brain) -> String:
 # --- they come to you ------------------------------------------------------------------------------
 func _soon() -> bool: var a: Array = main.weather.ahead(); return a[0] >= 0.0 and a[0] < 90.0 and a[1] > 0.3
 func _calm() -> bool:
-	var P: Player = main.player; return not main.life.room and not P.vehicle and not P.air and main.partner == null and main.law.stars() == 0 and main.life.busy.is_empty() and not main.race.active() and not main.fly.on and not main.missions.talking() and not main.buddy.along and P.pace() < 2.5 and not World.night
+	var P: Player = main.player; return not main.life.room and not P.vehicle and not P.air and main.partner == null and main.traffic.law.stars() == 0 and main.life.busy.is_empty() and not main.race.active() and not main.fly.on and not main.missions.talking() and not main.buddy.along and P.pace() < 2.5 and not World.night
 func _look(dt: float) -> void:
 	_slow -= dt; if _slow > 0.0 or World.P == null: return
 	_slow = 6.0; if not _calm(): return

@@ -29,9 +29,14 @@ find "$T2/tools/Lib/site-packages" \( -name '_avif*' -o -name '*flight*' \) -del
 mkdir -p "$M/python"; cp -r "$T2/tools/." "$M/python/"; (cd "$R/tools/places" && cp maker.py bake.py names.py overture.py shore.py contact.py states.json places.json map_index.json "$M/"); find "$M" -name __pycache__ -type d -prune -exec rm -r {} +
 mkdir -p "$O/places"; cp "$R"/places_more/*.place "$R"/places_more/*.occ "$R"/places_more/*.sea "$O/places/"
 fi
-cd "$R/build"; N=$(sed -n 's/^config\/version="\(.*\)"/\1/p' "$R/game/project.godot"); mkdir -p send; rm -f send/MAZINDI-"$N"-part1.zip send/MAZINDI-"$N"-part2.zip send/MAZINDI-"$N"-part3.zip
+cd "$R/build"; N=$(sed -n 's/^config\/version="\(.*\)"/\1/p' "$R/game/project.godot"); mkdir -p send; rm -f send/MAZINDI-"$N"-part1.zip send/MAZINDI-"$N"-part2.zip send/MAZINDI-"$N"-part3.zip send/MAZINDI-"$N"-part4.zip
 zip -q -r -9 "send/MAZINDI-$N-part1.zip" MAZINDI -x 'MAZINDI/vision-ai/*' 'MAZINDI/world_maker/*' 'MAZINDI/places/*' &
 if [ -n "${KEEP:-}" ]; then cp "send/MAZINDI-$KEEP-part2.zip" "send/MAZINDI-$N-part2.zip"; cp "send/MAZINDI-$KEEP-part3.zip" "send/MAZINDI-$N-part3.zip"; else zip -q -r -9 "send/MAZINDI-$N-part2.zip" MAZINDI/vision-ai MAZINDI/world_maker & zip -q -r -9 "send/MAZINDI-$N-part3.zip" MAZINDI/places & fi; wait
+# part 4: the towns that are not in part 3, and the World Maker's own new lists; it is unpacked last
+P4=$R/build/part4; mkdir -p "$P4/MAZINDI/places" "$P4/MAZINDI/world_maker"; find "$P4/MAZINDI" -type f -delete; unzip -Z1 "send/MAZINDI-$N-part3.zip" | sed 's#.*/##' | sort >"$P4/have.txt"
+for f in "$R"/places_more/*.place "$R"/places_more/*.occ "$R"/places_more/*.sea; do b=${f##*/}; grep -qxF "$b" "$P4/have.txt" || cp "$f" "$P4/MAZINDI/places/"; done
+(cd "$R/tools/places" && cp maker.py bake.py names.py overture.py shore.py contact.py states.json places.json map_index.json "$P4/MAZINDI/world_maker/")
+(cd "$P4" && zip -q -r -9 "$R/build/send/MAZINDI-$N-part4.zip" MAZINDI); LAST4=$(cd "$P4/MAZINDI/places" && ls *.place | tail -1)
 z() { stat -c %s "$1"; }
-sed "s/@VER@/$N/g; s/@S1@/$(z "send/MAZINDI-$N-part1.zip")/; s/@S2@/$(z "send/MAZINDI-$N-part2.zip")/; s/@S3@/$(z "send/MAZINDI-$N-part3.zip")/; s/@SX@/$(z MAZINDI/MAZINDI.exe)/; s/\r*$/\r/" "$R/tools/install.bat" >send/MAZINDI-FIX.bat
+sed "s/@VER@/$N/g; s/@S1@/$(z "send/MAZINDI-$N-part1.zip")/; s/@S2@/$(z "send/MAZINDI-$N-part2.zip")/; s/@S3@/$(z "send/MAZINDI-$N-part3.zip")/; s/@S4@/$(z "send/MAZINDI-$N-part4.zip")/; s/@LAST4@/$LAST4/; s/@SX@/$(z MAZINDI/MAZINDI.exe)/; s/\r*$/\r/" "$R/tools/install.bat" >send/MAZINDI-FIX.bat
 ls -la send

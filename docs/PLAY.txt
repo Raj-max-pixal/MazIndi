@@ -1,9 +1,10 @@
-MAZINDI v0.18.3
+MAZINDI v0.19.0
 
 START
-1. Put MAZINDI-FIX.bat, part 1, part 2 and part 3 into one folder and double-click MAZINDI-FIX.bat.
-   You have parts 2 and 3 of 0.18.0 already? They are still right. Then only part 1 and MAZINDI-FIX.bat are new.
-   By hand: extract all three zips into the same place; vision-ai, world_maker and places must be next to MAZINDI.exe.
+1. Put MAZINDI-FIX.bat, part 1 and part 4 into one folder and double-click MAZINDI-FIX.bat.
+   MAZINDI 0.18 is on this PC already? Then these two parts are enough: the rest is taken from the installed game.
+   On a new PC you also need part 2 and part 3 (the ones of 0.18 are still right).
+   By hand: extract all four zips into the same place, part 4 last; vision-ai, world_maker and places must be next to MAZINDI.exe.
 2. Double-click MAZINDI.exe. Windows may warn about an unknown publisher because
    the file is not signed: "More info", then "Run anyway".
 3. The game looks for the best picture your PC can hold by itself. It starts on LOW and goes up when it runs smoothly
@@ -24,6 +25,13 @@ Q/R dodge, Y radio and Z passengers in a vehicle,
 B dance, wave, greet, M map, N your pet, T list of places, G sky view, J races and sea, L whistle for your pet,
 TAB or O phone, F1 the helper, V view through your eyes, F2 keyboard or webcam, Esc pause.
 Full list: Controls in the menu.
+
+NEW IN 0.19
+88 places on the map (M): five more districts of Chennai, Gurugram, Mumbai Bandra, HITEC City, Kolkata, Goa, Udaipur, Jaisalmer, Shimla, Leh and more.
+Search on the map: "mist hill" (three trials), "college campus", "luxury house". Phone: the Orange Express.
+Call the one you love: they come on a bike taxi. Ask anybody "Come along with me". Some people come up to you by themselves.
+Electronics shop: the camera drone. Use it from the bag. WASD fly, SPACE up, CTRL down, E photo, F back.
+Binoculars (key \): V shows warm bodies. On a horse SPACE jumps.
 
 NEW IN 0.18.3
 Three missions: "The River Run" (Varanasi), "Salt Water" (the beach of Chennai), "The Blue Market" (Delhi).

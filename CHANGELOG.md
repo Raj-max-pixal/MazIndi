@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.19.0
+**Cities**
+- New: 21 more places, 88 now. Five more districts of Chennai (IT Corridor, T. Nagar, Anna Salai, Central, Guindy), business quarters with glass towers (Gurugram, Mumbai Bandra, Hyderabad HITEC City), and the sights of India: Kolkata, Goa, Udaipur, Jodhpur, Jaisalmer, Amritsar, Shimla, Darjeeling, Leh, Puri, Konark, Khajuraho, Kodaikanal.
+- New: city ground. Paving stones beside streets and houses, mown lawns on free land, clean edges on the roads. Strong in the business quarters, lighter in the old cities; villages stay as they are.
+- New: three luxury houses of our own design, the Water House, the Curve House and the Courtyard House. Walk in, sit in the lounge, swim in the pool, see the private rooms, rent or buy one.
+- New: a college campus in every city and large town: brick arcades round a court, a green gate, a canteen, a march of students with a jeep, an election. Tasks: five lost ID cards, a photo walk, a roll call for a friend, hall tickets on a scooter against the clock. All parties and names are invented.
+**Things to do**
+- New: the Orange Express. A train journey from any town, with the phone: villages, green mountains, a very high arch bridge, a bridge over the sea, a forest. Key V changes the view.
+- New: the Mist Hill, in every town with free land. Three trials: fly through eight rings with the big kite, take ten hurdles on a horse in 50 seconds, remember the safe stones and walk over them. With each one the mist lifts.
+- New: horses jump (SPACE).
+- New: a camera drone from the electronics shop. Fly over the roofs, take photos; a paper pays for famous places seen from above. Not near airports, not in the rain.
+- New: heat view in the binoculars (V): animals and people glow on a cold blue picture.
+- New: call the one you love, and they come on the back of a bike taxi. Or they write "pick me up at the gate": come too late and you are blocked until tomorrow.
+- New: a page "Sights" in your collection.
+**People**
+- New: ask anybody to come along with you. Each person decides, from what they think of you, what they need, their work and the hour, and tells you why. They walk beside you, talk about the place, and drink a tea when you stop at a stall.
+- New: people come up to you by themselves: to share food when you are hungry, to warn you, to tell good news, or to ask you to a tea.
+- New: 18 outfits for you, three new cuts and five prints for the people of the street.
+- New: six more guns, and all 13 drawn anew.
+**Also**
+- New: falling leaves and evening light while the game loads. The logo is the same.
+- New: the download has a part 4 with the new towns. Parts 2 and 3 are the same as before, and the installer takes them from the installed game when they are not there any more.
+- Fixed: far rivers and lakes were missing from the distance in some towns.
+
 ## 0.18.3
 New: mission 35, "The River Run". A red scooter in Varanasi, two police bikes with two riders each on your left and right, a fruit seller who waves in slow motion, and at the end the stone steps. The bikes fall, you fly into the river.
 New: surfing has jumps. Ride up the face and the crest throws you into the air. Land sideways and you roll under the water and come up again. The camera stands far away when you catch the wave and comes close after that.

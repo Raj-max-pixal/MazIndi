@@ -10,7 +10,7 @@
 <a href="CHANGELOG.md"><img src="assets%202/button-new.svg" height="52" alt="What is new"></a>
 <a href="docs/PLAY.txt"><img src="assets%202/button-keys.svg" height="52" alt="How to play"></a>
 
-![Godot 4.7](https://img.shields.io/badge/Godot-4.7-478cbf) ![Windows](https://img.shields.io/badge/Windows-0.18.3-f5a623) ![Browser](https://img.shields.io/badge/Browser-0.11.0-c0392b) ![Price](https://img.shields.io/badge/Price-free-2e8b57) ![Places](https://img.shields.io/badge/Places-65-8e44ad)
+![Godot 4.7](https://img.shields.io/badge/Godot-4.7-478cbf) ![Windows](https://img.shields.io/badge/Windows-0.19.0-f5a623) ![Browser](https://img.shields.io/badge/Browser-0.11.0-c0392b) ![Price](https://img.shields.io/badge/Price-free-2e8b57) ![Places](https://img.shields.io/badge/Places-88-8e44ad)
 
 **[Play now](https://rajasaranya.me/MazIndi/)** · [See it move](#see-it-move) · [Why](#why-this-game-exists) · [What you can do](#what-you-can-do) · [Pictures](#pictures) · [Keys](#keys) · [All features](docs/FEATURES.md) · [The list](docs/NEXT_LIST.md) · [Build it](#build-it-yourself)
 
@@ -69,6 +69,9 @@ Many people in India would love to play the big open-world games and cannot: a c
 | ⭐ **Give and get stars** | Shops, stalls and drivers ask for a rating, and passengers rate you |
 | 🎯 **Play** | Chess, pool, carrom, bowling, archery, badminton, table tennis and volleyball with real rules; one competition a day |
 | 💬 **Meet people** | 120 people in every place, each with a home, a job, a plan for the day and a memory of you. They keep promises, quarrel, say sorry, fall ill and change jobs |
+| 🚶 **Not alone** | Ask anybody to come along: they decide, and say why. Some walk up to you with warm food, a warning or an invitation to tea |
+| 🌫️ **Take a trial** | The Mist Hill: rings in the air, hurdles on a horse, a path of stones |
+| 🚁 **Look from above** | A camera drone, binoculars with heat view, and the Orange Express through half of India |
 | 💡 **Ask for help** | Press `F1` and ask in English or Tamil. The answer comes from your own PC, without the internet |
 | 📖 **Follow the story** | Story missions in Chennai, Nagercoil, Kanyakumari, Madurai and Delhi, with talking scenes like in a film |
 | 📷 **Move your body** | Optional webcam control on Windows. The picture never leaves your PC |
@@ -80,6 +83,15 @@ Many people in India would love to play the big open-world games and cannot: a c
 <img src="assets%202/road.svg" width="100%" alt="">
 
 ## Pictures
+
+### New in 0.19
+
+<table>
+<tr><td width="33%"><img src="assets%202/0.19/it-corridor.jpg" alt="Chennai IT Corridor"><br><b>Chennai IT Corridor</b></td><td width="33%"><img src="assets%202/0.19/business-quarter-evening.jpg" alt="A business quarter in the evening"><br><b>A business quarter in the evening</b></td><td width="33%"><img src="assets%202/0.19/curve-house.jpg" alt="The Curve House"><br><b>The Curve House</b></td></tr>
+<tr><td width="33%"><img src="assets%202/0.19/water-house-night.jpg" alt="The Water House at night"><br><b>The Water House at night</b></td><td width="33%"><img src="assets%202/0.19/courtyard-house-night.jpg" alt="The Courtyard House"><br><b>The Courtyard House</b></td><td width="33%"><img src="assets%202/0.19/orange-express.jpg" alt="The Orange Express"><br><b>The Orange Express</b></td></tr>
+<tr><td width="33%"><img src="assets%202/0.19/college-campus.jpg" alt="A college, and a student march"><br><b>A college, and a student march</b></td><td width="33%"><img src="assets%202/0.19/campus-arcade.jpg" alt="Under the arcades"><br><b>Under the arcades</b></td><td width="33%"><img src="assets%202/0.19/drone-over-madurai.jpg" alt="Your drone over Madurai"><br><b>Your drone over Madurai</b></td></tr>
+<tr><td width="33%"><img src="assets%202/0.19/mist-hill.jpg" alt="The Mist Hill"><br><b>The Mist Hill</b></td><td width="33%"><img src="assets%202/0.19/stone-trial.jpg" alt="Remember the safe stones"><br><b>Remember the safe stones</b></td><td width="33%"><img src="assets%202/0.19/heat-view.jpg" alt="Heat view in the binoculars"><br><b>Heat view in the binoculars</b></td></tr>
+</table>
 
 ### New in 0.18
 
