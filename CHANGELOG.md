@@ -2,7 +2,7 @@
 
 ## Next
 - New: golden haze in old streets at sunrise and sunset.
-- New: the eyes need a moment at the door: white daylight when you come out, a dark room when you go in. Off with "Calm picture".
+- New: the eyes need a moment at the door: white daylight when you come out, a dark room when you go in. Off with "Calm camera".
 - New: a printed banner with invented faces over the tea stall of a bus stand.
 
 ## 0.19.0
