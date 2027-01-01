@@ -1,8 +1,38 @@
 # Everything in MAZINDI
 
-Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 483 points are done, 224 partly done and 108 open.
+Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 556 points are done, 228 partly done and 97 open.
 
 ## By version
+
+<details><summary><b>0.18.0</b>: 25 points</summary>
+
+- traffic police under a bridge: helmet, belt, papers.
+- two real towns more, Karaikudi and Varkala (67 places).
+- the river rider of Varanasi: speed boat, a stowaway under the canvas, police boat, and a swim to the far bank.
+- the cricket team comes home with the cup; you follow the open bus in a pink auto full of flowers.
+- four kinds of houses to knock at (white with two floors, car porch, glass house, red tiled family house with a lotus pond) and a building site with a tower crane.
+- a large garden wedding with a buffet you can run over.
+- bad food turns the world green, and the cook defends the kitchen with an iron pan.
+- a way out of a car chase: through a house and away behind a friend on the motorbike.
+- a walk by the sea with two friends, side by side. What you all type stands beside you as message bubbles, a cargo ship passes, then a ride on the yellow scooter along the sea road.
+- people have feelings and a wish for the day: medicine for the mother, an exam, a lost cat, a salary. It changes what they do and say. Ask how their day is, then help or comfort; they remember it.
+- a wave of crime after you have been away or asleep long: thieves, fights, robbed shops. Help, call the police, or look away.
+- family functions: wedding, mehendi evening, house warming, big family feast. Be a guest, bring a gift, eat. Your own wedding and your own house warming too.
+- carry bricks by the hour at the building site.
+- a stone quarry by day (break stones, drive loads), and hill cutters by night: drive for them or call the police and block the lorry.
+- be the DJ of a night club for one shift, join the dance group, or ask for a song.
+- the bullock cart. Borrow it at the farm; the two bulls trot as well as walk.
+- new street animals and birds, water birds at the lakes, and binoculars to look at them.
+- footprints in sand and mud, marks where something was hit.
+- a valet parks your car and brings it back. Burnouts with smoke. Poses for photos.
+- houses stand on platforms with steps, and verandas have posts down to the ground.
+- the boot of a car opens with E when you stand behind it.
+- your own laptop stands on your desk with our logo, and you sit at the table to study and work.
+- a wash basin in every eating house.
+- "Measure FPS.bat" drives through the game for a while and writes MAZINDI-FPS.txt.
+- hard blows and crashes are felt: a tiny stop of the picture and a push of the camera (off with Quiet camera).
+
+</details>
 
 <details><summary><b>0.17.0</b>: 33 points</summary>
 
@@ -95,7 +125,7 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 - railway platforms with name boards in three languages, platform numbers, benches and water taps.
 - lightning with late thunder, rainbows, dust wind; wet roads make braking longer.
 - the player grows older, at a pace you choose. Gates, dividers and arrows on the roads.
-- real shop names. 32,812 names from the open map in 67 towns stand on the street boards near their true spots, offices on small flag boards. Own letters, no logos.
+- real shop names. 32,812 names from the open map in 65 towns stand on the street boards near their true spots, offices on small flag boards. Own letters, no logos.
 - cloth banners in the language of the state hang across some roads.
 - an iron footbridge over the tracks at stations; five small shrines with lamps in the temple.
 - trail bike Kaadu and sand buggy Manal, in the showrooms and for hire in the dunes.
@@ -902,6 +932,13 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 
 - Quality levels: low on a weak laptop, high clarity on a strong PC; chosen by itself at the first start, can be changed
 
+**Pictures and videos of 26 December 2026 (folders `references for player` and `references from internet`)**
+
+- Normal houses: white two-storey house with a paved yard, one-storey house with a car porch, narrow city house with round openings
+- Luxury houses: large glass fronts, wood and stone, warm light strips, garage for two cars, garden
+- Family houses of Kerala and Tamil Nadu: red tiles, pillars, veranda, a pond with lotus in front, brick house with a thatched porch
+- Building sites: open floors with scaffolding, towers with cranes, mud road between them
+
 **Wishes of 27 December 2026: Bugs, to be done first**
 
 - Stuck in places like temples: no way out. Every place gets a clear exit, and a "bring me out" button that always works
@@ -964,6 +1001,7 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 **The video and the menu picture of 27 December 2026: Street and traffic**
 
 - Dense traffic in lanes: painted milk van, red city bus, black-yellow autos and taxis, all close together
+- Traffic police stop vehicles in the shade of a bridge, seen from inside an auto
 - Green boards over the whole road; words painted on the rear window of a taxi
 - Red and white posts and black-yellow kerbs in the middle of the road
 
@@ -1041,6 +1079,7 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 - Village office: the village head writes on the phone, you bring tea in two minutes, over dirt roads, before it is cold
 - Yes or no as an answer to a message on the phone, and the work follows from it
 - Rainy day: people run, brown water splashes high from the wheels, warm light from the small shops
+- Get out of the car during a chase, run through a house, and ride away as the second on a friend's bike
 - Shop with shelves up to the ceiling, jars on the counter, and the owner behind them
 - Take a passenger in the auto; when you do not speak the language of the state, the passenger gets angry
 - Rayan's new clothes from the shop pictures: washed maroon jeans with wide legs, and an olive hooded sweatshirt with a slanting front, cream hood and cuffs
@@ -1050,8 +1089,105 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 - Fish farm: a pond with fish, a floating garden on bamboo, a paddle wheel that brings air into the water, ducks, a frog on a lotus leaf, a farmer who feeds the fish; you can feed, harvest and earn
 - Beside the pond: paddy field, haystack, banana plants, a red tiled house with green shutters
 - Fight by keys at the right moment: arrows light up, a good hit in slow motion
+- Rider in the holy city: speed boat to the river steps, a stowaway on the boat, dive into the dirty river and swim across
+- A cook fights with a pan as a shield; bad food makes you see green
 - Lunch-box run: carry a steel lunch box through the city, four checkpoints, a result card with time and damage
+- Pink auto with a flower garland, through a cheering crowd beside an open team bus
 - Police officer takes a bribe and the stars go; a haircut makes you less wanted
+- Large garden wedding with flowers, gifts and a buffet you can run over
 - Kites over the roofs in the evening; hang on a large kite and glide
 - Neon street at midnight with plastic chairs, food tables and wet road
 - Result card after a mission: time, damage, medal
+
+**The player's uploads of 29 to 31 December 2026: The text for development**
+
+- Movement: a short moment for the jump after an edge (done), a tiny stop at a hard hit, softer camera
+- Picture: water that breaks at the edge of the beach, light patterns under water, colour of the picture by time of day
+
+**Told in the evening of 31 December (bugs found while playing 0.17, and new wishes): First: hanging and lag**
+
+- The map (M) hangs, and zooming takes too long
+- Map: the name list on the left takes too much room, the panel on the right too; moving about on the map must be easier
+
+**Told in the evening of 31 December (bugs found while playing 0.17, and new wishes): Bugs**
+
+- Eating fills the food but not the health: a meal must heal too
+- Food, water and rest go down too fast
+- Couples and people in a scene (proposal, the mother who comes, a quarrel, a talk) cannot be hit or disturbed
+- Dress shop: after scrolling down and choosing, the list jumps back to the top
+- A button that frees the player when stuck
+- The night is too loud; a quiet night with far sounds
+- Vehicle workshop: after changing one car and pressing go out, it looks as before
+- Workshop: it is not clear what to do; colours free, only other parts cost money; own bike, and another person's bike or car can be made one's own and changed
+- Player eats sitting on the floor though a table stands there: sit at the table, everywhere and at home; also eat before the TV
+- The porch before some houses stands too high and people walk through it
+- People walk inside vehicles
+- It rains inside the car
+- Mother calls all the time
+- The calls to the temple and the talks with the girlfriend are always the same text: new stories each time
+- U inside the car: the player cleans the car while sitting in it
+- Legs go into things in some homes
+- After the boat ride the girlfriend walks into the sea and does not come when called
+- The girlfriend runs behind the car and does not get in
+- The girlfriend does not come into the house; invite her in, she can stay and sleep there
+- The marriage was paid (one lakh) and never happened
+- People with a gun do not use it
+
+**Told in the evening of 31 December (bugs found while playing 0.17, and new wishes): Wedding, festivals and family**
+
+- Invitations: neighbours come to the door with a card; days later they call "today is the wedding"; go or stay away
+- Ride in the car with the groom, bride and parents
+- The wedding house: light strings on the walls, DJ, sound box, dance, mehendi evening, party
+- The wedding as in real life: rites, food, then home; grand or simple, by the money
+- Own real wedding with all of it
+- House warming when you or somebody buys a new house, with light strings, DJ and party
+- Function for a death, and the coming-of-age function (as a family feast with guests and gifts only)
+
+**Told in the evening of 31 December (bugs found while playing 0.17, and new wishes): Songs**
+
+- Songs by place: Tamil in Tamil Nadu, Hindi in Delhi; at weddings, near temples, in the bike, auto and car by radio
+
+**Told in the evening of 31 December (bugs found while playing 0.17, and new wishes): Work, crime and people**
+
+- In a village too: work as auto, cab and bus driver; steal them too
+- Bike left without a lock can be stolen by somebody; a locked one mostly not; complaint at the police brings it back
+- Call your vehicle by phone (garage): it comes to you with its sound
+- Stone quarry; people who cut the hill away without permission and carry it off by lorry; police warn and chase
+- People with a gun ask the player for money and may shoot; the player can shoot back
+- Bank robbery; shop robberies by others while you shop; you can rob too
+- Stars: robbing a shop 1, hitting police 1, hitting ten people 1, then more by crimes
+- Some drivers do not give the car away: they fight or shoot
+- New way of thinking for people, more like real ones
+
+**Told in the evening of 31 December (bugs found while playing 0.17, and new wishes): Things to do**
+
+- U on foot: dance, sit (on the road too), folded arms and more
+- Without any key: stylish poses with hands and hair now and then
+- Club: dance floor with people dancing, DJ; work there, hire dancers
+- Study and laptop: sit at the table for it; own logo on the laptop
+- Burnout with the rear tyre
+- More than 150 species: 61 to hunt, 60 birds, 35 fish, 34 cats and dogs
+- Binoculars
+- Open the car boot and put anything in
+- Ride the bullock cart, horse and other carts; more of Tamil culture
+- Menu: premium, no weak buttons; the picture must fill the screen
+- Metro ride: look over it again
+
+**Told in the evening of 31 December (bugs found while playing 0.17, and new wishes): Two videos and two pictures**
+
+- Friends walk side by side along the beach, a ship behind them, and message bubbles stand beside the player ("trip cancelled"); then a ride along the palm road
+- A town in Kerala by night: tea poured from high up, inside view of the car, washing at the basin, bus with driver and conductor, parcels, college
+
+**Told in the evening of 31 December (bugs found while playing 0.17, and new wishes): "Reference text for development" in the repository: the picture techniques in it, compared with the game**
+
+- Procedural noise, normal maps, roughness (real materials)
+- Sky as light, soft shadows, tone mapping, colour by time of day, soft glow of lamps
+- Water: waves with foam, light patterns on the sea floor, splashes; thousands of grass blades in one go; wind in grass, leaves and palms; fireflies
+- Camera that follows softly, jump just after an edge, short stop at a hard hit
+- A little blur at the edge of the picture at high speed, with a switch
+- Footprints in the sand and marks of blows and shots that fade
+- The body gives way softly when landing from a jump
+
+**Told in the evening of 31 December (bugs found while playing 0.17, and new wishes): Measuring on the player's own computer**
+
+- "Measure FPS.bat" (made on another branch): 18 runs of one minute and a text file with the result; bring it into the release

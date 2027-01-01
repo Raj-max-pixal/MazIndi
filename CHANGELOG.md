@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.18.0 (in work)
+## 0.18.0
 New: traffic police under a bridge: helmet, belt, papers.
 New: two real towns more, Karaikudi and Varkala (67 places).
 New: the river rider of Varanasi: speed boat, a stowaway under the canvas, police boat, and a swim to the far bank.
@@ -13,6 +13,7 @@ New: a walk by the sea with two friends, side by side. What you all type stands 
 New: people have feelings and a wish for the day: medicine for the mother, an exam, a lost cat, a salary. It changes what they do and say. Ask how their day is, then help or comfort; they remember it.
 New: a wave of crime after you have been away or asleep long: thieves, fights, robbed shops. Help, call the police, or look away.
 New: family functions: wedding, mehendi evening, house warming, big family feast. Be a guest, bring a gift, eat. Your own wedding and your own house warming too.
+New: carry bricks by the hour at the building site.
 New: a stone quarry by day (break stones, drive loads), and hill cutters by night: drive for them or call the police and block the lorry.
 New: be the DJ of a night club for one shift, join the dance group, or ask for a song.
 New: the bullock cart. Borrow it at the farm; the two bulls trot as well as walk.

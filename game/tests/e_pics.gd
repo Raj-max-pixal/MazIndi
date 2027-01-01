@@ -262,3 +262,13 @@ func p_basin() -> void:
 	await _start("kochi", 20.0); var L: Life = main.life; var o: Vector3 = main.player.global_position; L.go_in({"t": "food", "n": "", "p": [o.x, o.y, o.z], "yaw": 0.0}); await _w(1.0); var r: Rooms = L.room; main.hud.hide(); var q: Array = r.spots.filter(func(x): return x[1] == "wash")[0]; print("WASH ", q); main.player.teleport(r.position + q[0], -PI / 2); await _w(0.4); L.use(q) if L.has_method("use") else null; r.run_tap(9.0); await _w(0.8)
 	_look(r.position + Vector3(-2.3, 1.7, 4.0), r.position + Vector3(-4.3, 0.95, 3.4), 60); await _w(0.4); await shot("e_basin1"); _look(r.position + Vector3(3.6, 2.4, 3.9), r.position + Vector3(-2.5, 0.7, 0.0), 72); await _w(0.4); await shot("e_basin2"); L.go_out(o); await _w(0.5)
 	var F: Array = L.facilities("metro").filter(func(f): return f.n != ""); print("METRO ", F.size()); if F.size() > 0: L.go_in(F[0]); await _w(0.8); r = L.room; _look(r.position + Vector3(3.6, 1.9, 0.0), r.position + Vector3(4.0, 2.6, -6.0), 65); await _w(0.4); await shot("e_basin3")
+## Every kind of room, from two corners, for looking at.
+func _rooms(part: int) -> void:
+	await _start("chennai", 11.0); main.hud.hide(); var o: Vector3 = main.player.global_position; var K: Array = Interior.SIZE.keys(); K.sort(); print("ROOMS ", K.size(), " ", K); RoomsHomes.fresh({})
+	for i in range(part, K.size(), 3):
+		var k: String = K[i]; var R: Interior = Interior.make({"t": k, "rk": k, "n": "", "p": [o.x, o.y, o.z], "yaw": 0.0}); main.add_child(R); for q in R.find_children("*", "Node3D", true, false): if q is Interior.Person: q.player = main.player; q.show()
+		var s: Vector3 = Interior.SIZE[k]; main.player.teleport(R.position + Vector3(0, 0.1, s.z * 0.42), PI); main.player.hide(); await _w(0.5); var h := minf(s.y - 0.35, 2.5)
+		_look(R.position + Vector3(s.x * 0.46, h, s.z * 0.45), R.position + Vector3(-s.x * 0.18, 0.7, -s.z * 0.2), 74); await _w(0.2); await shot("rm_%s_a" % k); _look(R.position + Vector3(-s.x * 0.46, h, -s.z * 0.40), R.position + Vector3(s.x * 0.18, 0.7, s.z * 0.2), 74); await _w(0.2); await shot("rm_%s_b" % k); R.queue_free(); await _w(0.05)
+func p_rooms0() -> void: await _rooms(0)
+func p_rooms1() -> void: await _rooms(1)
+func p_rooms2() -> void: await _rooms(2)

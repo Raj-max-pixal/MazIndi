@@ -129,6 +129,7 @@ func _lotus(p: Vector3, r: RandomNumberGenerator) -> void:
 	_deco("flat", p - Vector3.UP * 0.08, Vector3(0.015, 0.18, 0.015), Color(0.16, 0.32, 0.10)); for ring in 2: for i in 7: var a := i * TAU / 7 + ring * 0.45; var d := Vector3(cos(a), 0, sin(a)); var w := Vector3(-d.z, 0, d.x) * 0.032; var o := 0.11 - ring * 0.045; var tip := p + d * o + Vector3.UP * (0.07 + ring * 0.05); var m := p + d * o * 0.6 + Vector3.UP * 0.03; b.quad("cloth", p - w * 0.3, m + w, tip, m - w, Color(0.93, 0.50, 0.64).lightened(0.25 * r.randf())); b.quad("cloth", m - w, tip, m + w, p - w * 0.3, Color(0.96, 0.66, 0.74))
 	_deco("cloth", p + Vector3.UP * 0.04, Vector3(0.035, 0.035, 0.035), Color(0.92, 0.76, 0.20))
 func _crane(R: float) -> void:
+	main.fair._spot(s, 0.0, R - 1.2, "Carry bricks for an hour · ₹180", bricks, [7, 18])
 	var r := RandomNumberGenerator.new(); r.seed = 31; var C := Color(0.56, 0.54, 0.51); var fl := 5; for f in fl + 1:
 		if f > 0: _box("concrete", Vector3(-2.4, f * 3.1, -2.6), Vector3(11.0, 0.26, 10.0), C, "fblrtd")
 		if f == fl: break
@@ -203,3 +204,9 @@ func _engine(_R: float) -> void:
 	_box("gloss", Vector3(0, 2.0, -4.2), Vector3(2.4, 1.6, 2.5), K); _deco("ballast", Vector3(0, 2.84, -4.2), Vector3(2.1, 0.12, 2.2), Color(0.06, 0.06, 0.06)); for sd in [-1.0, 1.0]: for z in [-5.0, -3.5]: ln.call("paint", Vector3(sd * 0.88, 0.98, z), [Vector2(0, -0.06), Vector2(0.36, -0.06), Vector2(0.36, 0.06), Vector2(0, 0.06)], 18, Rd, X)
 	_wall_(Vector3(0, 1.9, 0.9), Vector3(1.9, 2.8, 5.0)); var q := Fair.Spot.new(); q.label = "Look at the old engine"; q.position = Vector3(2.6, _g, 1.0); q.f = func(): Sfx.play("whistle", -4, 0.55); GameState.toast.emit("The old steam engine", "Forty years it pulled the night mail. Somebody polishes the brass every Friday, nobody knows who."); GameState.count("engine")
 	add_child(q); _who(2.7, 3.4, -PI / 2, "man_shirt", "film")
+## A job by the hour: bricks on the head, three times a day, then the back says no.
+func bricks() -> void:
+	var B: Dictionary = GameState.more.get_or_add("bricks", {"day": -1, "n": 0}); if int(B.day) != GameState.day: B.day = GameState.day; B.n = 0
+	if int(B.n) >= 3: GameState.toast.emit("Enough for today", "The foreman looks at your back. \"Tomorrow, brother.\""); return
+	if GameState.energy < 0.12: GameState.toast.emit("Too tired", "Eat and sleep first. Bricks wait."); return
+	var P: Player = main.player; P.rig.hold("load"); main.life._do("load", 7.0, func(): P.rig.hold(""); B.n = int(B.n) + 1; GameState.hour = fmod(GameState.hour + 1.0, 24.0); GameState.coins += 180; main.life.note("Building site", 180); GameState.energy = maxf(0.0, GameState.energy - 0.10); Body.book().dirt = minf(1.0, Body.book().dirt + 0.12); Sfx.play("coin", -6); GameState.toast.emit("₹180", "Forty bricks up, forty bricks less. Your shirt is red now."))

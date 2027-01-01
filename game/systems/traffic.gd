@@ -198,7 +198,7 @@ func _physics_process(dt: float) -> void:
 		var w := cars[i]; if not w.wrecked or w.stuck < 20.0: continue
 		if w.stuck > 75.0 and w.global_position.distance_to(p) > 9.0 or not _in_view(w.global_position): stats["towed"] = stats.get("towed", 0) + 1; w.queue_free(); cars.remove_at(i)
 	var dead := cars.filter(func(c): return c.wrecked or c.jammed).size()
-	for i in range(cars.size() - 1, -1, -1): var d := cars[i].global_position.distance_to(p); if d > 200 or (cars[i].stuck > 5 and d > 60) or cars.size() - dead > Settings.v.traffic + 6 and (d > 75 or not _in_view(cars[i].global_position)): cars[i].queue_free(); cars.remove_at(i)
+	for i in range(cars.size() - 1, -1, -1): var d := cars[i].global_position.distance_to(p); if d > 200 or (cars[i].stuck > 5 and d > 60) or cars[i].has_meta("blind") and d > 25 and not _in_view(cars[i].global_position) or cars.size() - dead > Settings.v.traffic + 6 and (d > 75 or not _in_view(cars[i].global_position)): cars[i].queue_free(); cars.remove_at(i)
 	for i in range(people.size() - 1, -1, -1):
 		var o := people[i]; var away := o.global_position.distance_to(p); if o.has_meta("wanted") and away < 140: continue
 		if o.has_meta("keep"): continue      # waits at the kerb for you, also far ahead

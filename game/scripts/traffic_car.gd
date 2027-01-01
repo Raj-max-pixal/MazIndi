@@ -75,7 +75,10 @@ func _pick() -> void:
 		if q == back or not usable(P, q, kind): continue
 		o.append(q); var n: Vector3 = P.along(q / 2, 0, 1 if q % 2 == 0 else -1)[1]; if n.dot(t) > 0.8: o.append(q); 
 		if P.ecls(q / 2) <= P.ecls(e): o.append(q)
-	if size.z > 6.0 and line.is_empty() and o.size() > 0: var ok_ := o.filter(func(q): return _room_to_turn(q)); if ok_.size() > 0: o.assign(ok_)
+	if size.z > 6.0 and line.is_empty() and o.size() > 0:
+		var ok_ := o.filter(func(q): return _room_to_turn(q))
+		if ok_.size() > 0: o.assign(ok_)
+		else: set_meta("blind", true)      # no bend here is wide enough: it goes out of the game as soon as nobody looks
 	nxt = o[_rng.randi() % o.size()] if o.size() > 0 else back
 	var hk: int = mgr._signals.hand.get("k", -1); if hk >= 0 and o.size() > 0 and not has_meta("over"):
 		if P.enode(e, 1 if dirn > 0 else 0) == hk: set_meta("over", true)

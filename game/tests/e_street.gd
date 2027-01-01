@@ -338,6 +338,7 @@ func v9_garden() -> void:
 	await to(G.to_global(Vector3(-11.0, G._y(-11, 0.2) + 0.3, 0.2))); G.eat(); await secs(5.0); ok(GameState.coins < 5000, "a plate is free")
 func v9_houses() -> void:
 	await town("nagercoil"); Weather.rain = 0.0; for k in HouseKinds.KIND:
+		if k in ["mansion", "engine"] and not World.P.id in HouseKinds.MANSION: continue      # they belong to the merchants' towns
 		var st: Fair.Site = main.fair.site(k); ok(st != null, "there is " + k); if st == null: continue
 		var h: HouseKinds = st.get_node(k); var sp := h.get_children().filter(func(q): return q is Fair.Spot); if k == "crane": continue
 		ok(sp.size() == 1, k + " has a door", sp.size()); await to(sp[0].global_position + h.global_basis * Vector3(0, 0.3, 1.0)); await secs(0.8); ok(P.global_position.distance_to(sp[0].global_position) < 2.2, "one can stand there", P.global_position - sp[0].global_position); h._in(sp[0].position - Vector3(0, h._g, 0)); await secs(0.5); ok(main.life.room != null, "inside " + k); if main.life.room: main.life.go_out(); await secs(0.4); ok(main.life.room == null and P.global_position.distance_to(sp[0].global_position) < 6.0, "and out", P.global_position.distance_to(sp[0].global_position))
@@ -568,3 +569,8 @@ func v9_mind() -> void:
 	var b := Brain.make(4711, "Tamil Nadu", "home maker"); var n := Npc.make(b); main.force.step_out(b, P.global_position + Vector3(0, 0, 1.2)); n.free(); var N: Npc = main.traffic.people.filter(func(x): return is_instance_valid(x) and x.brain == b)[0]; N.set_meta("keep", true); b.mind._day = GameState.day; b.mind.wish = "medicine"; b.mind.done = false; b.mind.stir("worry", 0.75, Mind.WISH.medicine[2]); b.opinion = 0.0; GameState.coins = 1000
 	N._leave(); N.state = "talk"; N._t = 90.0; main.converse(N); await secs(0.3); await tap("opt1"); await secs(0.2); var A: Array = main._asks(N); ok(A.any(func(x): return x[0] == "helpout"), "after the worry is told you can help", A.map(func(x): return x[1])); var k: int = A.map(func(x): return x[0]).find("helpout") + 1
 	await tap("opt%d" % k); await secs(0.2); ok(GameState.coins == 700 and b.opinion > 0.4 and b.mind.top() == "joy", "300 rupees, and a friend for life", [GameState.coins, b.opinion, b.mind.top()]); main.end_talk(); ok(b.mind.says(b) != "" and b.line() != "", "and tells it on", b.mind.says(b))
+func v9_bricks() -> void:
+	await town("chennai"); var L: Array = main.fair.sites.filter(func(x): return x.kind == "crane"); ok(L.size() > 0, "a building site"); if L.is_empty(): return
+	var s: Node3D = L[0]; var q: Array = s.get_children().filter(func(c): return c is Fair.Spot and "bricks" in c.label); ok(q.size() == 1, "the foreman has work"); GameState.hour = 10.0; GameState.energy = 1.0; await to(q[0].global_position + Vector3(0, 0.3, 0.4)); await secs(0.4); var c := GameState.coins; q[0].f.call(); await secs(0.5); ok(P.rig._held_n == "load", "bricks on the head", P.rig._held_n); await secs(7.5); ok(GameState.coins == c + 180 and P.rig._held_n == "", "paid", GameState.coins - c)
+func v9_mansions() -> void:
+	await town("karaikudi"); for k in ["mansion", "engine"]: var st: Fair.Site = main.fair.site(k); ok(st != null, "Karaikudi has its " + k)

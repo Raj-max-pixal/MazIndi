@@ -1,4 +1,4 @@
-MAZINDI v0.17.0
+MAZINDI v0.18.0
 
 START
 1. Put MAZINDI-FIX.bat, part 1 and part 2 into one folder and double-click MAZINDI-FIX.bat.
@@ -23,6 +23,13 @@ Q/R dodge, Y radio and Z passengers in a vehicle,
 B dance, wave, greet, M map, N your pet, T list of places, G sky view, J races and sea, L whistle for your pet,
 TAB or O phone, F1 the helper, V view through your eyes, F2 keyboard or webcam, Esc pause.
 Full list: Controls in the menu.
+
+NEW IN 0.18
+Ask somebody "How is your day going?": many have something on the heart. Help or comfort them, they remember it.
+Two friends wait at the sea once a day: walk with them, read the messages, then ride along the sea road.
+At the farm: the bullock cart. At the quarry and the building site: work by the hour. In the club: be the DJ.
+Behind a car E opens the boot. F7 brings you out when you are stuck.
+If the game ever stands still, it starts itself again after a few seconds. Please send the file hanging.txt or stood_still.txt then.
 
 STORY AND STREET TASKS
 Yellow light: the next step of the story, 24 missions in all. After the first three the story of the Blue Ledger

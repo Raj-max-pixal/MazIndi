@@ -10,7 +10,7 @@
 <a href="CHANGELOG.md"><img src="assets%202/button-new.svg" height="52" alt="What is new"></a>
 <a href="docs/PLAY.txt"><img src="assets%202/button-keys.svg" height="52" alt="How to play"></a>
 
-![Godot 4.7](https://img.shields.io/badge/Godot-4.7-478cbf) ![Windows](https://img.shields.io/badge/Windows-0.17.0-f5a623) ![Browser](https://img.shields.io/badge/Browser-0.11.0-c0392b) ![Price](https://img.shields.io/badge/Price-free-2e8b57) ![Places](https://img.shields.io/badge/Places-65-8e44ad)
+![Godot 4.7](https://img.shields.io/badge/Godot-4.7-478cbf) ![Windows](https://img.shields.io/badge/Windows-0.18.0-f5a623) ![Browser](https://img.shields.io/badge/Browser-0.11.0-c0392b) ![Price](https://img.shields.io/badge/Price-free-2e8b57) ![Places](https://img.shields.io/badge/Places-65-8e44ad)
 
 **[Play now](https://rajasaranya.me/MazIndi/)** · [See it move](#see-it-move) · [Why](#why-this-game-exists) · [What you can do](#what-you-can-do) · [Pictures](#pictures) · [Keys](#keys) · [All features](docs/FEATURES.md) · [The list](docs/NEXT_LIST.md) · [Build it](#build-it-yourself)
 
@@ -81,7 +81,17 @@ Many people in India would love to play the big open-world games and cannot: a c
 
 ## Pictures
 
-### New in 0.17
+### New in 0.18
+
+<table>
+<tr><td width="33%"><img src="assets%202/0.18/garden-wedding.jpg" alt="Garden wedding"><br><b>Garden wedding</b></td><td width="33%"><img src="assets%202/0.18/ride-along-the-sea.jpg" alt="Ride along the sea"><br><b>Ride along the sea</b></td><td width="33%"><img src="assets%202/0.18/bullock-cart.jpg" alt="Your own bullock cart"><br><b>Your own bullock cart</b></td></tr>
+<tr><td width="33%"><img src="assets%202/0.18/the-cup-comes-home.jpg" alt="The cup comes home"><br><b>The cup comes home</b></td><td width="33%"><img src="assets%202/0.18/pink-auto.jpg" alt="The pink auto full of flowers"><br><b>The pink auto full of flowers</b></td><td width="33%"><img src="assets%202/0.18/river-rider.jpg" alt="The river rider"><br><b>The river rider</b></td></tr>
+<tr><td width="33%"><img src="assets%202/0.18/stone-quarry.jpg" alt="The stone quarry"><br><b>The stone quarry</b></td><td width="33%"><img src="assets%202/0.18/dj-night.jpg" alt="You are the DJ"><br><b>You are the DJ</b></td><td width="33%"><img src="assets%202/0.18/wedding-at-night.jpg" alt="A wedding in the street"><br><b>A wedding in the street</b></td></tr>
+<tr><td width="33%"><img src="assets%202/0.18/merchant-house.jpg" alt="Merchant house in Karaikudi"><br><b>Merchant house in Karaikudi</b></td><td width="33%"><img src="assets%202/0.18/family-house-with-pond.jpg" alt="Family house with a pond"><br><b>Family house with a pond</b></td><td width="33%"><img src="assets%202/0.18/study-at-the-desk.jpg" alt="Your laptop, your desk"><br><b>Your laptop, your desk</b></td></tr>
+<tr><td width="33%"><img src="assets%202/0.18/trip-cancelled.jpg" alt="Trip cancelled"><br><b>Trip cancelled</b></td><td width="33%"><img src="assets%202/0.18/in-the-metro.jpg" alt="In the metro"><br><b>In the metro</b></td><td width="33%"><img src="assets%202/0.18/building-site.jpg" alt="The building site"><br><b>The building site</b></td></tr>
+</table>
+
+<details><summary><b>New in 0.17</b></summary>
 
 <table>
 <tr><td width="33%"><img src="assets%202/0.17/big-kite-over-chennai.jpg" alt="Hang on the big kite"><br><b>Hang on the big kite</b></td><td width="33%"><img src="assets%202/0.17/sun-rays-banana-grove.jpg" alt="Sun rays in the banana grove"><br><b>Sun rays in the banana grove</b></td><td width="33%"><img src="assets%202/0.17/night-food-corner.jpg" alt="Night food corner"><br><b>Night food corner</b></td></tr>
@@ -90,6 +100,8 @@ Many people in India would love to play the big open-world games and cannot: a c
 <tr><td width="33%"><img src="assets%202/0.17/shore-nets.jpg" alt="The great shore nets"><br><b>The great shore nets</b></td><td width="33%"><img src="assets%202/0.17/paddy-field.jpg" alt="Paddy field"><br><b>Paddy field</b></td><td width="33%"><img src="assets%202/0.17/fish-farm.jpg" alt="Fish farm"><br><b>Fish farm</b></td></tr>
 <tr><td width="33%"><img src="assets%202/0.17/traffic-jam.jpg" alt="Traffic jam"><br><b>Traffic jam</b></td><td width="33%"><img src="assets%202/0.17/the-bag-chase.jpg" alt="The bag"><br><b>The bag</b></td><td width="33%"><img src="assets%202/0.17/neon-and-wet-ground.jpg" alt="Neon on wet ground"><br><b>Neon on wet ground</b></td></tr>
 </table>
+
+</details>
 
 ### More
 
