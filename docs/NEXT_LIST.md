@@ -114,9 +114,9 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [~] Woman cook: orange flowered sari, pink blouse, hair tied back, bindi, earrings, bangles; turns fish with a flat spoon; plate of leaves, steel vessels, buckets **Sari and blouse; jewellery simple.**
 - [~] Hand takes a fish from the hot pan; she is shocked, shouts, waves her arm and comes out; one police star; he runs down the road with the fish **Mission "Only One Fish": pay, take or work for it**
 - [~] Old road: potholes, patches, oil marks, cracks, broken edge, dry leaves, paper; autos and bikes going past **Potholes, patches, cracks, leaves; no broken edge.**
-- [~] Hero 2: white vest with sweat, strong arms, blue jeans, watch, short beard **White cotton tee and jeans; no real vest without sleeves yet.**
+- [x] Hero 2: white vest with sweat, strong arms, blue jeans, watch, short beard **Three real vests without sleeves: white with jeans, black for the gym, white with a lungi.**
 **Beach**
-- [~] Orange-pink sunset, sun path on the water, birds, rocky hill with small houses, palms **The sun makes a path on the water at sunrise and sunset; no rocky hill with houses.**
+- [x] Orange-pink sunset, sun path on the water, birds, rocky hill with small houses, palms **Rock hill with painted houses in most towns; you can walk up to the top.**
 - [x] Wooden lifeguard tower, red-white umbrella, deck chairs, yellow surfboard, carved wooden name board **On the beach, with chairs you can lie in.**
 - [~] Sand with footprints; waves that come in, foam in lace patterns, wet sand, water going back **Footprints in sand are done.**
 - [x] Fight with body and legs: rush in, push, knee, front kick; first man falls on sand, second falls back into the waves; both stay down holding themselves **Done in 0.18.3: the mission "Salt Water" at the beach of Chennai**
@@ -147,7 +147,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [~] Hold the rail, look out, step down to the platform, walk away **Holding the rail at the open train door is in "The Last Local"; not on every train.**
 - [x] Yellow name board in the state language, English and Hindi on yellow posts **37 real station names in the state's language, Hindi and English.**
 - [~] Red tiles, worn cement, white edge line, blue roof sheds, footbridge, blue platform number, red benches, tall lights **Red tiles, benches, platform numbers, water taps, coach marks, tall lights, and an iron footbridge over the tracks that can be walked.**
-- [ ] Rocky hill behind; man with an office bag, women in sari and churidar, people walking and waiting
+- [x] Rocky hill behind; man with an office bag, women in sari and churidar, people walking and waiting **The rock hill.**
 - [~] Hero 3 again: sleeves rolled up, full-arm tattoo, watch, cargo pockets, beard seen from the side **Hoodie with pushed-up sleeves and cargo pockets, watch, beard, tattoos on both arms (single pictures, not one full-arm design)**
 
 ## Video 5: Village festival and auto (a friend, Unreal)

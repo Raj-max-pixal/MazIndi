@@ -303,3 +303,12 @@ func p_flex() -> void:
 	for i in 150: await get_tree().process_frame; for k in main.stands.crowds.values(): if is_instance_valid(k): for n in k.get_children(): if n is Label3D: l = n
 	print("FLEX ", l); if l: _look(l.to_global(Vector3(1.5, -1.0, 7.0)), l.to_global(Vector3(0, -1.2, 0)), 60); for i in 6: await get_tree().process_frame
 	await shot("d_hz2")
+
+func p_rock() -> void:
+	await _start("nagercoil", 8.0); var h := RockHill.here(main); print("ROCK ", h, " ", h.global_position if h else Vector3.ZERO, " houses ", h.houses.size() if h else 0); if h == null: return
+	var c := h.global_position; var f := h.global_basis.z; var sd := h.global_basis.x; main.player.teleport(h.to_global(RockHill.spot(0.0, -3.0) + Vector3.UP * (h.g0 + 0.5)), h.rotation.y + PI); await _w(5.0)
+	_look(c + f * 42.0 + sd * 14.0 + Vector3.UP * 7.0, c + Vector3.UP * 5.0, 50); await _w(1.0); await shot("d_rk1")
+	_look(c - f * 30.0 - sd * 22.0 + Vector3.UP * 14.0, c + Vector3.UP * 5.0, 55); await _w(0.6); await shot("d_rk2")
+	main.player.teleport(h.to_global(RockHill.spot(2.6, 0.8) + Vector3.UP * (h.g0 + 0.4)), h.rotation.y + 2.6 + PI / 2); main.cam.yaw = h.rotation.y + 2.6 + PI / 2 + PI; main.cam.cam.current = true; await _w(1.5); await shot("d_rk3")
+	_look(h.to_global(RockHill.spot(TAU * 2 - 1.0, -3.4) + Vector3.UP * (h.g0 + 3.0)), c + Vector3.UP * 11.5, 70); await _w(0.6); await shot("d_rk4")
+	GameState.hour = 2.4; main.sky.update(); _look(c + f * 42.0 + sd * 14.0 + Vector3.UP * 7.0, c + Vector3.UP * 5.0, 50); await _w(1.5); await shot("d_rk5")

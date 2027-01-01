@@ -4,6 +4,8 @@
 - New: golden haze in old streets at sunrise and sunset.
 - New: the eyes need a moment at the door: white daylight when you come out, a dark room when you go in. Off with "Calm camera".
 - New: a printed banner with invented faces over the tea stall of a bus stand.
+- New: a rock hill with about twenty painted houses in most towns. One path winds up to a shrine, a bench and the view; Rukku patti sells tea half way.
+- New: three vests without sleeves (white with jeans, black for the gym, white with a checked lungi).
 
 ## 0.19.0
 **Cities**

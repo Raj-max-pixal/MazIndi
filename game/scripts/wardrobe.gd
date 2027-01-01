@@ -215,6 +215,7 @@ static func hero_mesh(model: String, R: Dictionary, shoes: String, hat := false)
 		if n in ["skin", "brow", "lash", "eyes", "hair"]: face(a, F, n)
 		if not n in ["brow", "lash", "eyes", "hair", "shoes01", "shoes02", "shoes03", "sandals", "feet"]: _flesh(a, J, m, f)
 		if n == "inner": _only_neck(a)
+		if n == "skin" and R.has("vest"): _vest(piece(model, "top", J), a, J)      # the arm without the shadow of a sleeve
 		if n == "feet":      # they were painted in the shadow of the trousers: as bright as the face now, the dark between the toes stays
 			var co: PackedColorArray = a[Mesh.ARRAY_COLOR]; for i in co.size(): var v := clampf(0.46 + co[i].r * 0.72, 0, 1); co[i] = Color(v, v, v)
 			a[Mesh.ARRAY_COLOR] = co
@@ -223,6 +224,8 @@ static func hero_mesh(model: String, R: Dictionary, shoes: String, hat := false)
 		if n == "top" or n == "bottom" or n == "accent" and R.has("len"): _loose(a, J, R, "bottom" if n == "bottom" else "top")
 		if n == "top" and model == "hero_veshti" and R.is_empty(): _loose(a, J, {"grow": 0.012}, "top")
 		if n == "top" and R.has("push"): _pull(a, J, R.push)
+		if n == "top" and R.has("vest"):
+			var sk := piece(model, "skin", J); _flesh(sk, J, m, f); var two := _vest(a, sk, J); a = two[0]; _add(o, two[1], "skin", S.mesh.surface_get_material(S.at["skin"]), {}); _add(o, a, "top", body(q[1]).mesh.surface_get_material(body(q[1]).at[q[2]]), {}); continue
 		if n == "top" and R.has("print"): _panel(a, R.print in ["zari", "sherwani", "mirror"])
 		if R.has("fold") and n in ["bottom", "accent"]: Mundu.fold(a, J)
 		_add(o, a, n, body(q[1]).mesh.surface_get_material(body(q[1]).at[q[2]]), {} if n == "inner" or n in ["bottom", "accent"] and R.has("fold") or n == "bottom" and R.has("short") or n == "top" and R.has("print") else Props.simpler(body(q[1]).mesh, body(q[1]).at[q[2]]))
@@ -277,6 +280,60 @@ static func face(a: Array, F: Dictionary, part: String) -> void:
 		elif p.y < 1.74: d.x += 0.004 * maxf(0, g.ears) * float(x > 0.07)
 		v[i] = p + Vector3(d.x * s, d.y, d.z)
 	a[Mesh.ARRAY_VERTEX] = v
+
+# --- a vest without sleeves ---------------------------------------------------------------------
+## How far a point of a T-shirt lies outside a vest: above zero it is bare shoulder, arm or the skin under the throat.
+static func _bare_at(p: Vector3) -> float:
+	var arm := absf(p.x) - lerpf(0.186, 0.128 + 0.012 * smoothstep(1.38, 1.48, p.y), smoothstep(1.24, 1.33, p.y)) if p.y > 1.20 else -0.05
+	var deep := 0.088 if p.z > 0.015 else 0.050; var q := Vector2(p.x / 0.080, minf(0.0, p.y - 1.492) / deep); return maxf(arm, (1.0 - q.length()) * 0.07)
+## Cuts a piece along the line where f is zero, clean through the triangles. Gives back [inside, outside].
+static func _cut(a: Array, f: PackedFloat32Array) -> Array:
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]; var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]; var b: PackedInt32Array = a[Mesh.ARRAY_BONES]; var w: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]; var tg: Variant = a[Mesh.ARRAY_TANGENT]; var uv: Variant = a[Mesh.ARRAY_TEX_UV]; var co: Variant = a[Mesh.ARRAY_COLOR]; var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]; var made := {}; var parts := [PackedInt32Array(), PackedInt32Array()]; var t := 0
+	while t < ix.size():
+		var P := [ix[t], ix[t + 1], ix[t + 2]]; t += 3
+		for side in 2:
+			var poly := PackedInt32Array()
+			for j in 3:
+				var i: int = P[j]; var k: int = P[(j + 1) % 3]; var fi := f[i]; var fk := f[k]; if (fi > 0.0) == (side == 1): poly.append(i)
+				if (fi > 0.0) == (fk > 0.0): continue
+				var key := Vector2i(mini(i, k), maxi(i, k))
+				if not made.has(key):
+					var c := key.x; var d := key.y; var h := clampf(f[c] / (f[c] - f[d]), 0.0, 1.0); var near_ := c if h < 0.5 else d; made[key] = v.size(); v.append(v[c].lerp(v[d], h)); n.append(n[c].lerp(n[d], h).normalized()); f.append(0.0)
+					if tg: for m in 4: tg.append(tg[near_ * 4 + m])
+					if uv: uv.append(uv[c].lerp(uv[d], h))
+					if co: co.append(co[c].lerp(co[d], h))
+					for m in 4: b.append(b[near_ * 4 + m]); w.append(w[near_ * 4 + m])
+				poly.append(made[key])
+			for j in range(1, poly.size() - 1): parts[side].append_array([poly[0], poly[j], poly[j + 1]])
+	var out := []
+	for side in 2: var o := []; o.resize(Mesh.ARRAY_MAX); o[Mesh.ARRAY_VERTEX] = v; o[Mesh.ARRAY_NORMAL] = n; o[Mesh.ARRAY_BONES] = b; o[Mesh.ARRAY_WEIGHTS] = w; o[Mesh.ARRAY_TANGENT] = tg; o[Mesh.ARRAY_TEX_UV] = uv; o[Mesh.ARRAY_COLOR] = co; o[Mesh.ARRAY_INDEX] = parts[side]; out.append(o.duplicate(true))      # each half has points of its own
+	return out
+## The cloth of the vest, and the shoulder as skin that runs into the arm which is already there. It goes on for three centimetres under the cloth. skin itself loses the shadow of the sleeve.
+static func _vest(a: Array, skin: Array, J: PackedVector3Array) -> Array:
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]; var f := PackedFloat32Array(); var g := PackedFloat32Array(); for p in v: f.append(_bare_at(p)); g.append(f[-1] + 0.03)
+	var b: PackedInt32Array = a[Mesh.ARRAY_BONES]; var w: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]; var cloth: Array = _cut(a.duplicate(true), f)[0]; var c: Array = _cut(a.duplicate(true), g)[1]
+	v = c[Mesh.ARRAY_VERTEX]; b = c[Mesh.ARRAY_BONES]; w = c[Mesh.ARRAY_WEIGHTS]; var sv: PackedVector3Array = skin[Mesh.ARRAY_VERTEX]; var su: PackedVector2Array = skin[Mesh.ARRAY_TEX_UV]; var ring := [[], []]; var u := Vector2.ZERO; var at := 9.0
+	for i in sv.size():      # the arm where its skin begins: how thick it is on every side, and its colour
+		var s := 0 if sv[i].x > 0.0 else 1; var A := J[6 + s * 11]; var D := J[7 + s * 11] - A; var t := (sv[i] - A).dot(D) / D.length_squared(); var r := sv[i] - A - D * t
+		if t > 0.1 and t < 0.62 and r.length() < 0.10: ring[s].append([t, r.normalized(), r.length(), i]); if absf(t - 0.60) < at and sv[i].z > A.z and sv[i].x > A.x: at = absf(t - 0.60); u = su[i]
+	var sn: PackedVector3Array = skin[Mesh.ARRAY_NORMAL]; var sc: Variant = skin[Mesh.ARRAY_COLOR]; var hide := PackedFloat32Array(); hide.resize(sv.size()); hide.fill(-1.0)
+	var clean := su.duplicate()
+	for s in 2:
+		for q in ring[s]:
+			if q[0] >= 0.60: continue
+			var i: int = q[3]; var best := -9.0
+			for z in ring[s]: if z[0] >= 0.55: var m: float = (q[1] as Vector3).dot(z[1]) - absf(float(z[0]) - 0.58); if m > best: best = m; su[i] = clean[z[3]]
+			hide[i] = 0.30 - float(q[0]); sn[i] = sn[i].lerp(q[1], 1.0 - smoothstep(0.34, 0.55, q[0])).normalized(); if sc: sc[i] = Color.WHITE
+	skin[Mesh.ARRAY_TEX_UV] = su; skin[Mesh.ARRAY_NORMAL] = sn; skin[Mesh.ARRAY_COLOR] = sc; var less := _cut(skin.duplicate(true), hide)[0] as Array; for i in less.size(): skin[i] = less[i]
+	var uv: PackedVector2Array = c[Mesh.ARRAY_TEX_UV]; var n: PackedVector3Array = c[Mesh.ARRAY_NORMAL]; var far := PackedFloat32Array()
+	for i in v.size():
+		uv[i] = u; var s := 0 if v[i].x > 0.0 else 1; var A := J[6 + s * 11]; var D := J[7 + s * 11] - A; var t := (v[i] - A).dot(D) / D.length_squared(); var up := 0.0; for j in 4: if b[i * 4 + j] == 6 + s * 11: up += w[i * 4 + j]
+		var k := smoothstep(0.0, 0.20, t) * smoothstep(0.35, 0.75, up); v[i] -= n[i] * 0.004; far.append((t - 0.36) if absf(v[i].x) > 0.12 and up > 0.3 else -1.0)
+		if k > 0.0 and not ring[s].is_empty():
+			var o := v[i] - A - D * t; var d := o.normalized(); var best := -9.0; var r := o.length()
+			for q in ring[s]: var m: float = d.dot(q[1]) - absf(maxf(t, 0.22) - float(q[0])) * 0.9; if m > best: best = m; r = q[2]
+			v[i] = A + D * t + d * lerpf(o.length(), r + 0.0022 * (1.0 - smoothstep(0.26, 0.36, t)) + 0.0004, k); n[i] = n[i].lerp(d, k * 0.8).normalized()
+	c[Mesh.ARRAY_TEX_UV] = uv; c[Mesh.ARRAY_VERTEX] = v; c[Mesh.ARRAY_NORMAL] = n; return [cloth, _cut(c, far)[0]]
 
 # --- what the shops hang up -------------------------------------------------------------------
 ## [name, colour of the top, colour of the bottom, price, body, recipe]. Recipe: top, bottom, accent = whose piece it is; grow, len, sleeve = looser and longer; baggy, cuff, short = trousers; print = picture on the chest; pat, patb = woven pattern; plain = no wrinkled picture of the old cloth; ac = colour of the third piece; k = shelf.

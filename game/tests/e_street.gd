@@ -1056,3 +1056,19 @@ func v9_flex() -> void:      # a bus stand with a tea stall wears a banner with 
 			for i in 30: await secs(0.4); for k in main.stands.crowds.values(): if is_instance_valid(k) and k.global_position.distance_to(o) < 3.0 and k.done: c = k; if c: break
 			if c: var l := c.get_children().filter(func(n): return n is Label3D); got += l.size(); print("FLEX ", id, " ", F.find(f), " stalls ", c.stalls, " banners ", l.size(), " ", l[0].global_position if l.size() else "")
 	ok(got > 0, "banners with faces", got)
+## The rocky hill: it stands in most towns, one can walk the whole way up, no house blocks it, nobody falls off.
+func v9_rockhill() -> void:
+	var n := 0
+	for id in ["chennai", "nagercoil", "madurai", "coimbatore"]:
+		await town(id); Settings.v.npcs = 0; var H := RockHill.here(main); print("NOTE hill ", id, " ", H != null); if H == null: continue
+		n += 1; var bad := 0; for q in H.houses: if World.P.on_road(H.to_global(q[0]), 0.5) or Nav.at(World.P, H.to_global(q[0])) >= 0: bad += 1
+		ok(bad == 0 and H.houses.size() >= 12, id + ": houses on the rock", [bad, H.houses.size()])
+		if n > 2: continue
+		var P: Player = main.player; var turn := H.rotation.y; var at := func(w: float) -> Vector3: return H.to_global(RockHill.spot(w, 0.85) + Vector3.UP * H.g0)
+		P.teleport(H.to_global(RockHill.spot(0.0, -2.6) + Vector3.UP * (H.g0 + 0.3)), 0.0); await secs(0.6); var w := 0.1; var t := 0.0; var low := 0.0; GameInput.virtual = {"forward": 1.0, "sprint": 1.0}
+		while w < TAU * 2.0 - 0.7 and t < 90.0:
+			var q: Vector3 = (at.call(w) - P.global_position) * Vector3(1, 0, 1); if q.length() < 1.3: w += 0.10; continue
+			P.cam.yaw = atan2(-q.x, -q.z); GameState.energy = 1.0; await secs(0.1); t += 0.1; low = minf(low, P.global_position.y - (at.call(w - 0.1) as Vector3).y) if w > 0.3 else low
+		GameInput.virtual = {}; await secs(0.6); var h: float = P.global_position.y - H.global_position.y - H.g0; print("NOTE walk ", id, " ", snappedf(t, 0.1), " s  w ", w, " height ", h, " low ", low); ok(w >= TAU * 2.0 - 0.7 and h > 9.0, id + ": on foot to the top", [w, h]); ok(low > -1.2, "never off the way", low); if turn > 99.0: return
+		P.teleport(at.call(TAU * 2.0 - 0.45), 0.0); await secs(0.5); ok(P.is_on_floor(), "firm ground at the bench"); H.view(); ok(World.P.id in GameState.more.rockhill, "the view counts"); GameState.coins = 50; H.tea(); ok(GameState.coins == 40 and H.teas == 1, "tea", GameState.coins)
+	ok(n >= 3, "hills in the towns", n)

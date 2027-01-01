@@ -127,3 +127,15 @@ func v9_lines() -> void:      # what people say stands at the right side
 func shot_(_n: String) -> void: pass
 func friend_() -> Npc:
 	var b := Brain.make(4242, World.P.head.state, "student"); var n := Npc.make(b); n.mgr = main.traffic; n.player = P; n.named = b.name; main.traffic.add_child(n); n.global_position = P.global_position + Vector3(sin(P.heading), 0.05, cos(P.heading)) * 1.6; await secs(0.3); return n
+func v9_vests() -> void:      # cloth ends at the shoulder, skin takes over, nothing open; the clothes before them keep their numbers
+	await street(); var n := Goods.OUTFITS.size(); var old := GameState.outfit
+	for i in range(n - 3, n):
+		var o: Array = Goods.OUTFITS[i]; ok(o[5].has("vest") and not HeroChoice.hers(i), o[0]); GameState.outfit = i; if not i in GameState.wardrobe: GameState.wardrobe.append(i)
+		Goods.dress(P); var m: Mesh = P.rig.mesh.mesh; var cloth := 0; var skin := 0; var broken := 0
+		for s in m.get_surface_count():
+			var a := m.surface_get_arrays(s); var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]; var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]; var nm := (m as ArrayMesh).surface_get_name(s)
+			for k in ix: if k >= v.size() or not v[k].is_finite(): broken += 1
+			if nm == "top": for k in ix: if absf(v[k].x) > 0.20 and v[k].y > 1.36: cloth += 1
+			if nm == "skin": for k in ix: if absf(v[k].x) > 0.15 and absf(v[k].x) < 0.25 and v[k].y > 1.38 and v[k].y < 1.52: skin += 1
+		ok(broken == 0, "whole mesh", broken); ok(cloth == 0, "no cloth on the arm", cloth); ok(skin > 60, "a shoulder of skin", skin)
+	Wardrobe._done.clear(); var t := Time.get_ticks_usec(); Goods.dress(P); print("NOTE vest in ", (Time.get_ticks_usec() - t) / 1000, " ms"); GameState.outfit = old; Goods.dress(P)

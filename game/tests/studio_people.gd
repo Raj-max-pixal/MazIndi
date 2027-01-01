@@ -90,3 +90,8 @@ func late() -> void:      # the ten newest for men, front; the first five from b
 	await _snap(5.2, 2.9, 0.95, "late")
 	for i in 5: GameState.outfit = a + i; _hero(Vector3((i - 2) * 0.95, 0, 1.5), PI - 0.2)
 	await _snap(5.0, 2.0, 0.95, "late_back")
+
+func vests() -> void:      # the three vests without sleeves: front, side, behind, and one arm up
+	var a := Goods.OUTFITS.size() - 3
+	for i in 4: GameState.outfit = a + [0, 0, 1, 2][i]; _hero(Vector3((i - 1.5) * 0.72, 0, 0), [0.25, 2.8, -0.9, 0.3][i], "" if i != 1 else "wave")
+	await _snap(float(arg("wide", "1.7")), 1.35, 1.30, "vests")

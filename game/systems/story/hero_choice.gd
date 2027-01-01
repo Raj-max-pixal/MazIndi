@@ -34,7 +34,10 @@ const LATE := [
 	["Bandhani skirt, black top", Color(0.08, 0.08, 0.09), Color(0.70, 0.08, 0.16), 1750, "woman_tee", {"k": "Festive", "w": 1, "o": "longskirt", "oc": Color(0.95, 0.72, 0.22), "ac": Color(0.95, 0.72, 0.22), "a": "bandhani", "ai": 1, "x": ["jhumka", "nath"]}],
 	["Mirror-work festival skirt, teal and gold", Color(0.95, 0.90, 0.78), Color(0.03, 0.40, 0.42), 3600, "woman_tee", {"k": "Festive", "w": 1, "o": "rara", "oc": Color(0.93, 0.68, 0.20), "ac": Color(0.93, 0.68, 0.20), "a": "bandhani", "ai": 0, "x": ["jhumka", "gold"]}],
 	["Mustard kurti with jeans", Color(0.80, 0.56, 0.12), Color(0.20, 0.24, 0.36), 1150, "woman_kurta", {"k": "Everyday", "w": 1, "o": "kurti", "oc": Color(0.95, 0.93, 0.88), "ac": Color(0.95, 0.93, 0.88), "a": "ikat", "ai": 1, "x": ["hoops"]}],
-	["Ruby anarkali, gold churidar", Color(0.62, 0.04, 0.16), Color(0.86, 0.66, 0.26), 3100, "woman_salwar", {"k": "Festive", "w": 1, "o": "anarkali", "oc": Color(0.93, 0.72, 0.28), "ac": Color(0.93, 0.72, 0.28), "a": "paisley", "ai": 1, "x": ["jhumka"]}]]
+	["Ruby anarkali, gold churidar", Color(0.62, 0.04, 0.16), Color(0.86, 0.66, 0.26), 3100, "woman_salwar", {"k": "Festive", "w": 1, "o": "anarkali", "oc": Color(0.93, 0.72, 0.28), "ac": Color(0.93, 0.72, 0.28), "a": "paisley", "ai": 1, "x": ["jhumka"]}],
+	["White cotton vest, blue jeans", Color(0.93, 0.92, 0.88), Color(0.24, 0.34, 0.55), 190, "hero", {"vest": 1, "grow": 0.003, "len": 0.13, "plain": 1, "bottom": "man_shirt", "patb": "denim", "k": "Heroes"}],
+	["Black gym vest, grey joggers", Color(0.06, 0.06, 0.07), Color(0.34, 0.35, 0.38), 420, "hero", {"vest": 1, "grow": 0.005, "len": 0.13, "plain": 1, "bottom": "man_shirt", "baggy": 0.5, "cuff": 0.3, "k": "Sport"}],
+	["White vest and checked lungi", Color(0.95, 0.94, 0.90), Color(0.16, 0.26, 0.46), 310, "hero", {"vest": 1, "grow": 0.003, "len": 0.06, "plain": 1, "bottom": "man_lungi", "patb": "plaid", "k": "Traditional"}]]
 ## [saved as, name on the board, who that is]
 const WHO := [["", "Rayan", "Quick, stubborn, loyal"], ["arjun", "Arjun", "Rayan's friend since the first day of school"], ["woman", "Yazhini", "The black jacket with the peacock is hers"]]
 const ARJUN := {"face": {"tone": 7, "wide": 0.35, "long": -0.25, "jaw": 0.45, "cheek": 0.25, "eye": -0.15}, "cut": "short03", "beard": "stubble", "hair": ""}
