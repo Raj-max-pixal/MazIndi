@@ -71,10 +71,44 @@ func _build(e: Vector3, o: Vector3, wy: float) -> void:
 		if q[2] == "concrete": for s in [-1.9, 1.9]: var p0: Vector3 = q[0]; var p1: Vector3 = q[1]; b.quad("sandstone", Vector3(p0.x + s, -D - 1.5, p0.z), Vector3(p0.x + s, -D - 1.5, p1.z), Vector3(p1.x + s, p1.y, p1.z), Vector3(p0.x + s, p0.y, p0.z), st * 0.7); b.quad("sandstone", Vector3(p0.x + s, -D - 1.5, p1.z), Vector3(p0.x + s, -D - 1.5, p0.z), Vector3(p0.x + s, p0.y, p0.z), Vector3(p1.x + s, p1.y, p1.z), st * 0.7)
 	for s in [-1.6, 1.6]: for zz in [low.z + 4.4, low.z + 6.6]: b.box("wood", Vector3(W - 2.0 + s, -D + 0.2, zz), Vector3(0.14, 3.2, 0.14), Color(0.36, 0.24, 0.13), "fblr")
 	for i in 9: b.box("signpaint", Vector3(W - 3.7 + i * 0.42, lip.y + 0.03, lip.z - 0.12), Vector3(0.42, 0.02, 0.24), Color(0.95, 0.75, 0.05) if i % 2 else Color(0.75, 0.10, 0.08), "t")
-	_place_things(b, g); Tales.mesh(n, b, 700); _people(g); _float(g)
+	_place_things(b, g); _shore(S, wy, g); Tales.mesh(n, b, 700); _people(g); _float(g)
 	scooter = Vehicle.make("scooter", Transform3D(Basis(Vector3.UP, n.rotation.y), at(W - 2.0, 0.15, -4.4)), Color(0.75, 0.10, 0.08)); scooter.process_mode = Node.PROCESS_MODE_PAUSABLE; main.add_child(scooter); main.vehicles.append(scooter)
 	Tales.use(n, Vector3(low.x + 3.0, low.y + 0.1, low.z + 0.6), "Float a lamp on the river · ₹10", _lamp); Tales.use(n, Vector3(-W + 1.2, 0.2, -3.4), "Wash at the tap", _wash); Tales.use(n, Vector3(low.x - 4.0, low.y + 0.1, low.z + 1.0), "Pray at sunrise", _pray)
 	main.fair.taken.append([e, 24.0])
+## The stone front goes on to both sides as long as the bank is high enough: more flights of steps, towers between them, some with a small domed roof.
+const WORDS := ["गंगा माता की जय", "नाव यहाँ मिलती है", "स्वागतम्", "घाट साफ़ रखें", "शुभ यात्रा", "ॐ"]
+var bays := 0
+func _shore(S: StaticBody3D, wy: float, g: RandomNumberGenerator) -> void:
+	var P := World.P; var b := MeshBuilder.new(); bays = 0; const B := 16.0
+	for s: float in [-1.0, 1.0]:
+		for k in 6:
+			var x := s * (W + 1.6 + B / 2 + k * (B + 1.6)); var ze := INF; var yt := 0.0
+			for i in 72:      # the edge of the bank at this place, from the water backwards
+				var z := 20.0 - i * 0.5; var q := at(x, 0, z); if absf(q.x) > P.R - 20 or absf(q.z) > P.R - 20: break
+				if P.height(q.x, q.z) > wy + minf(D, 5.0) * 0.55: var u := at(x, 0, z - 4.0); yt = P.height(u.x, u.z) - n.position.y; ze = z - 1.0; break
+			if ze == INF or yt + D < 2.4: continue
+			var bad := false; for u in [-6.0, 0.0, 6.0]: var q := at(x + u, 0, ze); bad = bad or Plot.house(P, Vector2(q.x, q.z), 1.0) or P.on_road(q, 0.5)
+			if bad: continue
+			bays += 1; var c: Color = [Color(0.80, 0.66, 0.50), Color(0.78, 0.58, 0.46), Color(0.84, 0.72, 0.52), Color(0.74, 0.64, 0.54)][(k + (2 if s > 0 else 0)) % 4]; var y := yt + 0.08; var z := ze; var N := ceili((y + D + 1.6) / RISE); var x0 := x - B / 2 - 0.85; var x1 := x + B / 2 + 0.85
+			b.box("paving", Vector3(x, yt - 1.2, ze - 2.5), Vector3(B, 2.55, 5.0), Color(0.80, 0.72, 0.62), "fblrt"); Tales.solid(S, Vector3(x, yt - 1.2, ze - 2.5), Vector3(B, 2.55, 5.0)); var ya := y; var za := z
+			for i in N:
+				y -= RISE; var dc := c.lightened(0.05 * (i % 3 - 1)) if y > -D + 0.15 else Color(0.34, 0.36, 0.26); b.quad("sandstone", Vector3(x0, y, z), Vector3(x1, y, z), Vector3(x1, y + RISE, z), Vector3(x0, y + RISE, z), dc * 0.82)
+				var run := 2.2 if i == N / 2 else RUN; b.quad("sandstone", Vector3(x0, y, z + run), Vector3(x1, y, z + run), Vector3(x1, y, z), Vector3(x0, y, z), dc)
+				if run > 1.0: _ramp(S, Vector3(x, ya, za), Vector3(x, y, z), B); Tales.solid(S, Vector3(x, y - 0.5, z + run / 2), Vector3(B, 1.0, run + 0.1)); ya = y; za = z + run
+				z += run
+			_ramp(S, Vector3(x, ya, za), Vector3(x, y, z), B)
+			# the tower on its far side, with words on the wall that looks at the river
+			var tx := x + s * (B / 2 + 0.8); var h := yt + 1.1; var zl := ze + minf(5.0, (z - ze) * 0.45)
+			b.box("sandstone", Vector3(tx, (h - D - 1.6) / 2, zl - 1.5), Vector3(3.6, h + D + 1.6, zl - ze + 5.0), c * 0.92, "fblrt"); Tales.solid(S, Vector3(tx, (h - D - 1.6) / 2, zl - 1.5), Vector3(3.6, h + D + 1.6, zl - ze + 5.0)); var zf := zl - 1.5 + (zl - ze + 5.0) / 2
+			b.box("sandstone", Vector3(tx, h + 0.08, zl - 1.5), Vector3(4.0, 0.16, zl - ze + 5.4), c * 0.75, "fblrtd"); b.quad("plaster", Vector3(tx - 1.6, h - 2.5, zf + 0.02), Vector3(tx + 1.6, h - 2.5, zf + 0.02), Vector3(tx + 1.6, h - 0.5, zf + 0.02), Vector3(tx - 1.6, h - 0.5, zf + 0.02), [Color(0.92, 0.72, 0.28), Color(0.90, 0.88, 0.82), Color(0.84, 0.42, 0.34)][k % 3])
+			n.add_child(_word(WORDS[(k + (3 if s > 0 else 0)) % WORDS.size()], Vector3(tx, h - 1.5, zf + 0.05), [Color(0.55, 0.06, 0.05), Color(0.10, 0.22, 0.50), Color(1, 0.94, 0.80)][k % 3]))
+			if k % 2 == 0:      # four posts and a dome
+				var m := Vector3(tx, h + 0.16, zf - 2.2); for a in [-1.3, 1.3]: for e in [-1.3, 1.3]: b.lathe("sandstone", m + Vector3(a, 0, e), [Vector2(0.17, 0), Vector2(0.12, 0.2), Vector2(0.12, 2.1), Vector2(0.20, 2.35)], 8, c)
+				b.box("sandstone", m + Vector3(0, 2.45, 0), Vector3(3.3, 0.2, 3.3), c * 0.8, "fblrtd"); b.lathe("sandstone", m + Vector3(0, 2.55, 0), [Vector2(1.45, 0), Vector2(1.50, 0.35), Vector2(1.30, 0.9), Vector2(0.80, 1.4), Vector2(0.16, 1.7), Vector2(0.10, 2.0), Vector2(0, 2.3)], 14, [Color(0.86, 0.50, 0.34), Color(0.92, 0.84, 0.66), Color(0.80, 0.40, 0.32)][k / 2 % 3])
+			for i in 3: if g.randf() < 0.7: var dx := g.randf_range(-6, 6); var st := g.randi_range(3, maxi(4, N / 2 - 2)); b.xf = Transform3D(Basis(Vector3.RIGHT, 0.55), Vector3(x + dx, yt + 0.08 - st * RISE - 0.06, ze + st * RUN)); b.quad("cloth", Vector3(-0.5, 0, 1.6), Vector3(0.5, 0, 1.6), Vector3(0.5, 0, 0), Vector3(-0.5, 0, 0), Color.from_hsv(g.randf(), 0.7, 0.75)); b.xf = Transform3D()
+	if bays > 0: Tales.mesh(n, b, 900)
+func _word(t: String, p: Vector3, c: Color) -> Label3D:
+	var l := Label3D.new(); l.text = t; l.font = Style.font(false, 800); l.font_size = 96; l.pixel_size = 0.0045; l.width = 680; l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.modulate = c; l.outline_size = 0; l.position = p; l.shaded = true; l.visibility_range_end = 140.0; l.double_sided = false; return l
 static func _ramp(S: StaticBody3D, a: Vector3, b: Vector3, w: float) -> void:
 	var d := b - a; var L := d.length(); if L < 0.05: return
 	var bas := Basis.looking_at(-d.normalized(), Vector3.UP); Tales.solid(S, (a + b) / 2 - bas.y * 0.25, Vector3(w, 0.5, L + 0.05), bas)

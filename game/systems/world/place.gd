@@ -98,7 +98,24 @@ static func load_place(n: String) -> Place:
 	for l in p.head.landmarks: if l.has("axis"):          # an open view: no trees between the garden gate and the monument
 		for i in range(0, p.trees.size(), 5): if absf(p.trees[i] - l.p[0]) < l.axis[0] and p.trees[i + 2] - l.p[2] > 0 and p.trees[i + 2] - l.p[2] < l.axis[1]: p.trees[i + 4] = 0.0
 	for k in ["facilities", "own", "civic", "plots", "ways", "gates"]: if not p.head.has(k): p.head[k] = []      # all rows exist before other threads read this table: a new row while they read can end the game
-	p._harden(); p._graph(); p._lift_streets(); p._join_bridges(); p._low_decks(); BusStand.plan(p); Civic.plan(p); OwnPlaces.plan(p); p.names = Names.of(p); return p
+	p._harden(); p._graph(); p._lift_streets(); p._join_bridges(); p._low_decks(); BusStand.plan(p); Civic.plan(p); OwnPlaces.plan(p); p.names = Names.of(p); p._old_town(); return p
+## The old quarter: where the small houses of the real map stand closest together, not far from the middle. x, z and its radius.
+var old := Vector3.ZERO
+func _old_town() -> void:
+	if id == "varanasi": for f in head.facilities: if f.t == "ferry": steps = Vector3(f.p[0], f.p[2], 260.0); break
+	var k := {}; var best := 40.0
+	for cy in nc: for cx in nc:
+		var s := span("bld", Vector2i(cx, cy)); var m := 0
+		for q in range(s.x, s.x + s.y): if bi[q * 6 + 2] <= 3 and bi[q * 6 + 3] in [0, 1, 2, 7]: m += 1
+		k[Vector2i(cx, cy)] = m
+	for c: Vector2i in k:
+		var x := (c.x + 0.5) * CH - R; var z := (c.y + 0.5) * CH - R; var d := Vector2(x, z).length(); if d > 700.0: continue
+		var n := 0; for a in 3: for b in 3: n += k.get(c + Vector2i(a - 1, b - 1), 0)
+		if n * (1.0 - d / 1800.0) > best: best = n * (1.0 - d / 1800.0); old = Vector3(x, z, 150.0)
+## The houses along the river steps of Varanasi are painted too, also the tall ones.
+var steps := Vector3.ZERO
+func on_steps(x: float, z: float) -> bool: return Vector2(x - steps.x, z - steps.y).length() < steps.z
+func in_old(x: float, z: float) -> bool: return Vector2(x - old.x, z - old.y).length() < old.z
 ## Nothing grows on runways, tracks and platforms.
 func _harden() -> void:
 	hard.resize(N * N); var F := func(v: Vector3) -> Vector2: return Vector2((v.x + R) / G, (v.z + R) / G)

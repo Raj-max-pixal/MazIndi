@@ -165,7 +165,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [~] Walk up to the yellow auto with grey hood and blue seats, prompt "Drive" on it, get in, drive with a large speed number (km/h) **Walk up, "Take the auto", drive off, large km/h number. Colours of the auto are our own.**
 - [~] Camera behind, at the side, in front and from a roof; auto hits a pole and stops **Behind, front, from above and driver's seat by one key; crashing into a pole stops and bends it. No roof camera.**
 - [~] Black tar road with cracks and stains, sandy sides, open drains with cement bars, dirty water and rubbish **Cracks, stains, potholes and roadside drains; rubbish only simple.**
-- [ ] White two-floor houses with stains, lilac, pink and green houses with red tiled roofs, tin sheds, grey plank houses, roof with moss and tyres
+- [~] White two-floor houses with stains, lilac, pink and green houses with red tiled roofs, tin sheds, grey plank houses, roof with moss and tyres **0.18.1: lilac, pink, green and white houses with red tiled roofs in the old quarters, tin sheds. Moss and tyres on the roof are missing**
 - [ ] Coconut palms with nuts and moving leaves, banana trees, grass and bushes, poles with loose wires, blue sky with white clouds
 
 ## Video 6: Red-haired girl at the river steps (FAVOURITE, looks AI-made)
@@ -187,7 +187,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [~] Jump from the steps: scooter and rider part in the air, splash, under water, swim, climb out wet **Stone slide with a plank at the river in Varanasi.**
 - [~] Dirty water warning in the game: "Wash at once", go to a tap. Simple health message, no insult to the river or people **"Wash at once", tap beside the steps.**
 **Look**
-- [ ] Old river front with tall houses, stairs, painted Hindi writing on walls, peeling plaster, boats, wires, low sun with haze
+- [x] Old river front with tall houses, stairs, painted Hindi writing on walls, peeling plaster, boats, wires, low sun with haze **0.18.1: long stone front with stairs, towers, domes, Hindi writing, boats, morning haze; painted houses behind. Wires and peeling plaster only on the houses**
 
 ## Video 7: Delhi story (made by Aillusory, AI video)
 **Our own hero and friend: new names, new faces, not the GTA characters**
@@ -876,7 +876,7 @@ They are used as examples to look at. Nothing is copied out of them: no brand na
 - [x] Luxury houses: large glass fronts, wood and stone, warm light strips, garage for two cars, garden **The glass house: stone, wood, light strips, two garages, a pool**
 - [x] Family houses of Kerala and Tamil Nadu: red tiles, pillars, veranda, a pond with lotus in front, brick house with a thatched porch **Red tiles in two storeys, wooden pillars, carved gable, long veranda seat, a pond with lotus and steps**
 - [x] Building sites: open floors with scaffolding, towers with cranes, mud road between them **Five open floors, bamboo scaffolding, green net, and a tower crane that turns with a load**
-- [ ] A crowded old quarter with many small coloured houses, and houses in many colours at the river steps
+- [x] A crowded old quarter with many small coloured houses, and houses in many colours at the river steps **0.18.1: an old quarter in every town where the real small houses stand closest; painted houses at the river steps of Varanasi**
 - [ ] Temple: two towers around a pond, long painted hall with coloured pillars, large stone bull, carved rock temples, fire festival at night with lamps
 - [ ] People: more saris, half saris, lehenga with flowers in the hair, tribal head dress and red ear rings from the north-east
 - [ ] Red car chase through a market: smoke from the tyres, police jeeps with blue and red light, painted lorry, blue city bus, boards on every house (own names)

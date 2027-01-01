@@ -703,3 +703,14 @@ func v9_hills() -> void:
 			for i in 90: await secs(0.1); if H._lens == null: break
 			ok(H._lens == null and main.cam.cam.current and GameInput.enabled and H.at == k + 1 and P.vehicle == H.car, "and on we go", H.at)
 		H.car.bumped_ = true; await secs(0.2); ok(H.bumps == 1, "they feel a bump"); var c0 := GameState.coins; H.car.global_position = H._road + Vector3.UP * 0.3; H.car.speed = 0.0; await secs(1.6); ok(H.tours == 1 + int(id == "ooty") and GameState.coins - c0 > 400, "paid at the stand", GameState.coins - c0); ok(H._guests.is_empty() and not main.tasks.busy() and P.vehicle != null, "the guests are out, the jeep is still yours for a while"); P.leave_vehicle(); await secs(0.5)
+func v9_oldq() -> void:
+	Settings.v.npcs = 0; Settings.v.traffic = 0; await street(); var P := World.P; ok(P.old.z > 0, "this town has an old quarter", P.old); var b := ChunkBuilder.new(); var c := P.chunk_of(Vector3(P.old.x, 0, P.old.y)); b.build(P, c); var far := Vector2i(1, 1); var b2 := ChunkBuilder.new(); b2.build(P, far)
+	var n := func(q: ChunkBuilder) -> int: return Array(q.walls.u2).filter(func(u): return u.x > 9000.0).size()
+	ok(n.call(b) > 40, "painted houses in it", n.call(b)); ok(n.call(b2) == 0, "none at the edge of the town"); ok(main.nav.find("old quarter").size() > 0, "the search finds it")
+func v9_shore() -> void:
+	await town("varanasi"); var R: RiverSteps = main.tales.river; ok(R.n != null and R.bays >= 6, "the stone front goes on to both sides", R.bays); var P_: Player = main.player; var seen := 0; var walk := 0
+	for s in [-1.0, 1.0]: for k in 6:
+		var x: float = s * (RiverSteps.W + 1.6 + 8.0 + k * 17.6); var p := R.at(x + 5.0, 30.0, 6.0); var h: Dictionary = R.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p, p + Vector3.DOWN * 60.0, 1)); if h.is_empty() or h.position.y < World.ground(h.position) + 0.15 or h.normal.y > 0.97: continue
+		seen += 1; P_.teleport(h.position + Vector3.UP * 0.3, 0); await secs(0.8); if P_.global_position.distance_to(h.position) < 1.2: walk += 1
+	ok(seen >= 4, "steps to walk on", seen); ok(walk == seen, "one stands on them", [walk, seen])
+

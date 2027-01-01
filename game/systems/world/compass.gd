@@ -115,6 +115,7 @@ func places() -> Array:
 		for f in main.life.facilities(): _all.append([f.t, Life.title(f), Life.front(f)] + ([true] if f.get("own", false) else []))
 		for q in OwnPlaces.list(P): if not q.t in ["mall", "cinema", "dealer"]: _all.append([q.t, q.n, Vector3(q.p[0], 0, q.p[2]), true])
 		for q in P.head.get("pois", []): _all.append([q[3] if Signs.has(q[3]) else "sight", q[2], Vector3(q[0], 0, q[1])])
+		if P.old.z > 0.0: _all.append(["sight", "The old quarter", Vector3(P.old.x, 0, P.old.y)])
 		for s in P.head.get("stops", []): _all.append(["stop", s[4], Vector3(s[0], 0, s[2])])
 	var o := _all.duplicate(); for f in main.life.homes(): o.append(["home", "My home" if main.life.is_mine(f) else "House to rent", Life.front(f)])
 	for s in main.fair.sites: if is_instance_valid(s): var n: String = BigMap.SITES.get(s.kind, Customs.NAME.get(main.customs.what, "Playground")); o.append([s.kind, n, s.global_position])

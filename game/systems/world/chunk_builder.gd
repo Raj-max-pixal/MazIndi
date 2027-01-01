@@ -11,6 +11,9 @@ const PAL := {
 	"Andhra Pradesh": [Color(0.90, 0.88, 0.84), Color(0.84, 0.76, 0.64), Color(0.66, 0.76, 0.84), Color(0.92, 0.80, 0.56), Color(0.78, 0.60, 0.54), Color(0.74, 0.80, 0.70), Color(0.86, 0.84, 0.86)],
 }
 const NORTH := [Color(0.90, 0.84, 0.70), Color(0.82, 0.60, 0.46), Color(0.93, 0.90, 0.84), Color(0.74, 0.56, 0.46), Color(0.90, 0.78, 0.52), Color(0.70, 0.78, 0.84), Color(0.84, 0.72, 0.62), Color(0.76, 0.80, 0.70), Color(0.88, 0.68, 0.60)]
+## Walls of the old quarter: small houses, each in the strong colour its owner likes. The shader adds the dark foot and wide light window frames.
+const OLD := [Color(0.96, 0.52, 0.64), Color(0.68, 0.56, 0.88), Color(0.38, 0.74, 0.56), Color(0.30, 0.64, 0.90), Color(0.98, 0.70, 0.22), Color(0.95, 0.90, 0.78), Color(0.24, 0.72, 0.74), Color(0.93, 0.42, 0.30), Color(0.72, 0.84, 0.36), Color(0.94, 0.92, 0.88), Color(0.80, 0.90, 0.92)]
+var _old := -1                       # the paint of the house in hand, or none
 class Walls:                         # every wall quad of a chunk or skyline tile
 	var v := PackedVector3Array(); var n := PackedVector3Array(); var u := PackedVector2Array(); var u2 := PackedVector2Array(); var c := PackedColorArray(); var i := PackedInt32Array(); var q := PackedFloat32Array()
 var P: Place
@@ -141,13 +144,16 @@ func _buildings(near: bool) -> void:
 		var front := -1; var fl_len := 0.0; for i in n: var L := poly[i].distance_to(poly[(i + 1) % n]); if P.be[v0 + i] & 3 and L * (2 if P.be[v0 + i] & 2 else 1) > fl_len: fl_len = L * (2 if P.be[v0 + i] & 2 else 1); front = i
 		if front >= 0 and g1 - g0 > 0.5: var m := (poly[front] + poly[(front + 1) % n]) / 2; ref = clampf(P.height(m.x + O.x, m.y + O.z) + 0.1, g0, g1)
 		var col: Color = pal[sd % pal.size()]; var k := 0.82 + 0.24 * float((sd / 7) % 100) / 100.0; col = Color(col.r * k, col.g * k, col.b * k); col = {5: Color(0.86, 0.80, 0.70), 6: Color(0.74, 0.64, 0.50), 3: Color(0.92, 0.90, 0.85), 4: Color(0.92, 0.90, 0.85)}.get(style, col)
-		var gy := col.get_luminance(); col = col.lerp(Color(gy, gy, gy), 0.30); var lin := col.srgb_to_linear(); lin.a = seed_; var ob := _obb(poly); var A := _area(poly); var pitched: bool = (style == 1 or style == 2) and A > ob[4] * 0.80
-		var ws: int = {0: 0, 1: 1, 2: 2 if A < 30 else 0, 3: 3, 4: 3, 5: 5, 6: 6, 7: 4}[style]; var top := maxf(ref + (hgt if style != 2 else 2.7), g1 + 2.5); var par := 0.0 if pitched else 0.86
+		var A := _area(poly); _old = (sd / 3) % OLD.size() if style in [0, 1, 2, 7] and fl <= 3 and A < 190.0 and P.head.state != "Rajasthan" and P.in_old(poly[0].x + O.x, poly[0].y + O.z) else -1
+		if _old < 0 and style in [0, 1, 7] and A < 700.0 and P.on_steps(poly[0].x + O.x, poly[0].y + O.z): _old = [0, 4, 5, 7, 9, 4, 3][(sd / 3) % 7]
+		if _old >= 0: col = OLD[_old].lerp(Color(0.90, 0.87, 0.80), 0.08 + 0.34 * float((sd / 11) % 100) / 100.0)      # the sun takes the colour away, from one more than from the other
+		var gy := col.get_luminance(); col = col.lerp(Color(gy, gy, gy), 0.30 if _old < 0 else 0.06); var lin := col.srgb_to_linear(); lin.a = seed_; var ob := _obb(poly); var pitched: bool = (style == 1 or style == 2) and A > ob[4] * 0.80
+		var ws: int = {0: 0, 1: 1, 2: 2 if A < 30 else 0, 3: 3, 4: 3, 5: 5, 6: 6, 7: 4}[style] + (10 if _old >= 0 else 0); var top := maxf(ref + (hgt if style != 2 else 2.7), g1 + 2.5); var par := 0.0 if pitched else 0.86
 		for i in n:
 			var a := Vector3(poly[i].x, 0, poly[i].y); var b2 := poly[(i + 1) % n]; var b := Vector3(b2.x, 0, b2.y); var L := a.distance_to(b); if L < 0.05: continue
 			var shop := near and P.be[v0 + i] & 4 != 0 and L > 2.6 and style in [0, 7] and absf(P.height((a.x + b.x) / 2 + O.x, (a.z + b.z) / 2 + O.z) - ref) < 0.9
 			var own: Array = _fronts[q].filter(func(f): return f.front.i == i) if _fronts.has(q) else []; var flag: bool = P.be[v0 + i] & 4 != 0 and L > 2.6 and style in [0, 7]
-			_wall(walls, a, b, (ref + FH) if shop or own.size() > 0 else g0 - 0.5, top + par, ref, lin, (7 if ws == 0 else 8) if flag and not near else ws, ctr)
+			_wall(walls, a, b, (ref + FH) if shop or own.size() > 0 else g0 - 0.5, top + par, ref, lin, (7 if ws % 10 == 0 else 8) + (10 if _old >= 0 else 0) if flag and not near else ws, ctr)
 			if not shop and own.size() > 0: var bays := maxi(1, int(L / 3.1)); for y in bays: if not own.any(func(f): return f.front.k == y): _wall(walls, a.lerp(b, float(y) / bays), a.lerp(b, float(y + 1) / bays), g0 - 0.5, ref + FH, ref, lin, ws, ctr, L * y / bays, L)
 			if near:
 				hull.append_array([Vector3(a.x, g0 - 0.5, a.z), Vector3(b.x, top + par, b.z), Vector3(b.x, g0 - 0.5, b.z), Vector3(a.x, g0 - 0.5, a.z), Vector3(a.x, top + par, a.z), Vector3(b.x, top + par, b.z)])
@@ -173,7 +179,7 @@ func _pitched(ob: Array, y: float, style: int, sd: int, near: bool, ctr: Vector2
 	var A := c - d * hl + e * hw; var B := c + d * hl + e * hw; var D := c + d * hl - e * hw; var E := c - d * hl - e * hw; var r0 := c - d * (hl - hip) + Vector3.UP * rise; var r1 := c + d * (hl - hip) + Vector3.UP * rise
 	for f in [[A, B, r1, r0], [D, E, r0, r1], [B, D, r1, r1], [E, A, r0, r0]]:
 		if hip == 0.0 and f[2] == f[3]:   # gable end
-			var m: Vector3 = (f[0] + f[1]) / 2; var a: Vector3 = f[0].lerp(m, 0.0); _tri(roofs, [f[0], f[1], f[2]], Color(0.85, 0.80, 0.70), ctr, false); continue
+			var m: Vector3 = (f[0] + f[1]) / 2; var a: Vector3 = f[0].lerp(m, 0.0); _tri(roofs, [f[0], f[1], f[2]], Color(0.85, 0.80, 0.70) if _old < 0 else OLD[_old].lerp(Color(0.9, 0.87, 0.8), 0.25), ctr, false); continue
 		_tri(roofs, f if f[2] != f[3] else [f[0], f[1], f[2]], col, ctr, style == 1)
 	if style == 1 and near:
 		base.xf = Transform3D(); var up := Vector3(0, 0.10, 0); base.quad("flat", r0 + e * 0.16, r1 + e * 0.16, r1 + up, r0 + up, Color(0.50, 0.24, 0.15)); base.quad("flat", r1 - e * 0.16, r0 - e * 0.16, r0 + up, r1 + up, Color(0.50, 0.24, 0.15))
