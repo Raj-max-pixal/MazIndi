@@ -84,7 +84,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [x] Small red-brown temple with golden dome and red light inside, under the tree **you can take off your shoes and pray**
 - [~] Play area: blue-green rubber floor, climbing frame with slides **rubber floor, slide and swing; the climbing frame is open**
 - [x] Security cabin with a round lamp, dishes on its roof; gate pillars with lamps and notices, black iron gate with spikes **gate with spikes, lamps, notices and a watchman**
-- [ ] Outside: yellow-blue bus passing, dark hatchback, red shop boards, long street of flats
+- [x] Outside: yellow-blue bus passing, dark hatchback, red shop boards, long street of flats **Done: dark hatchbacks, red boards and the long street of flats were there; the yellow and blue bus drives since 0.18.3**
 **People, each doing a job**
 - [x] Milkman in a blue shirt on an old black cycle with milk cans **sells milk from 5 to 9**
 - [x] Four women in silk saris on a bench with plates of flowers, fruit basket on the floor, a man taking flowers. Press E to talk **flowers to buy, or help them to tie**
@@ -104,7 +104,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [~] Jump: one foot on the low wall, hand on the steel railing, leap over with arms out, land in a crouch, stand up and walk **Vault over low walls and railings with one hand.**
 - [x] White letters, red I, heart and LOVE on a wooden boat-like base over a plinth **"I ♥" and the name of the town, on the wooden boat base.**
 - [x] Paving stones with a red-yellow star pattern, plants in green pots, hedges, steel railings, sharp shadows **On the letters square, with pots, benches and railings.**
-- [ ] Road behind: red-cream town bus, green-white bus, yellow autos, silver hatchback, dark sedans, scooters, lorry, green direction boards
+- [x] Road behind: red-cream town bus, green-white bus, yellow autos, silver hatchback, dark sedans, scooters, lorry, green direction boards **Done: all of these drive in the traffic, the green boards stand before the crossings**
 - [~] Row of small shops with coloured boards, palms, electric poles, many wires, pylon **Boards with real names, awnings, palms, poles and wires; no pylon.**
 - [~] Hero 1: short hair, grey T-shirt with a dark red print on the back, black jeans, black-white shoes, wrist band **Clothes in the shop under "Heroes"; no print on the back.**
 **Fish stall**
@@ -139,7 +139,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 **Evening drive**
 - [~] Black sports car, wide back, thin red lights, four exhaust pipes, Indian number plate, tyre smoke (own design) **Closed dark back, thin red light line, four pipes, own number plate. Tyre smoke when it slides.**
 - [ ] Wet road mirroring the yellow sky, white lane lines, white SUV, black sedan, bikes, divider
-- [ ] Red showroom with a large roof sign (invented name), tower with antennas, shops with lit boards
+- [x] Red showroom with a large roof sign (invented name), tower with antennas, shops with lit boards **Done in 0.18.3: Sivappu Motors, with glass front, turning plate, mast and lamps at night, in cities and towns**
 - [x] Tall shop posters with a woman model's photo: invented faces, no real actress **Done in 0.18.3: eight posters with our own figures and names nobody has, over clothes, jewel, phone, shoe and hair shops**
 - [x] Small dark helicopter with one rotor crossing the sky; purple route on the map with distance **A small dark helicopter crosses the sky every few minutes; a purple line on the maps leads to the story mark, with the metres.**
 **Railway station**

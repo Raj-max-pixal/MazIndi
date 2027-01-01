@@ -829,3 +829,19 @@ func v9_heaps() -> void:
 	GameInput.virtual = {}; ok(H.stats.stepped == 1 and P.rig.kicking(), "the foot comes up", [H.stats, P.rig.kicking()]); ok(main.body.book().dirt > d0, "and the clothes are dirty"); await secs(1.5); ok(H.stats.stepped == 1, "not again at once")
 	H._cd = 10.0; P.teleport(a + Vector3(0.9, 0.2, 0), 0.0); await secs(0.3); ok(H.near() == 0, "near enough to sweep"); GameInput.virtual = {"interact!": 1.0}; await secs(0.1); GameInput.virtual = {}; ok(H._sweep.size() > 0, "the broom is out"); await secs(3.6)
 	ok(H.stats.swept == 1 and not H.heaps.any(func(q): return q[1].distance_to(a) < 1.0) and H.swept(a), "the corner is clean", H.stats); GameState.day += 1; ok(not H.swept(a), "until tomorrow"); GameState.day -= 1
+
+## The red hall: in cities and towns, on free land, walked into from the street, and you can buy there.
+func v9_redhall() -> void:
+	for id in ["chennai", "madurai"]:
+		await town(id); var R := RedHall.here(main); ok(R != null, id + ": there is one"); if R == null: continue
+		var o := R.s.global_position; ok(not main.fair.sites.any(func(q): return q != R.s and q.position.distance_to(o) < q.r + R.s.r - 0.5), id + ": its own land"); ok(not World.P.on_road(o, 8.0), id + ": not in a street")
+		await to(R.to_global(Vector3(0, 0.3, RedHall.Z + 3.4)), 0.0); await secs(2.0); P.teleport(R.to_global(Vector3(-0.6, 0.0, RedHall.Z + 3.4)) + Vector3.UP * 0.5, R.global_rotation.y + PI); main.player.cam.yaw = R.global_rotation.y; await secs(0.5); GameInput.virtual = {"forward": 1.0}; await secs(2.4); GameInput.virtual = {}; var q := R.to_local(P.global_position); ok(q.z < RedHall.Z - 0.2 and absf(q.y) < 0.12, id + ": up the ramp and in", q)
+		ok(R.s.folk.size() == 3, id + ": three people inside"); main.motors.page(); await secs(0.2); ok(main.board.on if "on" in main.board else main.board.visible, id + ": the catalogue opens"); main.board.close(); main.motors.model("kombu"); await secs(0.1); main.board.close()
+
+## Where the red hall stands in many towns: how far from the street. Only the land is looked for.
+func v9_redhalls() -> void:
+	var n := 0; var L := []
+	for id in ["madurai", "kochi", "delhi", "coimbatore", "jaipur", "nagercoil", "bengaluru"]:
+		await town(id); var R := RedHall.here(main); if R: n += 1; L.append([id, snappedf(World.P.nearest(R.s.position, 8, 3)[2], 0.1)])
+		else: L.append([id, "none"])
+	ok(n >= 6, "a red hall in most towns", L)

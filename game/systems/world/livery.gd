@@ -12,18 +12,19 @@ static func state() -> String: return World.P.head.state if World.P else "Tamil 
 const GREEN := Color(0.03, 0.35, 0.14)
 const PINK := Color(0.93, 0.18, 0.46)
 const BLUE := Color(0.07, 0.24, 0.55)
+const SUN := Color(0.96, 0.66, 0.03)      # a yellow bus with a blue skirt
 static func same(a: Color, b: Color) -> bool: return absf(a.r - b.r) + absf(a.g - b.g) + absf(a.b - b.b) < 0.012
-static func special(k: String, t: Color) -> bool: return k == "auto" and (same(t, GREEN) or same(t, PINK)) or k == "bus" and (same(t, BLUE) or BusDress.private_(t))
+static func special(k: String, t: Color) -> bool: return k == "auto" and (same(t, GREEN) or same(t, PINK)) or k == "bus" and (same(t, BLUE) or same(t, SUN) or BusDress.private_(t))
 static func over(k: String, t: Color) -> Color: return Color.WHITE if special(k, t) else t      # the colour the paint shader still has to lay on
 static func key(k: String) -> String: return state() if k == "auto" and AUTO.has(state()) or k == "bus" and BUS.has(state()) else ""
-static func tag(k: String, t: Color) -> String: return ("private" if BusDress.private_(t) else ("pink" if same(t, PINK) else "special")) if special(k, t) else ("jeep" if file(k) != k else key(k))
+static func tag(k: String, t: Color) -> String: return ("private" if BusDress.private_(t) else ("pink" if same(t, PINK) else ("sun" if same(t, SUN) else "special"))) if special(k, t) else ("jeep" if file(k) != k else key(k))
 ## Police drive the open jeep outside the big cities.
 static func file(k: String) -> String: return "police_jeep" if k == "police" and World.P and World.P.head.kind != "city" else k
 ## What colour one of them is likely to have on the street.
 static func common(k: String, r: RandomNumberGenerator, other: Color) -> Color:
 	match k:
 		"auto": return GREEN if r.randf() < 0.35 else Color.WHITE
-		"bus": var x := r.randf(); return BLUE if x < 0.36 else (BusDress.BODY if x > 0.74 else Color.WHITE)
+		"bus": var x := r.randf(); return BLUE if x < 0.24 else (SUN if x < 0.40 else (BusDress.BODY if x > 0.74 else Color.WHITE))
 		"taxi": return Color(0.95, 0.68, 0.05) if state() in ["Maharashtra", "West Bengal"] or r.randf() < 0.22 else Color(0.91, 0.91, 0.89)      # white ones in most states, yellow in Mumbai
 		"kutti": return Color(0.90, 0.90, 0.88) if r.randf() < 0.7 else other
 		"rani": return Color(0.60, 0.03, 0.03) if r.randf() < 0.6 else other
@@ -36,6 +37,7 @@ static func common(k: String, r: RandomNumberGenerator, other: Color) -> Color:
 static func paint(m: Node3D, k: String, t := Color.WHITE) -> void:
 	var s := key(k); var to: Array
 	if k == "auto" and same(t, PINK): s = "pink"; to = [PINK, Color(0.97, 0.93, 0.90), Color(0.80, 0.10, 0.34)]
+	elif k == "bus" and same(t, SUN): s = "sun"; to = [Color(0.05, 0.17, 0.48), SUN]
 	elif special(k, t): s = "private" if BusDress.private_(t) else "special"; to = [GREEN, Y, K] if k == "auto" else ([BusDress.BODY, Color(0.94, 0.95, 0.92)] if s == "private" else [BLUE, Color(0.93, 0.94, 0.94)])
 	elif s == "": return
 	else: to = AUTO[s] if k == "auto" else BUS[s]

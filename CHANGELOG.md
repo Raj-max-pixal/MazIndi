@@ -10,6 +10,8 @@ Fixed: trains that were already on the way when a town opened had no coaches.
 Fixed: flower pots, water pots, slippers, tulsi stands and coolers before houses floated or sank where the street falls.
 Fixed: the corners of the flat roof of the white monument stood out into the air.
 - New: mission 36 "Salt Water" at the beach of Chennai: two men push Selvi's sundal cart into the sea. Fight them off, then pull the cart out of the water.
+- New: the red hall. A vehicle shop with a glass front, a big sign on the roof and an antenna mast, in every city and most towns. Walk in, look at the cars and bikes, try one, buy one.
+- New: yellow and blue buses in the traffic.
 - New: rubbish heaps at the side of the street. Step into one and the foot comes up again. Sweep it away and the corner stays clean for the day.
 - New: tall posters over clothes, jewel, phone, shoe and hair shops, with our own figures and invented names.
 - New: woven head bands and red bead ear-rings in the north-east; the hill dress in your wardrobe has them too.

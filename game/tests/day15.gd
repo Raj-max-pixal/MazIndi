@@ -44,11 +44,12 @@ func v9_globes() -> void:
 	ok(far * Globes.K < 0.93, "nothing drives out of the glass", far * Globes.K); var a: Vector3 = G.cars[0][0].position; for i in 10: g._process(0.05)
 	ok(G.cars[0][0].position.distance_to(a) > 1.0, "and it moves", G.cars[0][0].position.distance_to(a)); var n := g.at; g.go(1); ok(g.at == n + 1 and g._g.size() == 5, "the next globe", g.ids[g.at])
 func v9_bus() -> void:
-	await street(); var c := TrafficCar.make("bus", Brain.make(5, "Tamil Nadu", "driver")); add_child(c); ok(BusDress.text(c._model) == str(World.P.head.name), "a bus without a line shows the town", BusDress.text(c._model))
+	await street(); var c := TrafficCar.make("bus", Brain.make(5, "Tamil Nadu", "driver")); add_child(c); c.set_physics_process(false); ok(BusDress.text(c._model) == str(World.P.head.name), "a bus without a line shows the town", BusDress.text(c._model))
 	ok(main.traffic.lines.size() > 0, "bus lines", main.traffic.lines.size()); if main.traffic.lines.size() > 0: var l: Dictionary = main.traffic.lines[0]; BusDress.tell(c._model, l.name, l.ends[1]); ok(BusDress.text(c._model) == l.name + "  " + str(l.ends[1]), "number and place on the board", BusDress.text(c._model))
 	var L: Label3D = c._model.get_meta("boards")[0]; var w: float = L.font.get_string_size(L.text, HORIZONTAL_ALIGNMENT_LEFT, -1, L.font_size).x * L.pixel_size * L.scale.x; ok(w <= 1.62, "the words stay on the board", w); c.queue_free()
+	var ys: Array = _hue(Livery.SUN); ok(ys[0] > 20 and ys[1] > 20, "a yellow and blue bus", ys)
 	var m := Vehicle.model("bus", BusDress.BODY); var names := m.find_children("*", "Label3D", true, false).map(func(x): return x.text); ok(names.size() >= 5 and names.any(func(t): return t in BusDress.NAMES["Tamil Nadu"]), "a private bus has its name on the glass", names); m.free(); var seen := {}; var r := RandomNumberGenerator.new(); for i in 60: seen[Livery.common("bus", r, Color.WHITE)] = 1
-	ok(seen.size() == 3, "three kinds of buses on the street", seen.size())
+	ok(seen.size() == 4, "four kinds of buses on the street", seen.size())
 ## Counts what the new street dressing builds in some towns and whether the gates and poles keep clear of road and houses.
 func v9_street() -> void:
 	for id in ["chennai", "madurai", "nagercoil"]:
@@ -145,3 +146,11 @@ func v9_sand() -> void:
 			low = minf(low, df)
 		GameInput.virtual.clear(); ok(v.global_position.distance_to(a) > 25.0 and low > -0.45, k + " drives over the dunes and stays on them", [v.global_position.distance_to(a), low])
 	ok(GameState.coins == 400, "both were paid", GameState.coins); P.leave_vehicle(); await secs(0.3); D.home_(); await secs(1.5); ok(P.global_position.y < 1500 and not is_instance_valid(D.motor), "back in town, nothing left behind", P.global_position.y)
+
+func _hue(t: Color) -> Array:
+	var q := Vehicle.model("bus", t); var n := [0, 0]
+	for mi: MeshInstance3D in q.find_children("*", "MeshInstance3D", true, false):
+		for z in mi.mesh.get_surface_count():
+			var m := mi.mesh.surface_get_material(z); if m == null or m.resource_name != "paint": continue
+			for c: Color in mi.mesh.surface_get_arrays(z)[Mesh.ARRAY_COLOR]: n[0] += int(c.r > c.b * 3.0 and c.g > c.r * 0.5 and c.r > 0.2); n[1] += int(c.b > c.r * 2.0)
+	q.free(); return n

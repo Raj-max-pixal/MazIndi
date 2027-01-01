@@ -171,3 +171,14 @@ func p_crown() -> void:
 	await _start("chennai", 11.0); main.player.visible = false; var at: Vector3 = main.player.global_position; var L := []
 	for i in 4: var t := People.wear("woman_tee", 200 + i * 37, 22, {"dress": "puan"}); t.who.x = ["redrings", "beadrow", "crown"]; t.who.h = ["long01", "ponytail01", "bob02", "braid01"][i]; t.who.o = "puan"; var r := CharacterRig.make("woman_tee", t); main.add_child(r); r.global_position = at + Vector3((i - 1.5) * 0.62, 0, -1.0); r.position.y = World.ground(r.position + Vector3.UP); L.append(r); r.rotation.y = [0.0, 0.5, -0.6, 2.6][i]
 	await _w(4.0); var m := at + Vector3(0, 0, -1.0); m.y = World.ground(m + Vector3.UP); _look(m + Vector3(-0.35, 1.62, 1.5), m + Vector3(-0.35, 1.38, 0), 42); await _w(0.6); await shot("d_hills1"); _look(m + Vector3(0.65, 1.60, 1.4), m + Vector3(0.65, 1.40, 0), 42); await _w(0.6); await shot("d_hills2")
+func p_redhall() -> void:
+	await _start("chennai", 16.5); var R := RedHall.here(main); print("NOTE red hall ", R.global_position); main.player.teleport(R.to_global(Vector3(3.5, 0.2, RedHall.Z + 5.0)), R.global_rotation.y + PI); await _w(9.0)
+	_look(R.to_global(Vector3(-7.5, 1.6, RedHall.Z + 13.0)), R.to_global(Vector3(0, 4.2, 0)), 62); await _w(0.8); await shot("d_red1"); _look(R.to_global(Vector3(-1.6, 1.65, RedHall.Z - 0.2)), R.to_global(Vector3(1.6, 1.0, -2.0)), 70); await _w(0.8); await shot("d_red2")
+	GameState.hour = 3.0; await _w(1.5); _look(R.to_global(Vector3(9.5, 1.6, RedHall.Z + 11.0)), R.to_global(Vector3(0, 4.0, 0)), 62); await _w(0.8); await shot("d_red3")
+func p_buses() -> void:
+	await _start("chennai", 10.0); var e: Array = World.P.nearest(main.player.global_position, 8, 2); var a: Array = World.P.along(e[0], e[1]); var i := 0; var R: RedHall = RedHall.here(main); var o := R.to_global(Vector3(0, 0, RedHall.Z + 9.0)); main.player.teleport(o + Vector3.UP, 0.0); await _w(6.0)
+	for t in [Livery.SUN, BusDress.BODY, Color.WHITE]: var v := Vehicle.model("bus", t); main.add_child(v); v.global_position = R.to_global(Vector3(i * 4.0 - 4.0, 0, RedHall.Z + 9.0 + i * 0.6)); v.global_position.y = World.ground(v.global_position + Vector3.UP * 3.0); v.rotation.y = R.global_rotation.y + 0.5; BusDress.tell(v, ["21G", "", "27B"][i], "Nagercoil"); i += 1
+	_look(R.to_global(Vector3(-6.0, 2.2, RedHall.Z + 20.0)), R.to_global(Vector3(0, 1.8, RedHall.Z + 9.0)), 60); await _w(1.0); await shot("d_buses")
+func p_bands() -> void:
+	await _start("chennai", 10.0); var R: RedHall = RedHall.here(main); var o := R.to_global(Vector3(0, 0, RedHall.Z + 12.0)); main.player.teleport(R.to_global(Vector3(6.0, 0.5, RedHall.Z + 6.0)), 0.0); await _w(8.0)
+	_look(o + Vector3(0, 16.0, 12.0), o, 70); await _w(1.0); await shot("d_bands1"); _look(R.to_global(Vector3(0, 4.0, RedHall.Z + 5.0)), R.to_global(Vector3(-3, 0, RedHall.Z + 14.0)), 75); await _w(1.0); await shot("d_bands2")
