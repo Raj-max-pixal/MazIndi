@@ -14,7 +14,7 @@ func clear() -> void:
 	for q in parked: if is_instance_valid(q[0]): main.vehicles.erase(q[0]); q[0].queue_free()
 	parked.clear(); gone.clear()
 static func pick(P: Place, w: float, x: float) -> String:
-	var L: Array = ["scooter", "moped", "bike", "scooter", "cycle", "bike", "vandi"] if w < 4.6 else (["scooter", "auto", "bike", "hatch", "moped", "car", "auto", "bike", "cruiser", "kutti", "vandi", "raja"] if w < 7.0 else ["car", "hatch", "auto", "bike", "suv", "sedan", "scooter", "taxi", "pickup", "van", "cruiser", "car", "raja", "rani", "kutti", "jeep"])
+	var L: Array = ["scooter", "moped", "bike", "scooter", "cycle", "bike", "vandi"] if w < 4.6 else (["scooter", "auto", "bike", "hatch", "moped", "car", "auto", "bike", "cruiser", "kutti", "vandi", "raja"] if w < 7.0 else ["car", "hatch", "auto", "bike", "suv", "sedan", "scooter", "taxi", "pickup", "van", "cruiser", "car", "raja", "rani", "begum", "kutti", "jeep"])
 	if P.head.kind in ["village", "hill"] and x > 0.88 and w >= 4.6: return "tractor"
 	return L[int(x * 0.999 * L.size())]
 ## The places on one street: [distance along it, side, kind, colour]

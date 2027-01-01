@@ -1287,3 +1287,45 @@ func v9_rideapp() -> void:
 	var had := GameState.coins; var b0: int = RideApp.book().sum; v.speed = 0.0; v.global_position = j.to + Vector3.UP * 0.3; await secs(1.5); main.life.close(); ok(GameState.coins > had and int(RideApp.book().sum) > b0 and int(RideApp.book().n) == 1, "paid, and written down", [GameState.coins - had, RideApp.book()]); K.toggle(); await secs(0.6); ok(not A.visible, "off duty: the telephone is away")
 func _called(A: RideApp) -> void:
 	var i := 0; while A.job().is_empty() and i < 60: i += 1; await secs(0.3)
+## The stand-up eating place: token, counter, high table; the guests go round and nobody stands in a table.
+func v9_standeat() -> void:
+	for id in ["bengaluru", "jaipur", "chennai"]:
+		await town(id); var q := StandEat.here(main); ok(q != null, id + ": has one"); if q == null: continue
+		var n := Nav.at(World.P, q.global_position); ok(n < 0, id + ": not in a house", n); var e := World.P.nearest(q.global_position, 8, 3); var d: Vector3 = World.P.along(e[0], e[1])[0] - q.global_position; ok(d.normalized().dot(q.global_basis.z) > 0.5, id + ": open to the street", d.length()); print("NOTE ", id, " from the start ", q.global_position.distance_to(main.spawn_point()))
+	var A := StandEat.here(main); await to(A.to_global(Vector3(-3.0, A.y + 0.1, 0.4))); await secs(1.5); ok(main.player.global_position.y > A.to_global(Vector3(0, A.y - 0.1, 0)).y, "the player stands on the tiles", main.player.global_position.y - A.to_global(Vector3(0, A.y, 0)).y)
+	GameState.coins = 500; GameState.hunger = 0.8; Living.book().thirst = 0.6; ok(A._pay.prompt() == "Buy a token" and A._take.prompt() == "" and A._eat[0].prompt() == "", "first the cash desk"); A._pay.interact(main.player); ok(main.life.asking(), "four dishes"); var D: Array = StandEat.dishes()[1]; A.buy(D); ok(GameState.coins == 500 - D[1] and A._take.prompt() != "" and A._pay.prompt() == "", "a token for the money", GameState.coins)
+	A._take.interact(main.player); await secs(2.6); ok(A.plate == D and main.player.rig._held_n == "plate" and A._eat[1].prompt() != "", "the plate in the hand"); await to(A._eat[1].global_position + Vector3.UP * 0.1); A._eat[1].interact(main.player); await secs(5.2); ok(A.plate.is_empty() and GameState.hunger < 0.5 and Living.thirst() < 0.55, "eaten standing", [GameState.hunger, Living.thirst()]); ok(main.player.rig._held_n == "", "hands free")
+	var was := A.guests.map(func(g): return g.p); var hit := 0; for g in A.guests: g.t = minf(g.t, 4.0)
+	for i in 90:
+		await secs(0.5); for g in A.guests: if g.p.visible: for t in StandEat.TABLES: if Vector2(g.p.position.x - t.x, g.p.position.z - t.z).length() < 0.42: hit += 1
+	var nw := 0; for g in A.guests: if not g.p in was: nw += 1
+	ok(nw >= 2, "others came", nw); ok(hit == 0, "nobody walks through a table", hit); ok(A.guests.all(func(g): return A.s.folk.has(g.p)), "the people of the place are its own")
+## The open car and the painted lorry: in the shop, on the street, and what a lorry costs.
+func v9_begum() -> void:
+	await town("chennai"); print("NOTE vehicles ", Motors.CAT.size()); ok(Motors.CAT.begum[2] == "begum" and Vehicle.SPECS.has("begum"), "in the shop"); var a := World.P.along(World.P.nearest(main.spawn_point(), 8, 3)[0], 4.0); var v := Vehicle.make("begum", Transform3D(Basis(Vector3.UP, atan2(a[1].x, a[1].z)), a[0] + Vector3.UP * 0.4), Color(0.1, 0.48, 0.5)); main.add_child(v); main.vehicles.append(v); await secs(1.0)
+	main.player.enter_vehicle(v); await secs(0.5); var p := v.global_position; GameInput.virtual = {"forward": 1.0}; await secs(4.0); GameInput.virtual = {}; ok(v.speed > 8.0 and v.global_position.distance_to(p) > 8.0, "it drives", v.speed); ok(not Weather._has_roof(v), "no roof: rain falls on you"); var nodes := ["hood", "boot", "door_fl", "door_fr", "wheel_fl", "wheel_rr"].filter(func(n): return v._model.find_child(n, true, false) == null); ok(nodes.is_empty(), "bonnet, boot, doors and wheels are parts of their own", nodes)
+	main.player.leave_vehicle(); var L := []; for i in 9: var t := Time.get_ticks_usec(); var m := Vehicle.model("lorry", Color(0.9, 0.55, 0.12)); L.append((Time.get_ticks_usec() - t) / 1000.0); m.free()
+	L.sort(); ok(L[4] < 4.0, "one more lorry is quick, in ms", L); var tr := 0
+	for x in ["art", "fringe", 0]: if LorryArt._c.has(x): for i in (LorryArt._c[x] as Mesh).get_surface_count(): tr += LorryArt._c[x].surface_get_array_index_len(i) / 3
+	ok(tr < 16000, "triangles of the painting, ropes and tassels", tr)
+## Big roads with two carriageways: the planted strip lies between them and nowhere else, cars and people keep clear of it.
+func v9_boulevard() -> void:
+	for id in ["mumbai", "delhi", "bengaluru", "chennai"]:
+		await town(id); var P := World.P; var t := Time.get_ticks_usec(); Boulevard.plan(P); var ms := (Time.get_ticks_usec() - t) / 1000.0; var km := 0.0; var bad := 0; var two := 0
+		for e in P.mid: for q in P.mid[e]: if q[3]:
+			km += 0.004; var a := P.along(e, q[0]); var m: Vector3 = a[0] + (a[1] as Vector3).cross(Vector3.UP).normalized() * float(q[1]); if Nav.at(P, m) >= 0: bad += 1
+			for x in P.grid.get(Vector2i(floori(m.x / 50), floori(m.z / 50)), []): if x != e and not Boulevard._big(P, x) and P.ecls(x) <= 8 and Boulevard._far(P, x, Vector2(m.x, m.z)) < P.ewidth(x) / 2 + 0.5: two += 1
+		print("NOTE ", id, " strip km ", snappedf(km, 0.1), " streets ", P.mid.size(), " plan ms ", ms); ok(bad == 0, id + ": not in a house", bad); ok(two == 0, id + ": no other street is cut", two); ok(ms < 600.0, id + ": planned quickly, ms", ms)
+	var P := World.P; var best := 0; var at := -1; for e in P.mid: if P.mid[e].size() > best: best = P.mid[e].size(); at = e
+	ok(at >= 0, "Chennai has one", best); if at < 0: return
+	var q: Array = P.mid[at][best / 2]; var a := P.along(at, q[0]); var n: Vector3 = (a[1] as Vector3).cross(Vector3.UP).normalized(); await to(a[0] - n * (P.ewidth(at) / 2 + 1.5) + Vector3.UP * 0.4); Settings.v.traffic = 14; Settings.v.npcs = 14; await secs(4.0)
+	var hit: Dictionary = main.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a[0] + Vector3.UP * 0.3, a[0] + n * (float(q[1]) + 1.0) + Vector3.UP * 0.3, 16)); ok(hit.size() > 0, "it stops a car"); var on := 0; var seen := 0; var walk := 0
+	for i in 80:
+		await secs(0.5); for c in main.traffic.cars + main.traffic.people:
+			if not is_instance_valid(c): continue
+			var e: int = c.e; if e < 0 or not P.mid.has(e): continue
+			var b: Array = P.nearest(c.global_position, 2, 1); if b[0] != e: continue
+			var s := Boulevard.at(P, e, b[1]); if s.is_empty(): continue
+			var l := P.along(e, b[1]); var off: float = (c.global_position - l[0]).dot((l[1] as Vector3).cross(Vector3.UP).normalized()); var hw: float = c.size.x / 2 if c is TrafficCar else 0.2; seen += 1; if absf(off - float(s[0])) < float(s[1]) + hw: if c is TrafficCar: on += 1
+			else: walk += 1
+	ok(seen > 30, "traffic beside it", seen); ok(on == 0, "no car in the flowers", on); ok(walk < 6, "nobody walks in the strip", walk)

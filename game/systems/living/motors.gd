@@ -19,6 +19,7 @@ const OLD := {
 	"nawabg": ["Nawab 650 Twin", "Nawab Motorcycles", "cruiser", 1, 58000, 1.12, 1.1, "For the road to Ladakh."],
 	"kutti800": ["Kutti 800", "Kuruvi Motors", "kutti", 2, 22000, 1.0, 1.0, "Everybody's first car. Starts on the third try, always."],
 	"raja": ["Raja Deluxe", "Bharath Heritage", "raja", 2, 44000, 1.0, 1.0, "Round, high and patient. Ministers sat in it."],
+	"begum": ["Begum Cabriolet 1957", "Bharath Heritage", "begum", 2, 240000, 1.0, 1.0, "Two colours, two fins, no roof. The whole street turns round."],
 	"rani": ["Maharani Classic", "Bharath Heritage", "rani", 2, 56000, 1.0, 1.0, "Long bonnet, four lamps, best in red."],
 	"kaadu": ["Kaadu 250 Trail", "Kombu", "trail", 1, 36000, 1.0, 1.0, "Long springs, block tyres. Leaves the road and never says sorry."],
 	"manal": ["Manal Buggy", "Yaanai", "buggy", 2, 74000, 1.0, 1.0, "Pipes, springs and an engine. Doors are for other people."],

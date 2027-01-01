@@ -124,7 +124,7 @@ func _water() -> void:
 	# loungers, palms, lawn, cars
 	for z in [3.6, 5.4]: _deco("wood", Vector3(-1.5, T + 0.28, z), Vector3(1.9, 0.10, 0.70), TEAK); _deco("cloth", Vector3(-1.5, T + 0.38, z), Vector3(1.8, 0.10, 0.64), Color(0.95, 0.94, 0.90)); _deco("cloth", Vector3(-0.72, T + 0.56, z), Vector3(0.46, 0.30, 0.60), Color(0.95, 0.94, 0.90)); _deco("metal", Vector3(-1.5, T + 0.12, z), Vector3(1.5, 0.22, 0.5), DARK)
 	_lawn(-11.6, 8.8, 4.0, 11.6); for x in [-10.4, -6.6, -2.8, 1.0]: _palm(x, 0.05, 10.3, r.randf_range(3.6, 4.8), r); _bush(x + 1.8, 0.05, 10.5, r, 0.9); _deco("lampw", Vector3(x + 0.5, 0.18, 10.0), Vector3(0.10, 0.20, 0.10), WARM)
-	_car("sport", 6.0, -4.0, 0.0, Color(0.78, 0.05, 0.05)); _car("raja", 8.6, -4.2, 0.0, Color(0.03, 0.03, 0.04)); _car("rani", 9.4, 6.0, 0.10, Color(0.90, 0.90, 0.88)); door = Vector3(2.0, T, 1.4); var a := _who(1.0, 1.0, 0.5, "woman_formal" if Npc.LOOKS.has("woman_formal") else "woman_kurta", "talk"); a.position.y = _g + T + 0.04
+	_car("sport", 6.0, -4.0, 0.0, Color(0.78, 0.05, 0.05)); _car("begum", 8.6, -4.2, 0.0, Color(0.03, 0.03, 0.04)); _car("rani", 9.4, 6.0, 0.10, Color(0.90, 0.90, 0.88)); door = Vector3(2.0, T, 1.4); var a := _who(1.0, 1.0, 0.5, "woman_formal" if Npc.LOOKS.has("woman_formal") else "woman_kurta", "talk"); a.position.y = _g + T + 0.04
 ## The outline of a floor with round ends, as [x, z] points; k makes it smaller.
 func _shape(w: float, d: float, rr: float, cx: float, cz: float) -> PackedVector2Array:
 	var o := PackedVector2Array(); for c in 4: var px: float = cx + (w / 2 - rr) * [1, -1, -1, 1][c]; var pz: float = cz + (d / 2 - rr) * [1, 1, -1, -1][c]; for i in 9: var a := PI / 2 * (c + i / 8.0); o.append(Vector2(px + cos(a) * rr, pz + sin(a) * rr))

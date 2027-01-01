@@ -1245,6 +1245,8 @@ Looked at in a real browser. Only ideas are taken; no picture, model, text or co
 - [~] The metro on its pillars over a wide road full of traffic **the line, the trains and the stations are there; the road below is emptier than in the video**
 - [~] The government building with the dome **it stands in our Bengaluru; not yet looked at beside the video**
 - [x] Driving an auto with a yellow ride app on the phone: pick up, route, fare **After 0.20: the app VAANGA (invented), on the left while you drive passengers. Key Z goes on duty in any vehicle, [Backspace] says no to a ride**
-- [ ] Small eating place with high tables where people stand and eat
-- [ ] A hand-painted lorry with peacocks, flowers and ropes, seen close
-- [ ] Old open car from the fifties with two colours
+- [x] Small eating place with high tables where people stand and eat **After 0.20: in every city. Pay at the cash desk, give the token at the steel counter, carry the plate to a high table; guests come, eat, wash their hands and go**
+- [x] A hand-painted lorry with peacocks, flowers and ropes, seen close **After 0.20: every goods lorry has painted panels, a tail board with words, a roped tarpaulin, wool tassels, marigolds, lemon and chillies**
+- [x] Old open car from the fifties with two colours **After 0.20: Begum Cabriolet 1957, own design: tail fins, chrome, red benches, white-wall tyres; on the street and in the shop (172 vehicles)**
+- [x] Wide roads like in the big games **After 0.20: where a big road has two carriageways (Mumbai 8 km, Delhi 11 km, Bengaluru 6 km, Chennai 2 km), a planted strip with kerb stones, flowers, palms and double lamps divides them; three marked lanes, cars use all three, nobody walks in the middle**
+- [~] High flyovers: those of the real map stand there, up to 17 m high in Vijayawada, but in Bengaluru and Chennai the map part has only low ones

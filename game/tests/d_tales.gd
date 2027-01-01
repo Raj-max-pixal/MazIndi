@@ -442,3 +442,31 @@ func p_rideapp() -> void:
 	while main.ride_app.job().is_empty() and t < 60: t += 1; await _w(0.25)
 	await _w(1.0); await shot("d_ride2"); var n: Npc = K._body(); v.global_position = n.global_position + Vector3(2.4, 0.3, 0); v.speed = 0.0; await _w(2.0); await shot("d_ride3")
 	v.global_position = K.job.to + Vector3.UP * 0.3; v.speed = 0.0; await _w(1.5); await shot("d_ride4")
+func p_cars() -> void:
+	await _start("chennai", 16.0); var best := Vector3.ZERO; var P := World.P; var yaw := 0.0; var bw := 0.0      # the widest street near
+	for i in P.elen.size(): if P.elen[i] > 40.0 and P.ewidth(i) > bw and not P.ebridge(i): var a := P.along(i, P.elen[i] / 2); if a[0].distance_to(main.spawn_point()) < 900.0: bw = P.ewidth(i); best = a[0]; yaw = atan2(a[1].x, a[1].z)
+	main.player.teleport(best + Vector3(3, 0.5, 9), 0.0); await _w(7.0); var n := Basis(Vector3.UP, yaw).x; var k := 0
+	for q in OS.get_environment("CARS").split(","):
+		var v := Vehicle.make(q, Transform3D(Basis(Vector3.UP, yaw), best + Vector3.UP * 0.3), Color(0.10, 0.48, 0.50) if q != "lorry" else Color(0.9, 0.55, 0.12)); main.add_child(v); main.vehicles.append(v); await _w(1.5); var f: Vector3 = v.global_basis.z; var L: float = v.size.z; var h: float = v.size.y * 0.5
+		if k == 0: main.player.enter_vehicle(v); await _w(1.0)
+		for c in [[0.9, 0.75, "a"], [-0.9, 0.75, "b"], [0.05, 1.0, "c"]]: await _look(v.global_position + (f * c[0] + n * c[1]).normalized() * L * 1.02 + Vector3.UP * (h + 0.9), v.global_position + Vector3.UP * h, 52.0); await shot("d_cars%d%s" % [k, c[2]])
+		if k == 0: main.player.leave_vehicle()
+		k += 1; main.vehicles.erase(v); v.queue_free(); await _w(0.3)
+func p_standeat() -> void:
+	await _start("bengaluru", 11.0); var A := StandEat.here(main); main.player.teleport(A.to_global(Vector3(0, A.y + 0.2, 6.0)), 0.0); await _w(5.0)
+	var g := func(x: float, y: float, z: float) -> Vector3: return A.to_global(Vector3(x, A.y + y, z))
+	await _look(g.call(5.5, 2.1, 9.0), g.call(-0.3, 1.5, 0), 55.0); await shot("d_standeat1"); await _look(g.call(-2.9, 1.9, 3.0), g.call(1.2, 0.9, -1.2), 62.0); await shot("d_standeat2")
+	main.sky.set_process(true); GameState.hour = 19.6; main.sky._sky_h = -9; await _w(2.0); await _look(g.call(-4.5, 1.7, 7.5), g.call(0.3, 1.5, 0), 55.0); await shot("d_standeat3")
+func p_wide() -> void:
+	for id in OS.get_environment("CITY").split(","):
+		await _start(id, 16.5); var P := World.P; var o: Vector3 = main.spawn_point(); var w := []; var b := []
+		for e in P.elen.size():
+			var a := P.along(e, P.elen[e] / 2); var d: float = a[0].distance_to(o)
+			if P.ebridge(e) and P.elen[e] > 60.0: b.append([a[0].y - P.height(a[0].x, a[0].z), e, d])
+			if not P.ebridge(e) and P.elen[e] > 90.0 and d < 2500.0: w.append([P.ewidth(e), e, d])
+		w.sort_custom(func(x, y): return x[0] > y[0]); b.sort_custom(func(x, y): return x[0] > y[0]); print("NOTE ", id, " widest ", w.slice(0, 4), " bridges ", b.size(), " highest ", b.slice(0, 5)); var k := 0
+		for q in w.filter(func(z): return P.mid.has(z[1]) and P.mid[z[1]].size() > 12).slice(0, 2):
+			var e: int = q[1]; var a := P.along(e, P.elen[e] * 0.35); var n: Vector3 = a[1].cross(Vector3.UP); main.player.teleport(a[0] + n * (P.ewidth(e) / 2 + 1.5) + Vector3.UP * 0.6, 0.0); await _w(7.0); k += 1
+			if k < 3: await _look(a[0] - a[1] * 4.0 + Vector3.UP * 5.5, a[0] + a[1] * 40.0 + Vector3.UP * 1.0, 62.0)
+			else: var g: Vector3 = a[0] + n * 32.0 - a[1] * 30.0; g.y = World.ground(g) + 3.0; await _look(g, a[0] + a[1] * 12.0, 62.0)
+			await shot("d_wide_%s%d" % [id, k])

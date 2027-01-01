@@ -159,6 +159,7 @@ class Shell:
                 for g in glass:
                     if g[0] < u < g[1] and g[2] < v < g[3]: k = "glass"
                     elif g[0] - .051 < u < g[1] + .051 and g[2] - .051 < v < g[3] + .051 and k == "paint": k = "trim"
+                if k == "glass" and skip and skip(u, v): continue
                 q = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
                 for sx in (1, -1):
                     f = [pts[a][b].copy() - (nr[a][b] * .008 if k == "glass" else Vector()) for a, b in q]
@@ -260,6 +261,7 @@ def panels(v, sh, doors, hood, boot):
     old = v.parts["body"]; v.parts["body"] = {}
     for m, l in old.items():
         for P, N, U, C in l:
+            if not len(P): continue
             T = P.reshape(-1, 3, 3); c = T.mean(1); x, y, z = c[:, 0], -c[:, 2], c[:, 1]; to = np.full(len(T), "body", dtype=object)
             if m in ("paint", "cloth", "trim", "glass", "metal"):
                 skin = np.array([abs(q[0]) > edge(q[1], 4.).x * .80 - (.20 if q[2] > .95 else 0) and abs(q[0]) > .5 for q in np.stack([x, y, z], 1)])

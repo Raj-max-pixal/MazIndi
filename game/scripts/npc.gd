@@ -85,6 +85,7 @@ func _ready() -> void:
 
 # --- streets ------------------------------------------------------------------
 static func lane(p: Place, e_: int, s_: float, d: int, sd: float) -> Vector3:
+	if p.mid.has(e_): sd = -d      # nobody walks in the middle of a big road: the footpath is on the left of the carriageway
 	var a := p.along(e_, s_, d); var w := p.ewidth(e_); var n: Vector3 = a[1].cross(Vector3.UP).normalized(); var q: Vector3 = a[0] + n * sd * ((w / 2 + 0.85) if p.epaved(e_) else maxf(0.3, w / 2 - (0.15 if w > 5.5 else 0.45))); if not p.ebridge(e_): q.y = p.height(q.x, q.z) + (0.15 if p.epaved(e_) else 0.04)
 	else: q = a[0] + n * sd * maxf(0.2, w / 2 - 0.35); return q      # keep to the deck
 	if Nav.at(p, q) >= 0:      # a house stands on the footpath here: walk closer to the street

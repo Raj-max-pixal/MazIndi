@@ -43,6 +43,43 @@ def rani():        # long and low, flat bonnet, four round lamps in a black gril
         for x in (-1, 1): roundlamp(v, x * .62, -2.255, .63, .082); roundlamp(v, x * .42, -2.255, .63, .070); v.box((x * .56, 2.245, .74), (.38, .03, .13), "tail", (.72, .03, .02), .01); v.box((x * .56, 2.25, .815), (.40, .03, .014), "metal", CH, .004)
         bumper(v, -2.32, .42, 1.50, -1); bumper(v, 2.32, .44, 1.48, 1); plates(v, -2.395, .32, 2.262, .62, .22)
     saloon("rani", st, (-1.42, 1.32), .315, .83, (-.80, 1.25, .78, .25, -.60, .93, .10, .80, (.10, .09, .09)), e, .80, .70)
+def begum():    # the open car of the fifties: two colours, tail fins, whitewall tyres, red seats, the hood folded behind
+    v = Veh("begum"); P = (1, 1, 1); r = .335; ax = (-1.50, 1.38); cw = [cutter((x, y, r * .95), r * 1.13, .46) for x in (-.86, .86) for y in ax]; CR = (.90, .86, .74); RD = (.46, .03, .03); d = .90
+    st = [(-2.42, nose(.62, .36, .74, .02, .10)), (-2.36, nose(.76, .28, .86, .03, .12)), (-2.16, nose(.86, .22, .94, .045, .14)), (-1.60, nose(d, .20, .99, .06, .15)), (-.86, nose(d, .20, 1.01, .05, .13)),
+          (-.40, nose(d, .20, 1.00, .01, .11)), (.45, nose(d, .20, .97, .01, .11)), (1.30, nose(d, .20, .98, .02, .12)), (1.95, nose(.89, .24, .97, .03, .14)), (2.44, nose(.82, .30, .90, .02, .12)), (2.52, nose(.70, .38, .76, .02, .10))]
+    sh = Shell(st); U0, U1, V0 = 4.62, 6.62, 4.95; sh.build(v, [(U0, U1, V0, 7.01)], P, cw, seal=(.62, .60, .55), inner=(.40, .03, .03), skip=lambda u, w: True); arches(v, ax, d - .05, r * 1.13)
+    for u in (4.66, 5.62): sh.strip(v, (u, 1.05), (u, 4.9))
+    sh.strip(v, (4.66, 1.05), (5.62, 1.05)); sh.strip(v, (1.6, 5.0), (4.02, 5.0)); sh.strip(v, (7.15, 4.6), (7.15, 7), w=.008); sh.strip(v, (8.62, 4.6), (8.62, 7), w=.008)
+    for a, b, lo in ((1.9, 4.65, 2.46), (4.67, 5.61, 2.46), (5.63, 9.2, 1.72)):       # the light band along the side, edged in chrome: a spear in front, wide behind the door
+        lens(v, sh, a, b, lo, 2.78, "trim", CR, bezel=CR, lift=.005, n=14); sh.strip(v, (a, 2.82), (b, 2.82), w=.028, mat="metal", col=CH, lift=.012); sh.strip(v, (a, lo - .04), (b, lo - .04), w=.024, mat="metal", col=CH, lift=.012)
+    sh.strip(v, (5.66, 1.70), (5.66, 2.50), w=.024, mat="metal", col=CH, lift=.012)
+    p = sh.at(5.45, 3.35); [v.box((x * (p.x + .014), p.y, p.z), (.022, .17, .028), "metal", CH, .009) for x in (1, -1)]
+    for x in (-1, 1):        # lamps with a chrome brow, fins with two round lights each
+        v.cyl((x * .655, -2.27, .775), .150, .40, "Y", "paint", P, 28, bevel=.03); roundlamp(v, x * .655, -2.475, .775, .118); v.prism([(-2.60, .905), (-2.02, .925), (-2.02, .945), (-2.58, .930)], .30, "metal", CH, wtop=.22, x=x * .655, bevel=.008); v.cyl((x * .66, -2.44, .54), .05, .06, "Y", "lamp", (1, .55, .10), 14)
+        v.prism([(1.10, .90), (1.90, .90), (2.56, .86), (2.62, 1.20), (2.50, 1.215), (1.90, 1.08)], .13, "paint", P, wtop=.05, x=x * .775, bevel=.018, seg=3); v.rod((x * .775, 1.20, .985), (x * .775, 2.52, 1.215), .010, "metal", CH, 8)
+        for z, rr in ((1.06, .052), (.93, .058)): v.cyl((x * .775, 2.60, z), rr * 1.25, .05, "Y", "metal", CH, 20, bevel=.012); v.cyl((x * .775, 2.632, z), rr, .02, "Y", "tail", (.78, .03, .02), 20, bevel=.006)
+        v.rod((x * .80, -.72, 1.00), (x * .93, -.74, 1.10), .010, "metal", CH, 6); v.cyl((x * .955, -.74, 1.13), .066, .04, "Y", "metal", CH, 20, bevel=.01)
+    v.prism([(-2.47, .40), (-2.30, .40), (-2.30, .68), (-2.43, .68)], 1.06, "metal", CH, wtop=.94, bevel=.03, seg=3); v.prism([(-2.49, .43), (-2.44, .43), (-2.42, .65), (-2.46, .65)], .98, "matte", K, wtop=.88, bevel=.006)
+    for i in range(4): v.box((0, -2.485 + i * .010, .455 + i * .055), (.95 - i * .02, .02, .016), "metal", CH, .005)
+    for i in range(9): v.box((-.40 + i * .10, -2.475, .54), (.012, .02, .21), "metal", CH, .004)
+    v.prism([(-2.30, .93), (-1.55, 1.075), (-1.55, 1.085), (-2.28, .965)], .03, "metal", CH, bevel=.004); v.prism([(-2.34, .945), (-2.14, .985), (-2.12, 1.05), (-2.20, 1.035)], .035, "metal", CH, bevel=.008)
+    v.prism([(2.20, .36), (2.505, .40), (2.545, .62), (2.50, .86), (2.20, .90)], 1.50, "paint", P, wtop=1.44, bevel=.03, seg=3); v.box((0, 2.55, .80), (1.10, .02, .03), "metal", CH, .008); v.cyl((0, 2.55, .72), .035, .03, "Y", "metal", CH, 16)
+    bumper(v, -2.56, .40, 1.66, -1); bumper(v, 2.66, .42, 1.62, 1); plates(v, -2.635, .30, 2.545, .52, .22)
+    n = 10; W0 = []; W1 = []          # the windscreen goes round the corners
+    for i in range(n + 1): a = (i / n - .5) * 2; W0.append((a * .78, -.86 + .30 * abs(a) ** 3, 1.035 - .02 * abs(a) ** 2)); W1.append((a * .70, -.60 + .26 * abs(a) ** 3, 1.40 - .03 * abs(a) ** 2))
+    for i in range(n): v.quad([W0[i], W0[i + 1], W1[i + 1], W1[i]], "glass", GL); v.quad([W0[i + 1], W0[i], W1[i], W1[i + 1]], "glass", GL); v.rod(W1[i], W1[i + 1], .014, "metal", CH, 6); v.rod(W0[i], W0[i + 1], .013, "metal", CH, 6)
+    for i in (0, n): v.rod(W0[i], W1[i], .015, "metal", CH, 8)
+    v.box((0, -.54, 1.33), (.17, .03, .05), "metal", CH, .01)
+    v.box((0, .32, .27), (1.50, 2.2, .04), "cloth", (.08, .07, .07), .01); v.box((0, -.56, .92), (1.52, .22, .20), "paint", P, .07, (-.12, 0, 0), seg=3); v.box((0, -.445, .90), (1.36, .015, .035), "metal", CH, .006); [v.cyl((x, -.44, .95), .045, .03, "Y", "metal", CH, 18, bevel=.008) for x in (-.46, -.34)]; v.box((.32, -.44, .945), (.26, .02, .07), "trim", CR, .008)
+    wheel_in(v, (-.38, -.26, .95), .195, 1.15); v.rod((-.38, -.44, .86), (-.60, -.30, .93), .008, "metal", CH, 6)
+    for y, w in ((.14, 1.44), (1.00, 1.40)):       # two red benches, sewn in pipes, with a light edge
+        v.box((0, y, .47), (w, .54, .17), "cloth", RD, .06, (.06, 0, 0), seg=3); v.box((0, y + .31, .72), (w, .15, .50), "cloth", RD, .06, (-.20, 0, 0), seg=3); v.rod((-w / 2 + .05, y + .36, .965), (w / 2 - .05, y + .36, .965), .022, "cloth", CR, 8)
+        for i in range(11): x = -w / 2 + .10 + i * (w - .2) / 10; v.rod((x, y - .25, .562), (x, y + .22, .535), .010, "cloth", (.34, .02, .02), 5); v.rod((x, y + .215, .60), (x, y + .30, .93), .010, "cloth", (.34, .02, .02), 5)
+    for i, (y, z, h) in enumerate(((1.46, 1.00, .10), (1.56, 1.045, .11), (1.68, 1.02, .10))): v.cyl((0, y, z), h * .62, 1.42, "X", "cloth", tuple(c * (1 - .07 * i) for c in CR), 14, bevel=.02)      # the folded hood
+    v.box((0, 0, .20), (1.35, 3.6, .06), "trim", (.03, .03, .03), .02)
+    for nm, x, y, k in (("wheel_fl", -.76, ax[0], -1), ("wheel_fr", .76, ax[0], 1), ("wheel_rl", -.76, ax[1], -1), ("wheel_rr", .76, ax[1], 1)):
+        v.wheel(nm, (x, y, r), r, .175, hub=(.62, .63, .65)); v.cyl((x + k * .083, y, r), r * .80, .012, "X", "matte", (.90, .89, .85), 32, bevel=.004, node=nm); v.cyl((x + k * .090, y, r), r * .58, .014, "X", "paint", P, 28, bevel=.004, node=nm); v.cyl((x + k * .098, y, r), r * .44, .03, "X", "metal", CH, 24, bevel=.014, node=nm)
+    panels(v, sh, [("door_f", 4.66, 5.62)], (1.7, 4.0, 5.), (7.15, 8.62, 4.6)); v.save()
 def kutti():       # the little white box in front of every house
     st = [(-1.62, nose(.62, .30, .62, .005, .05)), (-1.59, nose(.67, .24, .70, .01)), (-1.48, nose(.70, .20, .78, .015)), (-1.14, nose(.71, .19, .85, .02)), (-.72, nose(.71, .19, .92, .025)),
           (-.22, side(.71, .19, .93, .555, 1.375, .04)), (.40, side(.71, .19, .94, .565, 1.405, .04)), (1.27, side(.71, .19, .95, .545, 1.365, .04)), (1.54, side(.70, .22, .94, .55, .98, .05)), (1.62, nose(.68, .27, .90, .005, .05)), (1.65, nose(.62, .34, .78, .005, .05))]
@@ -115,7 +152,7 @@ def digger():      # backhoe loader; shovel arms and rear arm are own parts that
     v.prism([(3.10, 1.45), (3.42, 1.50), (3.52, 1.10), (3.44, .96), (3.30, 1.12), (3.16, 1.14)], .52, "metal", (.40, .39, .37), bevel=.015, node="scoop"); [v.prism([(3.10, 1.45), (3.16, 1.10), (2.92, .92), (3.44, .94), (3.50, 1.12)], .03, "metal", (.40, .39, .37), x=s * .25, bevel=.004, node="scoop") for s in (-1, 1)]; v.box((0, 3.18, .93), (.52, .56, .03), "metal", (.40, .39, .37), .006, node="scoop"); [v.box((-.20 + i * .133, 2.86, .925), (.05, .16, .035), "metal", GR, .008, node="scoop") for i in range(4)]
     for s in (-1, 1): v.box((s * .75, 2.0, .62), (.14, .16, .95), "paint", Y, .02); v.box((s * .75, 2.0, .16), (.34, .34, .06), "metal", GR, .01); v.cyl((s * .48, -.06, 2.46), .07, .05, "Y", "lamp", (1, .96, .86), 14); v.box((s * .60, 1.42, 1.2), (.10, .03, .14), "tail", (.75, .02, .02), .01)
     v.cyl((0, .2, 2.72), .06, .12, "Z", "lamp", (1, .45, .05), 14); v.rod((.30, -1.45, 1.35), (.30, -1.45, 2.05), .035, "matte", K); plates(v, -1.90, .62, 1.33, 1.05, .20); v.wheel("wheel_fl", (-.86, -1.25, r1), r1, .28, Y); v.wheel("wheel_fr", (.86, -1.25, r1), r1, .28, Y); v.wheel("wheel_rl", (-.92, 1.05, r2), r2, .38, Y); v.wheel("wheel_rr", (.92, 1.05, r2), r2, .38, Y); v.save()
-ALLC = [raja, rani, kutti, jeep, police_jeep, vandi, digger]
+ALLC = [raja, rani, begum, kutti, jeep, police_jeep, vandi, digger]
 if __name__ == "__main__":
     for f in ALLC:
         if len(sys.argv) < 3 or f.__name__ in sys.argv[2:]: f()

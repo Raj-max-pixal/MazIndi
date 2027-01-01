@@ -374,7 +374,7 @@ func _streets() -> void:
 	for e in es:
 		var cls := P.ecls(e); var L := P.elen[e]; var w := P.ewidth(e); var paved := P.epaved(e); _paved = paved; var rr := RandomNumberGenerator.new(); rr.seed = hash(e) + 7
 		if P.ebridge(e): _bridge(e)
-		Holes.draw(self, e)
+		Holes.draw(self, e); if city and not P.ebridge(e): Boulevard.lanes(self, e, L, w); Boulevard.draw(self, e)
 		if cls <= 3 and w > 7 and not P.eoneway(e):      # centre line
 			for m in range(0, int((L - 6) / 6) + 1): var p: Vector3 = P.along(e, 3 + m * 6.0)[0] - O; if _in(p): _dash(e, 3 + m * 6.0, 2.6, 0.0, 0.07, Color(0.84, 0.82, 0.76))
 		if cls <= 2: 
@@ -394,8 +394,9 @@ func _streets() -> void:
 		var lamp := cls <= 5 and (paved or city); var s0 := rr.randf_range(3, 16); var k := 0
 		while s0 < L - 3 and (lamp or cls <= 5):         # lamps on one side, power poles with sagging wires on the other
 			var a := P.along(e, s0); var t: Vector3 = a[1]; var n := t.cross(Vector3.UP).normalized(); var q: Vector3 = a[0] + n * (w / 2 + 0.55) - O; k += 1
-			if lamp and _in(q) and _free(q.x, q.z) and not P.on_road(O + q, 0.15): q.y = H(q.x, q.z) + (0.14 if paved else 0.0); add("lamp", q, atan2(-n.x, -n.z), 1, Color.WHITE, Vector3(0.2, 3, 0.2)); lights.append(O + q + Vector3(0, 6.1, 0) - n * 1.7)
+			if lamp and not P.mid.has(e) and _in(q) and _free(q.x, q.z) and not P.on_road(O + q, 0.15): q.y = H(q.x, q.z) + (0.14 if paved else 0.0); add("lamp", q, atan2(-n.x, -n.z), 1, Color.WHITE, Vector3(0.2, 3, 0.2)); lights.append(O + q + Vector3(0, 6.1, 0) - n * 1.7)
 			var pq: Vector3 = a[0] - n * (w / 2 + 0.45) - O
+			if lamp and P.mid.has(e) and Boulevard.at(P, e, s0).is_empty() and _in(pq) and _free(pq.x, pq.z) and not P.on_road(O + pq, 0.15): pq.y = H(pq.x, pq.z) + (0.14 if paved else 0.0); add("lamp", pq, atan2(n.x, n.z), 1, Color.WHITE, Vector3(0.2, 3, 0.2)); lights.append(O + pq + Vector3(0, 6.1, 0) + n * 1.7)
 			if cls >= 3 and _in(pq) and _free(pq.x, pq.z) and not P.on_road(O + pq, 0.15):
 				pq.y = H(pq.x, pq.z) + (0.14 if paved else 0.0); add("pole", pq, atan2(-n.x, -n.z), 1, Color.WHITE, Vector3(0.3, 4, 0.3)); var a2 := P.along(e, minf(s0 + 34, L)); var n2: Vector3 = a2[1].cross(Vector3.UP).normalized(); var q2: Vector3 = a2[0] - n2 * (w / 2 + 0.45) - O; q2.y = H(q2.x, q2.z) + 0.1
 				if L > 20 and _free(q2.x, q2.z) and not P.on_road(O + q2, 0.15): _wires(pq, q2, n)
@@ -404,7 +405,8 @@ func _streets() -> void:
 		# parked vehicles, carts and benches
 		if cls <= 5 and w >= 5:
 			for m in int(L / (26.0 if city else 70.0)):
-				var s := rr.randf_range(6, maxf(7, L - 8)); var sd := -1.0 if rr.randf() < 0.5 else 1.0; var a := P.along(e, s); var t: Vector3 = a[1]; var n := t.cross(Vector3.UP).normalized() * sd; var x := rr.randf(); var p: Vector3 = a[0] + n * (w / 2 - 0.55) - O; if not _in(p): continue
+				var s := rr.randf_range(6, maxf(7, L - 8)); var sd := -1.0 if rr.randf() < 0.5 else 1.0; if P.mid.has(e): sd = -1.0
+				var a := P.along(e, s); var t: Vector3 = a[1]; var n := t.cross(Vector3.UP).normalized() * sd; var x := rr.randf(); var p: Vector3 = a[0] + n * (w / 2 - 0.55) - O; if not _in(p): continue
 				var yaw := atan2(t.x, t.z) + (PI if sd < 0 else 0.0); p.y = H(p.x, p.z) + 0.04
 				if x < 0.62:
 					for g in rr.randi_range(1, 4):

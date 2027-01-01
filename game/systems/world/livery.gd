@@ -27,6 +27,7 @@ static func common(k: String, r: RandomNumberGenerator, other: Color) -> Color:
 		"bus": var x := r.randf(); return BLUE if x < 0.24 else (SUN if x < 0.40 else (BusDress.BODY if x > 0.74 else Color.WHITE))
 		"taxi": return Color(0.95, 0.68, 0.05) if state() in ["Maharashtra", "West Bengal"] or r.randf() < 0.22 else Color(0.91, 0.91, 0.89)      # white ones in most states, yellow in Mumbai
 		"kutti": return Color(0.90, 0.90, 0.88) if r.randf() < 0.7 else other
+		"begum": return [Color(0.10, 0.48, 0.50), Color(0.62, 0.05, 0.06), Color(0.90, 0.52, 0.50), Color(0.16, 0.30, 0.52), Color(0.04, 0.04, 0.05)][r.randi() % 5]
 		"rani": return Color(0.60, 0.03, 0.03) if r.randf() < 0.6 else other
 		"raja": return [Color(0.88, 0.86, 0.78), Color(0.90, 0.90, 0.88), Color(0.05, 0.05, 0.06), Color(0.42, 0.55, 0.60)][r.randi() % 4]
 		"trail": return [Color(0.85, 0.30, 0.03), Color(0.10, 0.45, 0.18), Color(0.88, 0.70, 0.05), Color(0.08, 0.22, 0.62)][r.randi() % 4]

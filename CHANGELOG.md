@@ -3,6 +3,11 @@
 ## Next
 - New: a cricket stadium in 18 big cities. Buy a ticket, go through the tunnel, take your seat or climb the stands. The match is played ball by ball, the crowd jumps for a four or a six, the big screen counts, and at night the floodlights burn. Once a day you can bat one over for the home side. The teams are invented.
 - New: a journey by train ends in the open door. The town goes by, the train slows, and you jump down on the platform.
+- New: big roads with two carriageways have a planted strip between them: kerb stones, flowers, palms, lamps with two arms. Three marked lanes, and the traffic uses all three.
+- Fixed: people walked along the middle of big roads, and scooters were parked there.
+- New: goods lorries painted by hand: peacocks, lotus, hills and roses between the ribs, a tail board with words, a load under ropes, wool tassels, marigolds, and lemon with chillies at the bumper.
+- New: Begum Cabriolet 1957, an open car with two colours, tail fins, chrome and red benches. Own design, on the street and in the shop.
+- New: a stand-up tiffin place in every city. Pay, give the token, carry the plate to a high table and eat standing. Guests come and go.
 - New: VAANGA, the yellow ride app. Press Z in any vehicle: it shows who calls, how far it is, what it brings, the running meter and the money of the day.
 - New: after sunset the sky is purple for a while. The market lane has strings of coloured lights and paper lanterns.
 - Fixed: towers stood in metro lines and flyovers. They now end below the deck.

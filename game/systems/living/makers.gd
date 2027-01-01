@@ -96,7 +96,7 @@ static func _mesh(p: Dictionary, k: String, who: String, x: String) -> Array:
 		for sd in [1.0, -1.0]: b.xf = Transform3D(Basis(Vector3.UP, sd * PI / 2), Vector3(sd * (0.165 if k != "trail" else 0.135), y, z)); _badge(b, R[1], R[2], 0.050)
 		b.xf = Transform3D(); return [b.commit(), null, Vector3.ZERO]
 	var big := S.y > 1.95; var gy: float = clampf(S.y * 0.44, 0.42, 1.05) if not big else S.y * 0.36; if k in ["hatch", "car", "sedan", "suv", "taxi", "luxury"]: gy += 0.13      # above the number plate
-	if k in ["sport", "raja", "rani"]: gy = 0.52
+	if k in ["sport", "raja", "rani", "begum"]: gy = 0.52
 	var fz: float = _at(p.f, gy, 0.08, S.z / 2) + 0.012; var w := minf(S.x * 0.40, 0.86); var h := clampf(S.y * 0.13, 0.12, 0.26); var dark := Color(0.02, 0.02, 0.024)
 	match R[3]:
 		"bars": b.box("gloss", Vector3(0, gy, fz), Vector3(w, h, 0.03), dark, "fblrtd"); for i in 3: b.box("metal", Vector3(0, gy - h / 2 + (i + 0.5) * h / 3, fz + 0.017), Vector3(w, 0.016, 0.01), chrome, "ftd")

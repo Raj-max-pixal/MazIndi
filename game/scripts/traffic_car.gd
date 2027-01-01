@@ -1,9 +1,9 @@
 class_name TrafficCar extends AnimatableBody3D
 ## Drives the real street network on the left, slows for bends, queues, yields at junctions and has a driver with a mind.
-const CRUISE := {"raja": 11.0, "rani": 12.5, "kutti": 12.0, "jeep": 12.0, "vandi": 10.0, "auto": 9.0, "car": 13.0, "bus": 9.5, "scooter": 11.0, "bike": 13.0, "sport": 14.0, "hatch": 13.0, "suv": 13.5, "taxi": 12.0, "moped": 10.5, "lorry": 9.0, "pickup": 10.0, "tractor": 5.5, "digger": 5.0, "cycle": 4.2, "escooter": 11.0, "cruiser": 11.5, "streetbike": 13.5, "racer": 14.0, "sedan": 13.0, "luxury": 13.5, "van": 10.5, "tipper": 8.0, "coach": 10.0}
+const CRUISE := {"raja": 11.0, "rani": 12.5, "begum": 12.0, "kutti": 12.0, "jeep": 12.0, "vandi": 10.0, "auto": 9.0, "car": 13.0, "bus": 9.5, "scooter": 11.0, "bike": 13.0, "sport": 14.0, "hatch": 13.0, "suv": 13.5, "taxi": 12.0, "moped": 10.5, "lorry": 9.0, "pickup": 10.0, "tractor": 5.5, "digger": 5.0, "cycle": 4.2, "escooter": 11.0, "cruiser": 11.5, "streetbike": 13.5, "racer": 14.0, "sedan": 13.0, "luxury": 13.5, "van": 10.5, "tipper": 8.0, "coach": 10.0}
 const STREET := [16.0, 12.5, 11.0, 9.5, 8.0, 6.5, 5.0]
 const HALF := {"vandi": 1, "scooter": 1, "bike": 1, "moped": 1, "cycle": 1, "escooter": 1, "cruiser": 1, "streetbike": 1, "racer": 1}      # two-wheelers slip through gaps others cannot
-const NEED := {"raja": 5.0, "rani": 5.0, "kutti": 4.4, "jeep": 4.8, "vandi": 3.2, "auto": 4.0, "car": 5.0, "bus": 7.0, "scooter": 3.2, "bike": 3.2, "sport": 5.0, "hatch": 4.6, "suv": 5.0, "taxi": 5.0, "moped": 3.2, "lorry": 7.5, "pickup": 4.6, "tractor": 5.0, "digger": 6.0, "cycle": 2.4, "escooter": 3.2, "cruiser": 3.4, "streetbike": 3.2, "racer": 3.2, "sedan": 5.0, "luxury": 5.2, "van": 5.0, "tipper": 7.0, "coach": 7.0}
+const NEED := {"raja": 5.0, "rani": 5.0, "begum": 5.4, "kutti": 4.4, "jeep": 4.8, "vandi": 3.2, "auto": 4.0, "car": 5.0, "bus": 7.0, "scooter": 3.2, "bike": 3.2, "sport": 5.0, "hatch": 4.6, "suv": 5.0, "taxi": 5.0, "moped": 3.2, "lorry": 7.5, "pickup": 4.6, "tractor": 5.0, "digger": 6.0, "cycle": 2.4, "escooter": 3.2, "cruiser": 3.4, "streetbike": 3.2, "racer": 3.2, "sedan": 5.0, "luxury": 5.2, "van": 5.0, "tipper": 7.0, "coach": 7.0}
 var kind := "auto"
 var tint := Color.WHITE
 var brain: Brain
@@ -58,10 +58,15 @@ func _ready() -> void:
 	sync_to_physics = false; collision_layer = 8; collision_mask = 0; add_to_group("traffic"); physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; Vehicle.solid(self, kind, size)
 static func usable(P: Place, q: int, k: String) -> bool: var x := q / 2; return not P.low.has(x) and P.ecls(x) <= (8 if NEED[k] <= 4.0 else 6) and P.ewidth(x) >= NEED[k] and not (P.eoneway(x) and q % 2 == 1)
 func at(s_: float) -> Array:
-	var P := World.P; var a := P.along(e, s_, dirn); var w := P.ewidth(e); var off := (w * 0.25 if not P.eoneway(e) else (0.0 if w < 6 else w * 0.2 * _lane)); var q: Vector3 = a[0] + Vector3.UP.cross(a[1]).normalized() * (minf(off, w / 2 - size.x / 2 - (0.5 if kind == "bus" else 0.2)) + lat); if not P.ebridge(e): q.y = P.height(q.x, q.z)
+	var P := World.P; var a := P.along(e, s_, dirn); var w := P.ewidth(e); var off := _mine(w); var q: Vector3 = a[0] + Vector3.UP.cross(a[1]).normalized() * (minf(off, w / 2 - size.x / 2 - (0.5 if kind == "bus" else 0.2)) + lat); if not P.ebridge(e): q.y = P.height(q.x, q.z)
 	q.y += 0.05; return [q, a[1]]
+## How far left of the middle it drives: half the road, one of two lanes, or one of three on a big carriageway, always clear of the planted strip.
+func _mine(w: float) -> float:
+	var P := World.P; if not P.eoneway(e): return w * 0.25
+	if w < 6: return 0.0
+	var x: float = w * (0.30 if w >= 12.0 else 0.2) * _lane; return maxf(x, size.x / 2 + 0.45 - Boulevard.room(P, e)) if x < 0 and P.mid.has(e) else x
 func _trim() -> float: return minf(World.P.elen[e] * 0.35, 3.0 + World.P.ewidth(e) * 0.5)
-func start(e_: int, d: int, f: float) -> void: e = e_; dirn = d; _lane = 1.0 if _rng.randf() < 0.6 else -1.0; s = lerpf(_trim(), World.P.elen[e] - _trim(), f); _pick(); var a := at(s); global_position = a[0]; rotation.y = atan2(a[1].x, a[1].z)
+func start(e_: int, d: int, f: float) -> void: e = e_; dirn = d; _lane = [1.0, 0.0, -1.0][_rng.randi() % 3] if World.P.eoneway(e) and World.P.ewidth(e) >= 12.0 else (1.0 if _rng.randf() < 0.6 else -1.0); s = lerpf(_trim(), World.P.elen[e] - _trim(), f); _pick(); var a := at(s); global_position = a[0]; rotation.y = atan2(a[1].x, a[1].z)
 ## How a long vehicle takes the bend into q: early, late or swung wide, whichever keeps its corners out of the houses. Gives the two handles of the curve and how often a corner would still be in a house.
 const SWING := [[0.45, 0.45], [0.62, 0.35], [0.35, 0.62], [0.75, 0.55], [0.55, 0.75], [0.25, 0.25]]
 func _bend(q: int) -> Array:
@@ -185,7 +190,7 @@ func say(t: String) -> void:
 func busy() -> bool: return is_instance_valid(fare) or _rider != null or halted > 0
 ## Speed allowed by a passenger waving, or by a bus stop on this side of the road.
 func _stop_for(left: float) -> float:
-	if _park_t > 0 and yielding <= 0 and left > 12 and kind in ["car", "hatch", "suv", "sedan", "luxury", "van", "raja", "rani", "kutti", "jeep"] and _gap > 8 and World.P.ewidth(e) >= 8 and _rng.randf() < 0.0012: _park_t = -60.0; halted = _rng.randf_range(8, 18); var w := World.P.ewidth(e); _lat_to = clampf(w / 2 - size.x / 2 - 0.15 - minf(w * 0.25, w / 2 - size.x / 2 - 0.2), 0.0, 1.6); mgr.stats["parked"] = mgr.stats.get("parked", 0) + 1; return maxf(speed - 1.0, 0.0)
+	if _park_t > 0 and yielding <= 0 and left > 12 and kind in ["car", "hatch", "suv", "sedan", "luxury", "van", "raja", "rani", "begum", "kutti", "jeep"] and _gap > 8 and World.P.ewidth(e) >= 8 and _rng.randf() < 0.0012: _park_t = -60.0; halted = _rng.randf_range(8, 18); var w := World.P.ewidth(e); _lat_to = clampf(w / 2 - size.x / 2 - 0.15 - minf(w * 0.25, w / 2 - size.x / 2 - 0.2), 0.0, 1.6); mgr.stats["parked"] = mgr.stats.get("parked", 0) + 1; return maxf(speed - 1.0, 0.0)
 	_park_t += 0.016
 	if kind == "auto" and fare != null:
 		if not is_instance_valid(fare) or not fare.state in ["act", "board"] or fare.state == "act" and fare.action != "hail_auto": fare = null; return 99.0
@@ -216,11 +221,11 @@ func _siren(dt: float, f: Vector3) -> void:
 func _choose_lane(f: Vector3, want: float, left: float) -> void:
 	if yielding > 0: return
 	var P := World.P; var w := P.ewidth(e); var small := HALF.has(kind); if kind == "bus" or left < (7.0 if small else 24.0) and lat == 0.0: return
-	var base: float = minf(w * 0.25 if not P.eoneway(e) else (0.0 if w < 6 else w * 0.2 * _lane), w / 2 - size.x / 2 - 0.2)      # metres left of the middle
+	var base: float = minf(_mine(w), w / 2 - size.x / 2 - 0.2)      # metres left of the middle
 	if lat == 0.0 and (_gap > 9.0 or speed > want + 0.5 and _gap > 6.0 or halted > 0): return
 	var best := 0.0; var bg: float = mgr.gap_ahead(self, f, lat) + (0.0 if small else 2.0)      # going back to the normal line is worth a little
 	if left < 20 and not small: _lat_to = 0.0 if bg > 3 else _lat_to; return
-	var right_edge := -(w / 2 - size.x / 2 - 0.3) if not P.eoneway(e) else -(w / 2 - size.x / 2 - 0.3)
+	var right_edge := -(Boulevard.room(P, e) - size.x / 2 - 0.3)
 	for x in ([0.9, -0.9, -1.5, -2.1] if small else [-1.7, -2.4]):
 		var y: float = base + x; if y > w / 2 - size.x / 2 - 0.1 or y < right_edge: continue
 		var g: float = mgr.gap_ahead(self, f, lat - x); if y < size.x / 2 and not P.eoneway(e): if not _clear_ahead(f, -y, 26.0 if small else 45.0): continue      # over the middle line: only when nobody is coming

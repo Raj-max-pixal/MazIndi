@@ -35,3 +35,14 @@ func v9_halts() -> void:
 		await town(id); var f: Dictionary = main.life.nearest("rail", main.spawn_point()); print("NOTE ", id, " spawn to station ", f.n, " ", f.p)
 		for l in main.hubs.lines: if l.len > 200: print("   NOTE ", l.k, " ", int(l.len), " ", l.halts.map(func(h): return [h.name, int(h.s), int(h.len), h.side]))
 	ok(true, "seen")
+## Which cities have wide roads, and how high their flyovers stand.
+func v9_roads() -> void:
+	for id in Place.index():
+		var P := Place.load_place(id); if P == null or P.head.kind != "city": continue
+		var w := {}; var n := 0; var hi := 0.0; var at := -1; var km := 0.0
+		for e in P.elen.size():
+			var c := "%d:%d" % [P.ecls(e), int(P.ewidth(e))]; if P.ewidth(e) >= 10.0: w[c] = snappedf(w.get(c, 0.0) + P.elen[e] / 1000.0, 0.1)
+			if not P.ebridge(e): continue
+			n += 1; km += P.elen[e] / 1000.0; for k in 9:
+				var a: Vector3 = P.along(e, P.elen[e] * k / 8.0)[0]; var h := a.y - P.height(a.x, a.z); if h > hi and P.ecls(e) < 9: hi = h; at = e
+		print("NOTE R ", id, " bridges ", n, " km ", snappedf(km, 0.1), " highest ", snappedf(hi, 0.1), " at ", P.along(at, P.elen[at] / 2)[0].round() if at >= 0 else Vector3.ZERO, " wide ", w)
