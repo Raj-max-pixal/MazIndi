@@ -1,8 +1,8 @@
 class_name Loose extends Node3D
 ## Things on the street that move when something hits them: chairs, crates, bins, tyres, sacks and parked scooters.
 ## They stand as cheap instanced props until a kick, a falling body or a vehicle turns one into a real rigid body.
-const MASS := {"chair": 3.0, "crate": 5.0, "wood_crate": 14.0, "box_a": 9.0, "box_b": 11.0, "tyre": 9.0, "cement": 32.0, "trash": 6.0, "scooter": 95.0}
-const OF := {"chair": "plastic", "crate": "plastic", "wood_crate": "wood", "box_a": "wood", "box_b": "wood", "tyre": "rubber", "cement": "concrete", "trash": "plastic", "scooter": "metal"}
+const MASS := {"chair": 3.0, "crate": 5.0, "wood_crate": 14.0, "box_a": 9.0, "box_b": 11.0, "tyre": 9.0, "cement": 32.0, "trash": 6.0, "scooter": 95.0, "bollard": 8.0}
+const OF := {"chair": "plastic", "crate": "plastic", "wood_crate": "wood", "box_a": "wood", "box_b": "wood", "tyre": "rubber", "cement": "concrete", "trash": "plastic", "scooter": "metal", "bollard": "plastic"}
 const MOST := 26
 var _live: Array[RigidBody3D] = []
 var main: Node

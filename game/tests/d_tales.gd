@@ -313,6 +313,23 @@ func p_rock() -> void:
 	_look(h.to_global(RockHill.spot(TAU * 2 - 1.0, -3.4) + Vector3.UP * (h.g0 + 3.0)), c + Vector3.UP * 11.5, 70); await _w(0.6); await shot("d_rk4")
 	GameState.hour = 2.4; main.sky.update(); _look(c + f * 42.0 + sd * 14.0 + Vector3.UP * 7.0, c + Vector3.UP * 5.0, 50); await _w(1.5); await shot("d_rk5")
 
+func p_cave() -> void:
+	await _start("chennai", 9.0); var h := CaveTemple.here(main); print("CAVE ", h, " ", h.global_position if h else Vector3.ZERO)
+	if h == null: return
+	var at := func(x: float, y: float, z: float) -> Vector3: return h.to_global(Vector3(x, h.g0 + y, z))
+	main.player.teleport(at.call(-1.0, 0.6, 9.0), h.rotation.y + PI); await _w(5.0)
+	_look(at.call(5.0, 2.2, 21.0), at.call(0.0, 2.6, 0.0), 55); await _w(1.0); await shot("d_cv1")
+	_look(at.call(-2.0, 2.0, 8.6), at.call(0.4, 1.9, 0.0), 65); await _w(0.5); await shot("d_cv2")
+	main.player.teleport(at.call(0.0, 0.8, 0.6), h.rotation.y + PI); h.light(); await _w(3.2); _look(at.call(-1.6, 2.1, 1.9), at.call(1.6, 1.5, -1.8), 70); await _w(0.4); await shot("d_cv3")
+	_look(at.call(9.5, 1.9, 12.0), at.call(4.6, 1.0, 6.5), 55); await _w(0.5); await shot("d_cv4"); _look(at.call(-16.0, 7.0, -17.0), at.call(0.0, 2.0, 0.0), 55); await _w(0.5); await shot("d_cv5")
+
+func p_posts() -> void:
+	await _start("chennai", 12.4); var W := World.P; var c: Vector3 = main.spawn_point(); var best := 1e9; var at := Vector3.ZERO
+	for m in get_tree().root.find_children("*", "MultiMeshInstance3D", true, false): if m.get_meta("tree", "") == "bollard": for t in m.get_meta("at"): var q: Vector3 = m.to_global(t); if q.distance_to(c) < best: best = q.distance_to(c); at = q
+	if best > 1e8: return
+	print("POSTS ", best, " ", at); var e := W.nearest(at, 9, 3); var g: Array = W.along(e[0], e[1]); main.player.teleport(g[0] + g[1] * 6.0 + Vector3.UP * 0.3, atan2(g[1].x, g[1].z)); for n in main.traffic.people: if n.brain.id % 2 and n.rig._held_n == "": n.rig.hold("umbrella")
+	await _w(2.0); var f: Vector3 = ((at - g[0]) * Vector3(1, 0, 1)).normalized(); _look(at - f * 2.5 - g[1] * 3.5 + Vector3.UP * 1.5, at + g[1] * 2.0 + Vector3.UP * 0.5, 60); await _w(0.8); await shot("d_po1")
+
 func p_reel() -> void:
 	await _start("nagercoil", 1.1); main.cam.cam.current = true; var R: Reel = main.reel; var P: Player = main.player; var W := World.P; var c: Vector3 = main.spawn_point(); var i := 0; R.toggle()
 	for k in ["leaves", "trunk"]:

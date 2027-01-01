@@ -838,12 +838,12 @@ Watched from beginning to end. Made in our own way, with own names, faces and pl
 **People**
 - [x] Women and men of all faiths: Muslim women in burqa or headscarf, Muslim men with cap, Christian women in dress or sari with a small cross, Sikhs with turban, Hindus. All with the same respect, as neighbours, never as a joke
 - [x] Modern young women: skirt and top, jeans, long kurta; office worker with ID card on a red ribbon, glasses, loose hair
-- [~] People carry things: sack, basket on the head, plastic pot, tiffin, umbrella, shopping, suitcase, gas cylinder **All but the umbrella on a dry day**
+- [x] People carry things: sack, basket on the head, plastic pot, tiffin, umbrella, shopping, suitcase, gas cylinder **All, also the umbrella against the midday sun**
 
 **Streets and places**
 - [x] Narrow market street: shade cloths, umbrellas, baskets, sacks, tyres, crates, wires, strong light and shade **Market lane with twelve stalls, shade cloths, bulbs, goat and hens in the towns**
 - [~] Cloth shops with full shelves behind glass, plastic chairs, cans, a goat, wet patches, evening light **In the market lane: cloth, bags, steel, plastic chairs, cans, a goat, wet patches**
-- [~] Main road: flyover beside it, rows of parked bikes, black-yellow posts, blue street signs, flowering trees, bus stop with green roof **Bus stops with green roofs, flyovers, black-yellow kerbs, parked bikes. Blue street name plates and flowering trees (flame tree, golden shower) are there. No black-yellow posts yet.**
+- [x] Main road: flyover beside it, rows of parked bikes, black-yellow posts, blue street signs, flowering trees, bus stop with green roof **Bus stops with green roofs, flyovers, black-yellow kerbs, parked bikes. Blue street name plates and flowering trees (flame tree, golden shower) are there. Black-yellow posts stand at the crossings.**
 - [x] Potholes, also with water in them: vehicles shake, slow down; many in villages, fewer in cities **Shape and depth, many in villages, few in cities; wheels drop in, the vehicle rocks and slows, water splashes. Other traffic does not avoid them yet**
 - [x] Shop boards in the language of the state and in English, all different **Boards in five scripts, different names**
 - [x] A big palace-like public building in each capital: domes, pillars, wide steps, lawn, hedges, iron fence, visitors **The People's Hall: domes, pillars, wide steps, lawn, hedges, fence, visitors; can be entered from the steps**
@@ -877,7 +877,7 @@ They are used as examples to look at. Nothing is copied out of them: no brand na
 - [x] Family houses of Kerala and Tamil Nadu: red tiles, pillars, veranda, a pond with lotus in front, brick house with a thatched porch **Red tiles in two storeys, wooden pillars, carved gable, long veranda seat, a pond with lotus and steps**
 - [x] Building sites: open floors with scaffolding, towers with cranes, mud road between them **Five open floors, bamboo scaffolding, green net, and a tower crane that turns with a load**
 - [x] A crowded old quarter with many small coloured houses, and houses in many colours at the river steps **0.18.1: an old quarter in every town where the real small houses stand closest; painted houses at the river steps of Varanasi**
-- [~] Temple: two towers around a pond, long painted hall with coloured pillars, large stone bull, carved rock temples, fire festival at night with lamps **0.18.3: the temple tank in every southern town with land for it: two gate towers, pond with steps, painted hall with sixteen coloured pillars, stone bull, lamps, drums and fire men at night. Still open: carved rock temples**
+- [x] Temple: two towers around a pond, long painted hall with coloured pillars, large stone bull, carved rock temples, fire festival at night with lamps **0.18.3: the temple tank in every southern town with land for it: two gate towers, pond with steps, painted hall with sixteen coloured pillars, stone bull, lamps, drums and fire men at night. A temple carved out of one rock, with pillars, figures, a lamp and a stone cutter you can help**
 - [x] People: more saris, half saris, lehenga with flowers in the hair, tribal head dress and red ear rings from the north-east **Done: saris, half saris, lehenga and flowers are in since 0.17; red bead ear-rings and the woven head band since 0.18.3**
 - [ ] Red car chase through a market: smoke from the tyres, police jeeps with blue and red light, painted lorry, blue city bus, boards on every house (own names)
 - [~] Delivery rider missions with a yellow box: jump on the train, dance on its roof, ride standing on the bike, fight the angry cook, swim over the river **0.16: first version "The Yellow Box"**
@@ -1217,3 +1217,22 @@ Looked at in a real browser. Only ideas are taken; no picture, model, text or co
 
 ## The three videos of "Reference text for development"
 - [~] Look at the three YouTube videos and take ideas from them **YouTube shows programs only a robot check, so the videos themselves could not be seen; the wishes written beside them were used. Clips uploaded to this repository can be looked at.**
+
+## Told on 1 January 2027, at night (after playing 0.19.0)
+- [ ] The face is not clear, not even in Premium: the player's face and the faces of all people must be clear and easy to see
+- [ ] The game closes by itself after about five minutes: find it and fix it
+- [ ] It still hangs and lags sometimes
+- [ ] Some people sink into the ground
+- [ ] The picture of the game is missing in the task bar
+- [ ] Hungry or thirsty: the head spins and the picture goes soft, like the blur at speed
+- [ ] Food, rest and water go down slower, not again and again
+- [ ] Hit the bride or the groom at a wedding: the family must react as in real life, nobody just runs away
+- [ ] The wife lives in the player's home, and you can marry her again, as often as you like
+- [ ] 150 and more vehicles, like the famous makes, with invented names and signs: family cars, sports cars, very rich cars, bikes
+- [ ] A gate at every place where a train crosses a road, closed when a train comes
+- [ ] The start shows the town where you are, and on the right side names come in like in a film ("Rayan as ...", "A film by ...")
+- [ ] The pause menu: the text at the top left must fit the look of the rest
+- [ ] Not only villages: real big cities with towers, flats, glass, wide roads and lights, as large as the cities of other countries
+- [ ] Look at the videos which the player uploads to GitHub and build places like that
+- [ ] Installing with the .bat file did not work (the player looks at it)
+

@@ -1057,6 +1057,28 @@ func v9_flex() -> void:      # a bus stand with a tea stall wears a banner with 
 			if c: var l := c.get_children().filter(func(n): return n is Label3D); got += l.size(); print("FLEX ", id, " ", F.find(f), " stalls ", c.stalls, " banners ", l.size(), " ", l[0].global_position if l.size() else "")
 	ok(got > 0, "banners with faces", got)
 ## The rocky hill: it stands in most towns, one can walk the whole way up, no house blocks it, nobody falls off.
+func v9_cave() -> void:
+	var n := 0
+	for id in ["madurai", "chennai", "nagercoil", "kochi"]:
+		await town(id); Settings.v.npcs = 0; var H := CaveTemple.here(main); print("NOTE cave ", id, " ", H != null); if H == null: continue
+		n += 1; var P: Player = main.player; var at := func(x: float, z: float, y := 0.0) -> Vector3: return H.to_global(Vector3(x, H.g0 + y, z))
+		var bad := 0
+		for x in [-11.0, -5.0, 0.0, 5.0, 11.0]: for z in [-8.0, 0.0, 8.0]: if World.P.on_road(at.call(x, z), 0.3) or Nav.at(World.P, at.call(x, z)) >= 0: bad += 1
+		ok(bad == 0, id + ": free land", bad); if n > 2: continue
+		P.teleport(at.call(0.0, 9.0, 0.8), H.rotation.y + PI); await secs(0.6); GameInput.virtual = {"forward": 1.0}; var t := 0.0
+		while H.to_local(P.global_position).z > 0.9 and t < 12.0: P.cam.yaw = H.rotation.y; await secs(0.1); t += 0.1
+		GameInput.virtual = {}; await secs(0.4); var q := H.to_local(P.global_position); ok(q.z < 1.2 and absf(q.y - H.g0 - CaveTemple.LIFT) < 0.25, id + ": up the step and into the hall", [q, H.g0])
+		GameInput.virtual = {"forward": 1.0}; await secs(3.0); GameInput.virtual = {}; ok(H.to_local(P.global_position).z > CaveTemple.FRONT - CaveTemple.HALL.z and P.is_on_floor(), "the back wall is solid", H.to_local(P.global_position))
+		P.teleport(at.call(0.0, 0.2, 0.7), 0.0); await secs(0.4); var k: int = int(GameState.tally.get("cavelamp", 0)); H.light(); await secs(4.0); ok(H._lamp.visible and H._flame.visible and int(GameState.tally.cavelamp) == k + 1, "the lamp burns"); await secs(0.5); var d := GameState.day; GameState.day += 1; H._show(); ok(not H._lamp.visible, "until the next day"); GameState.day = d
+		H.figures(); await secs(0.3); ok(main.film.last == "done", "the figures are shown"); main.film.stop(); await secs(0.3)
+		GameState.coins = 0; H._carved(1.0); ok(GameState.coins == CaveTemple.PAY, "paid for the work", GameState.coins); H._carved(1.0); ok(GameState.coins == CaveTemple.PAY, "once a day"); H.cutter(); ok(main.life.asking(), "the stone cutter talks"); main.life.close()
+	ok(n >= 2, "cave temples in the towns", n)
+## Posts at the crossings: beside the road, never on it, and a push sends them off.
+func v9_posts() -> void:
+	await town("chennai"); Settings.v.npcs = 0; var n := 0; var bad := 0; var at := Vector3.ZERO; var mm: Node
+	for m in get_tree().root.find_children("*", "MultiMeshInstance3D", true, false): if m.get_meta("tree", "") == "bollard": for t in m.get_meta("at"): n += 1; var q: Vector3 = m.to_global(t); bad += int(World.P.on_road(q, 0.0)); at = q; mm = m
+	ok(n >= 8 and bad == 0, "posts stand beside the road", [n, bad]); main.player.teleport(at + Vector3(0, 0.3, 1.5), 0.0); await secs(0.5); ok(main.player.loose.hit(at, 0.5, Vector3(0, 0, -6), 1) == 1, "a hit tears it off"); await secs(0.5)
+	GameState.hour = 13.0; Weather.rain = 0.0; Settings.v.npcs = 60; await secs(12.0); var s: int = int(main.street.stats.get("shades", 0)) if "street" in main else -1; print("NOTE shades ", s, " of ", main.traffic.people.size())
 func v9_rockhill() -> void:
 	var n := 0
 	for id in ["chennai", "nagercoil", "madurai", "coimbatore"]:

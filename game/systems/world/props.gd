@@ -1,7 +1,7 @@
 class_name Props
 ## Meshes that repeat across the city, drawn with MultiMesh instancing.
 static var _c := {}
-const RANGE := {"neem": 0.0, "rain": 0.0, "palm": 0.0, "oak": 0.0, "jack": 0.0, "far_neem": -1.0, "far_rain": -1.0, "far_palm": -1.0, "far_oak": -1.0, "lamp": 1.5, "pole": 1.6, "tank": 1.4, "boulder_a": 4.0, "boulder_b": 4.0, "stall": 1.2, "shrub_a": 0.7, "hibiscus": 0.6, "marigold": 0.45, "jasmine": 0.5, "banana": 1.1, "fern": 0.45, "rock": 0.6, "chair": 0.55, "crate": 0.55, "box_a": 0.9, "box_b": 0.9, "tyre": 0.55, "cement": 0.5, "wood_crate": 0.6, "trash": 0.55}   # 0: trees up close, -1: their distant photograph
+const RANGE := {"neem": 0.0, "rain": 0.0, "palm": 0.0, "oak": 0.0, "jack": 0.0, "far_neem": -1.0, "far_rain": -1.0, "far_palm": -1.0, "far_oak": -1.0, "lamp": 1.5, "bollard": 0.8, "pole": 1.6, "tank": 1.4, "boulder_a": 4.0, "boulder_b": 4.0, "stall": 1.2, "shrub_a": 0.7, "hibiscus": 0.6, "marigold": 0.45, "jasmine": 0.5, "banana": 1.1, "fern": 0.45, "rock": 0.6, "chair": 0.55, "crate": 0.55, "box_a": 0.9, "box_b": 0.9, "tyre": 0.55, "cement": 0.5, "wood_crate": 0.6, "trash": 0.55}   # 0: trees up close, -1: their distant photograph
 static func reset() -> void: for n in _c.keys(): if n.begins_with("far_") or n.begins_with("lite_") or n in ["scooter", "auto", "car", "pole"]: _c.erase(n)
 ## The lighter versions of a surface that the importer made: {size of the error in metres: triangles}.
 static func simpler(m: Mesh, i: int) -> Dictionary:
@@ -118,6 +118,9 @@ static func mesh(n: String) -> Mesh:
 			b.lathe("treepalm", top + Vector3.DOWN * 0.5, [Vector2(0.10, 0), Vector2(0.20, 0.22), Vector2(0.17, 0.62), Vector2(0.03, 0.95)], 7, Color(0.85, 0.80, 0.62))
 			for i in 9: var ca := i * 2.39996; b.xf = Transform3D(Basis(Vector3(sin(ca), 0, cos(ca)), 0.3), top + Vector3(cos(ca) * 0.30, -0.34 - 0.13 * (i % 3), sin(ca) * 0.30)); b.lathe("treepalm", Vector3.ZERO, [Vector2(0.01, -0.16), Vector2(0.10, -0.10), Vector2(0.135, 0.0), Vector2(0.10, 0.10), Vector2(0.02, 0.15)], 7, Color(0.66, 0.95, 0.22) if i % 4 else Color(1.0, 0.80, 0.24))
 			b.xf = Transform3D()
+		"bollard":      # a knee-high post in black and yellow, with a white band that shines
+			b.lathe("paint", Vector3.ZERO, [Vector2(0.11, 0), Vector2(0.11, 0.03), Vector2(0.055, 0.05)], 10, Color(0.06, 0.06, 0.06)); for i in 4: b.lathe("paint", Vector3(0, 0.05 + i * 0.18, 0), [Vector2(0.052, 0), Vector2(0.052, 0.18)], 10, Color(0.95, 0.70, 0.03) if i % 2 == 0 else Color(0.05, 0.05, 0.05))
+			b.lathe("paint", Vector3(0, 0.77, 0), [Vector2(0.052, 0), Vector2(0.052, 0.03), Vector2(0.03, 0.06), Vector2(0, 0.065)], 10, Color(0.95, 0.70, 0.03)); b.lathe("gloss", Vector3(0, 0.63, 0), [Vector2(0.055, 0), Vector2(0.055, 0.05)], 10, Color(0.95, 0.95, 0.92))
 		"lamp":
 			b.lathe("metal", Vector3.ZERO, [Vector2(0.09, 0), Vector2(0.08, 0.8), Vector2(0.055, 0.85), Vector2(0.045, 6.4)], 7, Color(0.42, 0.44, 0.46)); b.box("metal", Vector3(0, 6.42, 0.75), Vector3(0.06, 0.06, 1.6), Color(0.42, 0.44, 0.46)); b.box("flat", Vector3(0, 6.42, 1.65), Vector3(0.24, 0.10, 0.62), Color(0.3, 0.31, 0.33)); b.box("bulb", Vector3(0, 6.355, 1.65), Vector3(0.18, 0.04, 0.5), Color.WHITE, "dlrfb")
 		"pole":

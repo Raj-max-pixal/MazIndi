@@ -99,7 +99,11 @@ func _process(dt: float) -> void:
 	_was_rain = Weather.rain; _t -= dt; if _t > 0: return
 	_t = 1.0; if not visible: return
 	var p: Vector3 = main.player.global_position; litter(p); var s: Fair.Site = main.fair.site("fishmarket"); if s and _deal.is_empty() and GameState.hour > 6 and GameState.hour < 13 and s.global_position.distance_to(p) < 45 and randf() < 0.25: bargain()
+	var sun: bool = Weather.rain < 0.05 and GameState.hour > 11.0 and GameState.hour < 15.5
 	for n in main.traffic.people:      # those with an umbrella open it, others hurry
+		if sun and n.brain.id % 9 == 4 and n.state in ["go", "commute"] and n.rig._held_n == "" and (String(n.brain.look).begins_with("woman") or String(n.brain.look) == "man_veshti"): n.rig.hold("umbrella"); n.set_meta("sunshade", true); stats["shades"] = int(stats.get("shades", 0)) + 1; continue
+		if n.has_meta("sunshade") and n.rig._held_n == "umbrella": if sun or Weather.rain > 0.1: continue
+		if n.has_meta("sunshade") and not sun and n.rig._held_n == "umbrella": n.rig.hold(""); n.remove_meta("sunshade"); continue
 		if n.brain.id % 5 < 3 and n.state in ["go", "commute", "act"] and n.rig._held_n in ["", "umbrella"]:
 			if Weather.rain > 0.3 and n.rig._held_n == "": n.rig.hold("umbrella"); stats.umbrellas += 1
 			elif Weather.rain < 0.1 and n.rig._held_n == "umbrella": n.rig.hold("")

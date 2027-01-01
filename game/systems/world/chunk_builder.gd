@@ -378,6 +378,9 @@ func _streets() -> void:
 				if P.nodes[P.enode(e, end)].size() < 3 or L < 25: continue
 				var a := P.along(e, 7.0, 1 if end == 0 else -1); var p: Vector3 = a[0] - O; if not _in(p): continue
 				var n := int(w / 0.95); for k in n: _dash(e, (5.6 if end == 0 else L - 8.2), 2.6, -w / 2 + (k + 0.5) * w / n, 0.23, Color(0.80, 0.79, 0.74), detail)
+				if paved and not P.ebridge(e): for sd: float in [-1.0, 1.0]: for k in 4:      # posts along the kerb behind the crossing keep bikes off the footpath
+					var c := P.along(e, 9.2 + k * 1.5, 1 if end == 0 else -1); var nn: Vector3 = (c[1] as Vector3).cross(Vector3.UP).normalized(); var q: Vector3 = c[0] + nn * sd * (w / 2 + 0.22) - O; if not _in(q) or not _free(q.x, q.z) or P.on_road(O + q, 0.05): continue
+					q.y = H(q.x, q.z) + 0.14; add("bollard", q, 0.0, 1, Color.WHITE, Vector3(0.14, 0.8, 0.14))
 		if StreetMore.tin(P, e): StreetMore.tin_lane(self, e, L, w)
 		if P.ebridge(e) or cls > 6: continue
 		if city: Civic.drains(self, e, L, w, cls, paved)
