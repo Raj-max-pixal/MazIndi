@@ -80,9 +80,9 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 **The society street**
 - [x] Four to five floor flats in faded green and pink: balconies, window shades, grills, AC units, stains, water tanks **Housing colony, two blocks of four and five floors**
 - [x] Clothes drying on balconies and on long lines, satellite dishes, tangled overhead wires **on balconies and across the lane**
-- [~] Large trees, plant beds with low walls, cement blocks, black-white kerb, yellow line, cracks in the road **tree, beds, kerb, leaves are there; cement blocks and the yellow line are open**
+- [x] Large trees, plant beds with low walls, cement blocks, black-white kerb, yellow line, cracks in the road **0.18.3: all there; cement blocks and yellow lines since this version**
 - [x] Small red-brown temple with golden dome and red light inside, under the tree **you can take off your shoes and pray**
-- [~] Play area: blue-green rubber floor, climbing frame with slides **rubber floor, slide and swing; the climbing frame is open**
+- [x] Play area: blue-green rubber floor, climbing frame with slides **0.18.3: rubber floor, swing, and a climbing frame with two towers, a rope bridge and two slides**
 - [x] Security cabin with a round lamp, dishes on its roof; gate pillars with lamps and notices, black iron gate with spikes **gate with spikes, lamps, notices and a watchman**
 - [x] Outside: yellow-blue bus passing, dark hatchback, red shop boards, long street of flats **Done: dark hatchbacks, red boards and the long street of flats were there; the yellow and blue bus drives since 0.18.3**
 **People, each doing a job**
@@ -92,7 +92,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [x] Man in blue overalls washing a white car with a yellow-green hose **help him for ₹60**
 - [x] Fruit seller with a wooden cart: watermelon, cabbage, red and yellow fruit
 - [x] Sweeper with a grass broom who greets the player, watchman in light blue, old woman on a blue stool, walkers
-- [~] Scooters parked, one outlined in green as "can be used"; brown dog lying down; pigeons that walk and fly up **parked and usable, dog, pigeons fly up; no green outline**
+- [x] Scooters parked, one outlined in green as "can be used"; brown dog lying down; pigeons that walk and fly up **0.18.3: whatever you can take now gets a green line around it; dog, pigeons fly up**
 - [x] Dry leaves and flower petals on the ground, newspapers thrown in the air **six newspapers to throw onto balconies, ₹25 each**
 **Hero, light, screen**
 - [~] Hero: short black hair, plain grey T-shirt, black sling bag that swings, blue jeans, white shoes, wrist watch; natural run **Clothes, bag and watch are there; compare the run once more with the film**
@@ -133,7 +133,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [x] Gate on two carved pillars painted green, pink, blue; statue on each pillar with joined hands **Before some temples, where the road has room.**
 - [~] On top: goddess seated in an arch, many arms, red dress, crown; a golden lion on each side; row of coloured leaf carving **Goddess, lions and arch; the leaf carving is simple.**
 - [~] Behind: temple hall with a row of small shrines and statues, bell, brass pot, Tamil name board, notice board, collection box **Five small shrines with figures, a lamp to light at each (₹5), brass vessel, bells, name board, notice, money box. Not yet seen in Premium light.**
-- [~] Bend, take off the shoes, leave them beside, walk on barefoot, join the hands at the face and bow **Shoes off at the rack, barefoot, hands joined. No bow yet.**
+- [x] Bend, take off the shoes, leave them beside, walk on barefoot, join the hands at the face and bow **0.18.3: shoes off at the rack, barefoot, hands joined, and a bow**
 - [ ] Bare ground with stones and dust, cloudy bright sky, sun from behind the tree, long shadows, wires, people in lungis and saris
 - [~] Hero 5: dark red dirty T-shirt, sling bag, torn dusty jeans, belt pouches, boots. No weapon drawn at the temple **Dusty red tee and worn jeans in the shop.**
 **Evening drive**
@@ -177,7 +177,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 - [~] People react to the player: turn the head, come near, follow, step back, talk about it **When you are known or play as the woman.**
 **Fight and police**
 - [~] A man grabs her arm: fists up, dodge, punches, name and health bar of the opponent; he falls into the fruit cart and fruit rolls away **A person who falls into a fruit cart tips it and the fruit rolls away. The grab of the arm as its own scene is missing.**
-- [~] Policeman in khaki with a stick notices ("?" over the head), blows and runs; three stars; red screen edge when hit; she slips past **Police, stars and the red screen edge at a hit are there; the "?" over the head is not.** **Police, "!" over the officer who means you, stars and the red screen edge at a hit; no slipping past yet.**
+- [x] Policeman in khaki with a stick notices ("?" over the head), blows and runs; three stars; red screen edge when hit; she slips past **0.18.3: "?" over an officer who is not sure, "!" the moment they know; stars and the red screen edge at a hit**
 - [~] Jump on a parked classic motorbike and escape **Parked motorbikes, the classic one too, can be taken and ridden away. The mission around it is missing.**
 **Chase**
 - [~] River walk, narrow lanes, under hanging clothes that brush over the camera, hens fly up, hay on the ground, dogs, people jump aside **Hens fly up from your feet. The river walk with clothes that brush over the camera is missing.**
@@ -192,7 +192,7 @@ Many people in India and all over the world cannot buy a PS5 or a strong compute
 ## Video 7: Delhi story (made by Aillusory, AI video)
 **Our own hero and friend: new names, new faces, not the GTA characters**
 - [~] Walk to a green-yellow auto, pull the driver out, he sits on the road shouting; view from inside the auto, over the hero's shoulder, 40 km/h **Any auto can be taken: the driver is pulled out, falls, shouts or runs after you. A timid one sits on the road and shouts. The view over the shoulder is missing.**
-- [ ] Police bikes on both sides, market with blue covers and vegetables, leave the auto and run through the cloth and spice market
+- [x] Police bikes on both sides, market with blue covers and vegetables, leave the auto and run through the cloth and spice market **0.18.3: mission "The Blue Market"**
 - [x] Street food stall: eats, stomach pain, falls; wakes at the hospital in the rain **In the mission "Scammed": the cart, the pain, waking up in the hospital while it rains**
 - [~] The friend comes in a small white car: "get in"; rain drive past round white pillared buildings, wet road, wipers **In "Scammed" the friend waits with the small white car and you drive to the restaurant in the rain with wipers. The round white pillared buildings are missing**
 - [~] Dinner in a costly restaurant: stone walls, copper cups, open kitchen with fire oven, waiter in cream coat, talk with subtitles **Restaurant with a waiter, menu and talk; no open kitchen with a fire oven yet.**

@@ -1942,6 +1942,42 @@
      ]
     }
    ]
+  },
+  {
+   "id": "037",
+   "title": "The Blue Market",
+   "reward": 2300,
+   "steps": [
+    {
+     "type": "say",
+     "objective": "Answer the phone",
+     "place": "delhi",
+     "npc": "Harpreet",
+     "lines": [
+      "My cousin's auto stands at the wrong place, with the right papers in it. Two police bikes wait beside it since breakfast.",
+      "Take it and drive to the market. Nobody has ever caught anybody in that lane. Not even the tax office."
+     ]
+    },
+    {
+     "type": "scene",
+     "scene": "bluemarket_go",
+     "objective": "Take the green and yellow auto",
+     "place": "delhi",
+     "at": "@bluemarket",
+     "police": false
+    },
+    {
+     "type": "say",
+     "objective": "Answer the phone",
+     "place": "delhi",
+     "npc": "Harpreet",
+     "lines": [
+      "The cloth seller says somebody ran through eleven saris. He sold nine of them afterwards, as famous saris.",
+      "The basket man wants money for five towers. I told him: art has no price. He said: two hundred rupees.",
+      "Rest a little. And wash your shirt, it is full of turmeric."
+     ]
+    }
+   ]
   }
  ]
 }

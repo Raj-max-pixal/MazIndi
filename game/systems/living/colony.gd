@@ -33,7 +33,7 @@ func _build() -> void:
 	var b := MeshBuilder.new(); var rock := StaticBody3D.new(); rock.collision_layer = 16; rock.collision_mask = 0; s.add_child(rock)
 	_block(b, rock, Transform3D(Basis(Vector3.UP, PI / 2), Vector3(-FRONT, _top(-FRONT), -3.0)), Color(0.60, 0.72, 0.60), 3)
 	_block(b, rock, Transform3D(Basis(Vector3.UP, -PI / 2), Vector3(FRONT, _top(FRONT), -3.0)), Color(0.84, 0.64, 0.62), 8)
-	_lane(b); _gate(b, rock); _shrine(b, rock); _washing(b); _cart(b, rock); _bench(b)
+	_lane(b); _gate(b, rock); _shrine(b, rock); _washing(b); _cart(b, rock); _bench(b); ColonyMore.build(self, b, rock)
 	F._mesh(s, b); var t := MeshInstance3D.new(); t.mesh = Props.mesh("neem"); t.position = Vector3(8.9, g(8.9, 7.6) - 0.1, 7.6); t.scale = Vector3.ONE * 0.95; s.add_child(t); _solid(rock, Vector3(8.9, g(8.9, 7.6) + 1.5, 7.6), Vector3(0.5, 3, 0.5))
 	Around._play_ground(F, s, g(-5.2, 6.4) - 0.02)
 	_people(); _spots(); _creatures()

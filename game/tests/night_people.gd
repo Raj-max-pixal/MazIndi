@@ -32,12 +32,12 @@ func v9_shot() -> void:      # a hit always counts; the ambulance comes and take
 	var seen := {}; var y0 := 0.0; for i in 100: await secs(0.1); seen[n.state] = 1; seen[n.rig.act] = 1; if n.state == "hurt" and n.rig.sit > 0.9: break
 	ok(seen.has("hurt") and seen.has("wounded"), "he limps and holds the wound", seen.keys()); ok(n.rig.sit > 0.9, "then sits down and waits", n.rig.sit); ok(seen.has("wounded_call") or seen.has("wounded_sit"), "asks for help", seen.keys())
 	for i in 60: await secs(0.2); if n.has_meta("called"): break
-	ok(n.has_meta("called"), "somebody calls the ambulance", main.aid.stats); var came := false; var bed := false
+	ok(n.has_meta("called"), "somebody calls the ambulance", main.aid.stats); var came := false; var bed := false; var gap := 0.0
 	for i in 500:
-		await secs(0.2); if not is_instance_valid(n): break
-		if F.units.any(func(u): return u.kind == "ambulance" and u.there): came = true
+		GameState.health = 100.0; await secs(0.2); if not is_instance_valid(n): break      # his friend may hit back: you do not go to hospital now
+		for u in F.units: if u.kind == "ambulance" and u.there: if not came: gap = u.global_position.distance_to(n.global_position); came = true
 		if main.aid._carry.size() > 0: bed = true
-	ok(came, "it drives in"); ok(bed, "he is laid on the stretcher"); ok(not is_instance_valid(n) and main.aid.stats.taken == 1, "and is taken away", main.aid.stats)
+	ok(came, "it drives in"); ok(gap > 4.0 and gap < 46.0, "and stops beside him, not on him", gap); ok(bed, "he is laid on the stretcher"); ok(not is_instance_valid(n) and main.aid.stats.taken == 1, "and is taken away", main.aid.stats)
 	var m := npc(road.p + road.d * 6.0); await secs(0.2); calm([m]); var k := 0; for i in 5:
 		if m.dead: break
 		m.on_shot(P, 36.0, road.d); k += 1; await secs(0.3)
@@ -140,7 +140,7 @@ func v9_wait() -> void:
 	Lite.later = true; var a := CharacterRig.make("man_tee", Tales.col("man_tee", 91)); add_child(a); var b := CharacterRig.make("man_tee", Tales.col("man_tee", 92)); b.until(0.0); add_child(b); var v := Vehicle.model("hatch", Color(0.31, 0.57, 0.22)); add_child(v)
 	ok(a.mesh.visibility_range_end == Lite.WAIT and a.lite.mesh.get_surface_count() == 0, "full figure while it waits", a.mesh.visibility_range_end)
 	for i in 300: await get_tree().process_frame; if Lite._open.is_empty(): break
-	ok(Lite._open.is_empty() and a.lite.mesh.get_surface_count() == 1 and a.mesh.visibility_range_end == Lite.near(true), "then the light one", [Lite._open.size(), a.mesh.visibility_range_end]); ok(b.mesh.visibility_range_end == 0.0, "an own distance is kept", b.mesh.visibility_range_end)
+	ok(Lite._open.is_empty() and a.lite.mesh.get_surface_count() == 1 and a.mesh.visibility_range_end == Lite.near(true), "then the light one", [Lite._open.size(), a.mesh.visibility_range_end]); ok(b.mesh.visibility_range_end == Lite.near(true) and b.lite.visibility_range_end == 0.0, "seen from any distance, and never drawn twice", [b.mesh.visibility_range_end, b.lite.visibility_range_end])
 	var l: MeshInstance3D = v.get_node("lite"); ok(l.mesh.get_surface_count() == 1 and l.visibility_range_begin == Lite.near(), "cars too"); for q in [a, b, v]: q.queue_free()
 ## The purple way leads along streets to the mark of the story, shortens while you go, and your own pin does not touch it.
 func v9_storyway() -> void:

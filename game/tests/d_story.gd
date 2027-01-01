@@ -155,3 +155,32 @@ func v9_seafight() -> void:
 	P.teleport(F.cart.global_position + F.out * -1.8, 0.0); await secs(0.2); ok(F.tick(), "the cart can be taken"); var g := F.gone; var r := 0; GameInput.virtual = {"interact": 1.0}
 	for i in 900: r = F.step({}, 1.0 / 60.0); await get_tree().physics_frame; if r != 0: break
 	GameInput.virtual = {}; ok(r == 1 and F.gone <= 0.0 and F.stats.saved == 1, "the cart stands on dry sand again", [g, F.gone]); F.stop(); ok(F.men.is_empty() and F.cart == null, "and everything is put away")
+
+## Delhi: the auto with a police bike on each side, then on foot through the market lane and under the blue cover.
+func v9_bluemarket() -> void:
+	await town("delhi"); var C: BlueMarket = main.tales.blue; var p := C.spot(""); ok(p != Vector3.INF and C.len_ > 150.0, "a way to the market", [C.len_, C.way[-1].distance_to(C.gate()) if C.way.size() else 0]); if p == Vector3.INF: return
+	await to(p + Vector3(2, 0, 0)); await mission_("037", 1); ok(is_instance_valid(C.scooter) and C.bikes.size() == 2, "an auto and two bikes"); ok(C.cloths.size() == 12 and C.towers.size() == 3 and is_instance_valid(C.cart), "the lane is dressed")
+	P.enter_vehicle(C.scooter); await secs(0.2); ok(C.st == "run", "it starts"); var s := 8.0; var stuck := 0; var back := 0
+	for i in 7000:
+		if C.st != "run" or P.vehicle != C.scooter: break
+		var v := C.scooter; var h := v.global_position; if Vector2(h.x - C.way[-1].x, h.z - C.way[-1].z).length() < 16.0: break
+		while s < C.len_ - 1.0 and (C.at(s)[0] - h).length() < 7.0: s += 1.0
+		var g: Vector3 = (C.at(s)[0] if s < C.len_ - 2.0 else C.way[-1]) - h
+		var e := angle_difference(atan2(v.global_basis.z.x, v.global_basis.z.z), atan2(g.x, g.z)); GameInput.virtual = {"forward": 1.0 if v.speed < (10.0 if absf(e) < 0.3 else 4.0) else 0.0, "left": clampf(e * 2.4, 0, 1), "right": clampf(-e * 2.4, 0, 1)}; if v.speed > 7.0 and absf(e) > 0.6: GameInput.virtual["back"] = 1.0
+		stuck = stuck + 1 if absf(v.speed) < 0.8 and i > 120 else 0; if stuck > 40: stuck = 0; back = 75; print("NOTE stuck at ", h, " ", what_(v))
+		if back > 0: back -= 1; GameInput.virtual = {"back": 1.0, "left": clampf(-e * 2.2, 0, 1), "right": clampf(e * 2.2, 0, 1)}
+		await get_tree().physics_frame
+		if i % 240 == 0: print("NOTE ", h, " v ", v.speed, " s ", s, "/", int(C.len_), " bikes ", C.bikes.map(func(b): return snappedf(b.global_position.distance_to(h), 0.1)))
+	GameInput.virtual = {"back": 1.0}; await secs(0.8); GameInput.virtual = {}; ok(C.st == "run" and C.stats.both > 120, "one on each side", [C.st, C.stats]); var from := P.global_position
+	P.leave_vehicle(); await secs(0.3); ok(C.st == "foot" and C.men.size() == 2, "two run after you", C.st); ok(C.bikes.all(func(b): return not b.get_node("driver").visible and b.get_node("second").visible), "the drivers left their bikes")
+	var L: float = C.B.LONG; var goals := [C.gate(), C.lane(0.0, 0.42), C.lane(-0.25, 0.21), C.lane(0.3, 0.0), C.lane(-0.25, -0.20), C.lane(0.0, -0.44), C.cart.to_global(Vector3(-1.5, 0, 0.9))]; print("NOTE from ", from, " to ", goals); var t := 0.0; var hang := 0
+	while goals.size() > 0 and t < 40.0 and C.st == "foot" and C.stats.caught == 0:
+		var d: Vector3 = (goals[0] - P.global_position) * Vector3(1, 0, 1); if d.length() < 0.5: goals.pop_front(); hang = 0; continue
+		main.cam.yaw = atan2(d.x, d.z) + PI; GameInput.virtual = {"forward": 1.0, "run": 1.0, "sprint": 1.0}; await get_tree().physics_frame; t += 1.0 / 60; hang = hang + 1 if P.pace() < 0.4 else 0; if hang > 40: print("NOTE hangs at ", C.B.to_local(P.global_position), " goal ", C.B.to_local(goals[0])); P.teleport(P.global_position + d.normalized() * 1.5 + Vector3.UP * 0.2, P.heading); hang = 0
+	GameInput.virtual = {}; ok(goals.is_empty() and C.st == "foot", "through the lane", [goals.size(), C.st, t, C.stats]); ok(C.stats.cloths >= 3, "the cloths swing", C.stats.cloths); ok(C.stats.towers == 3, "three towers fall", C.stats.towers)
+	for i in 60: if C.stats.tripped == 0 and C.men.all(func(m): return m[0].global_position.distance_to(P.global_position) > 7.0): await secs(0.1)
+	print("NOTE men ", C.men.map(func(m): return [m[1], C.foot.size(), m[0].global_position.distance_to(P.global_position)]))
+	ok(C.stats.tripped >= 1, "somebody falls over the baskets", C.stats.tripped); ok(C._near_cart, "at the cart", C.cart.to_local(P.global_position)); C.duck(); await secs(0.5); ok(C.st == "hide" and not P.visible, "under the cover", [C.st, C.men.map(func(m): return m[0].global_position.distance_to(P.global_position))])
+	await secs(5.6); ok(P.visible and C.stats.hid == 1 and C.men.all(func(m): return not is_instance_valid(m[0]) or m[0].global_position.distance_to(P.global_position) > 5.0), "they ran past", C.stats); await secs(1.0); await _said(); await secs(1.0); await _finish("037"); ok("037" in GameState.done, "mission done")
+	await mission_("037", 1); await to(C.spot("")); P.enter_vehicle(C.scooter); await secs(0.3); for i in 20: await secs(0.5); if C.stats.caught > 0: break
+	ok(C.stats.caught == 1 and P.vehicle == null and GameState.step == 1, "standing still: they have you", [C.stats, GameState.step])

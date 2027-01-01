@@ -54,12 +54,14 @@ func _physics_process(dt: float) -> void:
 	var end := _i >= _way.size(); var want := top
 	if near < stop and not fast or end and near < 45 or there: want = 0.0
 	elif end: want = 0.0      # the road ends here: the crew goes on foot
+	elif not fast: want = minf(want, sqrt(2.0 * 9.0 * maxf(near - stop, 0.0)) + 0.8)      # brakes in time, and does not stop on top of whoever lies there
 	var f := Vector3(sin(rotation.y), 0, cos(rotation.y)); var aim := goal
 	if not end:
 		aim = _way[_i]; var dir := (aim - global_position) * Vector3(1, 0, 1); if dir.length() < 4.0 + speed * 0.25: _i += 1
 		if dir.length() > 0.1: want = minf(want, lerpf(4.5, top, clampf(dir.normalized().dot(f) * 1.3 - 0.3, 0, 1)))
 	if Engine.get_physics_frames() % 12 == 0: var g: float = force.main.traffic.gap_ahead(self, f, 0.0); var rw := World.P.nearest(global_position, 11, 1); var room := maxf(0.0, World.P.ewidth(rw[0]) / 2 - size.x / 2 - 0.2) if rw[0] >= 0 else 0.0; _lat = minf(2.3, room) if g < 12 and want > 0 else (minf(1.2, room) if not end else 0.0); _pass = g < 12; if g < 2.5 and not chase is Player: want = minf(want, 3.0)
 	speed = move_toward(speed, want, (14.0 if want < speed else 6.0) * dt)
+	_see += dt; if _see >= 1.0: _see = 0.0; _stood = _stood + 1 if want > 1.0 and _was.distance_to(global_position) < 1.0 else 0; _was = global_position; if _stood >= 2: _past()
 	if speed > 0.2:
 		var side := f.cross(Vector3.UP) * (_lat if _pass else -_lat); var q := (aim + side * 0.6 - global_position) * Vector3(1, 0, 1); if q.length() > 0.5: rotation.y = lerp_angle(rotation.y, atan2(q.x, q.z), 1 - exp(-(2.2 + speed * 0.12) * dt))
 		f = Vector3(sin(rotation.y), 0, cos(rotation.y)); if not Track.go(self, size, _way, _i, speed, dt): speed = minf(speed, 5.0); _lat = 0.0
@@ -67,6 +69,14 @@ func _physics_process(dt: float) -> void:
 	if not there and not leaving and speed < 0.6 and want == 0.0 and (near < 46 or end): there = true; force.arrived(self)
 	if leaving and (global_position.distance_to(force.main.player.global_position) > 150 or end and speed < 0.5 and global_position.distance_to(force.main.player.global_position) > 60 or life > 400): force.drop(self)
 	_siren.volume_db = move_toward(_siren.volume_db, -26.0 if there else -9.0, dt * 12)
+var _see := 0.0
+var _stood := 0                      # whole seconds without getting on
+var _was := Vector3.INF
+## Hooked on the corner of a house: first it aims for the point after the next, then it goes on from there when nobody looks, and after some seconds in any case.
+func _past() -> void:
+	if _i >= _way.size() - 1: _way = PackedVector3Array(); return
+	if _stood >= 6 or not force.main.traffic._in_view(global_position): var d := (_way[_i + 1] - _way[_i]) * Vector3(1, 0, 1); global_position = Vector3(_way[_i].x, _way[_i].y + 0.05, _way[_i].z); speed = 3.0; if d.length() > 0.1: rotation.y = atan2(d.x, d.z)
+	_i += 1
 func door(side := 1.0) -> Vector3: var p := to_global(Vector3(side * (size.x / 2 + 0.7), 0, 0.3)); p.y = World.ground(p) + 0.1; return p
 func bumped(_by: Node3D, v: float) -> void: speed *= 0.3; if v > 5 and Force.is_police(kind): force.main.traffic.crime("assault_police", force.main.player, global_position)
 func on_shot(by: Node3D, _d: float, _dir: Vector3) -> void: if by is Player: force.main.traffic.crime("assault_police" if Force.is_police(kind) else "assault", by, global_position)

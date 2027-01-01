@@ -107,9 +107,10 @@ static func dress(player: Player) -> void:
 static func _attach(rig: CharacterRig, what: String, c: Color) -> void:
 	var sk := rig.skel; var o := func(n: String) -> Vector3: return sk.get_bone_global_rest(sk.find_bone(n)).origin
 	var eye := Wardrobe.eyes(rig)
-	var bone := "head"; var b := MeshBuilder.new(); var H: Vector3 = o.call("head"); var E := eye - H; if what in ["idcard", "cross", "beads", "muffler", "angavas", "chain", "messenger"]: Wardrobe.feel(rig.mesh.mesh, o.call("chest"))
+	var bone := "head"; var b := MeshBuilder.new(); var H: Vector3 = o.call("head"); var E := eye - H; if what in ["idcard", "cross", "beads", "muffler", "angavas", "chain"]: Wardrobe.feel(rig.mesh.mesh, o.call("chest"))
 	var known := Wardrobe.gear("aviator" if what == "glasses" and c.r > 0.4 else what, b, o, E, c); if known != "": bone = known; b.xf = Transform3D()
 	match what:
+		"messenger": bone = "chest"; Strap.build(b, rig.mesh.mesh, o.call("chest"), c.darkened(0.12))
 		"watch", "kada":
 			bone = "forearm_L"; var d: Vector3 = (o.call("hand_L") - o.call("forearm_L")); var at := d * (0.90 if what == "watch" else 0.86); var y := d.normalized(); var x := Vector3.BACK.cross(y).normalized(); b.xf = Transform3D(Basis(x, y, x.cross(y)), at)
 			b.lathe("metal" if what == "kada" else "gloss", Vector3(0, -0.007, 0), [Vector2(0.034, 0), Vector2(0.0365, 0.003), Vector2(0.0365, 0.011), Vector2(0.034, 0.014)], 20, c if what == "kada" else c.darkened(0.1))

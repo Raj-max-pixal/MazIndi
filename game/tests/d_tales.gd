@@ -187,3 +187,25 @@ func p_tank() -> void:
 	_look(T.at(-15.0, 9.5, 27.0), T.at(1.0, 2.0, 0), 62); await _w(0.8); await shot("d_tank1"); _look(T.at(6.6, 1.7, 10.0), T.at(-9.0, 1.2, -2.0), 68); await _w(0.8); await shot("d_tank2")
 	_look(T.at(12.4, 1.9, 9.6), T.at(12.9, 1.9, 0.0), 68); await _w(0.8); await shot("d_tank3"); _look(T.at(-8.2, 1.7, 3.6), T.at(-12.6, 1.6, 0.0), 55); await _w(0.8); await shot("d_tank4")
 	GameState.hour = 3.0; for i in 5: T._float(Vector3(-4.0 + i * 1.7, 0, 5.6 - i * 0.5)); await _w(2.0); _look(T.at(-4.0, 2.4, 10.3), T.at(0, 0.6, -2.0), 68); await _w(0.8); await shot("d_tank5"); _look(T.at(-6.0, 1.7, 10.4), T.at(-12.0, 1.3, 11.8), 60); await _w(0.6); await shot("d_tank6")
+func p_bluemarket() -> void:
+	await _start("delhi", 9.5); var P: Player = main.player; var C: BlueMarket = main.tales.blue; P.teleport(C.spot("") + Vector3(2, 0.3, 0), 0.0); await _w(6.0); C.begin({}); P.enter_vehicle(C.scooter); var v := C.scooter; var s := 8.0
+	for i in 420:
+		var h := v.global_position; while s < C.len_ - 1.0 and (C.at(s)[0] - h).length() < 7.0: s += 1.0
+		var g: Vector3 = C.at(s)[0] - h; var e := angle_difference(atan2(v.global_basis.z.x, v.global_basis.z.z), atan2(g.x, g.z)); GameInput.virtual = {"forward": 1.0 if v.speed < 9.0 else 0.0, "left": clampf(e * 2.4, 0, 1), "right": clampf(-e * 2.4, 0, 1)}; C.step({}, 1.0 / 60.0); await get_tree().physics_frame
+	var X := v.global_transform; _look(X * Vector3(1.2, 2.4, 7.0), X * Vector3(0, 0.9, -2.0), 55); await _w(0.05); await shot("d_blue1"); GameInput.virtual = {"back": 1.0}; await _w(1.0); GameInput.virtual = {}; P.leave_vehicle(); P.teleport(C.gate(3.0) + Vector3.UP * 0.3, 0.0); await _w(7.0); C._on_foot()
+func p_bluelane() -> void:
+	await _start("delhi", 9.5); var P: Player = main.player; var C: BlueMarket = main.tales.blue; C._plan(); P.teleport(C.gate(3.0) + Vector3.UP * 0.3, 0.0); await _w(5.0); C.begin({}); C._on_foot(); await _lane(C, P)
+func _lane(C: BlueMarket, P: Player) -> void:
+	_look(C.lane(0.2, 0.62, 1.9), C.lane(0.0, 0.1, 1.5), 62); await _w(0.6); await shot("d_blue2"); _look(C.lane(0.5, 0.20, 1.8), C.lane(-0.3, -0.3, 1.1), 62); await _w(0.6); await shot("d_blue3")
+	for i in 50: P.teleport(C.lane(0.25 * sin(i * 0.25), 0.40 - i * 0.012, 0.1), C.B.global_rotation.y + PI); C.foot.append(P.global_position); P.velocity = -C.B.global_basis.z * 4.0; for T in C.towers: if not T[2] and P.global_position.distance_to(T[1]) < 2.0: C._topple(T)
+	for k in C.men.size(): C.men[k][1] = C.foot.size() - 22.0 - k * 4
+	for i in 30: C._chase(1.0 / 60); C._swing(1.0 / 60); await get_tree().physics_frame
+	_look(C.lane(0.4, -0.34, 1.7), C.lane(0.0, 0.2, 1.0), 62); await _w(0.05); await shot("d_blue4"); _look(C.cart.to_global(Vector3(-1.5, 1.9, 3.0)), C.cart.to_global(Vector3(0, 0.7, 0)), 55); await _w(0.6); await shot("d_blue5"); _look(C.lane(0.3, 0.85, 9.0), C.lane(0.0, -0.1), 60); await _w(0.6); await shot("d_blue6")
+func p_colony2() -> void:
+	await _start("chennai", 8.5); var s: Fair.Site = main.fair.site("colony"); var F: Fair = main.fair; var P: Player = main.player; var g := _in.bind(s)
+	P.teleport(g.call(-4.4, 10.0, 0.3), 0.0); await _w(7.0)
+	_look(g.call(-4.0, 13.2, 2.1), g.call(-7.1, 9.2, 0.9), 58); await _w(0.8); await shot("d_col1"); _look(g.call(1.6, -1.5, 1.8), g.call(3.9, -5.4, 0.2), 60); await _w(0.8); await shot("d_col2"); _look(g.call(0.6, 13.4, 1.9), g.call(0.0, 2.0, 0.6), 62); await _w(0.8); await shot("d_col3")
+	var e := World.P.nearest(s.global_position, 9, 4); var r: Array = World.P.along(e[0], e[1]); var v := Vehicle.make("cruiser", Transform3D(Basis(Vector3.UP, atan2(r[1].x, r[1].z)), r[0] + Vector3.UP * 0.2)); main.add_child(v); main.vehicles.append(v); P.teleport(r[0] + (r[1] as Vector3).cross(Vector3.UP) * 1.4 + Vector3.UP * 0.2, 0.0); await _w(3.0); main.signs.around(v)
+	_look(v.to_global(Vector3(2.6, 1.5, 2.6)), v.to_global(Vector3(0, 0.6, 0)), 50); main.signs._of = v; await _w(0.3); await shot("d_col4")
+	var n: Npc = main.force.officer(P.global_position + r[1] * 3.0); main.traffic.law.pending = 1.0; await _w(0.8); _look(n.global_position + r[1] * -3.0 + Vector3.UP * 1.6, n.global_position + Vector3.UP * 1.3, 55); await _w(0.5); await shot("d_col5")
+func _in(x: float, z: float, u: float, s: Fair.Site) -> Vector3: return s.to_global(Vector3(x, main.fair._y(s, x, z) + u, z))

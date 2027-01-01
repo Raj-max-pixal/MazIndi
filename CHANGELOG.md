@@ -10,6 +10,10 @@ Fixed: trains that were already on the way when a town opened had no coaches.
 Fixed: flower pots, water pots, slippers, tulsi stands and coolers before houses floated or sank where the street falls.
 Fixed: the corners of the flat roof of the white monument stood out into the air.
 - New: mission 36 "Salt Water" at the beach of Chennai: two men push Selvi's sundal cart into the sea. Fight them off, then pull the cart out of the water.
+- New mission "The Blue Market" in Delhi (number 37). Drive a green and yellow auto through the old streets with a police bike on your left and one on your right. Where the market lane begins, get out and run: under blue covers, through hanging cloths that swing away, past towers of baskets that you pull down behind you, and hide under the cover of a vegetable cart.
+- New: a green line around the vehicle you can take now.
+- New: a "?" over a police officer who is not sure about you, and a "!" the moment they know.
+- New: a climbing frame with two towers, a rope bridge and two slides in the housing colony, yellow lines in its lane, cement blocks.
 - New: the temple tank in southern cities and towns. Two gate towers, a pond you can walk down into, a long hall with coloured pillars and a painted ceiling, and a great stone bull. Set a lamp on the water, whisper a wish to the bull. When it is dark hundreds of lamps burn, drums play, and you can swing the fire stick yourself.
 - New: the red hall. A vehicle shop with a glass front, a big sign on the roof and an antenna mast, in every city and most towns. Walk in, look at the cars and bikes, try one, buy one.
 - New: yellow and blue buses in the traffic.
@@ -20,6 +24,11 @@ Fixed: the corners of the flat roof of the white monument stood out into the air
 - Fixed: big fish swam in knee-deep water with their fins in the air; ferns grew in the sea.
 - Fixed: people who ran away or fought kept a gas cylinder on the shoulder.
 - Fixed: temple steps could lie inside another place.
+- Fixed: the ambulance braked too late and stopped on top of the injured person. Now it stops a few steps away. Police, ambulance and fire engine no longer stay hooked on the corner of a house for ever.
+- Fixed: three sets of clothes had a hole between shirt and jeans. All 64 sets are measured now, front and back.
+- Fixed: the strap of the shoulder bag sank into thick hoodies. It is now a flat band that lies on the cloth of every top.
+- People who pray bow with joined hands.
+- Fixed: some figures were drawn twice when they had no distance limit.
 
 ## 0.18.2
 New: sit with the holy men at the river steps of Varanasi and close your eyes. A hall of golden pillars above the clouds, and the Keeper of the Book knows what you did.

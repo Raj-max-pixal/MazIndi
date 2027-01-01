@@ -114,7 +114,7 @@ func pieces() -> Array[MeshInstance3D]:
 ## cost twice as much and show grey patches on the clothes.
 func until(d: float) -> void:
 	var l: MeshInstance3D = lite if is_instance_valid(lite) else null; var r := Lite.near(true)
-	for q in pieces(): if q != l: q.visibility_range_end = (maxf(r, Lite.WAIT) if l.mesh == Lite._none else minf(d, r)) if l and q in l.get_meta("full", []) else d
+	for q in pieces(): if q != l: q.visibility_range_end = (maxf(r, Lite.WAIT) if l.mesh == Lite._none else minf(d, r) if d > 0.0 else r) if l and q in l.get_meta("full", []) else d
 	if l: l.visibility_range_end = d
 func shadows(on: bool) -> void: for q in pieces(): q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if on else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 static var _cache := {}
@@ -141,7 +141,7 @@ func _gesture(n: String) -> Dictionary:
 		"selfie": return {"r": [Vector3(-0.42, 0.18, 0.85), Vector3(-0.10, 0.45, 0.88), 0.8], "l": [Vector3(0.55, -0.6, 0.2), Vector3(-0.2, 0.9, 0.3), 0.3], "head": Vector2(-0.22, -0.10), "bend": -0.05}
 		"drink": return {"r": [Vector3(-0.22, -0.82, 0.42), Vector3(0.10, 0.10, 0.95).lerp(Vector3(0.22, 0.95, 0.22), sip), 0.8], "head": Vector2(0, -0.18 * sip)}
 		"eat": return {"r": [Vector3(-0.25, -0.75, 0.45), Vector3(0.05, 0.15, 0.95).lerp(Vector3(0.28, 0.95, 0.15), smoothstep(0.2, 0.8, sin(_t * 2.4))), 0.7], "l": [Vector3(0.12, -0.9, 0.3), Vector3(-0.35, 0.10, 0.9), 0.5], "head": Vector2(0, 0.12)}
-		"pray": return {"r": [Vector3(-0.32, -0.78, 0.42), Vector3(0.52, 0.62, 0.55), 0.05], "l": [Vector3(0.32, -0.78, 0.42), Vector3(-0.52, 0.62, 0.55), 0.05], "head": Vector2(0, 0.34), "bend": 0.10}
+		"pray": var low := smoothstep(0.5, 0.95, sin(_t * 1.5)); return {"r": [Vector3(-0.32, -0.78, 0.42), Vector3(0.52, 0.62, 0.55), 0.05], "l": [Vector3(0.32, -0.78, 0.42), Vector3(-0.52, 0.62, 0.55), 0.05], "head": Vector2(0, 0.34 + 0.12 * low), "bend": 0.10 + 0.55 * low}
 		"greet": return {"r": [Vector3(-0.32, -0.80, 0.40), Vector3(0.52, 0.55, 0.60), 0.05], "l": [Vector3(0.32, -0.80, 0.40), Vector3(-0.52, 0.55, 0.60), 0.05], "head": Vector2(0, 0.22 + 0.12 * a), "bend": 0.12}
 		"sweep": return {"r": [Vector3(-0.25 + a * 0.20, -0.85, 0.45), Vector3(0.10 + a * 0.55, -0.75, 0.62), 0.9], "l": [Vector3(0.18 + a * 0.2, -0.80, 0.50), Vector3(-0.35 + a * 0.35, -0.55, 0.65), 0.9], "head": Vector2(a * 0.12, 0.42), "bend": 0.55, "twist": a * 0.22}
 		"read": return {"r": [Vector3(-0.25, -0.85, 0.35), Vector3(0.02, 0.42, 0.88), 0.8], "l": [Vector3(0.25, -0.85, 0.35), Vector3(-0.02, 0.42, 0.88), 0.8], "head": Vector2(a * 0.06, 0.38)}

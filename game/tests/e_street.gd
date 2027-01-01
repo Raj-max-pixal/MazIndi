@@ -867,3 +867,29 @@ func v9_tanks() -> void:
 	for id in ["madurai", "kochi", "coimbatore", "nagercoil", "bengaluru", "hyderabad"]:
 		await town(id); var T := TempleTank.here(main); n += int(T != null); L.append([id, snappedf(World.P.nearest(T.s.position, 8, 3)[2], 0.1), int(T.s.position.distance_to(main.spawn_point()))] if T else [id, "none"])
 	ok(n >= 5, "a temple tank in most southern towns", L)
+## A green line around the vehicle beside you, a "?" over an officer in doubt and a "!" when they know; the new things in the colony.
+func v9_marks() -> void:
+	Settings.v.traffic = 0; Settings.v.npcs = 2; await town("chennai"); var M: StreetSigns = main.signs; var e := World.P.nearest(main.spawn_point(), 9, 3); var r: Array = World.P.along(e[0], e[1]); var v := Vehicle.make("scooter", Transform3D(Basis(Vector3.UP, atan2(r[1].x, r[1].z)), r[0] + Vector3.UP * 0.2)); main.add_child(v); main.vehicles.append(v)
+	await to(r[0] + (r[1] as Vector3).cross(Vector3.UP) * 1.3); for i in 20: await secs(0.2); if M.line: break
+	ok(is_instance_valid(M.line) and M._of == v and M.line.mesh.get_surface_count() == 1, "a green line around the scooter", M._of); P.enter_vehicle(v); await secs(0.3); ok(M.line == null, "gone when you ride"); P.leave_vehicle(); await to(r[0] + (r[1] as Vector3) * 14.0); ok(M.line == null, "and when you walk away")
+	var L: Law = main.traffic.law; var n: Npc = main.force.officer(P.global_position + r[1] * 5.0); n.set_meta("keep", true); await secs(0.5); ok(n.get_node_or_null("sign") == null, "no sign over a calm officer"); L.pending = 1.0; await secs(0.5); var q := n.get_node_or_null("sign") as Label3D; ok(q != null and q.text == "?", "?", q.text if q else "")
+	L.report(); await secs(0.35); q = n.get_node_or_null("sign"); ok(q != null and q.text == "!", "!", q.text if q else ""); L.clear(); await secs(2.2); ok(n.get_node_or_null("sign") == null, "gone again")
+	var s: Fair.Site = main.fair.site("colony"); ok(s != null, "a colony"); if s == null: return
+	var st := get_viewport().get_world_3d().direct_space_state; await to(s.to_global(Vector3(-4.6, 0, 9.2))); var y := s.to_global(Vector3(-7.1, main.fair._y(s, -7.1, 9.2), 9.2)); var hit := st.intersect_ray(PhysicsRayQueryParameters3D.create(y + Vector3(-1.05, 3.0, 0), y + Vector3(-1.05, 0.2, 0), 16)); ok(not hit.is_empty() and absf(hit.position.y - y.y - 1.25) < 0.1, "the climbing tower stands firm", hit.get("position"))
+	P.rig.act = "pray"; var low := 0.0; for i in 100: await secs(0.05); low = maxf(low, P.rig._gesture("pray").bend)
+	ok(low > 0.55, "joined hands, and a bow", low)
+## No set of clothes leaves a hole at the waist: seen from the front and from behind there is cloth or skin at every height.
+func v9_waist() -> void:
+	var bad := []; var n := 0
+	for i in Goods.OUTFITS.size():
+		if HeroChoice.hers(i): continue
+		GameState.outfit = i; Goods.dress(P); var m := P.rig.mesh.mesh; var T := PackedVector3Array(); var face := {}; n += 1
+		for si in m.get_surface_count():
+			var A := m.surface_get_arrays(si); var v: PackedVector3Array = A[Mesh.ARRAY_VERTEX]; var ix: PackedInt32Array = A[Mesh.ARRAY_INDEX]
+			for j in range(0, ix.size() - 2, 3):
+				var p := v[ix[j]]; var q := v[ix[j + 1]]; var r := v[ix[j + 2]]; if absf(p.x) > 0.16 or p.y < 0.75 or p.y > 1.45: continue
+				var k := T.size(); T.append_array([p, q, r]); for x in range(floori(minf(p.x, minf(q.x, r.x)) / 0.02), floori(maxf(p.x, maxf(q.x, r.x)) / 0.02) + 1): for y in range(floori(minf(p.y, minf(q.y, r.y)) / 0.02), floori(maxf(p.y, maxf(q.y, r.y)) / 0.02) + 1): face.get_or_add(Vector2i(x, y), []).append(k)
+		var gap := 0; for x: float in [-0.09, -0.045, 0.003, 0.045, 0.09]: for y in range(88, 136): for s: int in [1, -1]: gap += int(Strap._deep(T, face, x, y * 0.01 + 0.003, s) < 0.02)
+		if gap > 4: bad.append([i, Goods.OUTFITS[i][0], gap])
+	ok(bad.is_empty(), "no hole at the waist in %d sets" % n, bad)
+	ok(n > 40, "sets looked at", n)

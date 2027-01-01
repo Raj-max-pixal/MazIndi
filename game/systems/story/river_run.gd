@@ -3,7 +3,7 @@ class_name RiverRun extends Node3D
 ## of the street the stone steps and the river. The bikes drive in your own tracks, beside your line; where the steps begin they cannot stop.
 const TIME := 130.0
 const CATCH := 4.5
-const SHOUT := ["Stop the scooter!", "Left side, left side!", "You are driving into the river!", "Brake! BRAKE!"]
+var shouts: Array = ["Stop the scooter!", "Left side, left side!", "You are driving into the river!", "Brake! BRAKE!"]
 var main: Node
 var way := PackedVector3Array()
 var len_ := 0.0
@@ -122,10 +122,12 @@ func _ride(dt: float) -> void:
 		var l: OmniLight3D = b.get_node("lamp"); l.light_color = Color(0.2, 0.4, 1.0) if int(_t * 5) % 2 == i else Color(1.0, 0.15, 0.1); l.light_energy = 0.8 + 2.5 * World.night
 		for w in (b.get_meta("model") as Node3D).find_children("wheel*", "", true, false): w.rotate_x(sp * dt / 0.34)
 		(b.get_node("driver") as CharacterRig).animate(dt); (b.get_node("second") as CharacterRig).animate(dt); if is_instance_valid(scooter) and b.global_position.distance_to(scooter.global_position) < 9.0: sides += 1
-		if fmod(_t + i * 3.1, 6.2) < dt: Bubble.on(b.get_node("second"), 2.0).put(SHOUT[(int(_t / 3.1) + i) % SHOUT.size()], 2.2)
-		var q := river().n.to_local(b.global_position); if q.z > -1.2 and q.z < 12.0 and absf(q.x) < river().W + 3.0: _crash(b)
+		if fmod(_t + i * 3.1, 6.2) < dt: Bubble.on(b.get_node("second"), 2.0).put(shouts[(int(_t / 3.1) + i) % shouts.size()], 2.2)
+		if _edge(b.global_position): _crash(b)
 	stats.both += int(sides == 2)
 	if _look > 0.0: _glance_step(dt / maxf(Engine.time_scale, 0.05))
+## Is this over the edge of the steps?
+func _edge(p: Vector3) -> bool: var q := river().n.to_local(p); return q.z > -1.2 and q.z < 12.0 and absf(q.x) < river().W + 3.0
 ## Where the steps begin: one bike goes over the edge and somersaults, both riders fly off and roll.
 func _crash(b: Node3D) -> void:
 	b.set_meta("down", true); stats.crashed += 1; var f := b.global_basis.z * Vector3(1, 0, 1); var sp: float = minf(b.get_meta("sp"), 9.0); b.set_meta("v", f.normalized() * (sp * 0.6 + 1.5) + Vector3.UP * 3.0); b.set_meta("w", Vector3(3.2, 0.6, float(b.get_meta("side")) * 2.0)); b.get_node("siren").stop(); Sfx.at("crash", b.global_position, -2)

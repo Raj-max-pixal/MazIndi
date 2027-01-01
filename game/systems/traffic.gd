@@ -202,7 +202,7 @@ func _physics_process(dt: float) -> void:
 	for i in range(people.size() - 1, -1, -1):
 		var o := people[i]; var away := o.global_position.distance_to(p); if o.has_meta("wanted") and away < 140: continue
 		if o.has_meta("keep"): continue      # waits at the kerb for you, also far ahead
-		if away > 108 or people.size() > Settings.v.npcs + 3 * law.stars() and (away > 30 or Settings.v.npcs == 0): o._leave(); o.brain.npc = null; citizens.gone(o); o.queue_free(); people.remove_at(i)
+		if away > 108 or people.size() > Settings.v.npcs + 3 * law.stars() and (away > 30 or Settings.v.npcs == 0) and not o.has_meta("called"): o._leave(); o.brain.npc = null; citizens.gone(o); o.queue_free(); people.remove_at(i)
 	for k in taken.keys(): if not is_instance_valid(taken[k]): taken.erase(k)
 	if closed: law.clear()
 	elif cars.size() - mini(dead, 6) < roundi(Settings.v.traffic * Growth.crowd()) + (6 if _signals.hand.size() > 0 and Settings.v.traffic > 0 else 0): for i in (4 if cars.size() < Settings.v.traffic * 0.7 else 1): if i == 0 or Time.get_ticks_usec() - t0 < 5000: _add_car(p)
