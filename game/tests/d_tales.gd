@@ -821,3 +821,13 @@ func p_work() -> void:
 	for g in [["cargoauto", "shareauto", "icecream", "parcel"], ["container", "garbage", "gaslorry"], ["hydra", "roller", "towtruck", "harvester"], ["foodtruck", "limo", "minibus"], ["ebus", "vajra", "canelorry"]]:
 		var q := []; var x := -5.0; for n in g: var z: Vector3 = Vehicle.SPECS[n].size; x += z.x / 2; var v := Vehicle.make(n, Transform3D(B, o + B * Vector3(x, 0.3, -z.z / 2)), Tasks.PAINT[(j * 3 + q.size() * 2) % Tasks.PAINT.size()][1]); main.add_child(v); q.append(v); x += z.x / 2 + 0.9
 		await _w(1.2); _look(o + B * Vector3(-4.5, 2.6, 8.5), o + B * Vector3(x / 2 - 2.9, 1.0, -2.0), 60); await shot("d_wk%da" % j); _look(o + B * Vector3(x + 3.0, 3.0, -14.0), o + B * Vector3(x / 2 - 2.9, 1.1, -3.0), 60); await shot("d_wk%db" % j); j += 1; for v in q: v.queue_free()
+## The four of the story side by side, as they are dressed in it.
+func p_four() -> void:
+	await _start("chennai", 10.0); main.hud.hide(); var P: Player = main.player; P.rig.hide(); var O := FilmScene.open_spot(main, P.global_position, 10.0, 3.0); var i := 0
+	main.traffic.set_process(false); for q in main.traffic.people.duplicate(): q.hide()
+	for n in ["Yalini", "Arjun", "Surya"]:
+		var c := Saga.cast(n); var r := CharacterRig.make(c.look, c.tint); main.add_child(r); r.global_transform = O * Transform3D(Basis(), Vector3(-1.2 + i * 0.8, 0, 0)); for k in 10: r.animate(0.05)
+		_look(O * Vector3(-1.2 + i * 0.8 + 0.25, 1.62, 0.95), O * Vector3(-1.2 + i * 0.8, 1.52, 0), 42); await _w(0.8); await shot("d_four%d" % i); i += 1
+	GameState.outfit = 13; Goods.dress(P); P.set_physics_process(false); P.set_process(false); P.rig.show(); P.global_position = O * Vector3(1.2, 0, 0); P.rig.global_rotation.y = O.basis.get_euler().y; for k in 10: P.rig.animate(0.05)
+	_look(O * Vector3(1.45, 1.62, 0.95), O * Vector3(1.2, 1.52, 0), 42); await _w(0.6); await shot("d_four3")
+	_look(O * Vector3(0, 1.3, 3.6), O * Vector3(0, 0.95, 0), 50); await _w(0.5); await shot("d_four9")

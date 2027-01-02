@@ -144,7 +144,7 @@ func _begin() -> void:
 		"drive": _ride_begin(q)
 ## What he wears: the last word about it in the chapter counts.
 func _clothes(n: int) -> void:
-	var o := 53; for i in n + 1: o = int(L[i].get("wear", o))
+	var o := 13; for i in n + 1: o = int(L[i].get("wear", o))
 	var q: Dictionary = L[n]; var b: bool = q.get("in", "") in ["home", "flat"] or q.get("room", "") in ["home", "flat"] and q.has("in"); GameState.more.erase("legs"); GameState.worn.erase("back")
 	if o != GameState.outfit or b != bare: GameState.outfit = o; bare = b; Goods.dress(main.player)
 func _scene(q: Dictionary) -> void:
@@ -293,9 +293,11 @@ static func cast(n: String) -> Dictionary:
 	if _cast.has(n): return _cast[n]
 	var q := {}
 	match n:
-		"Yalini": q = {"look": "woman_tee", "tint": {"skin": Color(0.72, 0.50, 0.36), "guest": {"id": "woman1"}}, "voice": 21}
-		"Arjun": q = {"look": "man_tee", "tint": {"skin": Color(0.55, 0.37, 0.25), "guest": {"id": "man1"}}, "voice": 34}
-		"Surya": q = {"look": "man_work", "tint": {"skin": Color(0.50, 0.33, 0.22), "guest": {"id": "survivor"}}, "voice": 58}
+		"Yalini": q = {"look": "woman_tee", "tint": {"skin": Color(0.72, 0.50, 0.36), "guest": {"id": "woman1", "top": Color(0.66, 0.13, 0.21)}}, "voice": 21}
+		"Arjun": q = {"look": "man_shirt", "tint": {"skin": Color(0.55, 0.37, 0.25), "guest": {"id": "coat", "skin": People.TONES[4], "top": Color(0.62, 0.13, 0.19), "shirt": Color(0.10, 0.10, 0.11), "bottom": Color(0.36, 0.35, 0.35)}}, "voice": 34}
+		"Surya":
+			var w := People.wear("man_shirt", 903, 21); w["skin"] = People.TONES[7]; w["top"] = Color(0.10, 0.14, 0.24); w["bottom"] = Color(0.15, 0.14, 0.14); w["plain"] = true
+			q = {"look": "man_shirt", "tint": w, "voice": 58}
 		"Karthik": q = {"look": "man_tee", "tint": {"skin": Color(0.60, 0.41, 0.29), "guest": {"id": "college"}}, "voice": 71}
 		"Vicky": q = {"look": "man_tee", "tint": {"skin": Color(0.60, 0.41, 0.29), "guest": {"id": "ivan"}}, "voice": 12}
 		"Amma": q = {"look": "woman_sari", "tint": People.wear("woman_sari", 335, 46, {"plain": true}), "voice": 5}
