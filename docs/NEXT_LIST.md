@@ -1446,4 +1446,8 @@ Seen in the videos (ideas only, nothing is copied):
 - [x] Yalini at the window and Rushan with the present: scene in chapter 3
 - [ ] Playable: morning run for the police test, learning at night, carrom in the garage, beach football, bike trip, first day first show
 - [ ] Childhood playable: tyre race, paper boats, marbles, swing, kite on the roof
-- [ ] The day he asks Arjun (confrontation in the workshop): chapter 4
+- [x] The day he asks Arjun (confrontation in the workshop): chapter 4
+
+**From the 36 pictures of the tour (road trip, both families, party, way back)**
+- [x] A chapter of its own: chapter 3, part 2, "The tour" (Chennai, Munnar, Bengaluru), with all pictures in scenes and album
+- [ ] Playable: the whole drive through the hills, cooking with Amma, dancing at the party, taking the photographs yourself

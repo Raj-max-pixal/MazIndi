@@ -93,8 +93,8 @@ func _run(q: Dictionary) -> void:
 	if q.has("hug"): _hug(cast[q.hug[0]], cast[q.hug[1]])
 	if q.has("music"): tune = q.music[0]; loud = q.music[1]
 	if q.has("snd"): Sfx.play(q.snd[0], q.snd[1], q.snd[2] if q.snd.size() > 2 else 1.0)
-	_pic_in = 1.0 if q.has("pic") else 0.0
-	if q.has("pic"): _pic.texture = load("res://assets/story/%s.jpg" % q.pic); _pic.scale = Vector2.ONE; _pic.pivot_offset = _pic.size / 2
+	_pic_in = 1.0 if q.get("pic", "") != "" else 0.0
+	if _pic_in > 0.0: _pic.texture = load("res://assets/story/%s.jpg" % q.pic); _pic.scale = Vector2.ONE; _pic.pivot_offset = _pic.size / 2
 	_to_dark = q.get("dark", 1.0 if q.has("card") else 0.0); if q.get("cut", false): _dark = _to_dark
 	if q.has("bond"): _bond = q.bond; _bond_t = 0.0; if _bond[2] > _bond[1]: Sfx.play("complete", -14, 1.2)
 	if q.has("opts"): opts = q.opts; var s := ""; for k in opts.size(): s += "%s[%d]  %s" % ["" if k == 0 else "\n", k + 1, opts[k][0]]; _opt.text = s
