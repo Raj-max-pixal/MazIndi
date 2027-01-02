@@ -15,8 +15,12 @@ def parent(b): k, _, s = b.partition("_"); p = PAR.get(k); return None if p is N
 UE = [("pelvis", "hips"), ("spine_01", "spine"), ("spine_0[23]", "chest"), ("neck_01", "neck"), ("head", "head"), ("clavicle", "shoulder"), ("upperarm(_twist_01)?", "upperarm"), ("lowerarm(_twist_01)?", "forearm"), ("hand", "hand"), ("(index|middle|ring|pinky)_01", "fingersA"), ("(index|middle|ring|pinky)_0[23]", "fingersB"), ("thumb_0[123]", "thumb"), ("thigh(_twist_01)?", "thigh"), ("calf(_twist_01)?", "shin"), ("foot", "foot"), ("ball", "toe")]
 CC = [("(Hip|Pelvis|BoneRoot)", "hips"), ("Waist", "spine"), ("(Spine0[12]|RibsTwist|Breast)", "chest"), ("NeckTwist0[12]", "neck"), ("(Head|FacialBone|JawRoot|Tongue0.|Teeth0.|Eye|UpperJaw)", "head"), ("Clavicle", "shoulder"), ("Upperarm(Twist0.)?", "upperarm"), ("(Forearm(Twist0.)?|ElbowShareBone)", "forearm"), ("Hand", "hand"), ("(Index|Mid|Ring|Pinky)1", "fingersA"), ("(Index|Mid|Ring|Pinky)[23]", "fingersB"), ("Thumb[123]", "thumb"), ("Thigh(Twist0.)?", "thigh"), ("(Calf(Twist0.)?|KneeShareBone)", "shin"), ("Foot", "foot"), ("(ToeBase|ToeBaseShareBone|.*Toe1)", "toe")]
 AT = {"hips": ("pelvis", "CC_Base_Pelvis"), "spine": ("spine_01", "CC_Base_Waist"), "chest": ("spine_02", "CC_Base_Spine01"), "neck": ("neck_01", "CC_Base_NeckTwist01"), "head": ("head", "CC_Base_Head"), "shoulder": ("clavicle_s", "CC_Base_S_Clavicle"), "upperarm": ("upperarm_s", "CC_Base_S_Upperarm"), "forearm": ("lowerarm_s", "CC_Base_S_Forearm"), "hand": ("hand_s", "CC_Base_S_Hand"), "fingersA": ("middle_01_s", "CC_Base_S_Mid1"), "fingersB": ("middle_02_s", "CC_Base_S_Mid2"), "thumb": ("thumb_02_s", "CC_Base_S_Thumb2"), "thigh": ("thigh_s", "CC_Base_S_Thigh"), "shin": ("calf_s", "CC_Base_S_Calf"), "foot": ("foot_s", "CC_Base_S_Foot"), "toe": ("ball_s", "CC_Base_S_ToeBase")}
-bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.fbx(filepath=cfg["fbx"])
+bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.fbx(filepath=cfg["fbx"]) if not cfg["fbx"].endswith(".blend") else bpy.ops.wm.open_mainfile(filepath=cfg["fbx"])
 arm = max((o for o in bpy.data.objects if o.type == "ARMATURE"), key=lambda a: len(a.data.bones)); cc = "CC_Base_Hip" in arm.data.bones
+if cfg.get("lying"):      # some skeletons lie on their back at rest and only their first movement stands them up
+    R_ = __import__("mathutils").Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 0), (0, 0, 0, 1)))
+    for o in [o for o in bpy.data.objects if o.parent is None]: o.matrix_world = R_ @ o.matrix_world
+    bpy.context.view_layer.update()
 def ours(n):
     if cc:
         n = n.replace("CC_Base_", ""); s = "L" if n.startswith("L_") else ("R" if n.startswith("R_") else ""); n = n[2:] if s else n; T = CC
@@ -50,6 +54,10 @@ def pic(m, sock):
                 a = np.empty(w * h * 4, "f4"); i.pixels.foreach_get(a); a = a.reshape(h, w, 4)[::-1]; return Image.fromarray((a * 255).clip(0, 255).astype("u1"), "RGBA")
             L = [l for q in f.inputs for l in q.links]
     return None
+for o in bpy.data.objects:      # the shape at rest, not the one of a movement that came along
+    if o.type == "MESH":
+        for q in list(o.modifiers):
+            if q.type == "ARMATURE": o.modifiers.remove(q)
 def take(o, mats, ratio):
     """triangles of the surfaces `mats` of a thing: corners, pictures' places, weights"""
     me = o.data.copy(); q = bpy.data.objects.new("t", me); bpy.context.scene.collection.objects.link(q); q.matrix_world = o.matrix_world
@@ -161,9 +169,11 @@ def put(a, tgt=None, ct=5126, ty="VEC3", mm=False):
     b = a.tobytes(); views.append({"buffer": 0, "byteOffset": len(buf), "byteLength": len(b), **({"target": tgt} if tgt else {})}); buf.extend(b); d = {"bufferView": len(views) - 1, "componentType": ct, "count": len(a) if ty != "SCALAR" else a.size, "type": ty}
     if mm: d["min"] = a.min(0).tolist(); d["max"] = a.max(0).tolist()
     acc.append(d); return len(acc) - 1
-imgs = []; mats_ = []; prims = []
+imgs = []; seen = {}; mats_ = []; prims = []
 def image(im, q=88, png=False):
     b = io.BytesIO(); im.save(b, "PNG", optimize=True) if png else im.save(b, "JPEG", quality=q)
+    if b.getvalue() in seen: return seen[b.getvalue()]      # the same picture on several surfaces is kept once
+    seen[b.getvalue()] = len(imgs)
     while len(buf) % 4: buf.append(0)
     views.append({"buffer": 0, "byteOffset": len(buf), "byteLength": len(b.getvalue())}); buf.extend(b.getvalue()); imgs.append({"bufferView": len(views) - 1, "mimeType": "image/png" if png else "image/jpeg", "name": f"{sys.argv[-2]}_{len(imgs)}"}); return len(imgs) - 1
 for name, P, N, U, W, T, alb, nor, g in surf:

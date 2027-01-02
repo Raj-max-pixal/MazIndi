@@ -316,6 +316,7 @@ func animate(dt: float) -> void:
 	var br := sin(_t * 1.7) * 0.012; var low := 1e9
 	if freight: freight.visible = sit < 0.1 and down < 0.1 and _held_n == "" and (act == "" or act == Folk.POSE[haul])
 	var act := act if act != "" or haul == "" or sit > 0.1 or down > 0.1 or _held_n != "" else String(Folk.POSE[haul])
+	if act != "" and has_meta("busy") and not act in Guests.EASY: act = ""      # a hand in the pocket or a bag in it
 	if act != _act_n:
 		_act_w = move_toward(_act_w, 0.0, dt * 5)
 		if _act_w <= 0:

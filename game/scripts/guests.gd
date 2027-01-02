@@ -10,8 +10,23 @@ const ALL := {
 	"office": {"looks": ["woman_tee", "woman_kurta"], "jobs": ["office worker", "bank clerk", "teacher", "tourist"], "share": 14, "cloth": {"bottom": [Color.WHITE, Color(0.45, 0.45, 0.50), Color(0.55, 0.80, 1.0)], "shirt": [Color.WHITE, Color(0.72, 0.85, 1.0), Color(1.0, 0.86, 0.80)]}, "skin": [1, 6]},
 	"survivor": {"looks": ["man_shirt", "man_work", "man_tee"], "jobs": ["labourer", "mechanic", "mason", "electrician", "driver", "worker", "farmer", "plumber", "painter"], "share": 16, "cloth": {"top": [Color.WHITE, Color(0.85, 0.72, 0.55), Color(0.62, 0.74, 0.88), Color(0.80, 0.55, 0.48), Color(0.62, 0.70, 0.55)], "bottom": [Color.WHITE, Color(0.70, 0.74, 0.85), Color(0.90, 0.80, 0.66)]}, "skin": [3, 9]},
 	"coat": {"looks": ["man_shirt", "man_formal", "man_tee"], "jobs": ["office worker", "tourist", "student", "teacher", "bank clerk", "driver"], "share": 8, "cloth": {"top": [Color.WHITE, Color(0.80, 0.72, 0.62), Color(0.60, 0.68, 0.80), Color(0.72, 0.60, 0.55)], "bottom": [Color.WHITE, Color(0.72, 0.76, 0.86), Color(0.90, 0.80, 0.68)], "shirt": [Color.WHITE, Color(0.72, 0.84, 0.95), Color(0.95, 0.80, 0.62)]}, "skin": [1, 7]},
+	"man1": {"looks": ["man_tee", "man_shirt"], "jobs": [], "share": 9, "cloth": {"top": [Color.WHITE, Color(0.62, 0.78, 1.0), Color(1.0, 0.66, 0.60), Color(0.66, 0.95, 0.74), Color(0.50, 0.50, 0.54), Color(1.0, 0.90, 0.60)], "bottom": [Color.WHITE, Color(0.62, 0.62, 0.66), Color(1.0, 0.86, 0.70)]}, "skin": [1, 7]},
+	"ivan": {"looks": ["man_tee"], "jobs": ["student", "office worker", "tourist"], "share": 6, "cloth": {"top": [Color.WHITE, Color(0.72, 1.0, 0.82), Color(0.82, 0.92, 1.0), Color(0.70, 0.66, 0.70)], "bottom": [Color.WHITE, Color(0.7, 0.66, 0.62)]}, "skin": [1, 6]},
+	"family": {"looks": ["man_shirt", "man_formal"], "jobs": ["office worker", "driver", "teacher", "labourer", "tourist"], "share": 6, "cloth": {"top": [Color.WHITE]}, "skin": [1, 7]},
+	"citizen": {"looks": ["man_shirt", "man_formal"], "jobs": ["office worker", "driver", "teacher", "retired", "bank clerk"], "share": 8, "cloth": {"top": [Color.WHITE, Color(0.85, 0.80, 0.70)]}, "skin": [2, 8]},
+	"woman1": {"looks": ["woman_tee", "woman_kurta"], "jobs": [], "share": 10, "cloth": {"top": [Color.WHITE, Color(1.0, 0.62, 0.68), Color(0.66, 0.86, 1.0), Color(1.0, 0.88, 0.55), Color(0.60, 0.92, 0.78)], "bottom": [Color.WHITE, Color(0.62, 0.62, 0.66)]}, "skin": [1, 6]},
+	"woman2": {"looks": ["woman_tee", "woman_kurta"], "jobs": ["office worker", "bank clerk", "teacher", "tourist"], "share": 10, "cloth": {"top": [Color.WHITE, Color(1.0, 0.80, 0.80)], "bottom": [Color.WHITE]}, "skin": [1, 6]},
+	"woman3": {"looks": ["woman_tee", "woman_kurta"], "jobs": [], "share": 8, "cloth": {"top": [Color.WHITE, Color(0.90, 0.62, 1.0), Color(1.0, 0.72, 0.50), Color(0.58, 0.90, 0.90)], "bottom": [Color.WHITE, Color(0.66, 0.60, 0.60)]}, "skin": [1, 6]},
+	"woman4": {"looks": ["woman_tee"], "jobs": [], "share": 8, "cloth": {"top": [Color.WHITE, Color(1.0, 0.60, 0.56), Color(0.66, 0.74, 1.0)], "bottom": [Color.WHITE]}, "skin": [1, 6]},
+	"marina": {"looks": ["woman_tee"], "jobs": ["tourist", "office worker"], "share": 6, "cloth": {"top": [Color.WHITE, Color(0.78, 0.86, 1.0)]}, "skin": [1, 5]},
+	"euro": {"looks": ["woman_tee", "woman_kurta"], "jobs": [], "share": 8, "cloth": {"top": [Color.WHITE, Color(1.0, 0.72, 0.72), Color(0.72, 0.84, 1.0)]}, "skin": [1, 7]},
+	"afro": {"looks": ["woman_tee"], "jobs": ["office worker", "tourist", "teacher"], "share": 5, "cloth": {"top": [Color.WHITE, Color(0.75, 0.82, 1.0)]}, "skin": [3, 8]},
+	"asian": {"looks": ["woman_tee", "woman_kurta"], "jobs": ["office worker", "student", "bank clerk"], "share": 8, "cloth": {"top": [Color.WHITE, Color(1.0, 0.76, 0.70), Color(0.72, 0.90, 0.82)]}, "skin": [1, 6]},
 	"soldier": {"looks": [], "jobs": [], "share": 0, "cloth": {}, "skin": [2, 7]},
 }
+const BAKED := ["man1", "woman1", "woman2", "woman3", "woman4", "ivan", "marina", "family"]      # their colour is in the picture
+const BUSY := ["woman1", "woman2", "woman3", "woman4", "ivan", "marina", "family"]
+const EASY := ["look", "lookup", "nod", "listen", "sleep", "", "own"]
 static var _there := {}
 static func ready(id: String) -> bool:
 	if not _there.has(id): _there[id] = not Web.on() and ResourceLoader.exists(DIR % id)
@@ -28,13 +43,14 @@ static func pick(b: Brain, near: Array = []) -> Dictionary:
 		return wear(id, b.id)
 	return {}
 static func wear(id: String, seed_: int) -> Dictionary:
-	var r := RandomNumberGenerator.new(); r.seed = hash([seed_, id]); var G: Dictionary = ALL[id]; var o := {"id": id, "n": seed_ % 97, "skin": People.TONES[r.randi_range(G.skin[0], G.skin[1])]}
+	var r := RandomNumberGenerator.new(); r.seed = hash([seed_, id]); var G: Dictionary = ALL[id]; var o := {"id": id, "n": seed_ % 97, "skin": Color.WHITE if id in BAKED else People.TONES[r.randi_range(G.skin[0], G.skin[1])]}
 	for n: String in G.cloth: o[n] = G.cloth[n][r.randi() % G.cloth[n].size()]
 	return o
 static var _mats := {}
 static func build(r: CharacterRig) -> void:
 	var g: Dictionary = r.tints.guest; var m: Node3D = load(DIR % g.id).instantiate(); r.add_child(m); r.body = m
-	r.skel = m.find_children("*", "Skeleton3D", true, false)[0]; r.mesh = m.find_children("*", "MeshInstance3D", true, false)[0]; r.mesh.lod_bias = 3.0; r.skirt = false; r._setup()
+	r.skel = m.find_children("*", "Skeleton3D", true, false)[0]; r.mesh = m.find_children("*", "MeshInstance3D", true, false)[0]; r.mesh.lod_bias = 3.0; r.skirt = false; if g.id in BUSY: r.set_meta("busy", true)
+	r._setup()
 	for i in r.mesh.mesh.get_surface_count():
 		var n: String = r.mesh.mesh.surface_get_material(i).resource_name; var c: Color = g.get(n, Color.WHITE); var k := "%s/%s/%s" % [g.id, n, c.to_html()]
 		if not _mats.has(k):
