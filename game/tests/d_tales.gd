@@ -654,3 +654,7 @@ func p_dress21() -> void:
 func p_liftbridge() -> void:
 	await _start(OS.get_environment("TOWN") if OS.get_environment("TOWN") != "" else "kochi", 1.4); var A := LiftBridge.at(main); if A == null: print("FAIL none"); return
 	main.player.teleport(A.to_global(Vector3(0, A.deck + 0.3, 4)), 0.0); await _w(7.0); main.hud.visible = false; main.player.hide(); A.t = LiftBridge.ROUND - 20.0; await _w(0.6); _look(A.to_global(Vector3(-26, A.deck + 4.5, 2)), A.to_global(Vector3(0, A.deck + 5.0, 28)), 62); await _w(0.5); await shot("d_lift1"); A.t = 0.0; await _w(1.0); _look(A.to_global(Vector3(0.5, A.deck + 1.75, 2)), A.to_global(Vector3(0, A.deck + 4.2, 26)), 66); await _w(0.5); await shot("d_lift2")
+
+func p_hillblocks() -> void:
+	await _start("munnar", 9.0); var H: HillBlocks = main.hill_blocks; var P := World.P; var best: Vector3 = H.at[0]; var k := 0; for p in H.at: var n := 0; for q in H.at: if p.distance_to(q) < 30.0: n += 1; if n > k: k = n; best = p
+	var e := P.nearest(best, 8, 2); var a := P.along(e[0], e[1]); main.player.teleport(a[0] + Vector3.UP * 0.5, 0.0); await _w(7.0); main.hud.visible = false; main.player.hide(); var d: Vector3 = a[1]; _look(a[0] - d * 9.0 + Vector3.UP * 1.7, a[0] + d * 14.0 + Vector3.UP * 0.3, 66); await _w(0.6); await shot("d_blocks1"); _look(a[0] + d * 9.0 + Vector3.UP * 1.7, a[0] - d * 14.0 + Vector3.UP * 0.3, 66); await _w(0.6); await shot("d_blocks2")

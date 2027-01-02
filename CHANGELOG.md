@@ -1,6 +1,8 @@
 # Changelog
 
 ## Next
+- New: yellow and black blocks along the valley side of the hill roads, and a low wall in the sharp bends. They hold a car back.
+- Fixed: on winter mornings the fog hid the whole city. In the south it is a thin haze now; thick fog stays in the north and the hills, and the sky fades with it.
 - New: three more parts of Chennai: Adyar with the beach of Besant Nagar, Anna Nagar and Velachery. 94 places in all.
 - New: holiday coaches wait beside the road in front of the temples of Kerala.
 - New: an old red fort at the sea. Walk on the walls, fire the cannon, climb 112 steps to the lamp of the lighthouse; at night its beam goes round.

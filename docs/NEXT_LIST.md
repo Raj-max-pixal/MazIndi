@@ -1285,7 +1285,7 @@ Looked at in a real browser. Only ideas are taken; no picture, model, text or co
 - [x] An elephant on the forest road: the bikes stop, lamps on, and wait until it has gone **After 0.20: **
 - [x] Tea pickers with baskets ask for a picture with you **After 0.20: **
 - [x] A rest stop on the hill road, open day and night: tea, home-made chocolate, a place for the bikes **After 0.20: "Riders' rest" in nine hill towns**
-- [~] Yellow and black blocks at the edge of the hill road **kerbs are painted; single blocks are missing**
+- [x] Yellow and black blocks at the edge of the hill road **After 0.20: blocks on the valley side of the hill roads, a low wall in the sharp bends; they hold a car back**
 
 ## The message before sleeping, 1 January 2027, night
 Bugs first:

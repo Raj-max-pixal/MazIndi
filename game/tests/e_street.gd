@@ -1707,3 +1707,12 @@ func v9_coaches() -> void:
 		main.player.teleport(T.at(0, 16.0, 0.6), 0.0); await secs(4.0); L[id] = T.coaches.size(); for v in T.coaches: ok(v.global_basis.y.y > 0.97 and not World.P.on_road(v.global_position, -0.2), "a coach stands level beside the road in " + id, v.global_basis.y.y)
 	var n := 0; for k in L: if L[k] > 0: n += 1
 	ok(n >= 2, "coaches before the temples", L)
+
+func v9_hillblocks() -> void:
+	var L := {}; for id in ["munnar", "ooty", "manali", "darjeeling", "kodaikanal", "shimla"]:
+		if not Place.index().has(id): continue
+		await town(id); var t := Time.get_ticks_usec(); main.hill_blocks.arrive(); t = Time.get_ticks_usec() - t; var n := 0; while main.hill_blocks.busy() and n < 6000: n += 1; await get_tree().process_frame
+		L[id] = [main.hill_blocks.count, main.hill_blocks.bends, t / 1000.0, n]; var bad := 0; for p in main.hill_blocks.at: if World.P.on_road(p, -0.05) or Arrive.inside(World.P, p): bad += 1
+		ok(bad == 0, "no block on a road or in a house in " + id, bad)
+	ok(L.values().all(func(q): return q[0] > 20), "blocks on the valley side", L); ok(L.values().all(func(q): return q[2] < 60.0 and q[3] < 6000), "a short start, the rest beside the game", L)
+	await town("nagercoil"); ok(main.hill_blocks.count == 0, "none in the plains")

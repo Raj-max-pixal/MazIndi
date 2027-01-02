@@ -30,8 +30,12 @@ func roll(f: Callable, count := 0) -> void:
 	if count == 0: count = most
 	say("roll"); f.call(0.0); dark(false); for i in 3: await get_tree().process_frame
 	for i in count:
-		f.call(float(i) / maxf(1.0, count - 1)); await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg("%s/%04d.jpg" % [dir, n], 0.95); n += 1; await get_tree().process_frame
+		f.call(float(i) / maxf(1.0, count - 1)); _quiet(); await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg("%s/%04d.jpg" % [dir, n], 0.95); n += 1; await get_tree().process_frame
 	dark(true)
+## No speech and no marks above the heads in a film.
+func _quiet() -> void:
+	for l in main.find_children("*", "Label3D", true, false): if l.billboard != BaseMaterial3D.BILLBOARD_DISABLED: l.visible = false
+	for l in main.find_children("*", "Sprite3D", true, false): if l.billboard != BaseMaterial3D.BILLBOARD_DISABLED: l.visible = false
 func r_pooram() -> void:
 	await start("kochi", 16.5, false); var A := Pooram.at(main); var o := A.y; P.teleport(A.to_global(Vector3(-8, o + 0.4, 8)), 0.0); P.hide(); await ready_here(); await wait(6.0); A.turn = 7.4
 	await roll(func(t: float): var k := soft(t); look(A.to_global(Vector3(lerpf(-5.5, 2.2, k), o + lerpf(2.5, 3.5, k), lerpf(3.2, 9.5, k))), A.to_global(Vector3(lerpf(-2.0, 0.0, k), o + 3.0, -3.0)), lerpf(62, 70, k)))

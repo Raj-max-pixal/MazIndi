@@ -75,7 +75,9 @@ func _span(c: Color) -> void:
 	var m := _put(span, b, 700.0); m.name = "deck"; add_child(span)
 	for z in [Z0 - 0.7, Z1 + 0.7]: for sx in [-2.35, 2.35]: var w := MeshBuilder.new(); w.box("concrete", Vector3.ZERO, Vector3(0.46, 2.2, 0.62), Color(0.34, 0.34, 0.33), "fblrtd"); var q := _put(self, w, 400.0); q.position = Vector3(sx, 0, z); weights.append(q)
 	for z in [Z0 - 1.6, Z1 + 1.6]:
-		var n_ := StaticBody3D.new(); n_.collision_layer = 0; n_.collision_mask = 0; var kc := CollisionShape3D.new(); var kb := BoxShape3D.new(); kb.size = Vector3(3.5, 1.4, 0.2); kc.shape = kb; kc.position = Vector3(1.7, 0.1, 0); n_.add_child(kc); var w := MeshBuilder.new(); for i in 7: w.box("gloss", Vector3(0.25 + i * 0.5, 0, 0), Vector3(0.5, 0.11, 0.07), Color(0.86, 0.10, 0.08) if i % 2 == 0 else Color(0.95, 0.95, 0.93), "fblrtd"); _put(n_, w, 200.0); n_.position = Vector3(-1.72, deck + 0.95, z); add_child(n_); bars.append(n_)
+		var n_ := StaticBody3D.new(); n_.collision_layer = 0; n_.collision_mask = 0; var kc := CollisionShape3D.new(); var kb := BoxShape3D.new(); kb.size = Vector3(3.5, 1.4, 0.2); kc.shape = kb; kc.position = Vector3(1.7, 0.1, 0); n_.add_child(kc); var w := MeshBuilder.new()
+		for i in 7: w.box("gloss", Vector3(0.25 + i * 0.5, 0, 0), Vector3(0.5, 0.11, 0.07), Color(0.86, 0.10, 0.08) if i % 2 == 0 else Color(0.95, 0.95, 0.93), "fblrtd")
+		_put(n_, w, 200.0); n_.position = Vector3(-1.72, deck + 0.95, z); add_child(n_); bars.append(n_)
 func _rails2(b: MeshBuilder) -> void:
 	for x in [-1.75, 1.75]: for h in [0.55, 1.05]: TempleKit._limb(b, Vector3(x, deck + h, Z0 + 0.1), Vector3(x, deck + h, Z1 - 0.1), 0.026, 0.026, 6, INK, "metal")
 func _boat() -> void:      # the town's own ferry, or a house boat in Kerala
