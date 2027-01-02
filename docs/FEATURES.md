@@ -1,10 +1,115 @@
 # Everything in MAZINDI
 
-Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 617 points are done, 239 partly done and 48 open.
+Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 716 points are done, 264 partly done and 47 open.
 
 ## By version
 
-<details><summary><b>0.19.0</b>: 18 points</summary>
+<details><summary><b>0.21.0</b>: 72 points</summary>
+
+- Faces are twice as sharp on every picture level, also on Low: real skin, single hairs in the brows. The same for the hero in every outfit.
+- New picture level "Max", one above Ultra, in the menu and in the settings (it was called Ultra Pro). Only for very strong gaming PCs; not measured on one.
+- Fixed: a parked vehicle could appear on top of one that was just driving there. Long vehicles get more room where they appear.
+- Fixed: after a traffic jam the cars locked each other and stayed for minutes. They keep their rows now, the first in the queue takes the crossing, and a vehicle left in the lane is driven round.
+- Fixed: the game could close by itself while somebody spoke, mostly on the phone. Voices now run in a small program of their own (MAZINDI-voice.exe); if it stops, the game goes on.
+- Low is drawn in full 1920x1080 as you measured it. When it gets slow, shadows, people and distance give way first and the picture stays sharp.
+- Fixed: a dark band along the horizon at dawn and dusk, seen from high places.
+- Fixed: in the park the ball could go round for a long time without ever coming to you.
+- New: the hairpin bends of the hill roads have a surface of grooved concrete.
+- New: leaves lie below the street trees: brown and yellow in winter, red flowers in summer, few in the monsoon.
+- Fixed: the harbour bridge of Chennai Central stood where nobody could walk to it.
+- New: the moon grows and shrinks in 28 days and crosses the sky in the night. Full moon nights are brighter. The calendar in the phone shows them.
+- Somebody you helped can ring at your home the next day. Forget a birthday of your family and they are cold until you say sorry.
+- New in Mumbai: the great town hall opposite the old terminus, dark stone with a tower 72 m high, on its real outline from the map. You can walk under its arches.
+- Fixed: a tucked shirt with trousers of another set left a hole at the waist.
+- New: five songs of our own on the radio: Mazhai Thuli, Aaraaro, Pongalo Pongal, Vallam Kali and Shaam ki Baat. 19 in all.
+- New: a snow hall in the cities. Ticket at the counter, a run for the sled, an igloo to sit in, a snowman and falling snow.
+- Fixed: "sit here" at the clock tower stopped with an error, because it only worked inside houses.
+- Fixed: people near you kept losing their living face for a moment when a talk ended.
+- New: yellow and black blocks along the valley side of the hill roads, and a low wall in the sharp bends. They hold a car back.
+- Fixed: on winter mornings the fog hid the whole city. In the south it is a thin haze now; thick fog stays in the north and the hills, and the sky fades with it.
+- New: three more parts of Chennai: Adyar with the beach of Besant Nagar, Anna Nagar and Velachery. 94 places in all.
+- New: holiday coaches wait beside the road in front of the temples of Kerala.
+- New: an old red fort at the sea. Walk on the walls, fire the cannon, climb 112 steps to the lamp of the lighthouse; at night its beam goes round.
+- New: the black lifting bridge of the harbour. Bell, barrier, the middle goes up and a ferry passes below. Stand on it and you go up too.
+- New: a clock tower in the towns. All four clocks show the time of the game and the bell counts the hours. Sit below it and wait for somebody.
+- New: drum gun, gilded pistol, silent crossbow, silambam staff, hockey stick, and the rolling pin.
+- New: 22 outfits: ikat and batik shirts, a black kurta with zari, long dresses, skirts, kurtis, a lehenga and three saris.
+- New: the temple festival in every town of Kerala. Elephants in a row with golden shields, riders with silk umbrellas that all change their colour at once, two rows of drums with their own rolling beat, a tower of lamps behind them, and bananas for you to give.
+- Fixed: in the snow towns the snow lies on the ground, no longer in the middle of high foundations.
+- New: an exhibition ground in 32 cities. Ride the giant wheel, the drop tower and the swinging ship, eat hot bajji under the light chains, and watch a temple tower draw itself in bulbs at night.
+- New: in the city park a grandmother invites you to a cowrie race on the carpet, and the children pass you the ball.
+- New: "Riders' rest" on the hill roads, open day and night: tea, maggi, home-made chocolate, a fire to sit at.
+- New: a picture wall of small tiles in the metro halls. Park lawns look like grass, with the stripes of the mower.
+- New: Srinagar, Gulmarg and Manali, built from the open map, white in winter. On Dal Lake lie carved wooden houses in a row, painted shikaras carry guests, and you can row one yourself.
+- New: seven vehicles of our own design: electric rickshaw, twelve-seat traveller, concrete mixer with a turning drum, water tanker, yellow school bus, red double-decker and a supercar with a wing.
+- New: a green board at the top tells the way and the minutes on foot, by car and by metro. Under the small map hangs the street name on a blue plate.
+- New: in the rain at night every street lamp lies as a long light on the wet tar.
+- New: flowers scanned from real plants beside the bushes, and clay pots at the shop fronts.
+- New: three kinds of rooms in other people's houses. The marble hall of the rich has a stair that parts in two, a crystal lamp, a piano, a long table, a sea water tank and a car on a turning plate; its floor mirrors the room. The old family house has an open court, wooden pillars, a swing and brass lamps. Ordinary families have cane chairs, a prayer corner and a showcase, each house in its own colours.
+- New: snow. Leh is white all year and Shimla in winter: streets, roofs and trees, falling flakes, footprints, and heaps you can turn into a snowman.
+- New: lakes and rivers look like water. You see into the depth, houses and lamps are mirrored in it, people and vehicles splash, and cars float for a moment before they sink.
+- New: get into the town bus, sit at the window and ring the bell with F. At the bus stop you can also be the driver of the day.
+- New: the wardrobe at home has one page for shirts, trousers, shoes, accessories, hair, beard and face. Trousers and shirts are separate now, and the beard has its own colour.
+- New: a talk in the street is filmed like a scene. The camera glides to the faces and changes its side with every answer.
+- New: two steps away from the bike the helmet comes off and is thrown aside. It is back for the next ride.
+- New: U while you ride a bike: stand on the saddle with your arms out. U on foot has 24 poses.
+- New: money, day and time in lit digits, and a green ring around the small map.
+- New: search in "My things".
+- New: fourteen engine voices. A commuter bike, an old single, a racing bike, an auto, a small car, a V8, a lorry and a tractor all sound different, climb through their gears and idle. The traffic that passes you is heard too.
+- New: "Go there" on the map asks how you want to travel: at once, or by bus, train or plane, sitting inside until you arrive.
+- New: purdah in many colours, and eight new salwar and chudidar sets.
+- New: an elephant on the forest road stops the bikes; tea pickers ask for a picture with you.
+- Fixed: streets that ran into water, houses with a gap under them, people too low in the ground, vehicles that drove through each other, animals that did not die, and the electricity bill for somebody without a home.
+- New: a cricket stadium in 18 big cities. Buy a ticket, go through the tunnel, take your seat or climb the stands. The match is played ball by ball, the crowd jumps for a four or a six, the big screen counts, and at night the floodlights burn. Once a day you can bat one over for the home side. The teams are invented.
+- New: a journey by train ends in the open door. The town goes by, the train slows, and you jump down on the platform.
+- New: holiday coaches, tall and white, with two glowing eyes over the windscreen, seven lamps on the roof and neon behind the glass. You meet them on the road and can buy one.
+- New: while the police look for you, a sign under the stars says how many metres away the nearest one is.
+- New: people sit on the wall at the sea, most of them in the evening.
+- New in Mumbai: the sea promenade with its long sitting wall and concrete blocks in the water, and the old railway terminus with dome and turrets; the lane runs through its porch.
+- New: people remember. Whoever you helped, or ran over, meets you a day later and speaks to you about it. Amma at the gate gives you water, and the next day she calls you herself.
+- New: big roads with two carriageways have a planted strip between them: kerb stones, flowers, palms, lamps with two arms. Three marked lanes, and the traffic uses all three.
+- Fixed: people walked along the middle of big roads, and scooters were parked there.
+- New: goods lorries painted by hand: peacocks, lotus, hills and roses between the ribs, a tail board with words, a load under ropes, wool tassels, marigolds, and lemon with chillies at the bumper.
+- New: Begum Cabriolet 1957, an open car with two colours, tail fins, chrome and red benches. Own design, on the street and in the shop.
+- New: a stand-up tiffin place in every city. Pay, give the token, carry the plate to a high table and eat standing. Guests come and go.
+- New: VAANGA, the yellow ride app. Press Z in any vehicle: it shows who calls, how far it is, what it brings, the running meter and the money of the day.
+- New: after sunset the sky is purple for a while. The market lane has strings of coloured lights and paper lanterns.
+- Fixed: towers stood in metro lines and flyovers. They now end below the deck.
+- Fixed: distant trees grew inside large buildings of the game.
+- Fixed: short stops while you drive or walk. Faces with a beard, faces of young women and nine dresses were only made when the first person with them came along, up to 60 ms each. Now they are ready before you start.
+- Fixed: a quarrel, a dance or a school function in the street came with all its people in one moment (51 ms). They now come one by one (6 ms).
+
+</details>
+
+<details><summary><b>0.20.0</b>: 23 points</summary>
+
+- Fixed: faces are clear, in every quality. The picture is never drawn smaller than 720 lines, faces have a soft light of their own, and people across the street have eyes and brows.
+- Fixed: people no longer stand in the pavement or inside a slope.
+- Fixed: a built-in graphics chip like the Radeon Vega 11 was treated like a gaming card. It now starts with settings that fit it.
+- New: when the game was closed by itself, the next start writes `closed_by_itself.txt` and starts one step lighter. The game saves every 150 seconds.
+- New: big cities. Glass towers and high flats in 22 cities. The heights are ours, the ground plans and streets come from the open map.
+- New: 171 models of 40 invented makers, each with its own sign and grille.
+- New: big station halls with iron trusses and strips of glass in the roof, and people on the platforms: travellers, porters in red, a tea seller. Before, the platforms were empty.
+- New: railway gates with a bell, lamps and a keeper. Cars wait, and driving through a closed gate costs money.
+- New: hit somebody at a wedding, and the family answers.
+- New: your partner lives at home, and you can marry again with everybody.
+- New: very hungry, thirsty or tired: the picture turns and goes double. Food and water last much longer.
+- New: names like in a film at the start, and a new head for the pause page.
+- New: dummies in clothes shops have a face.
+- New: a picture of the game for the task bar.
+- New: a cave temple, more signs at the roadside, and umbrellas that people open in the rain.
+- New: golden haze in old streets at sunrise and sunset.
+- New: the eyes need a moment at the door: white daylight when you come out, a dark room when you go in. Off with "Calm camera".
+- New: a printed banner with invented faces over the tea stall of a bus stand.
+- New: a rock hill with about twenty painted houses in most towns. One path winds up to a shrine, a bench and the view; Rukku patti sells tea half way.
+- New: film camera, F6. Play on, and the picture is cut like a film: low from the roadside, round you, close on the face, past a trunk, through palm leaves, beside the wheel. F9 records it.
+- New: banana plants with broad torn leaves and a bunch of fruit in gardens and along fields.
+- Fixed: the five lines about Selvi, who sells sundal on the beach, had no Tamil voice.
+- New: three vests without sleeves (white with jeans, black for the gym, white with a checked lungi).
+
+</details>
+
+<details><summary><b>0.19.0</b>: 19 points</summary>
 
 - New: 21 more places, 88 now. Five more districts of Chennai (IT Corridor, T. Nagar, Anna Salai, Central, Guindy), business quarters with glass towers (Gurugram, Mumbai Bandra, Hyderabad HITEC City), and the sights of India: Kolkata, Goa, Udaipur, Jodhpur, Jaisalmer, Amritsar, Shimla, Darjeeling, Leh, Puri, Konark, Khajuraho, Kodaikanal.
 - New: city ground. Paving stones beside streets and houses, mown lawns on free land, clean edges on the roads. Strong in the business quarters, lighter in the old cities; villages stay as they are.
@@ -23,6 +128,7 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 - New: six more guns, and all 13 drawn anew.
 - New: falling leaves and evening light while the game loads. The logo is the same.
 - New: the download has a part 4 with the new towns. Parts 2 and 3 are the same as before, and the installer takes them from the installed game when they are not there any more.
+- Fixed: in some towns no path led to the temple at the water, and a hideout stood too close to a house.
 - Fixed: far rivers and lakes were missing from the distance in some towns.
 
 </details>
@@ -455,6 +561,7 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 - Jaipur: police elephant with a light bar chases a thief through the pink gate
 - Delhi: funny roadside barber, wild hair and beard colours
 - Varanasi: cycle delivery with a huge tower of boxes that can fall
+- Crowded old streets: cows, stalls, wires, dust, puddles, golden haze. Normal city areas stay clean
 - Emoji reactions above people's heads
 
 **Video 2: Kovai (a friend, Unreal)**
@@ -488,6 +595,10 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 - Scooters parked, one outlined in green as "can be used"; brown dog lying down; pigeons that walk and fly up
 - Dry leaves and flower petals on the ground, newspapers thrown in the air
 
+**Video 4: Morning in an apartment society (FAVOURITE: the first street to build): Hero, light, screen**
+
+- Low golden sun at the end of the street, haze, leaf shadows on the road, long shadows, dark to bright when the door opens
+
 **Video 3: Krishnagiri (looks AI-made): City sign**
 
 - White letters, red I, heart and LOVE on a wooden boat-like base over a plinth
@@ -500,15 +611,18 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 
 - Shed of rusty tin sheets, wooden poles, sloping roof, black smoke marks, god calendar on the wall
 - Huge black iron pan on a round mud stove with ash and charcoal
+- Hero 2: white vest with sweat, strong arms, blue jeans, watch, short beard
 
 **Video 3: Krishnagiri (looks AI-made): Beach**
 
+- Orange-pink sunset, sun path on the water, birds, rocky hill with small houses, palms
 - Wooden lifeguard tower, red-white umbrella, deck chairs, yellow surfboard, carved wooden name board
 - Fight with body and legs: rush in, push, knee, front kick; first man falls on sand, second falls back into the waves; both stay down holding themselves
 
 **Video 3: Krishnagiri (looks AI-made): Bus**
 
 - Running beside the coming bus, mission line "Reach the bus"
+- Banner with many invented faces on a stall roof, tall mast light, large tree, metal barriers
 
 **Video 3: Krishnagiri (looks AI-made): Temple**
 
@@ -525,6 +639,7 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 
 - Blue-cream coach: open door, hand rails, steps, barred windows, Hindi letters and coach number
 - Yellow name board in the state language, English and Hindi on yellow posts
+- Rocky hill behind; man with an office bag, women in sari and churidar, people walking and waiting
 
 **Video 5: Village festival and auto (a friend, Unreal): Festival**
 
@@ -535,6 +650,7 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 **Video 5: Village festival and auto (a friend, Unreal): Village and auto**
 
 - White two-floor houses with stains, lilac, pink and green houses with red tiled roofs, tin sheds, grey plank houses, roof with moss and tyres
+- Coconut palms with nuts and moving leaves, banana trees, grass and bushes, poles with loose wires, blue sky with white clouds
 
 **Video 6: Red-haired girl at the river steps (FAVOURITE, looks AI-made): Start: walking in the crowd**
 
@@ -600,6 +716,7 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 
 - "My home": the player finds the house on the map, sets floors, colour, gate, balcony, name board and own photos of the front; kept on their computer
 - No copying from Google Maps or Street View: their terms forbid it. Own photos and open data only
+- More cities of India step by step
 
 **Ultra look on a weak laptop**
 
@@ -613,6 +730,9 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 **For the whole game**
 
 - Browser version stays at 0.11.0 until told otherwise
+- Normal / Premium choice in the menu of the downloaded game.
+- Many costumes, hairstyles, beards and tattoos to choose, from the heroes above
+- Jaipur and Varanasi maps.
 
 **Streets and people**
 
@@ -1055,10 +1175,12 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 
 - Women and men of all faiths: Muslim women in burqa or headscarf, Muslim men with cap, Christian women in dress or sari with a small cross, Sikhs with turban, Hindus. All with the same respect, as neighbours, never as a joke
 - Modern young women: skirt and top, jeans, long kurta; office worker with ID card on a red ribbon, glasses, loose hair
+- People carry things: sack, basket on the head, plastic pot, tiffin, umbrella, shopping, suitcase, gas cylinder
 
 **From the long video of the Bengaluru game (4 minutes) and the message with it: Streets and places**
 
 - Narrow market street: shade cloths, umbrellas, baskets, sacks, tyres, crates, wires, strong light and shade
+- Main road: flyover beside it, rows of parked bikes, black-yellow posts, blue street signs, flowering trees, bus stop with green roof
 - Potholes, also with water in them: vehicles shake, slow down; many in villages, fewer in cities
 - Shop boards in the language of the state and in English, all different
 - A big palace-like public building in each capital: domes, pillars, wide steps, lawn, hedges, iron fence, visitors
@@ -1084,6 +1206,7 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 - Family houses of Kerala and Tamil Nadu: red tiles, pillars, veranda, a pond with lotus in front, brick house with a thatched porch
 - Building sites: open floors with scaffolding, towers with cranes, mud road between them
 - A crowded old quarter with many small coloured houses, and houses in many colours at the river steps
+- Temple: two towers around a pond, long painted hall with coloured pillars, large stone bull, carved rock temples, fire festival at night with lamps
 - People: more saris, half saris, lehenga with flowers in the hair, tribal head dress and red ear rings from the north-east
 
 **Wishes of 27 December 2026: Bugs, to be done first**
@@ -1382,3 +1505,106 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 
 - Some more guns
 - A college campus like the one in the uploaded clip: brick buildings with arcades, green gate, red walls along the road, student march with an invented party
+
+**Told on 1 January 2027, at night (after playing 0.19.0)**
+
+- The face is not clear, not even in Premium: the player's face and the faces of all people must be clear and easy to see
+- Some people sink into the ground
+- Hungry or thirsty: the head spins and the picture goes soft, like the blur at speed
+- Food, rest and water go down slower, not again and again
+- Hit the bride or the groom at a wedding: the family must react as in real life, nobody just runs away
+- The wife lives in the player's home, and you can marry her again, as often as you like
+- 150 and more vehicles, like the famous makes, with invented names and signs: family cars, sports cars, very rich cars, bikes
+- The start shows the town where you are, and on the right side names come in like in a film ("Rayan as ...", "A film by ...")
+- The pause menu: the text at the top left must fit the look of the rest
+- From the first video: come into town by train, hang at the door, jump down on the platform and walk out into the market
+- From the first video: one market street that goes from gold to purple to rain and string lights at night
+- From the second video: a real town from the open map, driven with the next turn on the screen
+
+**From the third video (a game about Bengaluru, uploaded 1 January 2027; the file is damaged, 70 of its 117 seconds could be seen)**
+
+- A big cricket stadium in the city, with a match going on
+- No tower stands in the metro line
+- Driving an auto with a yellow ride app on the phone: pick up, route, fare
+- Small eating place with high tables where people stand and eat
+- A hand-painted lorry with peacocks, flowers and ropes, seen close
+- Old open car from the fifties with two colours
+- Wide roads like in the big games
+
+**From the three videos uploaded on 1 January 2027, evening ("Car and mumbai places reference")**
+
+- Mumbai, the sea road: a long low wall where people sit and look at the sea, grey concrete blocks in the water, palms
+- Mumbai, the great old railway terminus with the dome, pointed windows and turrets
+- The second old building opposite the terminus (the town hall with its own dome)
+- People remember: whoever you ran over and left comes back the next day
+- Give somebody a lift, and the next day they pay you a tea
+- Take a photo of somebody, they tell you later how many likes it got
+- Ask the same thing twice: "the answer did not change"
+- Ask for water at a door; the next day the old woman calls you herself
+- Somebody you gave a lift rings at your home for a tea
+- Forget a birthday and the guests are cold
+
+**From the three videos uploaded on 1 January 2027, night ("Mumbai style", "Kerala, mountain and temple places")**
+
+- Holiday coaches with glowing eyes over the windscreen, lamps on the roof, neon behind the glass, names
+- While the police look for you: a sign with lamps, the word in the local script and the metres to the nearest one
+- The great terminus at the wide crossing, ornate lamps, buses, scooters in a row
+- The second great building opposite, dark stone with a tall domed tower
+- Delivery rider with the big yellow box in the evening sun
+- A carriage chase: auto-rickshaw with a round speedometer
+- Hairpin bends with concrete in the bend and a wall around it
+- Railway gate with the train going by
+- Van on the beach sand
+- Kerala temple with its wide red roofs and the coaches in front
+- Motorbike ride from the rider's eyes, with mirrors
+- Painted arch at the edge of the town
+- An elephant on the forest road: the bikes stop, lamps on, and wait until it has gone
+- Tea pickers with baskets ask for a picture with you
+- A rest stop on the hill road, open day and night: tea, home-made chocolate, a place for the bikes
+- Yellow and black blocks at the edge of the hill road
+
+**The message before sleeping, 1 January 2027, night**
+
+- Some people are in the ground; one man hit for money was walking in the air / in the floor
+- Some buildings stand above the ground with a gap; the water temple too
+- Night, normal road, suddenly water, and you fall in
+- Water does not look like water; it should splash
+- An animal hit by a vehicle does not die
+- One vehicle drives inside another one
+- The electricity office calls although you have no home
+- Trousers change together with the shirt: both must be separate
+- City bus: you cannot get in, and no way to be the driver
+- At home: dresses, shoes, accessories, trousers alone, hair, hair colour, beard, beard colour
+- Search in "My things"
+- More different houses; rich houses must feel rich inside and outside, with rich cars
+- Your wife is at home when you come home
+- Salwar, and purdah in different colours
+- Talking to people like a film: the camera goes slowly nearer
+- Faces clearer, also of the people on the street
+- Helmet: two steps after getting off the bike it is taken off and put away by itself
+- Standing on the bike; key U: more things to do (sit on the floor with style, dance, folded arms, many more)
+- More vehicles again; each with its own sound (a bike sounds like a bike)
+- Kashmir side: snow
+- To another city: go there yourself by bus, train or plane, sit in it, besides the quick travel
+- Plants with real flowers
+- Money at the top right: new colour, digital figures
+- Map: stays as it is, only the colour of its ring changes ("actually it was good only")
+- Your next videos on GitHub
+
+**Uploads of 2 January 2027, 02:42 to 02:53 (five videos, a text, two descriptions)**
+
+- When you call your girlfriend she really comes, on a bike taxi
+- More weapons
+- Places like in the video of 02:51 (a city in autumn light: metro, wet night streets, park)
+- The README shows moving pictures (GIF) of every update, not only still ones
+- A premium video with a voice for YouTube
+- The new year video as an idea: everything in it, but in high quality
+- Ride inside the metro: hall with a picture wall, stairs, people who stand and hold the loops
+- A green road board at the top that tells the way and the minutes on foot, by car and by metro
+- A board game with the family on a carpet in the park, and football with the children there
+- A name plate of the street under the small map
+- Wet night streets: long red and white lights on the tar
+- The black lifting bridge of the harbour
+- A temple festival with a row of decorated elephants, umbrellas that change colour, bananas for the elephants
+- A temple in the middle of a lake, a red fort at the sea with a lighthouse, a tower with a clock, a house boat you can ride
+- A fair at night with flags and light chains over the sand road, and a temple tower drawn in lights

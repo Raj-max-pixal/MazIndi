@@ -1,6 +1,9 @@
 # Changelog
 
-## Next
+## 0.21.0
+- Faces are twice as sharp on every picture level, also on Low: real skin, single hairs in the brows. The same for the hero in every outfit.
+- New picture level "Max", one above Ultra, in the menu and in the settings (it was called Ultra Pro). Only for very strong gaming PCs; not measured on one.
+- Fixed: a parked vehicle could appear on top of one that was just driving there. Long vehicles get more room where they appear.
 - Fixed: after a traffic jam the cars locked each other and stayed for minutes. They keep their rows now, the first in the queue takes the crossing, and a vehicle left in the lane is driven round.
 - Fixed: the game could close by itself while somebody spoke, mostly on the phone. Voices now run in a small program of their own (MAZINDI-voice.exe); if it stops, the game goes on.
 - Low is drawn in full 1920x1080 as you measured it. When it gets slow, shadows, people and distance give way first and the picture stays sharp.

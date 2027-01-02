@@ -1356,7 +1356,7 @@ Seen in the videos (ideas only, nothing is copied):
 - [ ] Make everything faster: starting, changing towns and frames on the player's PC; measure again with 0.21 against the 0.18.3 result
 - [~] Low picture as clear as in the FPS measuring run while playing **0.21 draws Low in 1920x1080; the player's PC has to confirm it**
 - [~] Finish what is open in this list
-- [ ] Faces clearer, also on Low; Low altogether clearer
-- [ ] A picture level "Max" above Ultra for strong PCs
+- [~] Faces clearer, also on Low; Low altogether clearer **0.21: skin pictures twice as fine, Low stays at 1080**
+- [~] A picture level "Max" above Ultra for strong PCs **0.21: built; not measured on a strong graphics card**
 - [ ] Free models from cgtrader.com, blendswap.com, store.godotengine.org and pixabay.com, above all more people (only what is free, needs no purchase and may be used in a game; each noted with its licence)
 - [~] Moving pictures in the README for each coming version, and one more professional video beside the other work
