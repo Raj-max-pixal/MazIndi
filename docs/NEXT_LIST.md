@@ -1362,5 +1362,5 @@ Seen in the videos (ideas only, nothing is copied):
 - [~] Moving pictures in the README for each coming version, and one more professional video beside the other work
 - [ ] The free rigged man chosen on cgtrader ("Survivalist", Royalty Free): into the game as a second kind of body, several looks by clothes and colours. The raw files stay out of this public repository
 - [ ] Our own office man: fitted grey suit, white shirt, belt, brown shoes
-- [ ] The men at the wedding row hit you and it hurts
+- [x] The men at the wedding row hit you and it hurts **tested 13 of 13**
 - [ ] No moving vehicle drives into a parked one

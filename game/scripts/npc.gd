@@ -480,7 +480,7 @@ func _free(f: Vector3, reach: float) -> bool:
 ## A wall ahead: turn along it, and keep to that side until the way is open again.
 func _round(face: float, sg: float, dt: float) -> float:
 	_hug = maxf(0.0, _hug - dt); if _hug <= 0: _turn = 0.0
-	if _may_enter(): return face
+	if _may_enter() or state == "fight" and has_meta("climb"): return face
 	var P := World.P; var f := Vector3(sin(face), 0, cos(face)) * sg; if Nav.clear(P, global_position, f, 0.9) and not _things(f): _held = maxf(0.0, _held - dt * 0.5); return face
 	_held += dt; if _held > 7.0: _held = 0.0; _give_up(); return face + PI
 	for k in range(1, 7):
@@ -489,7 +489,7 @@ func _round(face: float, sg: float, dt: float) -> float:
 	_turn = -_turn; return face
 func _walk(v: float, dt: float) -> void:
 	var P := World.P; var to := global_position + Vector3(sin(_heading), 0, cos(_heading)) * v * dt
-	if not _may_enter() and (Nav.at(P, to + Vector3(sin(_heading), 0, cos(_heading)) * signf(v) * 0.2) >= 0 or Nav.at(P, to) >= 0):
+	if not _may_enter() and not has_meta("climb") and (Nav.at(P, to + Vector3(sin(_heading), 0, cos(_heading)) * signf(v) * 0.2) >= 0 or Nav.at(P, to) >= 0):
 		if Nav.at(P, global_position) >= 0: to = global_position.move_toward(Nav.free_(P, global_position), absf(v) * dt)      # pushed inside by something: straight out again
 		else:      # a thin corner right before the feet, which the longer look ahead passes by: slide along it, and give up when that does not help
 			_held += dt * 1.5; if _held > 7.0: _held = 0.0; _give_up(); return

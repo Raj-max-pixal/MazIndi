@@ -1125,7 +1125,8 @@ func v9_row() -> void:
 	var R := WeddingRow.now; ok(R != null and F.step == "row" and not F._snd.playing, "the music stops"); if R == null: return
 	await secs(3.4); ok(R.stats.men >= 3, "men get up", R.stats); ok(R.men.any(func(n): return is_instance_valid(n) and n.state == "fight"), "and come at you"); ok(R.stats.police == 1 and main.traffic.law.stars() >= 1, "the police is called"); ok(R.stats.aunts >= 1 and R.left.size() >= 5, "the others stay", [R.stats, R.left.size(), n0])
 	var seen := 0; for c in R.left: if is_instance_valid(c[0]) and c[0].is_visible_in_tree(): seen += 1
-	ok(seen == R.left.size(), "nobody vanishes", seen); var least := 100.0; for k in 24: GameState.health = 100.0; await secs(0.25); least = minf(least, GameState.health)      # kept on his feet: otherwise he wakes up in hospital
+	ok(seen == R.left.size(), "nobody vanishes", seen); var least := 100.0; for k in 24: GameState.health = 100.0; await secs(0.25); least = minf(least, GameState.health); if k % 6 == 5: print("NOTE row ", R.men.map(func(n): return [n.state, n._t, snappedf(n.global_position.distance_to(P.global_position), 0.1), snappedf(n.global_position.y - P.global_position.y, 0.1), n.fi, n._heading, n.has_meta("climb"), n.get_meta("sprint", 0), n._held, n.rig.speed, Nav.at(World.P, n.global_position + (P.global_position - n.global_position).normalized() * 0.5), n.e, n._apart] if is_instance_valid(n) else "gone"), " back ", main.fight.stats.back, " hurt ", P._hurt, " rag ", P.rig.rag, " ride ", P.vehicle, " in ", DayNight.indoors, " ab ", P.has_meta("aboard"))
+	# kept on his feet: otherwise he wakes up in hospital
 	ok(least < 100.0, "you feel it", least); GameState.health = 100.0
 	P.teleport(World.P.roadside(F.tent.global_position + Vector3(95, 0, 0)) + Vector3.UP * 0.3, 0.0); await secs(3.0); ok(not is_instance_valid(R), "far away it is over"); ok(not Functions.book().list.has(q), "no second chance at this one")
 func v9_remarry() -> void:
@@ -1512,6 +1513,18 @@ static func _into(a: Node3D, b: Node3D, sa: Vector3, sb: Vector3) -> float:     
 func v9_moved() -> void:      # towns that ship beside the game open like the others
 	for id in ["agra", "kozhikode", "visakhapatnam"]:
 		await town(id); Settings.v.npcs = 10; Settings.v.traffic = 12; await secs(6.0); ok(World.P.id == id and World.P.ename(0) != null and main.traffic.cars.size() > 0, "%s opens and has traffic" % id, [World.P.head.name, main.traffic.cars.size()])
+
+func v9_into() -> void:      # finds the moment a moving vehicle gets into a standing one
+	var n := 0
+	for id in ["munnar", "chennai"]:
+		await town(id); Settings.v.npcs = 10; Settings.v.traffic = 24; var T: Traffic = main.traffic; GameState.hour = 9.5; await secs(3.0); var was := {}
+		for i in 60 * 45:
+			await get_tree().physics_frame; if i % 3: continue
+			for c in T.cars: for v in get_tree().get_nodes_in_group("drivable"):
+				if not v is Vehicle or v.water_() or not v.is_visible_in_tree() or v.global_position.distance_to(c.global_position) > 12.0: continue
+				var d := _into(c, v, c.size, v.size); var k := "%d %d" % [c.get_instance_id(), v.get_instance_id()]; var o: Array = was.get(k, [0.0, Vector3.ZERO, Vector3.ZERO, 0.0]); was[k] = [d, c.global_position, v.global_position, c.rotation.y]
+				if d > 0.18 and o[0] <= 0.18 and n < 14: n += 1; print("NOTE into ", id, " ", i, " ", c.kind, " ", v.kind, " d ", snappedf(o[0], 0.01), ">", snappedf(d, 0.01), " moved ", snappedf(c.global_position.distance_to(o[1]), 0.01), " other ", snappedf(v.global_position.distance_to(o[2]), 0.01), " turn ", snappedf(angle_difference(o[3], c.rotation.y), 0.01), " curve ", c._curve.size(), " back ", snappedf(c._back_t, 0.1), " lat ", snappedf(c.lat, 0.01), " v ", snappedf(c.speed, 0.1), " w ", World.P.ewidth(c.e), " by ", c._by.has(v), " y ", snappedf(v.global_position.y - c.global_position.y, 0.1))
+	ok(n == 0, "nothing drives into a standing vehicle", n)
 
 func v9_apart() -> void:
 	var tot := 0; var secs_ := 0; var ex := {}; var moved := 0.0; var still := 0

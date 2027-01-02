@@ -193,7 +193,7 @@ static func think(n: Npc, dt: float, q: Vector3, L: float) -> float:
 		elif b.t <= 0: F.erase("blow"); _strike(n, t, b, L)
 		return 0.8 if L > 1.0 else 0.0
 	if L > RANGE:
-		var busy := 0; if P: for o in n.mgr.people: if o != n and o.state == "fight" and o.target == P and o.fi.get("near", false): busy += 1
+		var busy := 0; if P: for o in n.mgr.people: if o != n and o.state == "fight" and o.target == P and o.fi.get("near", false) and o.global_position.distance_squared_to(P.global_position) < 13.0: busy += 1
 		F["near"] = L < 2.2 or busy < 2; if busy >= 2 and L < 3.2: n._shift(q.normalized().cross(Vector3.UP) * (0.9 if n.brain.id % 2 else -0.9) * dt); return 0.0 if L > 2.4 else -0.8      # two at a time, the others wait around you
 		return 4.6 if L > 3.2 else 1.9
 	F["near"] = true

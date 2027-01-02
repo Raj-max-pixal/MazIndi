@@ -1,5 +1,9 @@
 # Changelog
 
+## Next
+- Fixed: in the fight at a wedding the men stopped at the edge of the stage and never reached you. Two of them step up now, the others wait below.
+- Fixed: a vehicle that was blocked went on turning on the spot and swung its corner into the one beside it.
+
 ## 0.21.0
 - Faces are twice as sharp on every picture level, also on Low: real skin, single hairs in the brows. The same for the hero in every outfit.
 - New picture level "Max", one above Ultra, in the menu and in the settings (it was called Ultra Pro). Only for very strong gaming PCs; not measured on one.

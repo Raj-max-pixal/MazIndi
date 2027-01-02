@@ -163,7 +163,7 @@ func _physics_process(dt: float) -> void:
 	if not _curve.is_empty():
 		if _u >= 1: mgr.release(_curve[4], self); _curve = []; _pick()
 	global_position.y = World.ride(before.y, global_position, speed, dt, _curve.is_empty() and P.ebridge(e))
-	if Vector2(d.x, d.z).length() > 0.001: rotation.y = lerp_angle(rotation.y, atan2(d.x, d.z), 1 - exp(-10 * dt))
+	if Vector2(d.x, d.z).length() > 0.001 and (not hit and mv != 0.0 or _may_turn(lerp_angle(rotation.y, atan2(d.x, d.z), 1 - exp(-10 * dt)))): rotation.y = lerp_angle(rotation.y, atan2(d.x, d.z), 1 - exp(-10 * dt))
 	var hz := size.z * 0.4; if _tick % 3 == 0: var h0 := World.surface(global_position + f * hz); var h1 := World.surface(global_position - f * hz); _tilt = -atan2(h0 - h1, hz * 2) if h0 != INF and h1 != INF and absf(h0 - h1) < hz else 0.0
 	_model.rotation.x = lerp_angle(_model.rotation.x, _tilt, 0.12)
 	for w in _wheels: Vehicle.spin(w, mv, 0)
@@ -175,6 +175,10 @@ var _held := 0.0              # how long another vehicle has been in the way
 var _aside := 0.0
 var _back_t := 0.0            # a little back, to let the other one go
 ## Would this step put the body into another vehicle? One that is already touching may always move away.
+## Standing still it may only turn when its corners do not swing into somebody.
+func _may_turn(yaw: float) -> bool:
+	for o in _by: if is_instance_valid(o): var n := Traffic.into(global_position, yaw, size, o.global_position, o.rotation.y, o.size); if n > 0.15 and n > Traffic.into(global_position, rotation.y, size, o.global_position, o.rotation.y, o.size) + 0.0005: return false
+	return true
 func _clash(before: Vector3, d: Vector3, dt: float) -> bool:
 	if _tick % 6 == 0 or _by.is_empty() and _tick % 2 == 0:
 		_by.clear(); for o in mgr.cars: if o != self and is_instance_valid(o) and o.global_position.distance_squared_to(before) < pow(size.z + o.size.z, 2.0) * 0.5 + 16.0: _by.append(o)

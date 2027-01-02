@@ -68,9 +68,18 @@ func _process(dt: float) -> void:
 	if _said <= 0.0 and _t < 45.0 and left.size() > 0:
 		_said = 2.6; var q: Interior.Person = left[randi() % left.size()][0]; if is_instance_valid(q) and Struck.grown(q):
 			var b: Bubble = q.get_meta("bub") if q.has_meta("bub") else Bubble.on(q, 1.95); q.set_meta("bub", b); b.put(AUNT[randi() % AUNT.size()], 2.6)
+	_climb(dt, P)
 	var d := P.global_position.distance_to(home.global_position)
 	if not _over and _t > 8.0 and (d > 45.0 or GameState.health <= 1.0 or _t > 75.0): _end()
 	if _over and d > 75.0: _mend(); queue_free()
+## The stage is half a metre high: two of them step up to you, the others stay below.
+func _climb(dt: float, P: Player) -> void:
+	var up := 0; for n in men:
+		if not is_instance_valid(n): continue
+		var q: Vector3 = (P.global_position - n.global_position) * Vector3(1, 0, 1); var go: bool = up < 2 and not n.dead and n.state == "fight" and q.length() < 9.0
+		if go: up += 1; n.set_meta("climb", 1)
+		elif n.has_meta("climb"): n.remove_meta("climb")
+		if go and q.length() > 1.3: var h := World.surface(n.global_position + q.normalized() * 0.3 + Vector3.UP * 0.9); if h != INF: n.global_position.y = move_toward(n.global_position.y, h, dt * 4.0)
 func _end() -> void:
 	_over = true; for n in men: if is_instance_valid(n) and n.state == "fight" and not n.dead: n._start("shout", main.player, at); n.remove_meta("keep")
 	var F: Functions = main.functions
