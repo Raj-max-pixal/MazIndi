@@ -175,3 +175,33 @@ func v9_variety() -> void:
 			var T := {}; if k == "mall": for q in R.deal[0] + R.deal[1]: T[q[0]] = true
 			if k == "mall": ok(T.size() == 17, "  seventeen different shops", T.keys())
 			main.life.go_out(); await secs(0.8); ok(main.life.room == null, "  and out again")
+## Cleaning the house together; bus, train and aeroplane to another town with a seat in them.
+func v9_together() -> void:
+	await town("nagercoil"); var P: Player = main.player; var hf: Dictionary = main.life.homes()[0]; _mate(); GameState.coins = 20000; GameState.home = {"place": World.P.id, "x": hf.p[0], "z": hf.p[2], "rent": 700, "rk": hf.get("rk", "home"), "owned": false, "due": GameState.day + 7}
+	await to(Life.front(hf)); main.life.go_in(hf); await secs(1.5); ok(main.buddy.come() or main.kin._here.size() > 0, "the partner is with you"); await secs(1.0); var was := Kin.love("Priya"); Couple.clean(main); await secs(1.5); ok(TalkScene.on is FilmScene, "you clean together, as a scene")
+	var t := await _watch_scene(70.0); ok(TalkScene.on == null, "it ends", t); ok(Kin.love("Priya") >= was, "the bond does not fall"); ok(main.life.room != null and P.is_on_floor(), "still at home"); main.life.go_out(); await secs(0.6)
+	for k in ["bus", "rail", "airport"]:
+		var J: Journey = main.journey; J.far("madurai" if World.P.id != "madurai" else "nagercoil", k, 100, 2.0); await secs(0.4)
+		if main.life.asking(): var o: Array = main.life._dlg; var pick: Array = o[1] if k == "rail" and o.size() > 1 else o[0]; pick[1].call(); await secs(0.6)
+		ok(J.on, k + ": on the way", J.kind); if not J.on: continue
+		var R: Interior = main.life.room; var q: Array = R.spots.filter(func(s): return s[1] in ["ride_seat", "berth"]); ok(q.size() > 0, k + ": seats", R.spots.map(func(s): return s[1])); if q.size() > 0 and not J.sat: J.use(q[0]); await secs(0.8)
+		ok(J.sat or P.resting.size() > 0 or main.life.busy.size() > 0, k + ": you sit in it"); var id: String = World.P.id; J.t = J.length; t = 0.0; while (World.P.id == id or main.state != main.PLAY) and t < 120.0: await secs(0.5); t += 0.5
+		ok(World.P.id != id and main.life.room == null, k + ": you get out in the other town", World.P.id); await secs(1.5); ok(P.is_on_floor(), k + ": on the ground")
+## The seventeen working vehicles: each one drives, has wheels and a seat, goes with the traffic, and the showroom with all models opens fast.
+const WORK := ["cargoauto", "shareauto", "parcel", "container", "garbage", "hydra", "roller", "foodtruck", "gaslorry", "minibus", "ebus", "limo", "harvester", "towtruck", "vajra", "icecream", "canelorry"]
+func v9_fleet17() -> void:
+	await town("nagercoil"); var P: Player = main.player; Settings.v.traffic = 0; for c in main.traffic.cars.duplicate(): main.traffic.cars.erase(c); c.queue_free()
+	var W := World.P; var e := -1; for i in W.elen.size(): if e < 0 and W.elen[i] > 130.0 and W.ecls(i) <= 5 and W.ewidth(i) >= 7.0 and not W.ebridge(i) and W.along(i, 30.0)[0].distance_to(P.global_position) < 900.0: e = i
+	for k in WORK:
+		var a := W.along(e, 30.0); P.teleport(a[0] + Vector3.UP, 0.0); await secs(0.6); var v := Vehicle.make(k, Transform3D(Basis(Vector3.UP, atan2(a[1].x, a[1].z)), a[0] + Vector3.UP * 0.4), Color.WHITE); main.add_child(v); main.vehicles.append(v); await secs(0.3); ok(v._wheels.size() >= 3, k + " has wheels", v._wheels.size())
+		P.enter_vehicle(v); await secs(0.3); var s := v.global_position; GameInput.virtual = {"forward": 1.0}; await secs(4.0); var top := v.speed; GameInput.virtual = {}; var d := s.distance_to(v.global_position); ok(d > (3.0 if top < 6.0 and v.spec.top < 8.0 else 6.0) and absf(v.global_position.y - World.ground(v.global_position)) < 1.2, k + " drives", [snappedf(d, 0.1), snappedf(top, 0.1)]); ok(absf(v.rotation.x) < 0.3 and absf(v.rotation.z) < 0.3, k + " stands upright", v.rotation)
+		v.speed = 0.0; P.leave_vehicle(); await secs(0.4); ok(P.vehicle == null and P.global_position.distance_to(v.global_position) < v.size.z / 2 + 3.0, k + ": you get out"); main.vehicles.erase(v); v.queue_free(); await secs(0.1)
+	var n := Motors.CAT.size(); ok(n >= 500, "models in the showroom", n); var t := Time.get_ticks_msec(); main.motors.page(1); await secs(0.3); var ms := Time.get_ticks_msec() - t; ok(ms < 1800, "the catalogue opens at once", ms);
+	await town("chennai"); var seen := {}
+	for i in 400:
+		main.traffic._add_car(P.global_position)
+		if i % 40 < 39: continue
+		for c in main.traffic.cars: seen[c.kind] = seen.get(c.kind, 0) + 1
+		for c in main.traffic.cars.duplicate(): main.traffic.cars.erase(c); c.queue_free()
+		await secs(0.1)
+	var w := WORK.filter(func(k): return seen.has(k)); ok(w.size() >= 12, "working vehicles in the traffic", [w, seen.size()]); ok(not seen.has("harvester"), "no harvester between the buses")

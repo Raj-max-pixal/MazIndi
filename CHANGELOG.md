@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.23.0
+- New: story mode "The lost file": chapters 1 and 2 (four parts) with film scenes, choices that are remembered and a saved game of its own. Main menu, Story. English text; Tamil voices of the story are still missing.
+- New: a notebook on the phone inside the story: what is to do, who trusts you, money, what you wrote down.
+- New: 17 working vehicles: load auto, share auto, parcel van, container lorry, refuse lorry, yard crane, road roller, food truck, gas lorry, small bus, electric bus, long car, harvester, recovery lorry, police water gun, ice cream van, sugar cane lorry.
+- New: the showroom has more than 500 models on about 70 basic bodies. Many are versions of one car (Estate, Coupe, Cross, GT) with a body bent in its own way, not 500 separate designs.
+- New: food ordered on the phone is brought by a rider with bag and bike, also to your own door. Bike taxi, auto or car really comes and takes you.
+- New: app Bills: electricity and water, pay with one touch. Driver work only starts when you press the key twice.
+- New: puncture shops at the roadside in every town. A killed animal can be cooked, taken home, carried away or left.
+- New: hug, presents, cleaning the house together and an evening out with your partner, filmed like in a film, with Skip. The partner comes along into shops and hotels.
+- New: six kinds of malls, five theatres, different parks and beach corners. Each visit to a town begins somewhere else, not always at the station.
+- New: opening with a sung song and the four people of the story; credits; a loading line under the name of the town.
+- New: a surface with ripples for lakes and ponds. Bridges rise over the railway, or there is a crossing with gates.
+- Fixed: houses in Ladakh without a way out, the ambulance without a way out, "Look inside first", the own bike that could not be taken, the driver panel without a way to close it, directions hidden behind the vehicle picture.
+- Changed: on Windows the game can draw with Direct3D (Settings, Graphics, "Drawn with"). Made because the game closed by itself on some Radeon graphics; not yet confirmed on such a PC.
+- Alappuzha and Hampi are now in part 4.
+
 ## 0.22.0
 - New: 183 vehicles that differ in their shape, not only in name and colour: longer or shorter noses, higher roofs, other lamps, wheels, bumpers, spoilers, steps, racks and second colours. About 20 basic bodies stand behind them.
 - New: five sports cars from the models you downloaded: Asura R, Vaanam Turbo, Kuthirai 500, Minvetta and Kaatru. Buy them, drive them, or see one in the traffic now and then.

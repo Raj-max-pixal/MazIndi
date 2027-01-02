@@ -19,6 +19,12 @@ static func plan(id: String) -> Dictionary:
 	if k in ["sedan", "car", "luxury", "suv", "hatch"]:      # some are estates with the roof drawn to the tail, some are coupes
 		var t := r.randf(); if t < 0.26 and k != "suv" and k != "hatch": p.slope = r.randf_range(0.55, 0.72); p.roof += 0.02; p.tail = maxf(p.tail, 0.05)
 		elif t > 0.70: p.slope = r.randf_range(-0.55, -0.38); p.roof -= 0.03
+	match Makers.version(id):      # what the name promises, the body shows
+		"estate": p.slope = r.randf_range(0.60, 0.74); p.roof = maxf(p.roof, 0.0) + 0.02; p.tail = maxf(p.tail, 0.08)
+		"coupe": p.slope = r.randf_range(-0.60, -0.46); p.roof = minf(p.roof, 0.0) - 0.045; p.nose += 0.05 * soft
+		"cross", "trek": p.roof += 0.025; p.hood += 0.02
+		"long": p.tail += 0.14 * soft; p.slope = maxf(p.slope, 0.25)
+		"gt", "track": p.hip += 0.03 * soft; p.nose += 0.06 * soft; p.lid += 0.02
 	var dear: float = c[4]; var style: Array = ["steel", "five", "disc", "blocks", "ten"] if dear < 50000 else (["five", "pairs", "turned", "fork", "blocks", "ten"] if dear < 200000 else ["ten", "pairs", "turned", "fork", "mesh", "five"])
 	if k in ["raja", "rani", "begum", "kutti"]: style = ["steel", "wire", "blocks"]
 	if c.size() > 8 and c[8] == "volta": style = ["disc", "turned"]

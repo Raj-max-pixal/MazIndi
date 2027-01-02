@@ -254,7 +254,7 @@ func _add_visitor(p: Vector3) -> void:
 	b.visitor = true; var n := Npc.make(b); n.mgr = self; n.player = player; add_child(n); people.append(n); n.e = -1; n.goal = q[1]; n.global_position = q[1]; n._heading = q[2]; n._think(); n.acted.connect(func(a): stats[a] = stats.get(a, 0) + 1)
 func _edge(p: Vector3, r: float) -> int:
 	var q := p + Vector3(_rng.randf_range(-r, r), 0, _rng.randf_range(-r, r)); var g: PackedInt32Array = World.P.grid.get(Vector2i(floori(q.x / 50), floori(q.z / 50)), PackedInt32Array()); return g[_rng.randi() % g.size()] if g.size() > 0 else -1
-const MIX := ["auto", "auto", "auto", "car", "hatch", "hatch", "suv", "taxi", "scooter", "moped", "moped", "bike", "bike", "bus", "bus", "lorry", "pickup", "tractor", "digger", "cycle", "cycle", "escooter", "cruiser", "streetbike", "racer", "sedan", "van", "tipper", "coach", "tourer", "raja", "raja", "kutti", "kutti", "rani", "rani", "begum", "jeep", "vandi", "vandi", "erick", "erick", "traveller", "mixer", "tanker", "schoolbus"]
+const MIX := ["auto", "auto", "auto", "car", "hatch", "hatch", "suv", "taxi", "scooter", "moped", "moped", "bike", "bike", "bus", "bus", "lorry", "pickup", "tractor", "digger", "cycle", "cycle", "escooter", "cruiser", "streetbike", "racer", "sedan", "van", "tipper", "coach", "tourer", "raja", "raja", "kutti", "kutti", "rani", "rani", "begum", "jeep", "vandi", "vandi", "erick", "erick", "traveller", "mixer", "tanker", "schoolbus", "cargoauto", "cargoauto", "shareauto", "shareauto", "parcel", "parcel", "container", "garbage", "hydra", "foodtruck", "gaslorry", "minibus", "minibus", "ebus", "towtruck", "icecream", "canelorry", "roller", "harvester", "limo", "vajra"]
 ## Fewer than four in ten walk on your own street.
 func _bare() -> bool: return people.filter(func(o): return o.has_meta("own")).size() < Settings.v.npcs * 0.4
 ## A place on the street you are in, ahead or behind, so that this street is never the empty one.
@@ -276,7 +276,8 @@ func _along(p: Vector3) -> int:
 const RICH := ["luxury", "luxury", "luxury", "luxury", "sport", "sport", "vaanam", "kuthirai", "minvetta", "asura", "hyper", "kaatru"]
 func _add_car(p: Vector3) -> void:
 	Watchdog.mark("a vehicle")
-	var P := World.P; var k: String = MIX[_rng.randi() % MIX.size()] if _rng.randf() > 0.04 or cars.any(func(c): return c.kind in RICH) else RICH[_rng.randi() % RICH.size()]; var e := _edge(p, 170); if e < 0 or P.elen[e] < 12: return
+	var P := World.P; var k: String = MIX[_rng.randi() % MIX.size()] if _rng.randf() > 0.04 or cars.any(func(c): return c.kind in RICH) else RICH[_rng.randi() % RICH.size()]; if k in ["harvester", "canelorry"] and P.head.kind == "city": k = "parcel"
+	var e := _edge(p, 170); if e < 0 or P.elen[e] < 12: return
 	if _signals.hand.size() > 0: var near := P.nearest(P.npos[_signals.hand.k] + Vector3(_rng.randf_range(-1, 1), 0, _rng.randf_range(-1, 1)) * 110.0, 6, 3); if near[0] >= 0 and P.elen[near[0]] > 12: e = near[0]      # whoever comes near a crossing that is directed by hand wants to cross it
 	var d := 0 if P.eoneway(e) or _rng.randf() < 0.5 else 1; if not TrafficCar.usable(P, e * 2 + d, k): return
 	var f := _rng.randf(); var trim := minf(P.elen[e] * 0.35, 3.0 + P.ewidth(e) * 0.5); var at := P.along(e, lerpf(trim, P.elen[e] - trim, f), 1 if d == 0 else -1)      # the very place where it appears, see TrafficCar.start

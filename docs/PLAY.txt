@@ -1,11 +1,11 @@
-MAZINDI v0.22.0
+MAZINDI v0.23.0
 
 START
 1. Put MAZINDI-FIX.bat, part 1 and part 4 into one folder and double-click MAZINDI-FIX.bat.
    MAZINDI 0.18 is on this PC already? Then these two parts are enough: the rest is taken from the installed game.
    On a new PC you also need part 2 and part 3 (the ones of 0.18 are still right).
    The .bat does not work? Close the game, open part 1 and drag MAZINDI.exe and MAZINDI-voice.exe into your game folder (D:\indie\MAZINDI), "Replace".
-   From part 4 drag people.pck next to MAZINDI.exe, and the files of its folder "places" into yours. The menu must say v0.22.0 at the bottom right.
+   From part 4 drag people.pck next to MAZINDI.exe, and the files of its folder "places" into yours. The menu must say v0.23.0 at the bottom right.
    Everything new by hand: extract all four zips into the same place, part 4 last; vision-ai, world_maker and places must be next to MAZINDI.exe.
 2. Double-click MAZINDI.exe. Windows may warn about an unknown publisher because
    the file is not signed: "More info", then "Run anyway".
@@ -27,6 +27,14 @@ Q/R dodge, Y radio and Z passengers in a vehicle,
 B dance, wave, greet, M map, N your pet, T list of places, G sky view, J races and sea, L whistle for your pet,
 TAB or O phone, F1 the helper, V view through your eyes, F2 keyboard or webcam, Esc pause.
 Full list: Controls in the menu.
+
+NEW IN 0.23
+Main menu > Story: "The lost file", chapters 1 and 2, with a saved game of its own. TAB in the story: your notebook.
+Phone: Food brings a rider, Cab brings a bike, an auto or a car, Bills shows electricity and water.
+17 new working vehicles in the streets, more than 500 models in the showroom. Puncture shops at the roadside.
+Partner: hug, presents, cleaning together, an evening out. They come into shops and hotels with you.
+The game still closes by itself? Settings > Graphics > "Drawn with": choose Direct3D, and send closed_by_itself.txt.
+Alappuzha and Hampi are in part 4 now: do not leave part 4 out.
 
 NEW IN 0.22
 183 vehicles that differ in shape. Five sports cars from your downloads: search "red hall" on the map (M) for the dealer.

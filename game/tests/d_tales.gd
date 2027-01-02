@@ -813,3 +813,11 @@ func p_malls() -> void:
 	while had.size() < 4 and i < 90:
 		i += 1; var f := {"t": "mall", "rk": "mall", "n": "Place %d" % i, "p": [h.p[0] + i * 3.0, h.p[1], h.p[2]], "yaw": h.yaw}; var id: String = Variety.mall(f).mid; if had.has(id): continue
 		had[id] = true; main.life.go_in(f); await _w(1.0); var o: Vector3 = main.life.room.global_position; P.teleport(o + Vector3(13.0, 5.5, 1.0), 0.0); await _w(0.6); P.rig.visible = false; await _look(o + Vector3(7.0, 7.2, 1.2), o + Vector3(-1.5, 7.3, -0.6), 74.0); await shot("d_mallu_" + id); P.teleport(o + Vector3(4.0, 0.1, 1.6), 0.0); await _w(0.6); P.rig.visible = false; await _look(o + Vector3(5.2, 2.0, 1.5), o + Vector3(10.4, 1.5, -0.3), 70.0); await shot("d_mallg_" + id); main.life.go_out(); await _w(0.4)
+## The seventeen working vehicles on a street.
+func p_work() -> void:
+	await _start("chennai", 15.5); var best := Vector3.ZERO; var P := World.P; var yaw := 0.0; var bw := 0.0
+	for i in P.elen.size(): if P.elen[i] > 60.0 and P.ewidth(i) > bw and not P.ebridge(i): var a := P.along(i, P.elen[i] / 2); if a[0].distance_to(main.spawn_point()) < 900.0: bw = P.ewidth(i); best = a[0]; yaw = atan2(a[1].x, a[1].z)
+	main.player.teleport(best + Vector3(3, 0.5, 30), 0.0); await _w(6.0); main.hud.visible = false; main.player.hide(); var B := Basis(Vector3.UP, yaw); var o := best; var j := 0; Settings.v.traffic = 0; for c in main.traffic.cars.duplicate(): main.traffic.cars.erase(c); c.queue_free()
+	for g in [["cargoauto", "shareauto", "icecream", "parcel"], ["container", "garbage", "gaslorry"], ["hydra", "roller", "towtruck", "harvester"], ["foodtruck", "limo", "minibus"], ["ebus", "vajra", "canelorry"]]:
+		var q := []; var x := -5.0; for n in g: var z: Vector3 = Vehicle.SPECS[n].size; x += z.x / 2; var v := Vehicle.make(n, Transform3D(B, o + B * Vector3(x, 0.3, -z.z / 2)), Tasks.PAINT[(j * 3 + q.size() * 2) % Tasks.PAINT.size()][1]); main.add_child(v); q.append(v); x += z.x / 2 + 0.9
+		await _w(1.2); _look(o + B * Vector3(-4.5, 2.6, 8.5), o + B * Vector3(x / 2 - 2.9, 1.0, -2.0), 60); await shot("d_wk%da" % j); _look(o + B * Vector3(x + 3.0, 3.0, -14.0), o + B * Vector3(x / 2 - 2.9, 1.1, -3.0), 60); await shot("d_wk%db" % j); j += 1; for v in q: v.queue_free()

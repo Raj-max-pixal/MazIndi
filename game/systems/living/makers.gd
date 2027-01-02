@@ -3,6 +3,7 @@ class_name Makers
 ## A model stands on one of the bodies and differs in badge, grille, stripes, roof rails, spoiler, size, power and price.
 # id: [name, badge, colour of the badge, grille]
 const M := {
+	"mannu": ["Mannu Machines", "hex", Color(0.88, 0.58, 0.04), "bars"], "pugazh": ["Pugazh Coachworks", "lotus", Color(0.70, 0.10, 0.14), "bars"],
 	"veeran": ["Veeran Motorcycles", "wing", Color(0.78, 0.05, 0.06), ""], "bhima": ["Bhima Auto", "hex", Color(0.06, 0.20, 0.52), "bars"], "thunai": ["Thunai Motor Company", "horse", Color(0.06, 0.24, 0.55), ""], "jaan": ["Jaanbaaz", "ring", Color(0.45, 0.10, 0.12), ""],
 	"vaigai": ["Vaigai Bikes", "wave", Color(0.05, 0.35, 0.55), ""], "kombu": ["Kombu", "horn", Color(0.95, 0.40, 0.04), ""], "minnal": ["Minnal", "bolt", Color(0.10, 0.24, 0.72), ""], "nawab": ["Nawab Motorcycles", "crown", Color(0.82, 0.62, 0.18), ""],
 	"kurokaze": ["Kurokaze", "bolt", Color(0.16, 0.62, 0.12), ""], "fulmine": ["Fulmine", "shield", Color(0.80, 0.04, 0.05), ""], "canyon": ["Iron Canyon", "shield", Color(0.90, 0.42, 0.05), ""], "oli": ["Oli Electric", "drop", Color(0.10, 0.60, 0.46), "closed"],
@@ -14,6 +15,37 @@ const M := {
 # maker, body, group, and the models: [name, price, speed, power, what the salesman says, extras]
 # extras: r roof rails, s spoiler, l two stripes, o one stripe, d roof in a second colour, b light bar, + longer, - shorter, ^ higher, _ lower
 const L := [
+	["bhima", "cargoauto", 3, [["Bhima Maxima Load", 15800, 1.0, 1.0, "Half a ton, three wheels, no excuses.", ""], ["Bhima Maxima Load XL", 17900, 1.08, 1.1, "The tray grew. The lane did not.", ""]]],
+	["thozhan", "cargoauto", 3, [["Thozhan Sumai", 14900, 0.96, 0.95, "Forty crates of tomatoes before sunrise.", ""]]],
+	["oli", "cargoauto", 3, [["Oli E-Load", 19800, 0.95, 1.2, "Whispers past your window at four in the morning.", ""]]],
+	["thozhan", "shareauto", 3, [["Thozhan Vikraman", 21000, 1.0, 1.0, "Made for eight. Fourteen have been counted.", ""], ["Thozhan Vikraman Long", 23500, 1.02, 1.0, "Two more benches' worth of news.", ""]]],
+	["maveeran", "shareauto", 3, [["Maveeran Alfa Share", 22500, 1.05, 1.06, "The bus that stops where you lift your hand.", ""]]],
+	["thalaivar", "parcel", 3, [["Thalaivar Ultra Box", 92000, 1.0, 1.0, "Your parcel is in here somewhere.", ""], ["Thalaivar Ultra Box Cold", 118000, 1.0, 1.04, "Keeps fish as cold as the hills.", ""]]],
+	["maveeran", "parcel", 3, [["Maveeran Supro Box", 78000, 1.04, 1.0, "Ninety doors a day.", ""]]],
+	["oli", "parcel", 3, [["Oli E-Parcel", 104000, 0.95, 1.25, "Nobody hears it come. The dog does.", ""]]],
+	["ashwa", "container", 3, [["Ashwa Captain 31", 365000, 1.0, 1.0, "Chennai harbour to Delhi in three sleeps.", ""], ["Ashwa Captain 40", 420000, 1.05, 1.1, "More horses than a wedding in a palace.", ""]]],
+	["sternau", "container", 3, [["Sternau Akt 42", 560000, 1.15, 1.2, "A lorry with a better bed than yours.", ""]]],
+	["bharath", "garbage", 3, [["Bharath Swacha 14", 230000, 1.0, 1.0, "It comes at six. Be awake.", ""], ["Bharath Swacha 20", 275000, 1.02, 1.05, "Eats a whole market and asks for more.", ""]]],
+	["mannu", "hydra", 3, [["Mannu Hydra 14", 310000, 1.0, 1.0, "Lifts fourteen tons and every neighbour's curtain.", ""], ["Mannu Hydra 23", 390000, 1.05, 1.1, "When the first one was not enough.", ""]]],
+	["mannu", "roller", 3, [["Mannu Salai 10", 255000, 1.0, 1.0, "Never in a hurry, always flat.", ""], ["Mannu Salai 12 Twin", 285000, 1.1, 1.1, "The road was newly laid. This time it was.", ""]]],
+	["pugazh", "foodtruck", 3, [["Pugazh Dosa Express", 168000, 1.0, 1.0, "The best address in town has wheels.", ""], ["Pugazh Biryani Box", 176000, 1.0, 1.0, "Follow the smell.", ""], ["Pugazh Chaat Corner", 159000, 1.0, 0.98, "Tamarind left, mint right, no change.", ""]]],
+	["bharath", "gaslorry", 3, [["Bharath Neruppu 306", 215000, 1.0, 1.0, "You know the sound of its bell.", ""]]],
+	["ashwa", "gaslorry", 3, [["Ashwa Dost Gas", 208000, 1.03, 1.0, "Every kitchen waits for it.", ""]]],
+	["ashwa", "minibus", 3, [["Ashwa Mitr 30", 148000, 1.0, 1.0, "For streets where the big one gives up.", ""], ["Ashwa Mitr 30 Hills", 162000, 1.0, 1.15, "Forty bends, one gear.", ""]]],
+	["bharath", "minibus", 3, [["Bharath Starbus Chinna", 139000, 1.04, 1.0, "Wedding party, going both ways.", ""]]],
+	["oli", "ebus", 3, [["Oli Minsara 12", 520000, 1.0, 1.0, "No smoke, cold air, and it kneels for grandmother.", ""], ["Oli Minsara 12 Express", 560000, 1.2, 1.15, "Airport and back without a cough.", ""]]],
+	["thalaivar", "ebus", 3, [["Thalaivar Starbus EV", 498000, 1.0, 1.05, "Three hundred on the avenue already.", ""]]],
+	["crest", "limo", 2, [["Royal Crest Darbar", 2300000, 1.0, 1.0, "The driver is in another time zone.", ""]]],
+	["sternau", "limo", 2, [["Sternau Lang 1000", 890000, 1.12, 1.15, "Six doors' worth of silence.", ""]]],
+	["pugazh", "limo", 2, [["Pugazh Kalyana Car", 340000, 0.9, 0.85, "For one day in your life, twice if you are lucky.", ""]]],
+	["maveeran", "harvester", 3, [["Maveeran Aruvadai 8", 410000, 1.0, 1.0, "A field before breakfast.", ""]]],
+	["mannu", "harvester", 3, [["Mannu Kathir 76", 375000, 0.95, 0.95, "Cuts, threshes, and plays old songs.", ""]]],
+	["thozhan", "towtruck", 3, [["Thozhan Kaipidi", 126000, 1.0, 1.0, "You never call it on a good day.", ""]]],
+	["maveeran", "towtruck", 3, [["Maveeran Rescue 4", 141000, 1.08, 1.1, "Lifts your car and your mood.", ""]]],
+	["ashwa", "vajra", 3, [["Ashwa Vajra", 640000, 1.0, 1.0, "For museums and film sets. The pump is not included.", ""]]],
+	["pugazh", "icecream", 3, [["Pugazh Kulfi Bell", 112000, 1.0, 1.0, "One bell, forty children.", ""], ["Pugazh Falooda King", 119000, 1.0, 1.03, "Rose, basil seeds, one cherry as big as a head.", ""]]],
+	["ashwa", "canelorry", 3, [["Ashwa Karumbu 25", 245000, 1.0, 1.0, "Higher than the bridge, sweeter than the toll.", ""]]],
+	["bharath", "canelorry", 3, [["Bharath Karumbu", 228000, 1.0, 0.96, "The whole village walks behind it and pulls one out.", ""]]],
 	["veeran", "bike", 1, [["Veeran Hundred", 11000, 0.82, 0.8, "Eighty kilometres on one litre. Your uncle has had his since 1998.", ""], ["Veeran Glide 125", 14500, 0.92, 0.92, "The same, with a self starter.", "o"], ["Veeran Xtra 160", 21000, 1.1, 1.15, "For the younger brother.", "o"]]],
 	["veeran", "moped", 0, [["Veeran Ponni 110", 9800, 1.05, 1.05, "Light, quick, with a hook for the vegetables.", ""]]], ["veeran", "trail", 1, [["Veeran Pulse 200", 31000, 0.95, 0.95, "For hills and for bad town roads, which are the same.", "l"]]],
 	["bhima", "streetbike", 1, [["Bhima Pulsar-Vayu 150", 19500, 0.9, 0.9, "You hear it before you see it.", ""], ["Bhima Vayu 220", 29500, 1.05, 1.1, "The first fast bike of half the country.", "o"], ["Bhima Domina 400", 46000, 1.16, 1.2, "Long trips, big lamp.", "l"]]], ["bhima", "auto", 3, [["Bhima RE Auto", 13500, 1.02, 1.05, "The sound of every Indian street.", ""]]], ["bhima", "scooter", 0, [["Bhima Priya Electric", 14800, 1.15, 1.2, "Round like in old films, silent like tomorrow.", ""]]],
@@ -51,8 +83,23 @@ static var _by := {}                 # body -> ids
 static var _maker := {"Kuyil Cycles": "", "Thangam Motors": "thunai", "Vaigai Bikes": "vaigai", "Kombu": "kombu", "Minnal": "minnal", "Nawab Motorcycles": "nawab", "Kuruvi Motors": "kuruvi", "Oktava": "oktava", "Yaanai": "yaanai", "Bavani Automobil": "bavani", "Thozhan": "thozhan", "Bharath Commercial": "bharath", "Oli Electric": "oli", "Bharath Heritage": ""}
 static func models() -> Dictionary:
 	if _models.is_empty():
-		for r in L: for q in r[3]: _models[String(q[0]).to_lower().replace(" ", "_").replace("ö", "o")] = [NOW.get(String(q[0]).to_lower().replace(" ", "_").replace("ö", "o"), q[0]), M[r[0]][0], r[1], r[2], q[1], q[2], q[3], q[4], r[0], q[5]]
+		for r in L: for q in r[3]:
+			_models[String(q[0]).to_lower().replace(" ", "_").replace("ö", "o")] = [NOW.get(String(q[0]).to_lower().replace(" ", "_").replace("ö", "o"), q[0]), M[r[0]][0], r[1], r[2], q[1], q[2], q[3], q[4], r[0], q[5]]
+		_versions()
 	return _models
+## Every car and many a bike is also sold in other versions, as makers do: an estate, a coupe, one with long legs, a fast one. Each has a body bent in its own way (Shapes.plan).
+# suffix, added to the name, price, speed, power, extras, what the salesman says
+const CAR_V := [["estate", "Estate", 1.10, 0.98, 1.0, "r+", "The same face, and room for a cupboard behind it."], ["coupe", "Coupe", 1.16, 1.06, 1.10, "_o", "Two long doors. The mother-in-law takes the bus."], ["cross", "Cross", 1.14, 0.97, 1.05, "^r", "Longer legs for roads that were promised."], ["gt", "GT", 1.42, 1.14, 1.30, "s_l", "Firm seats, loud pipe, thirsty."]]
+const TALL_V := [["long", "Long", 1.12, 0.97, 1.0, "+r", "One more row for one more uncle."], ["trek", "Trek", 1.18, 0.98, 1.10, "^r", "Rope, spade and a tent are in the picture only."], ["night", "Night", 1.15, 1.02, 1.05, "db", "All black, also the small letters."]]
+const FAST_V := [["spyder", "Corsa", 1.22, 1.03, 1.08, "_l", "Less carpet, more noise."], ["track", "Track", 1.45, 1.06, 1.15, "s_", "The wing is real. So is the bill."]]
+const TWO_V := [["tour", "Yatra", 1.14, 0.98, 1.05, "+", "For people who pack before they know where to."], ["sport", "Sport", 1.20, 1.07, 1.12, "l", "Lower bars, higher insurance."], ["old", "Classic", 1.10, 0.96, 0.98, "o", "Painted like the one in your father's photo."]]
+static func _versions() -> void:
+	for id in _models.keys():
+		var c: Array = _models[id]; var k: String = c[2]; var V: Array = CAR_V if k in ["car", "sedan", "hatch", "luxury"] else (TALL_V if k in ["suv", "jeep"] else (FAST_V if k in ["sport"] else (TWO_V if k in ["bike", "streetbike", "racer", "cruiser", "trail"] else [])))
+		for v in V:
+			if k == "hatch" and v[0] in ["estate"] or k == "luxury" and v[0] == "cross": continue
+			_models[id + "_v_" + v[0]] = ["%s %s" % [c[0], v[1]], c[1], k, c[3], int(round(c[4] * v[2] / 500.0) * 500), c[5] * v[3], c[6] * v[4], v[6], c[8], v[5]]
+static func version(id: String) -> String: var i := id.find("_v_"); return id.substr(i + 3) if i > 0 else ""
 static func maker(id: String) -> String: var c: Array = Motors.CAT[id]; return c[8] if c.size() > 8 else _maker.get(c[1], "")
 static func extras(id: String) -> String: var c: Array = Motors.CAT[id]; return c[9] if c.size() > 9 else ""
 ## Which model a strange car in the street is: always the same one for the same car. Dear ones are rare.
