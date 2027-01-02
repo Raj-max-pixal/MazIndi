@@ -278,8 +278,8 @@ func _add_car(p: Vector3) -> void:
 	if _signals.hand.size() > 0: var near := P.nearest(P.npos[_signals.hand.k] + Vector3(_rng.randf_range(-1, 1), 0, _rng.randf_range(-1, 1)) * 110.0, 6, 3); if near[0] >= 0 and P.elen[near[0]] > 12: e = near[0]      # whoever comes near a crossing that is directed by hand wants to cross it
 	var d := 0 if P.eoneway(e) or _rng.randf() < 0.5 else 1; if not TrafficCar.usable(P, e * 2 + d, k): return
 	var f := _rng.randf(); var at := P.along(e, P.elen[e] * f, 1 if d == 0 else -1); var far: float = at[0].distance_to(p); if far < (30 if cars.size() < 4 or _signals.hand.size() > 0 else (65 if _in_view(at[0]) else 45)) or far > 185: return
-	for c in cars: if c.global_position.distance_to(at[0]) < 13: return
-	for o in get_tree().get_nodes_in_group("drivable"): if o.global_position.distance_to(at[0]) < 9: return
+	for c in cars: if c.global_position.distance_to(at[0]) < maxf(13.0, Vehicle.SPECS[k].size.z / 2 + 9.0): return
+	for o in get_tree().get_nodes_in_group("drivable"): if o.global_position.distance_to(at[0]) < maxf(9.0, Vehicle.SPECS[k].size.z / 2 + 6.0): return      # a coach needs more room than a scooter
 	var c := TrafficCar.make(k, Brain.make(_rng.randi() & 0xffffff, P.head.state, "driver"))
 	if c.size.z > 5.0 and TrafficCar.dead(P, k).has(e * 2 + d): c.free(); return
 	if k == "bus" and lines.size() > 0: c.line = lines[_rng.randi() % lines.size()]; c.heading_to = _rng.randi() % 2; if not c.line.to[0].has(P.enode(e, 0)) and not c.line.to[0].has(P.enode(e, 1)): c.line = {}
