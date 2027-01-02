@@ -32,7 +32,7 @@ static var _there := {}
 static func ready(id: String) -> bool:
 	if not _there.has(id): _there[id] = not Web.on() and ResourceLoader.exists(DIR % id)
 	return _there[id]
-## Which one this person is, {} for none. Always the same for the same person; two with the same face never stand close to one another.
+## Which one this person is, {} for none. Always the same for the same person; two with the same face are never in the streets at the same time (near: the colours of those who are).
 static func pick(b: Brain, near: Array = []) -> Dictionary:
 	if b.job == "goon" and b.look in ["man_tee", "man_shirt"] and ready("masked"): return wear("masked", b.id) if absi(hash([b.id, "mask"])) % 100 < 35 else {}      # every third of a gang hides the face
 	if b.npc and b.npc.named != "" or b.job in ["police", "traffic police", "security guard", "postman", "fireman", "doctor", "nurse", "goon", "sweeper"] or Work.LOOK.has(b.job): return {}
@@ -41,7 +41,7 @@ static func pick(b: Brain, near: Array = []) -> Dictionary:
 		var G: Dictionary = ALL[id]; if G.share == 0 or not b.look in G.looks or not G.jobs.is_empty() and not b.job in G.jobs: continue
 		at += G.share; if x >= at: continue
 		if not ready(id): return {}
-		for t: Dictionary in near: if t.get("guest", {}).get("id", "") == id: return {}
+		if near.any(func(t): return t.get("guest", {}).get("id", "") == id): continue      # somebody here looks like that already: the next one
 		return wear(id, b.id)
 	return {}
 static func wear(id: String, seed_: int) -> Dictionary:

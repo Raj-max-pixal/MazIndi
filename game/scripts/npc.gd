@@ -65,8 +65,8 @@ static func _others(b: Brain) -> Array:
 	var o := []; if not b.tints.is_empty(): return o
 	for n in (Engine.get_main_loop() as SceneTree).get_nodes_in_group("npc"): if n is Npc and n.brain and n.is_inside_tree() and (b.pos == Vector3.ZERO or n.global_position.distance_squared_to(b.pos) < 1600): o.append(n.brain.tints)
 	return o
-static func _nearby(b: Brain) -> Array:
-	var o := []; for n in (Engine.get_main_loop() as SceneTree).get_nodes_in_group("npc"): if n is Npc and n.brain != b and n.rig and n.rig.tints.has("guest") and n.is_inside_tree() and (b.pos == Vector3.ZERO or n.global_position.distance_squared_to(b.pos) < 2500): o.append(n.rig.tints)
+static func _about(b: Brain) -> Array:
+	var o := []; for n in (Engine.get_main_loop() as SceneTree).get_nodes_in_group("npc"): if n is Npc and n.brain != b and n.rig and n.rig.tints.has("guest") and n.is_inside_tree(): o.append(n.rig.tints)
 	return o
 static func make(b: Brain, name_ := "") -> Npc:
 	var n := Npc.new(); n.brain = b; b.npc = n; n.named = name_; n._rng.seed = b.id; for i in 1 + LOOKS[b.look].size(): n._rng.randi()
@@ -75,7 +75,9 @@ static func make(b: Brain, name_ := "") -> Npc:
 	if Work.LOOK.has(b.job): t.top = Work.LOOK[b.job]
 	if b.job == "student" and absi(b.id) % 3 > 0 and GameState.hour > 7 and GameState.hour < 17 and b.look in ["man_shirt", "woman_tee", "man_formal"]: t.top = Color(0.90, 0.92, 0.95); t.bottom = Color(0.09, 0.12, 0.24)      # uniform on class days
 	if b.job == "police": var u := Uniform.cloth(); t.top = u[0]; t.bottom = u[1]
-	if name_ == "" and not b.tints.has("guest"): b.tints["guest"] = Guests.pick(b, _nearby(b))
+	if name_ == "":      # everybody in the streets around you has a figure of their own; who knows you keeps theirs
+		var out := _about(b); var g0: Dictionary = b.tints.get("guest", {}); var twin := not g0.is_empty() and b.opinion == 0.0 and out.any(func(q): return q.get("guest", {}).get("id", "") == g0.id)
+		if twin or not b.tints.has("guest"): b.tints["guest"] = Guests.pick(b, out)
 	if not b.tints.get("guest", {}).is_empty(): t["guest"] = b.tints.guest
 	n.rig = CharacterRig.make(b.look, t); n.add_child(n.rig); n.rig.scale = Vector3.ONE * n._rng.randf_range(0.95, 1.05); n.rig.stride("elder" in b.look or b.job == "retired", b.brave, 1.0 - b.kind if b.job != "retired" else 0.3, float(n.rig.tints.get("who", {}).get("w", [1, 1, 0])[2]), b.id); n.speed = n._rng.randf_range(1.0, 1.55) * (0.8 if b.look in CharacterRig.SKIRTS else 1.0) * (0.70 if "elder" in b.look or b.job == "retired" else 1.0); if b.look in ["man_lungi", "man_veshti"] and b.id % 100 < {"Kerala": 45, "Tamil Nadu": 30, "Puducherry": 30}.get(World.P.head.get("state", "") if World.P else "", 12): Mundu.street(n.rig, b.look)
 	if name_ == "" and GameState.hour > 6.0 and GameState.hour < 21.0: Folk.give(n.rig, Folk.load_for(b))

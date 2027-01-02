@@ -13,6 +13,8 @@
 - Fixed: the game could stay open in the background when you closed it, because it waited for its helpers.
 - Fixed: in the fight at a wedding the men stopped at the edge of the stage and never reached you. Two of them step up now, the others wait below.
 - Fixed: a vehicle that was blocked went on turning on the spot and swung its corner into the one beside it.
+- New: 276 more lines that people say in the streets of Tamil Nadu are spoken in Tamil, by a woman and by a man.
+- Fixed: two people with the same new face could walk side by side. Now each of these faces is in the streets only once at a time.
 
 ## 0.21.0
 - Faces are twice as sharp on every picture level, also on Low: real skin, single hairs in the brows. The same for the hero in every outfit.
