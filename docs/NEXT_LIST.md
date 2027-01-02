@@ -1360,3 +1360,7 @@ Seen in the videos (ideas only, nothing is copied):
 - [~] A picture level "Max" above Ultra for strong PCs **0.21: built; not measured on a strong graphics card**
 - [ ] Free models from cgtrader.com, blendswap.com, store.godotengine.org and pixabay.com, above all more people (only what is free, needs no purchase and may be used in a game; each noted with its licence)
 - [~] Moving pictures in the README for each coming version, and one more professional video beside the other work
+- [ ] The free rigged man chosen on cgtrader ("Survivalist", Royalty Free): into the game as a second kind of body, several looks by clothes and colours. The raw files stay out of this public repository
+- [ ] Our own office man: fitted grey suit, white shirt, belt, brown shoes
+- [ ] The men at the wedding row hit you and it hurts
+- [ ] No moving vehicle drives into a parked one
