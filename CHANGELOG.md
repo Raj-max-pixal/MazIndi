@@ -1,6 +1,8 @@
 # Changelog
 
 ## Next
+- Fixed: a dark band along the horizon at dawn and dusk, seen from high places.
+- Fixed: in the park the ball could go round for a long time without ever coming to you.
 - New: the hairpin bends of the hill roads have a surface of grooved concrete.
 - New: leaves lie below the street trees: brown and yellow in winter, red flowers in summer, few in the monsoon.
 - Fixed: the harbour bridge of Chennai Central stood where nobody could walk to it.

@@ -99,7 +99,12 @@ func _roll(dt: float) -> void:
 		_v = Vector3.ZERO; _mine += dt; if me and _mine > 1.4: kicks += 1; GameState.count("ballpass"); main.player.rig.kick()
 		if _mine > (1.4 if me else 0.5): _kick_to(_next())
 	elif h.length() < 0.15: _kick_to(_to)      # it stopped on the way: somebody steps up and gives it the rest
-func _next() -> int: var n := _r.randi() % (ring.size() + (1 if _inside() else 0)); return n if n != _to else (n + 1) % ring.size()
+var _since := 0                         # passes without you; nobody is left standing there for long
+func _next() -> int:
+	if _to < ring.size() and _inside(): _since += 1; if _since > 3: _since = 0; return ring.size()
+	var n := _r.randi() % (ring.size() + (1 if _inside() else 0)); if n == _to: n = (n + 1) % ring.size()
+	if n == ring.size(): _since = 0
+	return n
 func _kick_to(i: int) -> void:
 	if _to < ring.size() and i != _to: ring[_to].rig.kick()
 	_to = i; _mine = 0.0; passes += 1; var t: Vector3 = _feet() if i >= ring.size() else ring[i].position; var d := (t - ball.position) * Vector3(1, 0, 1); _v = d.normalized() * sqrt(maxf(0.5, 2.0 * 0.7 * d.length()) + 4.0) + Vector3.UP * _r.randf_range(0.0, 1.6); Sfx.at("ball", s.to_global(ball.position), -10, _r.randf_range(0.9, 1.15))

@@ -1002,7 +1002,7 @@ func v9_trials() -> void:
 	T.rings(); ok(T.run == "rings" and T._list.size() == 8 and P.air != null, "eight rings hang on the way of the big kite"); var g := 0
 	while T.run == "rings" and g < 3600:      # steer towards the next ring
 		g += 1; var n: Node3D = null; for q in T._list: if q[2] == 0: n = q[0]; break
-		if n: var d := n.global_position - P.global_position; var a := angle_difference(P.heading, atan2(d.x, d.z)); GameInput.virtual = {"left": clampf(a * 2.5, 0, 1), "right": clampf(-a * 2.5, 0, 1)}; GameInput.virtual["forward"] = 0.5 if P.global_position.y > n.global_position.y + 2.0 else 0.0; GameInput.virtual["back"] = 1.0 if P.global_position.y < n.global_position.y - 1.0 and Vector2(d.x, d.z).length() < 9.0 else 0.0
+		if n: var d := n.global_position - P.global_position; var l := n.to_local(P.global_position); var w := n.global_basis * Vector3(clampf(-l.x * 0.07, -0.3, 0.3), 0, 1); var a := angle_difference(P.heading, atan2(w.x, w.z)); GameInput.virtual = {"left": clampf(a * 2.5, 0, 1), "right": clampf(-a * 2.5, 0, 1)}; GameInput.virtual["forward"] = 0.5 if P.global_position.y > n.global_position.y + 2.0 else 0.0; GameInput.virtual["back"] = 1.0 if P.global_position.y < n.global_position.y - 1.0 and Vector2(d.x, d.z).length() < 9.0 else 0.0
 		await get_tree().physics_frame
 	GameInput.virtual = {}; ok(T.lit() == 2, "flown through all eight (%d missed)" % T._miss, T.log_); await secs(1.0)
 	T.hurdles(); ok(T.run == "horse" and T._list.size() == 10 and P.vehicle == T.horse, "ten hurdles stand on the street"); g = 0
