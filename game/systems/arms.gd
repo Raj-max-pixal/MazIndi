@@ -13,8 +13,11 @@ const GUNS := {
 	"guard": {"dmg": 24.0, "gap": 0.11, "mag": 40, "ammo": "ammo_303", "spread": 0.017, "reach": 130.0, "rays": 1, "auto": true, "two": true, "snd": "shot", "kick": 0.011},
 	"dart": {"dmg": 0.0, "gap": 1.2, "mag": 3, "ammo": "ammo_dart", "spread": 0.004, "reach": 60.0, "rays": 1, "auto": false, "two": true, "snd": "click", "kick": 0.006, "quiet": true, "sleep": 40.0},
 	"flare": {"dmg": 6.0, "gap": 2.0, "mag": 1, "ammo": "ammo_flare", "spread": 0.012, "reach": 120.0, "rays": 1, "auto": false, "two": false, "snd": "shot", "kick": 0.02, "light": true},
-	"country": {"dmg": 30.0, "gap": 1.3, "mag": 1, "ammo": "ammo_12", "spread": 0.03, "reach": 40.0, "rays": 1, "auto": false, "two": false, "snd": "shot_big", "kick": 0.03}}
-const CLUBS := {"lathi": 1.6, "bat": 1.8, "rod": 1.9, "golf": 1.7, "chair": 2.2}
+	"country": {"dmg": 30.0, "gap": 1.3, "mag": 1, "ammo": "ammo_12", "spread": 0.03, "reach": 40.0, "rays": 1, "auto": false, "two": false, "snd": "shot_big", "kick": 0.03},
+	"drum": {"dmg": 21.0, "gap": 0.075, "mag": 90, "ammo": "ammo_9", "spread": 0.034, "reach": 90.0, "rays": 1, "auto": true, "two": true, "snd": "shot", "kick": 0.009},
+	"gilded": {"dmg": 62.0, "gap": 0.42, "mag": 8, "ammo": "ammo_9", "spread": 0.006, "reach": 100.0, "rays": 1, "auto": false, "two": false, "snd": "shot", "kick": 0.022},
+	"crossbow": {"dmg": 85.0, "gap": 1.5, "mag": 1, "ammo": "ammo_bolt", "spread": 0.003, "reach": 90.0, "rays": 1, "auto": false, "two": true, "snd": "click", "kick": 0.010, "quiet": true}}
+const CLUBS := {"lathi": 1.6, "bat": 1.8, "rod": 1.9, "golf": 1.7, "chair": 2.2, "hockey": 1.8, "staff": 2.0, "belan": 1.35}
 var main: Node
 var player: Player
 var id := ""                       # what is in the hand
@@ -208,6 +211,14 @@ static func shape(b: MeshBuilder, n: String) -> void:
 			for k in 4: b.box("gloss", Vector3(0, -0.10 - k * 0.10, 0.20), Vector3(0.42, 0.055, 0.025), c, "fblrtd")
 			for x in [-0.20, 0.20]: b.box("gloss", Vector3(x, -0.22, 0.20), Vector3(0.03, 0.44, 0.035), c, "fblrtd")
 			b.xf = Transform3D()
+		"hockey":
+			for i in 9: var a := i / 8.0 * 2.5; var c := i < 2; TempleKit._limb(b, Vector3(0, 0.80 - cos(a) * 0.075 - 0.0, -0.075 + sin(a - PI / 2) * 0.075 + 0.075), Vector3(0, 0.80 - cos(a + 0.32) * 0.075, sin(a + 0.32 - PI / 2) * 0.075), 0.019, 0.019, 8, Color(0.92, 0.80, 0.52) if not c else Color(0.10, 0.34, 0.66), "gloss")
+			TempleKit._limb(b, Vector3(0, -0.10, -0.075), Vector3(0, 0.74, -0.075), 0.016, 0.018, 9, Color(0.92, 0.80, 0.52), "gloss"); TempleKit._limb(b, Vector3(0, -0.12, -0.075), Vector3(0, 0.20, -0.075), 0.019, 0.018, 9, Color(0.10, 0.34, 0.66), "cloth")
+		"staff":
+			b.lathe("gloss", Vector3(0, -0.72, 0), [Vector2(0, 0), Vector2(0.015, 0), Vector2(0.016, 1.7), Vector2(0, 1.7)], 10, Color(0.70, 0.50, 0.24))
+			for k in 6: b.lathe("gloss", Vector3(0, -0.62 + k * 0.29, 0), [Vector2(0.0165, 0), Vector2(0.018, 0.005), Vector2(0.0165, 0.010)], 10, Color(0.50, 0.33, 0.14))
+			for y in [-0.72, 0.92]: b.lathe("gold", Vector3(0, y, 0), [Vector2(0, 0), Vector2(0.018, 0), Vector2(0.018, 0.06), Vector2(0, 0.06)], 10, Color(0.95, 0.75, 0.30))
+		"belan": b.lathe("gloss", Vector3(0, -0.06, 0), [Vector2(0, 0), Vector2(0.012, 0.0), Vector2(0.014, 0.07), Vector2(0.010, 0.10), Vector2(0.026, 0.115), Vector2(0.031, 0.25), Vector2(0.026, 0.385), Vector2(0.010, 0.40), Vector2(0.014, 0.44), Vector2(0.012, 0.50), Vector2(0, 0.50)], 14, Color(0.72, 0.48, 0.26))
 		"rod": b.box("metal", Vector3(0, 0.22, 0), Vector3(0.022, 0.75, 0.022), S.darkened(0.3))
 		"book": b.box("flat", Vector3(0, 0.05, 0), Vector3(0.18, 0.24, 0.03), Color(0.15, 0.30, 0.50))
 		"bottle": b.lathe("glass", Vector3(0, -0.08, 0), [Vector2(0, 0), Vector2(0.032, 0), Vector2(0.032, 0.13), Vector2(0.012, 0.17), Vector2(0.012, 0.20), Vector2(0, 0.20)], 10, Color(0.6, 0.8, 0.9))

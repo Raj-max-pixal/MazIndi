@@ -635,3 +635,15 @@ func p_pooram() -> void:
 
 func p_snowwall() -> void:
 	await _start("manali", 10.0); main.hud.visible = false; main.player.hide(); await _w(6.0); var c: Vector3 = main.player.global_position; _look(c + Vector3(0, 16, 0), c + Vector3(20, 2, 34), 70); await _w(1.0); await shot("d_snw")
+
+func p_arms21() -> void:
+	await _start("nagercoil", 10.0); var P: Player = main.player; await _w(3.0); main.hud.visible = false; main.player.hide(); var o := P.global_position + Vector3(0, 30, 0); var i := 0
+	for n in ["drum", "gilded", "crossbow", "hockey", "staff", "belan"]: var b := MeshBuilder.new(); Arms.shape(b, n); var m := MeshInstance3D.new(); m.mesh = b.commit(); main.add_child(m); m.global_position = o + Vector3(0, 0, 0); var c := m.mesh.get_aabb(); m.rotation.y = 0.35 if i < 3 else 0.0; if i >= 3: m.rotation.x = -PI / 2; await get_tree().process_frame; var w := m.global_transform * c.get_center(); var L := maxf(c.size.z, c.size.y); _look(w + Vector3(L * 1.15 + 0.1, 0.10, 0.0), w, 50); await _w(0.4); await shot("d_arm%d" % i); m.queue_free(); i += 1
+
+func p_seafort() -> void:
+	await _start(OS.get_environment("TOWN") if OS.get_environment("TOWN") != "" else "kanyakumari", 1.3); var A := SeaFort.at(main); if A == null: print("FAIL none"); return
+	main.player.teleport(A.to_global(Vector3(0, A.y + 0.4, 24)), 0.0); await _w(8.0); main.hud.visible = false; main.player.hide(); var o := A.y; _look(A.to_global(Vector3(17, o + 7.0, 42)), A.to_global(Vector3(-2, o + 7.0, 0)), 66); await _w(1.0); await shot("d_fort1"); _look(A.to_global(Vector3(-13.5, o + 6.6, 6.0)), A.to_global(Vector3(3, o + 3.5, -14)), 72); await _w(1.0); await shot("d_fort2")
+	_look(A.to_global(Vector3(-8, o + 25.8, -5.9)), A.to_global(Vector3(6, o + 12.0, 30)), 76); await _w(1.0); await shot("d_fort3"); GameState.hour = 3.0; await _w(2.0); _look(A.to_global(Vector3(16, o + 3.0, 36)), A.to_global(Vector3(-3, o + 11.0, 0)), 72); await _w(1.0); await shot("d_fort4")
+func p_clock() -> void:
+	await _start("nagercoil", 16.35); var A := ClockTower.at(main); if A == null: print("FAIL none"); return
+	main.player.teleport(A.to_global(Vector3(0, A.y + 0.4, 9)), 0.0); await _w(7.0); main.hud.visible = false; main.player.hide(); var o := A.y; _look(A.to_global(Vector3(6.5, o + 1.7, 16)), A.to_global(Vector3(0, o + 7.6, 0)), 66); await _w(1.0); await shot("d_clock1"); GameState.hour = 3.2; await _w(2.0); _look(A.to_global(Vector3(-4, o + 1.7, 11)), A.to_global(Vector3(0, o + 7.0, 0)), 70); await _w(1.0); await shot("d_clock2")

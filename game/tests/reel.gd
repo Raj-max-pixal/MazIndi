@@ -33,8 +33,8 @@ func roll(f: Callable, count := 0) -> void:
 		f.call(float(i) / maxf(1.0, count - 1)); await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg("%s/%04d.jpg" % [dir, n], 0.95); n += 1; await get_tree().process_frame
 	dark(true)
 func r_pooram() -> void:
-	await start("kochi", 17.3, false); var A := Pooram.at(main); var o := A.y; P.teleport(A.to_global(Vector3(-8, o + 0.4, 8)), 0.0); P.hide(); await ready_here(); await wait(6.0); A.turn = 7.4
-	await roll(func(t: float): var k := soft(t); look(A.to_global(Vector3(lerpf(-5.5, 2.2, k), o + lerpf(1.7, 3.0, k), lerpf(3.2, 9.5, k))), A.to_global(Vector3(lerpf(-2.0, 0.0, k), o + 3.0, -3.0)), lerpf(62, 70, k)))
+	await start("kochi", 16.5, false); var A := Pooram.at(main); var o := A.y; P.teleport(A.to_global(Vector3(-8, o + 0.4, 8)), 0.0); P.hide(); await ready_here(); await wait(6.0); A.turn = 7.4
+	await roll(func(t: float): var k := soft(t); look(A.to_global(Vector3(lerpf(-5.5, 2.2, k), o + lerpf(2.5, 3.5, k), lerpf(3.2, 9.5, k))), A.to_global(Vector3(lerpf(-2.0, 0.0, k), o + 3.0, -3.0)), lerpf(62, 70, k)))
 func r_fair() -> void:
 	await start("chennai", 3.0, false); var A := FunFair.at(main); var o := A.y; P.teleport(A.to_global(Vector3(0, o + 0.4, 24)), 0.0); P.hide(); await ready_here(); await wait(6.0); A._t = 15.0; A._a = 17.0
 	await roll(func(t: float): var k := soft(t); look(A.to_global(Vector3(lerpf(0.4, 0.9, k), o + lerpf(1.9, 4.6, k), lerpf(19.0, 7.0, k))), A.to_global(Vector3(lerpf(0.0, 1.0, k), o + lerpf(4.0, 6.5, k), -14.0)), 72))
@@ -58,7 +58,7 @@ func _ride(v: Vehicle, e: int, dirn: int, s0: float, speed: float, f: Callable) 
 	for i in 30: steer.call(); await get_tree().process_frame
 	await roll(func(t: float): steer.call(); f.call(t)); GameInput.virtual = {}; go[0] = false
 func r_searoad() -> void:
-	await start("mumbai", 18.3); var R := World.P; var q: Array = R.shore[447][0]; var a := R.along(447, 320.0); var t_: Vector3 = a[1]; var nn: Vector3 = t_.cross(Vector3.UP).normalized() * float(q[0]); var w := R.ewidth(447) / 2; P.teleport(a[0] + nn * (w + 5.0) + Vector3.UP * 0.8, 0.0); P.hide(); await ready_here(); await wait(8.0); var o: Vector3 = a[0] + Vector3.UP * 0.2
+	await start("mumbai", 1.45); var R := World.P; var q: Array = R.shore[447][0]; var a := R.along(447, 320.0); var t_: Vector3 = a[1]; var nn: Vector3 = t_.cross(Vector3.UP).normalized() * float(q[0]); var w := R.ewidth(447) / 2; P.teleport(a[0] + nn * (w + 5.0) + Vector3.UP * 0.8, 0.0); P.hide(); await ready_here(); await wait(8.0); var o: Vector3 = a[0] + Vector3.UP * 0.2
 	await roll(func(t: float): var k := soft(t); look(o + nn * lerpf(w + 5.0, w + 24.0, k) - t_ * lerpf(10.0, -6.0, k) + Vector3.UP * lerpf(1.8, 9.0, k), o + nn * lerpf(w + 8.0, 0.0, k) + t_ * 44.0 + Vector3.UP * lerpf(1.0, 5.0, k), 64))
 func r_drive() -> void:
 	await start("mumbai_bkc", 17.0); var R := World.P; var best := -1; for i in R.elen.size(): if R.ecls(i) <= 4 and R.elen[i] > 130.0 and not R.ebridge(i) and R.ewidth(i) >= 8.0 and R.along(i, 10.0)[0].distance_to(main.spawn_point()) < 1200.0 and (best < 0 or R.ewidth(i) > R.ewidth(best)): best = i
@@ -72,11 +72,11 @@ func r_stadium() -> void:
 	D.book()["day"] = GameState.day; P.teleport(g.call(Vector3(6, 0.4, D.out + 14.0)), D.global_rotation.y + PI); await ready_here(); await wait(8.0); P.hide(); D._open(); await wait(3.0); D._cheer = 6.0
 	await roll(func(t: float): var k := soft(t); var a := lerpf(0.25, 1.15, k); look(g.call(Vector3(sin(a), 0, cos(a)) * lerpf(D.out + 46.0, D.out * 0.55, k) + Vector3.UP * lerpf(52.0, 15.0, k)), g.call(Vector3(0, 3, 0)), 66))
 func r_crowd() -> void:
-	await start("nagercoil", 18.6); await ready_here(); await wait(14.0); var h: float = P.heading; var f := Vector3(sin(h), 0, cos(h)); GameInput.virtual = {"forward": 1.0}; await wait(1.5)
+	await start("nagercoil", 17.0); await ready_here(); await wait(14.0); var h: float = P.heading; var f := Vector3(sin(h), 0, cos(h)); GameInput.virtual = {"forward": 1.0}; await wait(1.5)
 	await roll(func(t: float): var c := P.global_position; var fw := Vector3(sin(P.heading), 0, cos(P.heading)); var r := fw.cross(Vector3.UP); var k := soft(t); look(c + fw * lerpf(2.6, 3.4, k) + r * lerpf(1.3, -0.9, k) + Vector3.UP * lerpf(1.5, 1.7, k), c + Vector3.UP * 1.35, 52)); GameInput.virtual = {}
 func r_city() -> void:
-	await start("chennai", 6.3); await ready_here(); await wait(6.0); var c: Vector3 = main.spawn_point(); await roll(func(t: float): var k := soft(t); GameState.hour = lerpf(6.3, 7.4, k); main.sky.update(); look(c + Vector3(lerpf(-90.0, 40.0, k), lerpf(26.0, 62.0, k), lerpf(-110.0, -150.0, k)), c + Vector3(20, lerpf(18.0, 10.0, k), 60), 66))
+	await start("chennai", 5.9); await ready_here(); await wait(6.0); var c: Vector3 = main.spawn_point(); await roll(func(t: float): var k := soft(t); GameState.hour = lerpf(6.0, 6.9, k); main.sky.update(); look(c + Vector3(lerpf(-90.0, 40.0, k), lerpf(26.0, 62.0, k), lerpf(-110.0, -150.0, k)), c + Vector3(20, lerpf(18.0, 10.0, k), 60), 66))
 func r_goa() -> void:
-	await start("kanyakumari", 17.6, false); await ready_here(); P.hide(); await wait(4.0); var L: Array = main.vehicles.filter(func(v): return v is Boat and v.kind in ["speedboat", "speed", "jetski", "fastboat"]); print("NOTE boats ", main.vehicles.filter(func(v): return v is Boat).map(func(v): return v.kind)); if L.is_empty(): return
+	await start("kanyakumari", 1.2, false); await ready_here(); P.hide(); await wait(4.0); var L: Array = main.vehicles.filter(func(v): return v is Boat and v.kind in ["speedboat", "speed", "jetski", "fastboat"]); print("NOTE boats ", main.vehicles.filter(func(v): return v is Boat).map(func(v): return v.kind)); if L.is_empty(): return
 	var b: Boat = L[0]; var o := Sea.out(b.global_position); b.rotation.y = atan2(o.x, o.z); P.show(); P.enter_vehicle(b); GameInput.virtual = {"forward": 1.0}; await wait(3.0); await roll(func(t: float): GameInput.virtual = {"forward": 1.0, "left": 0.5 if t > 0.4 else 0.0}; var q := b.global_position; var f := b.global_basis.z; var r := b.global_basis.x; var k := soft(t); look(q + f * lerpf(7.5, -6.0, k) + r * lerpf(4.0, 5.0, k) + Vector3.UP * lerpf(1.2, 2.4, k), q + Vector3.UP * 0.6, 60)); GameInput.virtual = {}
 func r_logo() -> void: dark(false); await wait(2.0); await roll(func(_t: float): pass, 60)
