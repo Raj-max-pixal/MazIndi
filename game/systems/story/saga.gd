@@ -6,7 +6,7 @@ class_name Saga extends Node
 ##   go: say (what to do), to (callable: the place), r, press (words at the place: E), limit (seconds) and late (callable)
 ##   do: f, and then on at once
 const LIST := [["1a", "Chapter 1, part 1", "The memories we left behind"], ["1b", "Chapter 1, part 2", "Seven hundred and forty rupees"], ["2a", "Chapter 2, part 1", "A stranger in the mirror"], ["2b", "Chapter 2, part 2", "Behind the friendly faces"]]
-const READY := ["1a"]
+const READY := ["1a", "1b", "2a", "2b"]
 var main: Node
 var on := false
 var at := -1
@@ -16,6 +16,7 @@ var spots := {}                     # marks in the streets: name -> Vector3
 var target := Vector3.INF
 var near := false                   # the key E belongs to the story now
 var left := 0.0
+var acting := ""                    # the player plays somebody else for a while
 var extra: Array[Node] = []         # people and things a played part has put up
 static var bare := false            # at home nobody wears shoes
 var _base := ""
@@ -53,10 +54,14 @@ static func town_of(ch: String) -> String: return "bengaluru" if ch == "1a" else
 ## Back in the menu: the free world has its own file again.
 func leave() -> void:
 	if not on: return
-	_drop(); on = false; bare = false; GameState.PATH = _base; L = []; at = -1; near = false; target = Vector3.INF; main.way = PackedVector3Array(); main.missions._beam.scale = Vector3.ONE; grown(); FilmScene.me = "You"
+	_drop(); on = false; if is_instance_valid(car): car.queue_free()
+	on = false; bare = false; GameState.PATH = _base; L = []; at = -1; near = false; target = Vector3.INF; main.way = PackedVector3Array(); main.missions._beam.scale = Vector3.ONE; grown(); FilmScene.me = "You"; acting = ""; Goods.dress(main.player)
 func steps() -> Array:
 	match str(book().ch):
 		"1a": return SagaOne.steps(self)
+		"1b": return SagaTwo.steps(self)
+		"2a": return SagaThree.steps(self)
+		"2b": return SagaFour.steps(self)
 	return []
 
 # --- places ---------------------------------------------------------------------------------------------------------
@@ -70,7 +75,20 @@ func _find() -> void:
 	h = h.duplicate(); h["rk"] = "home"
 	places["home"] = h; if not best.is_empty(): spots["her"] = Life.front(best, 2.2); spots["her_door"] = Life.front(best, 0.7)
 	else: spots["her"] = World.P.roadside(Life.front(h) + Vector3(30, 0, 8), 1.0, 0.8); spots["her_door"] = spots.her
+	if book().ch != "1a": _chennai(H, h)
 	if book().ch == "1a": GameState.home = {"place": World.P.id, "x": h.p[0], "z": h.p[2], "rent": 0, "owned": true, "due": 9999}
+## The places of the Chennai chapters. Her flat and his room lie in one house; the others are houses nearby and real shops.
+func _chennai(H: Array, h: Dictionary) -> void:
+	h["rk"] = "flat"; h["story"] = true; places["her"] = h; places.erase("home"); var m := h.duplicate(); m["rk"] = "small"; places["mine"] = m; var near_ := Vector2(h.p[0], h.p[2]); var rest := H.filter(func(q): return Vector2(q.p[0], q.p[2]).distance_to(near_) > 60.0); rest.sort_custom(func(a, b): return Vector2(a.p[0], a.p[2]).distance_to(near_) < Vector2(b.p[0], b.p[2]).distance_to(near_))
+	var k := 0
+	for n in [["boys", "home", "home"], ["ruin", "ruin", "ruin"], ["mani", "office", ""], ["office", "office", ""]]:
+		var q: Dictionary = (rest[mini(k, rest.size() - 1)] as Dictionary).duplicate(); q["t"] = n[1] if n[1] != "ruin" else "home"; q["story"] = true; q.erase("rk"); if n[2] != "": q["rk"] = n[2]
+		if k == 2: q.t = "office"; q["n"] = "Mani Transport"
+		places[n[0]] = q; k += 1
+	for n in [["food", "food"], ["workshop", "workshop"], ["police", "police"], ["shop1", "grocery"], ["shop2", "office"], ["shop3", "clothes"]]:
+		var f: Dictionary = main.life.nearest(n[1], Life.front(h)); if f.is_empty(): f = (rest[mini(k, rest.size() - 1)] as Dictionary).duplicate(); f.erase("rk"); f["t"] = n[1]; k += 1
+		f = f.duplicate(); f["story"] = true; places[n[0]] = f
+func door(n: String) -> Vector3: return Life.front(places[n], 2.2)
 ## The next building with a wall to the street that a door can be in.
 func _neighbour(h: Dictionary) -> Dictionary:
 	var P := World.P; var c := Vector2(h.p[0], h.p[2]); var out := {}; var bd := 85.0
@@ -88,7 +106,7 @@ func _neighbour(h: Dictionary) -> Dictionary:
 func inside(n: String) -> bool:
 	if main.life.room == null: return false
 	if n == "": return true
-	var f: Dictionary = places.get(n, {}); var g: Dictionary = main.life.room.f; return not f.is_empty() and Vector2(f.p[0] - g.p[0], f.p[2] - g.p[2]).length() < 0.5
+	var f: Dictionary = places.get(n, {}); var g: Dictionary = main.life.room.f; return not f.is_empty() and str(f.get("rk", "")) == str(g.get("rk", "")) and Vector2(f.p[0] - g.p[0], f.p[2] - g.p[2]).length() < 0.5
 func room(v: Vector3) -> Vector3: return main.life.room.position + v
 ## The middle of the room as the ground of a picture.
 func floor_() -> Transform3D: return Transform3D(Basis(), main.life.room.position)
@@ -100,7 +118,7 @@ func _process(dt: float) -> void:
 	near = false
 	if not on or main.state != main.PLAY or TalkScene.on: return
 	if _wait > 0.0: _wait -= dt; return
-	FilmScene.me = "Rushan"; if L.is_empty(): L = steps()
+	FilmScene.me = "Rushan" if acting == "" else acting; if L.is_empty(): L = steps()
 	if at != int(book().step): _begin()
 	else: _tick(dt)
 func _begin() -> void:
@@ -120,6 +138,7 @@ func _begin() -> void:
 		"do": q.f.call(); done()
 		"scene": _scene.call_deferred(q)
 		"go": goal(q.say)
+		"drive": _ride_begin(q)
 ## What he wears: the last word about it in the chapter counts.
 func _clothes(n: int) -> void:
 	var o := 53; for i in n + 1: o = int(L[i].get("wear", o))
@@ -136,7 +155,9 @@ func done() -> void:
 func goal(t: String) -> void: main.missions.objective.emit(t, name_of(book().ch)[2])
 ## The mission beam and the way on the map show the place.
 func _tick(dt: float) -> void:
-	var q := now(); if q.is_empty() or q.k != "go": return
+	var q := now(); if q.is_empty(): return
+	if q.k == "drive": _ride(q, dt); return
+	if q.k != "go": return
 	if q.has("tick"): q.tick.call(dt)
 	if at != int(book().step) or TalkScene.on: return
 	var P: Player = main.player; var R: Interior = main.life.room; var want: String = q.get("room", ""); var to: Vector3; var real := true
@@ -176,6 +197,81 @@ func _finish() -> void:
 		at = -1; L = []; _for = ""; main.save(); return
 	b.step = maxi(0, L.size()); main.save(); GameState.toast.emit("To be continued", "The next part comes with the next version. Your choices are kept."); at = -2; _wait = 4.0; get_tree().create_timer(3.5).timeout.connect(func(): if on and main.state == main.PLAY: main.to_menu())
 
+# --- driving --------------------------------------------------------------------------------------------------------
+var car: Vehicle = null
+var _sat := false
+var _say := 0
+var _say_t := 0.0
+var _trail: PackedVector3Array = []
+var _hunter: Vehicle = null
+var _hs := 0.0
+var _close := 0.0
+var _went := 0.0
+func _ride_begin(q: Dictionary) -> void:
+	_sat = false; _say = 0; _say_t = 2.0; _trail = PackedVector3Array(); _close = 0.0; _went = 0.0
+	if not is_instance_valid(car) or car.kind != q.kind or car.global_position.distance_to(main.player.global_position) > 60.0: car = main.life.bring(q.kind); if car and q.has("tint"): car.repaint(q.tint)
+	goal(q.say)
+## Get in, whoever belongs to it gets in too, talk on the way, stop at the place.
+func _ride(q: Dictionary, dt: float) -> void:
+	var P: Player = main.player; if not is_instance_valid(car): _ride_begin(q); return
+	var b: MeshInstance3D = main.missions._beam; b.scale = Vector3.ONE
+	if P.vehicle != car:
+		target = car.global_position; main.missions.marker = target; b.global_position = target + Vector3.UP * 13; b.visible = true; goal("Get in" if not _sat else "Back into the " + str(q.kind)); return
+	if not _sat:
+		_sat = true; for n in q.get("who", []): var c := cast(n); var r := CharacterRig.make(c.look, c.tint); Seats.put(car, r); extra.append(r)
+		target = Vector3.INF; goal(q.say)
+	var to: Vector3 = q.to.call() if q.has("to") else Vector3.INF
+	if to != Vector3.INF and to.distance_to(target) > 1.0: target = to; main.missions.marker = to; main.way = World.P.route(car.global_position, to)
+	b.visible = to != Vector3.INF; if to != Vector3.INF: b.global_position = to + Vector3.UP * 13
+	var L: Array = q.get("lines", []); _say_t -= dt
+	if _say_t < 0.0 and (absf(car.speed) > 1.5 or _say > 0):
+		if _say < L.size(): var l: Array = L[_say]; _say += 1; _say_t = 2.2 + String(l[1]).length() * 0.06; main.hud.set_dialogue("Rushan" if l[0] == "You" else l[0], l[1]); Voice.say(l[1], int(cast(l[0]).get("voice", 7)) if l[0] != "You" else 7, l[0] != "You" and String(cast(l[0]).look).begins_with("woman"), 1.0, true)
+		else: main.hud.set_dialogue("", ""); _say_t = 9999.0
+	if q.get("chase", false): if _chase(q, dt): _ride_end(); return
+	if to != Vector3.INF and Vector2(to.x - car.global_position.x, to.z - car.global_position.z).length() < float(q.get("r", 13.0)) and absf(car.speed) < 1.5: _ride_end()
+	elif left > 0.0:
+		left -= dt; goal("%s    %d:%02d" % [q.say, int(left) / 60, int(left) % 60]); if left <= 0.0: if q.has("late"): q.late.call(); _ride_end()
+func _ride_end() -> void:
+	main.hud.set_dialogue("", ""); if is_instance_valid(_hunter): _hunter.queue_free(); _hunter = null
+	if now().has("end"): now().end.call()
+	for v in extra: if is_instance_valid(v): v.queue_free()
+	extra.clear(); main.player.leave_vehicle(); done()
+## A bike that follows on your own trail. Standing still lets it come near; distance shakes it off.
+func _chase(q: Dictionary, dt: float) -> bool:
+	var p := car.global_position; if _trail.is_empty() or _trail[-1].distance_to(p) > 1.0: if not _trail.is_empty(): _went += _trail[-1].distance_to(p)
+	if _trail.is_empty() or _trail[-1].distance_to(p) > 1.0: _trail.append(p)
+	if _went < 25.0: return false
+	if not is_instance_valid(_hunter):
+		_hunter = Vehicle.make("bike", Transform3D(Basis(), _trail[0]), Color(0.05, 0.05, 0.06)); main.add_child(_hunter); _hunter.set_physics_process(false); _hunter.set_process(false); _hunter.collision_layer = 0; var r := CharacterRig.make("man_shirt", {"skin": Color(0.4, 0.28, 0.2), "top": Color(0.05, 0.05, 0.06), "bottom": Color(0.08, 0.08, 0.10)}); Seats.put(_hunter, r); Seats.helmet(r, true); extra.append(_hunter); _hs = 0.0; Sfx.play("horn_beep", -4, 0.8)
+	var gap := float(_trail.size() - 1) - _hs; var v := clampf(absf(car.speed) * 0.93 + (gap - 14.0) * 0.12, 4.0, 19.0); _hs = minf(_hs + v * dt, _trail.size() - 2.0); var i := clampi(int(_hs), 0, _trail.size() - 2); var a := _trail[i].lerp(_trail[i + 1], _hs - i); var d := _trail[i + 1] - _trail[i]
+	_hunter.global_position = _hunter.global_position.lerp(a, 1.0 - exp(-10.0 * dt)); if d.length() > 0.1: _hunter.rotation.y = lerp_angle(_hunter.rotation.y, atan2(d.x, d.z), 1.0 - exp(-6.0 * dt))
+	gap = _hunter.global_position.distance_to(p); _close = _close + dt if gap < 6.5 else maxf(0.0, _close - dt); goal("%s    %d m   %s" % [q.say, maxi(0, int(float(q.get("far", 520.0)) - _went)), "RIGHT BEHIND YOU" if gap < 11.0 else ""])
+	if _close > 4.0: GameState.toast.emit("Too slow", "They pulled you over. Try again: do not stop."); Sfx.play("fail", -4); _hunter.queue_free(); _hunter = null; extra.clear(); _sat = false; _went = 0.0; _trail = PackedVector3Array(); _close = 0.0; _say = 0
+	return _went > float(q.get("far", 520.0))
+
+# --- steps in the dark ----------------------------------------------------------------------------------------------
+var torch: SpotLight3D = null
+var _dread := 0.0
+var _phase := 0
+func light(on_: bool, e := 2.6) -> void:
+	if is_instance_valid(torch): torch.queue_free()
+	torch = null; if not on_: return
+	torch = SpotLight3D.new(); torch.light_energy = e; torch.spot_range = 15.0; torch.spot_angle = 26.0; torch.spot_attenuation = 0.9; torch.light_color = Color(1.0, 0.93, 0.80); torch.shadow_enabled = true; main.culture.add_child(torch); extra.append(torch)
+func beam(dt: float) -> void:      # the torch looks where the player looks; its battery is weak
+	if not is_instance_valid(torch): return
+	var P: Player = main.player; var y: float = P.cam.yaw + PI; var f := Vector3(sin(y), sin(P.cam.pitch) * 0.6, cos(y)).normalized(); var o := P.global_position + Vector3.UP * 1.35 + Vector3(f.z, 0, -f.x) * -0.18; torch.global_position = o; torch.global_basis = torch.global_basis.slerp(Basis.looking_at(f, Vector3.UP), 1.0 - exp(-12.0 * dt)).orthonormalized(); torch.visible = randf() > 0.012
+func dread_begin() -> void: _dread = 1.4; _phase = 0
+## Run while it is quiet, stand still while they walk. Who moves is heard.
+func dread(dt: float) -> void:
+	beam(dt); _dread -= dt; var P: Player = main.player; var v := Vector2(P.velocity.x, P.velocity.z).length()
+	match _phase:
+		0: goal("Out! Now!"); if _dread < 0.0: _phase = 1; _dread = 1.1; Sfx.play("step1", 2, 0.6)
+		1: goal("STEPS. STAND STILL."); if _dread < 0.0: _phase = 2; _dread = 2.6
+		2:
+			goal("Do not move. Do not breathe."); if fmod(_dread, 0.55) < dt: Sfx.play("step%d" % (randi() % 3), 0, 0.55)
+			if v > 0.5: Sfx.play("hit", 0, 0.5); main.life._blink(); GameState.toast.emit("They heard you", "\"You came back.\""); P.teleport(now().put.call()[0], now().put.call()[1]); dread_begin(); return
+			if _dread < 0.0: _phase = 0; _dread = 1.7
+
 # --- tools for the chapters -----------------------------------------------------------------------------------------
 ## The player as a child, and grown up again.
 func child(size := 0.68) -> void: Kin.small(main.player.rig, size)
@@ -202,6 +298,14 @@ static func cast(n: String) -> Dictionary:
 		"Appa": q = {"look": "man_shirt", "tint": People.wear("man_shirt", 507, 52), "voice": 88}
 		"Nila": q = {"look": "woman_salwar", "tint": People.wear("woman_salwar", 307, 20), "voice": 41}
 		"Mani": q = {"look": "man_lungi", "tint": People.wear("man_lungi", 535, 55), "voice": 93}
+		"Bala": q = {"look": "man_shirt", "tint": {"skin": Color(0.42, 0.28, 0.19), "guest": {"id": "citizen"}}, "voice": 62}
+		"Raghu": q = {"look": "man_formal", "tint": People.wear("man_formal", 541, 45), "voice": 77}
+		"Devraj": q = {"look": "man_formal", "tint": People.wear("man_formal", 548, 50), "voice": 19}
+		"Imran": q = {"look": "man_kurta", "tint": People.wear("man_kurta", 712, 42), "voice": 53}
+		"Paati": q = {"look": "woman_elder", "tint": People.wear("woman_elder", 342, 68), "voice": 9}
+		"Divya": q = {"look": "woman_sari", "tint": People.wear("woman_sari", 361, 27), "voice": 27}
+		"The lady at the desk": q = {"look": "woman_sari", "tint": People.wear("woman_sari", 377, 44), "voice": 15}
+		"Meenakshi": q = {"look": "woman_tee", "tint": People.wear("woman_tee", 391, 38).merged({"top": Color(0.62, 0.50, 0.30), "bottom": Color(0.56, 0.45, 0.27)}, true), "voice": 33}
 		"Boy": q = {"look": "man_tee", "tint": People.wear("man_tee", 611, 10, {"kid": true}), "voice": 30, "scale": 0.62}
 		"Girl": q = {"look": "woman_salwar", "tint": People.wear("woman_salwar", 622, 9, {"kid": true}), "voice": 47, "scale": 0.62}
 		_: q = {"look": "man_shirt", "tint": People.wear("man_shirt", absi(hash(n)) % 9999, 35), "voice": absi(hash(n)) % 97}

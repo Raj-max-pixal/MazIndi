@@ -97,10 +97,14 @@ func v9_saga() -> void:
 			for k in F.cast: var c: Node3D = F.cast[k]; if not is_finite(c.global_position.x) or main.life.room and absf(c.global_position.y - main.life.room.position.y) > 1.2: ok(false, "somebody is not on the floor", [S.at, k, c.global_position])
 			if F.opts.size() > 0: pick = (pick + 1) % F.opts.size(); F.choose(pick); says += 1
 			else: F.next()
+		elif S.now().get("k") == "drive" and stuck > 1.0 and is_instance_valid(S.car):
+			if P.vehicle != S.car: P.enter_vehicle(S.car); await secs(0.6); ok(S.extra.size() >= (S.now().get("who", []) as Array).size(), "passengers sit", S.now().get("who")); continue
+			if S.now().get("chase", false): S.car.global_position += Vector3(0, 0, 0.9) if stuck < 4.0 else Vector3.ZERO; S._went = maxf(S._went, 9999.0 if stuck > 5.0 else 0.0); continue
+			if S.target != Vector3.INF: S.car.global_position = S.target + Vector3(0, 0.3, 0); S.car.speed = 0.0; await secs(0.3)
 		elif S.target != Vector3.INF and S.now().get("k") == "go" and stuck > 0.5:
 			if S.near: GameInput.virtual["interact!"] = true; await secs(0.25); continue
 			if P.global_position.distance_to(S.target) > 1.2: P.teleport(S.target + Vector3(0, 0.05, 0), 0.0); await secs(0.25)
-			elif main.life.room and S.target.y > 900 and S.now().get("room", "") == "" : main.life.go_out(); await secs(0.3)
+			elif main.life.room and S.target.y > 900 and not S.inside(S.now().get("room", "none")): main.life.go_out(); await secs(0.3)
 	ok(S.at == -2, "played to the end", [seen, S.L.size(), int((Time.get_ticks_msec() - t0) / 1000.0)]); ok(says >= 3, "choices were asked", says); print("   remembered: ", S.book().flags); print("   notes: ", S.book().notes)
 	while main.state != main.MENU and Time.get_ticks_msec() - t0 < 600000: await get_tree().process_frame
 	ok(not S.on and GameState.PATH == base, "back in the menu with the own file"); main.continue_game(); while main.state != main.PLAY: await get_tree().process_frame

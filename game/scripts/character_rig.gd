@@ -219,6 +219,12 @@ func hold(n: String) -> void:
 		var b := MeshBuilder.new(); var f := Color(0.93, 0.90, 0.82)
 		match n:
 			"phone": b.box("flat", Vector3(0, 0.03, 0), Vector3(0.076, 0.155, 0.010), phone_col); b.box("interior", Vector3(0, 0.03, 0.006), Vector3(0.068, 0.142, 0.002), Color(0.55, 0.75, 1.0), "f")
+			"bottle": b.lathe("glass", Vector3(0, -0.08, 0), [Vector2(0.0, 0), Vector2(0.034, 0.0), Vector2(0.036, 0.15), Vector2(0.016, 0.19), Vector2(0.016, 0.225), Vector2(0.0, 0.225)], 10, Color(0.55, 0.75, 0.90)); b.lathe("gloss", Vector3(0, 0.14, 0), [Vector2(0.018, 0), Vector2(0.018, 0.022), Vector2(0.0, 0.022)], 8, Color(0.10, 0.35, 0.75))
+			"cup": b.lathe("metal", Vector3(0, -0.04, 0), [Vector2(0.0, 0), Vector2(0.026, 0.0), Vector2(0.032, 0.085), Vector2(0.028, 0.085), Vector2(0.0, 0.07)], 12, Color(0.80, 0.80, 0.80))
+			"torch": b.lathe("flat", Vector3(0, -0.06, 0), [Vector2(0.0, 0), Vector2(0.018, 0), Vector2(0.018, 0.12), Vector2(0.030, 0.16), Vector2(0.0, 0.16)], 10, Color(0.12, 0.12, 0.13)); b.lathe("room_light", Vector3(0, 0.098, 0), [Vector2(0.026, 0), Vector2(0.0, 0.006)], 10, Color(1.0, 0.95, 0.80))
+			"photo": b.box("flat", Vector3(0, 0.03, 0), Vector3(0.13, 0.10, 0.003), Color(0.90, 0.87, 0.78)); b.box("flat", Vector3(0, 0.03, 0.003), Vector3(0.115, 0.085, 0.001), Color(0.42, 0.38, 0.32), "f")
+			"envelope": b.box("flat", Vector3(0, 0.03, 0), Vector3(0.17, 0.11, 0.006), Color(0.05, 0.05, 0.06))
+			"banana": for k in 4: b.box("flat", Vector3(0.012 * absf(k - 1.5), -0.04 + k * 0.04, 0), Vector3(0.03, 0.042, 0.03), Color(0.92, 0.78, 0.18))
 			"nozzle": b.box("flat", Vector3(0, 0.02, 0.02), Vector3(0.04, 0.17, 0.05), Color(0.05, 0.35, 0.14)); b.box("metal", Vector3(0, 0.17, 0.03), Vector3(0.022, 0.16, 0.022), Color(0.7, 0.7, 0.72))
 			"glass": b.lathe("metal", Vector3(0, -0.05, 0), [Vector2(0.0, 0), Vector2(0.028, 0.0), Vector2(0.036, 0.10), Vector2(0.032, 0.10), Vector2(0.0, 0.085)], 10, Color(0.80, 0.80, 0.78))
 			"lunchbox":

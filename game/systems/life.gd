@@ -31,7 +31,7 @@ static func title(f: Dictionary) -> String: return ShopLook.of(f).name if ShopLo
 const NIGHT_SHUT := ["motors", "coffee", "pizza", "burger", "cakes", "laptops", "vegetables", "fishshop", "meat", "tea", "momo", "tailor", "clothes", "shoes", "jewel", "mobile", "electric", "books", "access", "gift", "sports", "salon", "bank", "govt", "library", "arms", "bakery", "flower", "mall", "gym"]
 ## Everything is open every day at every hour. Who wants shops that close at night switches it on under Settings, Life.
 static func closing() -> bool: return Settings.v.get("night_shut", false)
-static func open_now(f: Dictionary) -> bool: return not closing() or not Town.shut(f) and (not f.t in NIGHT_SHUT or not DayNight.dark())
+static func open_now(f: Dictionary) -> bool: return f.has("story") or not closing() or not Town.shut(f) and (not f.t in NIGHT_SHUT or not DayNight.dark())
 static func at(f: Dictionary) -> Vector3: return Vector3(f.p[0], World.P.height(f.p[0], f.p[2]) + 0.15, f.p[2])
 static func front(f: Dictionary, d := 1.3) -> Vector3: var p := at(f) + Vector3(sin(f.yaw), 0, cos(f.yaw)) * d; p.y = World.P.height(p.x, p.z) + 0.25; return p
 func facilities(t := "") -> Array: return (World.P.head.get("facilities", []) as Array).filter(func(f): return t == "" or f.t == t)
@@ -135,7 +135,7 @@ func go_in(f: Dictionary) -> void:
 	if player.rig._held_n == "umbrella": player.rig.hold("")
 	var g := f.duplicate(); var st: Array = main.traffic.staff_of(f); if st.size() > 0: g["staff"] = st[0].name
 	room = Interior.make(g); add_child(room); DoorWood.dress(room); for q in room.staff: q.player = player
-	out_at = front(f); DayNight.indoors = true; main.sky.update(); main.sky.step_out(false); player.teleport(room.position + room.enter, PI); player.cam.pitch = -0.12; main.end_talk(); Sfx.play("click", -8); if f.t == "home": GameState.toast.emit("Home", "Hall with TV, kitchen, bathroom, bedroom and study. The game is saved when you sleep.")
+	out_at = front(f); DayNight.indoors = true; main.sky.update(); main.sky.step_out(false); player.teleport(room.position + room.enter, PI); player.cam.pitch = -0.12; main.end_talk(); Sfx.play("click", -8); if f.t == "home" and not main.saga.on: GameState.toast.emit("Home", "Hall with TV, kitchen, bathroom, bedroom and study. The game is saved when you sleep.")
 	player.cam._want = _reach(); player.cam.snap(); main.kin.settle()
 func go_out(to := Vector3.INF) -> void:
 	if not room: return
