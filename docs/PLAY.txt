@@ -1,11 +1,11 @@
-MAZINDI v0.23.0
+MAZINDI v0.24.0
 
 START
 1. Put MAZINDI-FIX.bat, part 1 and part 4 into one folder and double-click MAZINDI-FIX.bat.
    MAZINDI 0.18 is on this PC already? Then these two parts are enough: the rest is taken from the installed game.
    On a new PC you also need part 2 and part 3 (the ones of 0.18 are still right).
    The .bat does not work? Close the game, open part 1 and drag MAZINDI.exe and MAZINDI-voice.exe into your game folder (D:\indie\MAZINDI), "Replace".
-   From part 4 drag people.pck next to MAZINDI.exe, and the files of its folder "places" into yours. The menu must say v0.23.0 at the bottom right.
+   From part 4 drag people.pck next to MAZINDI.exe, and the files of its folder "places" into yours. The menu must say v0.24.0 at the bottom right.
    Everything new by hand: extract all four zips into the same place, part 4 last; vision-ai, world_maker and places must be next to MAZINDI.exe.
 2. Double-click MAZINDI.exe. Windows may warn about an unknown publisher because
    the file is not signed: "More info", then "Run anyway".

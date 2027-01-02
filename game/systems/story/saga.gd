@@ -5,8 +5,8 @@ class_name Saga extends Node
 ##   scene: callable that gives {o, who, beats, hide}
 ##   go: say (what to do), to (callable: the place), r, press (words at the place: E), limit (seconds) and late (callable)
 ##   do: f, and then on at once
-const LIST := [["1a", "Chapter 1, part 1", "The memories we left behind"], ["1b", "Chapter 1, part 2", "Seven hundred and forty rupees"], ["2a", "Chapter 2, part 1", "A stranger in the mirror"], ["2b", "Chapter 2, part 2", "Behind the friendly faces"], ["3a", "Chapter 3", "Easy money"]]
-const READY := ["1a", "1b", "2a", "2b", "3a"]
+const LIST := [["1a", "Chapter 1, part 1", "The memories we left behind"], ["1b", "Chapter 1, part 2", "Seven hundred and forty rupees"], ["2a", "Chapter 2, part 1", "A stranger in the mirror"], ["2b", "Chapter 2, part 2", "Behind the friendly faces"], ["3a", "Chapter 3", "Easy money"], ["4a", "Chapter 4", "The photograph"]]
+const READY := ["1a", "1b", "2a", "2b", "3a", "4a"]
 var main: Node
 var on := false
 var at := -1
@@ -50,7 +50,7 @@ func play(ch := "") -> void:      # "": go on where you were
 	if b.is_empty() or ch != "":
 		GameState.reset(); if b.is_empty(): b = fresh()
 		if ch != "": b.ch = ch; b.step = 0; b.notes = (b.notes as Array).filter(func(q): return String(q[0]) < ch)
-		b.step = int(b.step); GameState.more["saga"] = b; GameState.coins = {"1a": 300, "1b": 740, "2a": 210, "2b": 1260, "3a": 640}.get(b.ch, 300); GameState.outfit = 0; GameState.place = town_of(b.ch); GameState.playtime = 2.0
+		b.step = int(b.step); GameState.more["saga"] = b; GameState.coins = {"1a": 300, "1b": 740, "2a": 210, "2b": 1260, "3a": 640, "4a": 2150}.get(b.ch, 300); GameState.outfit = 0; GameState.place = town_of(b.ch); GameState.playtime = 2.0
 	else: b.step = int(b.step); GameState.position = Vector3.ZERO
 	main.menu.close(); main._load_then(main._play)
 static func town_of(ch: String) -> String: return "bengaluru" if ch == "1a" else "chennai"
@@ -66,6 +66,7 @@ func steps() -> Array:
 		"2a": return SagaThree.steps(self)
 		"2b": return SagaFour.steps(self)
 		"3a": return SagaFive.steps(self)
+		"4a": return SagaSix.steps(self)
 	return []
 
 # --- places ---------------------------------------------------------------------------------------------------------
@@ -162,7 +163,7 @@ const ALBUM := [
 	["Yalini and I", "album", 1.0, 5.0, ["On the roof, talking until the sun was gone", "The pinwheel at the beach", "We danced, badly", "She says I eat like a thief", "She cleaned the wound and said nothing", "The day it rained on everything", "Her scarf in the wind", "Cleaning day", "A film we did not watch", "Her first day as a director", "Jasmine, twenty rupees", "The boat"]],
 	["The boys", "fun", 2.5, 4.0, ["Three teas, one bill, nobody pays", "Surya plays barefoot and wins", "Fifty kilometres for one photograph", "Carrom is war", "First day, first show", "The night nobody wanted to go home"]],
 	["For the uniform", "dream", 3.0, 4.4, ["Five in the morning. Arjun ran in a shirt", "They brought tea and stayed until two", "He stood in front of us", "Reading between two engines", "The written test. Passed!", "What do you want to be? Say it loud"]],
-	["What I did not want to see", "hard", 4.0, 6.0, ["My number was not on the list", "He said he was at a wedding", "One more round", "The envelope", "The day I asked him", "Until the lamp was hot"]]]
+	["What I did not want to see", "hard", 4.0, 5.2, ["My number was not on the list", "He said he was at a wedding", "One more round", "The envelope", "The day I asked him", "Until the lamp was hot"]]]
 ## How far the story has come: 1.5 is the middle of the second part.
 static func far_() -> float: return float(GameState.more.get("saga", {}).get("far", 0.0))
 static func album(k: int, p := -1.0) -> int: var q: Array = ALBUM[k]; return clampi(ceili(((p if p >= 0.0 else far_()) - q[2]) / (q[3] - q[2]) * q[4].size()), 0, q[4].size())

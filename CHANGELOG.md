@@ -1,9 +1,12 @@
 # Changelog
 
-## 0.24.0 (in work)
+## 0.24.0
 - Opening: the author's own pictures of Rushan, Yalini, Arjun and Surya.
 - Notebook: pictures of the four, and an album of Yalini and Rushan that grows with the story (12 pictures).
 - The four of the story are dressed as in the pictures. The heroine is written Yalini.
+- Story mode goes on: chapter 3 "Easy money" and chapter 4 "The photograph" (you play one evening as Yalini).
+- 25 more pictures by the author (friends, police training, struggle, childhood) inside the scenes and in the album.
+- Many men had a white patch at the back of the neck: the collar of the shirt had no colour. Mended.
 - An upright film for phones (tools/trailer/upright.py).
 
 ## 0.23.0
