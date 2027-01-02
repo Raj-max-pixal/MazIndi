@@ -38,7 +38,7 @@ mkdir -p "$O/places"; cp "$R"/places_more/*.place "$R"/places_more/*.occ "$R"/pl
 fi
 cd "$R/build"; N=$(sed -n 's/^config\/version="\(.*\)"/\1/p' "$R/game/project.godot"); mkdir -p send; rm -f send/MAZINDI-"$N"-part1.zip send/MAZINDI-"$N"-part2.zip send/MAZINDI-"$N"-part3.zip send/MAZINDI-"$N"-part4.zip
 zip -q -r -9 "send/MAZINDI-$N-part1.zip" MAZINDI -x 'MAZINDI/people.pck' 'MAZINDI/vision-ai/*' 'MAZINDI/world_maker/*' 'MAZINDI/places/*' &
-if [ -n "${KEEP:-}" ]; then cp "send/MAZINDI-$KEEP-part2.zip" "send/MAZINDI-$N-part2.zip"; cp "send/MAZINDI-$KEEP-part3.zip" "send/MAZINDI-$N-part3.zip"; else zip -q -r -9 "send/MAZINDI-$N-part2.zip" MAZINDI/vision-ai MAZINDI/world_maker & zip -q -r -9 "send/MAZINDI-$N-part3.zip" MAZINDI/places & fi; wait
+if [ -n "${KEEP:-}" ]; then ln -f "send/MAZINDI-$KEEP-part2.zip" "send/MAZINDI-$N-part2.zip"; ln -f "send/MAZINDI-$KEEP-part3.zip" "send/MAZINDI-$N-part3.zip"; else zip -q -r -9 "send/MAZINDI-$N-part2.zip" MAZINDI/vision-ai MAZINDI/world_maker & zip -q -r -9 "send/MAZINDI-$N-part3.zip" MAZINDI/places & fi; wait
 # part 4: the towns that are not in part 3, and the World Maker's own new lists; it is unpacked last
 P4=$R/build/part4; mkdir -p "$P4/MAZINDI/places" "$P4/MAZINDI/world_maker"; find "$P4/MAZINDI" -type f -delete; unzip -Z1 "send/MAZINDI-$N-part3.zip" | sed 's#.*/##' | sort >"$P4/have.txt"
 for f in "$R"/places_more/*.place "$R"/places_more/*.occ "$R"/places_more/*.sea; do b=${f##*/}; grep -qxF "$b" "$P4/have.txt" || cp "$f" "$P4/MAZINDI/places/"; done
