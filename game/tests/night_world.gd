@@ -103,7 +103,7 @@ func v9_w_fly() -> void:
 				for q in Flyover.under(P, e, P.ep[i], P.ep[i + 1], run): if q[0] == "wall": walls += 1; last = run
 				else: piers += 1; far = maxf(far, 0.0); last = run
 				var l := Vector2(P.ep[i].x - P.ep[i + 1].x, P.ep[i].z - P.ep[i + 1].z).length(); run += l; var c := (P.ep[i] + P.ep[i + 1]) / 2; var gap := c.y - P.height(c.x, c.z); all += l
-				if gap > 1.0 and gap < Flyover.LOW and not Flyover.wet(P, c) and not Flyover.street(P, c, 0.6, e) and Flyover.under(P, e, P.ep[i], P.ep[i + 1], run - l).is_empty(): bare += l
+				if gap > 1.0 and gap < Flyover.LOW and not Flyover.wet(P, c) and not RailOver.rail(P, c, 4.0) and not Flyover.street(P, c, 0.6, e) and Flyover.under(P, e, P.ep[i], P.ep[i + 1], run - l).is_empty(): bare += l
 		print("NOTE ", id, " bridges ", int(all), " m, walls ", walls, " piers ", piers, " bare ramp ", int(bare), " ms ", Time.get_ticks_msec() - t); if bare > 1.0: worst.append([id, bare]); await get_tree().process_frame
 	print("NOTE hanging ", hang.size(), " ", hang.slice(0, 14)); ok(worst.is_empty(), "every low ramp stands on walls and earth", worst); ok(hang.is_empty(), "every ramp meets the street", hang.size())
 

@@ -1892,3 +1892,24 @@ func v9_driver() -> void:
 	var b := a.replace("opengl3", "opengl3_angle"); ok(Watchdog.other_driver(b.replace("playing", "starting"), true, true) == -1, "Direct3D never reached the street: back to OpenGL"); ok(Watchdog.other_driver(b, true, true) == 0, "cut off while playing on Direct3D: no going round in circles")
 	var f := ProjectSettings.globalize_path("user://o_test.cfg"); var w := FileAccess.open(f, FileAccess.WRITE); w.store_string("[display]\n\nwindow/size/mode=2\n"); w.close(); ok(Settings.put_driver(true, f), "written"); var c := ConfigFile.new(); c.load(f); ok(c.get_value("rendering", "gl_compatibility/driver.windows") == "opengl3_angle" and c.get_value("display", "window/size/mode") == 2, "the choice stands there, other lines stay"); print(FileAccess.get_file_as_string(f)); DirAccess.remove_absolute(f)
 	ok(not Settings.switch_driver(true), "a test or the editor never starts again")
+
+func v9_railover() -> void:
+	for q in [[["chennai_tnagar", Vector2(-317, -600), 5.4], ["madurai", Vector2(-677, -799), 5.4]][OS.get_environment("HALF").to_int() % 2]]:
+		await town(q[0]); var W := World.P; var w := {}; for e in W.elen.size(): if W.ebridge(e): w[e] = true
+		var X := RailOver.crossings(W, w); var b: Array = []; var bd := INF; for e in X: for c in X[e]: if c[2].distance_to(q[1]) < bd: bd = c[2].distance_to(q[1]); b = [e, c]
+		ok(b[1][3] - b[1][1] > q[2], q[0] + ": room for a train below", b[1][3] - b[1][1]); var e: int = b[0]; var L: float = W.elen[e]; var a := W.along(e, 6.0); var v := Vehicle.make("car", Transform3D(Basis(Vector3.UP, atan2(a[1].x, a[1].z)), a[0] + Vector3.UP * 0.7), Color.WHITE); main.add_child(v); main.vehicles.append(v); P.teleport(a[0] + Vector3.UP, 0.0); await secs(3.0); P.enter_vehicle(v); await secs(1.0)
+		var s := 6.0; var low := INF; var t := 0.0; var top := -INF
+		while s < L - 8.0 and t < 110.0:
+			var h := v.global_position; while s < L - 1.0 and ((W.along(e, s)[0] - h) * Vector3(1, 0, 1)).length() < 8.0: s += 1.0
+			var g: Vector3 = W.along(e, s)[0] - h; var f := angle_difference(atan2(v.global_basis.z.x, v.global_basis.z.z), atan2(g.x, g.z)); GameInput.virtual = {"forward": 1.0 if v.speed < 12.0 else 0.0, "left": clampf(f * 2.4, 0, 1), "right": clampf(-f * 2.4, 0, 1)}; await get_tree().physics_frame; t += 1.0 / 60.0; top = maxf(top, h.y); low = minf(low, h.y - W.along(e, clampf(s - 8.0, 0, L))[0].y)
+		var hit := "-"; var z := v.global_position; for y: float in [0.25, 0.6, 1.0]: for x: float in [-0.7, 0.0, 0.7]:
+			var o: Vector3 = z + v.global_basis.x * x + Vector3.UP * y; var r := PhysicsRayQueryParameters3D.create(o, o + v.global_basis.z * 5.0, 1 | 8 | 16 | 4, [v.get_rid(), P.get_rid()]); var k := P.get_world_3d().direct_space_state.intersect_ray(r); if k: 
+				var c: Node = k.collider; var own = c.shape_owner_get_owner(c.shape_find_owner(k.shape)) if c is CollisionObject3D else null; hit = "%s at %.1f %s shape %s size %s at %s  kids %s" % [c.get_parent().get_script().resource_path if c.get_parent().get_script() else c.get_parent().name, o.distance_to(k.position), k.position, own.shape.get_class() if own else "", own.shape.get("size") if own else "", own.global_position if own else "", c.get_parent().get_children().slice(0, 6)]
+		print("NOTE stop ", z, " L ", L, " s ", s, " deck ", W.along(e, clampf(s, 0, L))[0], " hit ", hit, " speed ", v.speed, " ground ", W.height(z.x, z.z))
+		GameInput.virtual = {}; ok(s >= L - 8.0, "a car drives over it from end to end", s); ok(low > -1.2, "and stays on the deck", low); ok(top > W.height(b[1][2].x, b[1][2].y) + 5.0, "high above the track", top); P.leave_vehicle(); v.queue_free(); await secs(0.5)
+
+## Put on a bridge far away: nobody falls through the deck while it is being built.
+func v9_bridgefall() -> void:
+	await town("chennai_tnagar"); var m := Vector3(-317.67, 16.67, -600.35); ok(not main.world.ready_at(m), "the bridge is not built yet"); P.teleport(m + Vector3.UP * 0.4, 0.0); await secs(0.4); ok(P.global_position.y > 16.0, "waits in place", P.global_position.y)
+	var t := 0.0; while not main.world.ready_at(m) and t < 20.0: await secs(0.25); t += 0.25
+	await secs(1.5); ok(P.global_position.y > 16.0, "and then stands on the deck", [t, P.global_position]); GameInput.virtual = {"forward": 1.0}; var z := P.global_position; await secs(1.0); GameInput.virtual = {}; ok(P.global_position.distance_to(z) > 1.0, "and can walk", P.global_position.distance_to(z))

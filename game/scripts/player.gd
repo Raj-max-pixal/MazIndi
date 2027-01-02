@@ -70,7 +70,14 @@ var pose_turn := 0.0
 func _pose() -> void:
 	velocity = Vector3.ZERO; rig.speed = 0.0; rig.airborne = 0.0; rig.crouch = 0.0; rig.stance = 0.0; rig.guard = 0.0; rig.lean = 0.0; rig.sit = 0.0; rig.carry = 0.0; rig.burden = 0.0; rig.act = ""; _emote = ""; _parcel.visible = false
 	rig.basis = Basis(Vector3.UP, heading + pose_turn); rig.position = Vector3.ZERO; rig.animate(get_physics_process_delta_time())
+## After a jump to another place: stand still until the street there is built, or one falls through a bridge that is not there yet.
+var _wait_for := 0.0
+func unbuilt(dt: float) -> bool:
+	if _wait_for <= 0.0: return false
+	_wait_for -= dt; var W = get_parent().get("world"); if W == null or W.P == null or W.focus != self or global_position.y > 900.0 or not W.P.has_chunk(W.P.chunk_of(global_position)) or W.ready_at(global_position): _wait_for = 0.0; return false
+	return true
 func teleport(p: Vector3, yaw := 0.0) -> void:
+	_wait_for = 12.0
 	if rig.rag: rig.rise(); rig.top_level = false; rig.position = Vector3.ZERO; rig.rotation = Vector3.ZERO
 	global_position = p; heading = yaw; rig.rotation.y = yaw; velocity = Vector3.ZERO; reset_physics_interpolation()
 	if cam: cam.yaw = yaw + PI; cam.snap()
@@ -101,6 +108,7 @@ func _physics_process(dt: float) -> void:
 	if rig.rag: _tumbling(dt); return
 	if riding: resting = []; return
 	if over.on(): over.tick(self, dt); return
+	if unbuilt(dt): velocity = Vector3.ZERO; return
 	if posing: _pose(); return
 	if resting.size() > 0:
 		var at: Vector3 = resting[1]; if GameInput.move_vector().length() > 0.3 or GameInput.just("jump"): resting = []; rig.position = Vector3.ZERO; velocity = Vector3.ZERO; global_position = at + Vector3(sin(resting_yaw), 0.1, cos(resting_yaw)) * 0.6

@@ -49,7 +49,10 @@ var _poly: Array = []
 var posters: Array = []              # [place, field] of the tall pictures over the shops
 var entries: Array[Vector3] = []     # shop fronts and house doors of this block: nothing is built before them
 
+const TALL := {"pole": 8.4, "lamp": 6.6, "neem": 8.0, "rain": 10.0, "palm": 9.0, "oak": 8.0, "jack": 7.0, "bougain": 4.0, "far_neem": 8.0, "far_palm": 9.0, "banana": 3.0}
+var _deck := false                   # what is put up now stands on the bridge itself
 func add(n: String, p: Vector3, yaw := 0.0, s := 1.0, c := Color.WHITE, solid_ := Vector3.ZERO) -> void:
+	if _deck == false and (solid_.y > 1.0 or n in TALL) and P and P.deck_over(O + p, TALL.get(n, maxf(solid_.y, 1.0)) * s): return      # nothing grows through a bridge
 	if not inst.has(n): inst[n] = []; tint[n] = []
 	inst[n].append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * s), p)); tint[n].append(c)
 	if solid_ != Vector3.ZERO: solids.append([Transform3D(Basis(Vector3.UP, yaw), p + Vector3.UP * solid_.y / 2), solid_])
@@ -384,6 +387,7 @@ func _streets() -> void:
 	for e in es:
 		var cls := P.ecls(e); var L := P.elen[e]; var w := P.ewidth(e); var paved := P.epaved(e); _paved = paved; var rr := RandomNumberGenerator.new(); rr.seed = hash(e) + 7
 		if P.ebridge(e): _bridge(e)
+		elif P.flats.has(e): _level(e)
 		Holes.draw(self, e); if city and not P.ebridge(e): Boulevard.lanes(self, e, L, w); Boulevard.draw(self, e)
 		if not P.ebridge(e): SeaRoad.draw(self, e)
 		if cls <= 3 and w > 7 and not P.eoneway(e):      # centre line
@@ -492,14 +496,42 @@ func _wires(a: Vector3, b: Vector3, n: Vector3) -> void:
 	for h in [[7.98, -0.75], [7.98, 0.75], [7.38, 0.0], [6.6, 0.15]]:
 		var p: Vector3 = a + Vector3.UP * h[0] + n * h[1]; var q: Vector3 = b + Vector3.UP * h[0] + n * h[1]
 		for k in 6: var t0 := k / 6.0; var t1 := (k + 1) / 6.0; var s := 0.9 * 4; var q0 := p.lerp(q, t0) - Vector3.UP * s * t0 * (1 - t0); var q1 := p.lerp(q, t1) - Vector3.UP * s * t1 * (1 - t1); detail.quad("wire", q0, q1, q1 + Vector3.UP * 0.03, q0 + Vector3.UP * 0.03, Color(0.05, 0.05, 0.05))
+## Lines, painted kerbs and lamps on a road bridge.
+func _deck_things(e: int, a: Vector3, b: Vector3, na: Vector3, nb: Vector3, w: float, run: float) -> void:
+	var L := a.distance_to(b); var s0 := run - L; var up := Vector3.UP * 0.085; var s := ceilf(s0 / 6.0) * 6.0
+	while s < run:      # the broken line in the middle
+		var t0 := (s - s0) / L; var t1 := minf(1.0, t0 + 2.6 / L); var p := a.lerp(b, t0) + up; var q := a.lerp(b, t1) + up; var k := na * 0.07; if t1 - t0 > 0.02: base.quad("lines", p - k, p + k, q + k, q - k, Color(0.86, 0.84, 0.78))
+		s += 6.0
+	var m := maxi(1, roundi(L / 1.5)); for i in m:      # kerbs in black and yellow
+		var dark := (floori((s0 + L * i / m) / 1.5) % 2) == 0; var c := Color(0.07, 0.07, 0.07) if dark else Color(0.88, 0.66, 0.08)
+		for sd: float in [-1.0, 1.0]:
+			var n0 := na.lerp(nb, float(i) / m) * sd; var n1 := na.lerp(nb, float(i + 1) / m) * sd; var p := a.lerp(b, float(i) / m); var q := a.lerp(b, float(i + 1) / m); var hi := Vector3.UP * 0.30; var p0 := p + n0 * (w - 0.42); var q0 := q + n1 * (w - 0.42); var p1 := p + n0 * (w - 0.18); var q1 := q + n1 * (w - 0.18)
+			if [0.0, 1.0].any(func(t): return P.on_road(O + (p0 as Vector3).lerp(q0, t) + n0 * 0.5, -0.1, e, true)): continue
+			if sd > 0: base.quad("paint", q0, p0, p0 + hi, q0 + hi, c); base.quad("paint", q0 + hi, p0 + hi, p1 + hi, q1 + hi, c)
+			else: base.quad("paint", p0, q0, q0 + hi, p0 + hi, c); base.quad("paint", p0 + hi, q0 + hi, q1 + hi, p1 + hi, c)
+	s = ceilf(s0 / 28.0) * 28.0
+	while s < run:
+		var t := (s - s0) / L; var sd := 1.0 if int(s / 28.0) % 2 == 0 else -1.0; var n := na.lerp(nb, t) * sd; var q := a.lerp(b, t) + n * (w - 0.12)
+		if not P.on_road(O + q, 0.2, e, true): _deck = true; add("lamp", q + Vector3.UP * 0.06, atan2(-n.x, -n.z)); _deck = false; lights.append(O + q + Vector3(0, 6.1, 0) - n * 1.6)
+		s += 28.0
+## A street that crosses the rails on the level where the map had a short bridge.
+func _level(e: int) -> void:
+	var o := P.ei[e * 8 + 2]; var n := P.ei[e * 8 + 3]; var w := P.ewidth(e) / 2 + 0.2
+	for i in range(o, o + n - 1):
+		var a := P.ep[i] - O; var b := P.ep[i + 1] - O; if not _in((a + b) / 2): continue
+		var na := ((P.ep[i + 1] - P.ep[maxi(i - 1, o)]) * Vector3(1, 0, 1)).normalized().cross(Vector3.UP) * w; var nb := ((P.ep[mini(i + 2, o + n - 1)] - P.ep[i]) * Vector3(1, 0, 1)).normalized().cross(Vector3.UP) * w
+		var g := func(p: Vector3) -> Vector3: return Vector3(p.x, P.height(p.x + O.x, p.z + O.z) - O.y + 0.06, p.z)
+		base.quad("asphalt" if P.epaved(e) and P.ecls(e) < 9 else "concrete", g.call(a - na), g.call(a + na), g.call(b + nb), g.call(b - nb), Color(0.55, 0.55, 0.56))
 func _bridge(e: int) -> void:
 	var o := P.ei[e * 8 + 2]; var n := P.ei[e * 8 + 3]; var w := P.ewidth(e) / 2 + 0.3; var big := P.ecls(e) < 9; var run := 0.0
 	for i in range(o, o + n - 1):
 		run += Vector2(P.ep[i].x - P.ep[i + 1].x, P.ep[i].z - P.ep[i + 1].z).length(); var a := P.ep[i] - O; var b := P.ep[i + 1] - O; if not _in((a + b) / 2): continue
 		Flyover.build(self, e, P.ep[i], P.ep[i + 1], run - Vector2(P.ep[i].x - P.ep[i + 1].x, P.ep[i].z - P.ep[i + 1].z).length())
 		var na := ((P.ep[i + 1] - P.ep[maxi(i - 1, o)]) * Vector3(1, 0, 1)).normalized().cross(Vector3.UP); var nb := ((P.ep[mini(i + 2, o + n - 1)] - P.ep[i]) * Vector3(1, 0, 1)).normalized().cross(Vector3.UP); var u := Vector3(0, 0.06, 0); var A := a + na * w + u; var B := b + nb * w + u; var D := b - nb * w + u; var E := a - na * w + u; var dn := Vector3(0, 0.7 if big else 0.3, 0)
-		base.quad("asphalt" if big else "concrete", A, E, D, B, Color(0.55, 0.55, 0.56)); base.quad("concrete", B - dn, A - dn, A, B); base.quad("concrete", E - dn, D - dn, D, E); base.quad("concrete", A - dn, B - dn, D - dn, E - dn, Color(0.5, 0.5, 0.5)); floor_.append_array([A, E, D, A, D, B, A, D, E, A, B, D])
-		for s in [[A, B, na, nb], [D, E, -nb, -na]]:
+		base.quad("asphalt" if big else "concrete", E, A, B, D, Color(0.36, 0.36, 0.38) if big else Color(0.55, 0.55, 0.56)); base.quad("concrete", A - dn, B - dn, B, A); base.quad("concrete", D - dn, E - dn, E, D); base.quad("concrete", B - dn, A - dn, E - dn, D - dn, Color(0.5, 0.5, 0.5)); floor_.append_array([A, E, D, A, D, B, A, D, E, A, B, D])
+		if big: _deck_things(e, a, b, na, nb, w, run)
+		for s in [[B, A, nb, na], [E, D, -na, -nb]]:
+			if P.sunk.has(e) and RailOver.rail(P, O + (s[0] + s[1]) / 2, 4.2): continue      # the rails run through here
 			if [0.0, 0.25, 0.5, 0.75, 1.0].any(func(t): return P.on_road(O + s[0].lerp(s[1], t), -0.1, e, true)): continue      # no wall across a street that joins the bridge
 			var h := Vector3(0, 0.95, 0); base.quad("plaster", s[1], s[0], s[0] + h, s[1] + h, Color(0.86, 0.84, 0.76)); base.quad("plaster", s[0] - s[2] * 0.2, s[1] - s[3] * 0.2, s[1] - s[3] * 0.2 + h, s[0] - s[2] * 0.2 + h, Color(0.86, 0.84, 0.76)); base.quad("concrete", s[1] + h, s[0] + h, s[0] - s[2] * 0.2 + h, s[1] - s[3] * 0.2 + h, Color(0.7, 0.68, 0.62)); hull.append_array([s[0], s[1], s[1] + h, s[0], s[1] + h, s[0] + h])
 

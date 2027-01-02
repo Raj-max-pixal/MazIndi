@@ -18,7 +18,7 @@ func _look_along() -> void:      # a few hundred metres of rail in each picture 
 	var P := World.P; var n := 0
 	while _scan.size() > 0 and n < 24:
 		n += 1; var q: Array = _scan[0]; var L: Dictionary = q[0]; if q[1] > L.len: _scan.pop_front(); continue
-		var c := Hubs.at(L, q[1]); q[1] += 5.0; var e := P.nearest(c[0], 5, 1); if e[0] < 0 or e[2] > 3.6 or P.ebridge(e[0]) or P.ewidth(e[0]) < 3.4: continue
+		var c := Hubs.at(L, q[1]); q[1] += 5.0; var e := P.nearest(c[0], 5, 1); if e[0] < 0 or e[2] > 3.6 or P.ebridge(e[0]) and not P.sunk.has(e[0]) or P.ewidth(e[0]) < 3.4: continue
 		var a := P.along(e[0], e[1]); if absf(a[1].dot(c[1])) > 0.86 or absf(a[0].y - c[0].y) > 2.2: continue
 		var U: Vector3 = a[0]; var s := float(Hubs.project(L, U)[0]); if _raw.any(func(r): return r[0] == L and absf(r[1] - s) < 14.0): continue
 		_raw.append([L, s, e[0], e[1], Hubs.at(L, s)[0], a[1]])

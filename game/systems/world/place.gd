@@ -102,7 +102,7 @@ static func load_place(n: String) -> Place:
 	for l in p.head.landmarks: if l.has("axis"):          # an open view: no trees between the garden gate and the monument
 		for i in range(0, p.trees.size(), 5): if absf(p.trees[i] - l.p[0]) < l.axis[0] and p.trees[i + 2] - l.p[2] > 0 and p.trees[i + 2] - l.p[2] < l.axis[1]: p.trees[i + 4] = 0.0
 	for k in ["facilities", "own", "civic", "plots", "ways", "gates"]: if not p.head.has(k): p.head[k] = []      # all rows exist before other threads read this table: a new row while they read can end the game
-	OldTerminus.plan(p); TownHall.plan(p); Skyline.raise(p); p._harden(); p._graph(); p._cliff(); p._lift_streets(); p._join_bridges(); Skyline.clear(p); p._low_decks(); BusStand.plan(p); Civic.plan(p); OwnPlaces.plan(p); p.names = Names.of(p); p._old_town(); Boulevard.plan(p); SeaRoad.plan(p); return p
+	OldTerminus.plan(p); TownHall.plan(p); Skyline.raise(p); p._harden(); p._graph(); p._cliff(); p._lift_streets(); RailOver.plan(p); p._join_bridges(); Skyline.clear(p); p._low_decks(); BusStand.plan(p); Civic.plan(p); OwnPlaces.plan(p); p.names = Names.of(p); p._old_town(); Boulevard.plan(p); SeaRoad.plan(p); return p
 ## Towns in the hills lie up to 3500 m above the sea, and rooms stand at y 3000. So a high town is set down near zero; above_sea is what was taken away.
 ## Without this a room in Leh lay inside the mountain, and everything that asks "am I in a room?" by the height was wrong above 900 m.
 const HIGH := 350.0
@@ -228,6 +228,12 @@ func _lift_streets() -> void:
 					var q := Vector2(x * G - R, z * G - R); var w := Geometry2D.get_closest_point_to_segment(q, A, B); if w.distance_to(q) > reach: continue
 					var y := lerpf(a.y, b.y, A.distance_to(w) / maxf(A.distance_to(B), 0.01)) - 0.03; if h[z * N + x] < y: h[z * N + x] = y; lifted += 1
 var lifted := 0
+var flats := {}                      # short bridges over the railway that became level crossings
+var sunk := {}                       # bridges whose deck meets the rails at their height
+## Does this street cross water? Then it stays a bridge.
+func edges_wet(e: int) -> bool:
+	var o := ei[e * 8 + 2]; var n := ei[e * 8 + 3]; for i in range(o, o + n - 1): for k in 4: if Flyover.wet(self, ep[i].lerp(ep[i + 1], (k + 0.5) / 4.0)): return true
+	return false
 ## Bridge decks meet the street at both ends, and never run below the ground.
 func _join_bridges() -> void:
 	for e in elen.size():
@@ -320,6 +326,16 @@ func paved(p: Vector3) -> bool:
 	for e in grid.get(Vector2i(floori(p.x / 50), floori(p.z / 50)), []):
 		var o := ei[e * 8 + 2]; var lim := ewidth(e) / 2 + (2.9 if ecls(e) <= 8 else 0.25)
 		for i in range(o, o + ei[e * 8 + 3] - 1): if Geometry2D.get_closest_point_to_segment(q, Vector2(ep[i].x, ep[i].z), Vector2(ep[i + 1].x, ep[i + 1].z)).distance_to(q) < lim: return true
+	return false
+## Would a thing so tall that stands on the ground here reach into the deck of a bridge?
+func deck_over(p: Vector3, tall: float, margin := 0.3) -> bool:
+	var q := Vector2(p.x, p.z); var c := Vector2i(floori(p.x / 50), floori(p.z / 50))
+	for dx in [-1, 0, 1]: for dz in [-1, 0, 1]: for e in grid.get(c + Vector2i(dx, dz), []):
+		if not ebridge(e): continue
+		var o := ei[e * 8 + 2]; var lim := ewidth(e) / 2 + 0.3 + margin
+		for i in range(o, o + ei[e * 8 + 3] - 1):
+			var A := Vector2(ep[i].x, ep[i].z); var B := Vector2(ep[i + 1].x, ep[i + 1].z); var k := Geometry2D.get_closest_point_to_segment(q, A, B); if k.distance_to(q) > lim: continue
+			var y := lerpf(ep[i].y, ep[i + 1].y, A.distance_to(k) / maxf(A.distance_to(B), 0.01)); if y > p.y - 0.5 and y - 0.9 < p.y + tall: return true
 	return false
 ## How many building corners of chunk k lie within r of w.
 func corners_near(k: Vector2i, w: Vector2, r: float) -> int:

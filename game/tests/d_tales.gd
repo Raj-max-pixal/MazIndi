@@ -524,7 +524,7 @@ func p_lake() -> void:
 	if best == Vector3.INF: print("FAIL no lake"); return
 	main.player.teleport(best - bd * 1.0 + Vector3.UP, 0.0); await _w(9.0); best.y = Sea.height(best + bd * 20.0); main.player.visible = false
 	_look(best + Vector3(0, 2.6, 0) - bd * 2.0, best + bd * 40.0, 62); await _w(1.5); await shot("d_lake1")
-	GameState.hour = 18.9; await _w(2.0); await shot("d_lake2"); GameState.hour = 2.6; await _w(3.0); await shot("d_lake3")
+	GameState.hour = 18.9; await _w(2.0); await shot("d_lake2"); _look(best + bd * 1.0 + Vector3(0, 1.7, 0), best + bd * 14.0, 62); GameState.hour = 9.5; await _w(1.0); await shot("d_lake6"); _look(best + Vector3(0, 2.6, 0) - bd * 2.0, best + bd * 40.0, 62); GameState.hour = 2.6; await _w(3.0); await shot("d_lake3")
 	GameState.hour = 9.5; await _w(1.0); var c := Vehicle.make("car", Transform3D(Basis(Vector3.UP, atan2(bd.x, bd.z)), best + bd * 4.0), Color(0.7, 0.12, 0.08)); main.add_child(c); c.speed = 15.0; _look(best + Vector3(0, 3.0, 0) + bd.cross(Vector3.UP) * 5.0, best + bd * 12.0 - Vector3(0, 0.5, 0), 58)
 	var n: int = main.plunge.stats.cars; for i in 200: await get_tree().process_frame; if main.plunge.stats.cars > n: break
 	await _w(0.4); await shot("d_lake4"); await _w(5.0); await shot("d_lake5")
@@ -736,3 +736,20 @@ func p_evening() -> void:
 		if TalkScene.on.i != last: last = TalkScene.on.i; await _w(0.5); await shot("h_eve%d" % n); n += 1; if TalkScene.on: TalkScene.on.next()
 		await get_tree().process_frame
 func _free_cam() -> void: pass
+func _over(id: String, at_: Vector2) -> Array:      # [middle of the bridge, along the road, along the rail, rail line, metres]
+	await _start(id, 9.5); var P := World.P; var X := RailOver.crossings(P, _all_bridges(P)); var best: Array = []; var bd := INF
+	for e in X: for c in X[e]: if c[2].distance_to(at_) < bd: bd = c[2].distance_to(at_); best = [e, c]
+	var a := P.along(best[0], best[1][0]); var m: Vector3 = a[0]; var l: Dictionary = {}; var ld := INF; for q in main.hubs.lines: if q.k == "rail": var d: float = Hubs.project(q, m)[1]; if d < ld: ld = d; l = q
+	var s: float = Hubs.project(l, m)[0]; return [m, (a[1] * Vector3(1, 0, 1)).normalized(), Hubs.at(l, s)[1], l, s, best[0]]
+func _all_bridges(P: Place) -> Dictionary:
+	var w := {}; for e in P.elen.size(): if P.ebridge(e): w[e] = true
+	return w
+func p_railover() -> void:
+	var B := await _over("chennai_tnagar", Vector2(-317, -600)); var m: Vector3 = B[0]; var r: Vector3 = B[2]; var d: Vector3 = B[1]; main.hud.visible = false; main.player.visible = false; main.player.teleport(m + Vector3.UP * 0.5, 0.0); await _w(3.0); while main.world.loading() < 1.0: await _w(0.5)
+	var t := Train.make(B[3], "rail", 1); t._done = B[3].halts.duplicate(); t.s = B[4] + 40.0; main.hubs._root.add_child(t); t.s = B[4] + 40.0; t.speed = 14.0
+	_look(m - r * 34.0 + d * 10.0 - Vector3.UP * 3.6, m - Vector3.UP * 1.5, 60); await _w(0.5); await shot("g_over1"); _look(m - d * 60.0 + r * 30.0 + Vector3.UP * 6.0, m, 60); await _w(0.5); await shot("g_over2"); _look(m - d * 26.0 + Vector3.UP * 1.9, m + d * 20.0, 66); await _w(0.4); await shot("g_over3"); _look(m - r * 60.0 - d * 45.0 + Vector3.UP * 14.0, m, 55); await _w(0.4); await shot("g_over4")
+func p_railwhere() -> void:
+	var B := await _over("chennai_tnagar", Vector2(-317, -600)); var m: Vector3 = B[0]; var d: Vector3 = B[1]; var r: Vector3 = (B[2] * Vector3(1, 0, 1)).normalized(); main.player.teleport(m + Vector3.UP * 0.5, 0.0); await _w(6.0); main.hud.visible = false
+	var t := Train.make(B[3], "rail", 1); t._done = B[3].halts.duplicate(); main.hubs._root.add_child(t); t.s = B[4] + 30.0; t.speed = 14.0; print("view AT0 ", main.player.global_position, main.world.chunks.keys()); await _w(0.3); print("view AT ", m, d, r, main.player.global_position, main.world.chunks.keys(), World.P.chunk_of(m))
+	for q in [["g_w1", m + r * 30.0 + d * 9.0 - Vector3.UP * 4.0, 60], ["g_w2", m - r * 30.0 - d * 9.0 - Vector3.UP * 4.0, 60], ["g_w3", m - r * 24.0 + d * 30.0 + Vector3.UP * 7.0, 66]]: _look(q[1], m - Vector3.UP * 1.5, q[2]); await _w(0.3); await shot(q[0]); print("view CAM ", get_viewport().get_camera_3d().global_position, main.player.global_position, main.world.chunks.size(), main.world.visible)
+	await _start("chennai", 9.5); var X := RailOver.crossings(World.P, World.P.sunk); var c: Array = X.values()[0]; m = Vector3(c[0][2].x, c[0][1], c[0][2].y); main.player.teleport(m + Vector3(0, 1, 0), 0.0); await _w(6.0); main.hud.visible = false; var w := World.P.along(X.keys()[0], c[0][0]); d = w[1]; _look(m - d * 20.0 + Vector3.UP * 3.0, m, 64); await _w(0.4); await shot("g_w4")

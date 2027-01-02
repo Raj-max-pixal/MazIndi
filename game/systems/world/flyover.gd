@@ -24,7 +24,7 @@ static func under(P: Place, e: int, a: Vector3, b: Vector3, s0: float) -> Array:
 	var d := ((b - a) * Vector3(1, 0, 1)).normalized(); var n := d.cross(Vector3.UP); var w := P.ewidth(e) / 2 + 0.22; var m := maxi(1, ceili(L / STEP))
 	for k in m:
 		var p := a.lerp(b, float(k) / m); var q := a.lerp(b, float(k + 1) / m); var c := (p + q) / 2; var gap := c.y - P.height(c.x, c.z)
-		if gap < 0.55 or gap >= LOW or P.ecls(e) >= 9 or street(P, c, 0.6, e) or wet(P, c): continue
+		if gap < 0.55 or gap >= LOW or P.ecls(e) >= 9 or street(P, c, 0.6, e) or wet(P, c) or RailOver.rail(P, c, 4.0): continue
 		for x in [0.0, 0.7, 1.4]: var i: float = w - x; if x == 1.4 or not (street(P, c + n * i, 0.1, e) or street(P, c - n * i, 0.1, e)): out.append(["wall", p + n * i, q + n * i, q - n * i, p - n * i]); break
 	if P.ecls(e) >= 9: return out
 	var s := ceilf((s0 - SPAN * 0.5) / SPAN) * SPAN + SPAN * 0.5
@@ -33,6 +33,7 @@ static func under(P: Place, e: int, a: Vector3, b: Vector3, s0: float) -> Array:
 			if s + x < s0 or s + x > s0 + L: continue
 			var p := a.lerp(b, (s + x - s0) / L); if p.y - P.height(p.x, p.z) < LOW: continue
 			if wet(P, p): break
+			if RailOver.rail(P, p, 3.2): continue
 			if not street(P, p, 0.9, e): out.append(["pier", p, d, w]); break
 			if not street(P, p + n * (w - 0.5), 0.5, e) and not street(P, p - n * (w - 0.5), 0.5, e): out.append(["gate", p, d, w]); break
 		s += SPAN

@@ -1375,16 +1375,16 @@ Seen in the videos (ideas only, nothing is copied):
 - [ ] The game closes by itself and goes to the home screen, many times; also on Low
 - [ ] Lagging and hanging, also on Low
 - [ ] Low must look as clear as the picture in the FPS measuring run
-- [ ] Ambulance: lying inside it you cannot get out (Ladakh); only "bring me out, got stuck" helped
-- [ ] A house in Ladakh: E goes in, but there is no way out
+- [x] Ambulance: lying inside it you cannot get out (Ladakh); only "bring me out, got stuck" helped (done for 0.23: a button to get out, tested in Leh)
+- [x] A house in Ladakh: E goes in, but there is no way out (done for 0.23: 187 checks in Leh)
 - [ ] "Look inside first" before renting a house does not work
-- [ ] The driver panel on the left opened by a wrong key, and there is no visible way to close it
+- [x] The driver panel on the left opened by a wrong key, and there is no visible way to close it (done for 0.23)
 - [ ] The picture of the vehicle on the left covers the directions: directions go below it
-- [ ] Bridge over the railway: the train looks broken under it, the bridge too
-- [ ] Hugging the partner does not work
-- [ ] The partner does not come into the hotel, the shop and other rooms
-- [ ] The own bike cannot be taken; the game says it is missing, ask the police
-- [ ] Water of lakes and ponds looks bad
+- [x] Bridge over the railway: the train looks broken under it, the bridge too (done for 0.23: bridges rise over the rails in every town, road surface, kerbs, lamps; where there is no room a crossing with gates)
+- [x] Hugging the partner does not work (done for 0.23)
+- [x] The partner does not come into the hotel, the shop and other rooms (done for 0.23)
+- [x] The own bike cannot be taken; the game says it is missing, ask the police (done for 0.23)
+- [x] Water of lakes and ponds looks bad (done for 0.23: new surface with ripples and soft reflections)
 
 **Start of the game**
 - [ ] The maker's name: produced by MULTIMAX; coding, animation, video editing by RAJASARANYA; raj-max-pixal; rajasaranya.me; play in the browser: rajasaranya.me/MazIndi
