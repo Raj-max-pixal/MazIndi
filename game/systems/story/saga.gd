@@ -312,7 +312,8 @@ static func cast(n: String) -> Dictionary:
 		"Yalini": q = {"look": "woman_tee", "tint": {"skin": Color(0.72, 0.50, 0.36), "guest": {"id": "woman1", "top": Color(0.66, 0.13, 0.21)}}, "voice": 21}
 		"Arjun": q = {"look": "man_shirt", "tint": {"skin": Color(0.55, 0.37, 0.25), "guest": {"id": "coat", "skin": People.TONES[4], "top": Color(0.62, 0.13, 0.19), "shirt": Color(0.10, 0.10, 0.11), "bottom": Color(0.36, 0.35, 0.35)}}, "voice": 34}
 		"Surya":
-			var w := People.wear("man_shirt", 903, 21); w["skin"] = People.TONES[7]; w["top"] = Color(0.10, 0.14, 0.24); w["bottom"] = Color(0.15, 0.14, 0.14); w["plain"] = true
+			var l := People.who("man_shirt", 903, 21, {"plain": true}); l["h"] = "short04"; l["m"] = "moustache"; l["c"] = Color(0.035, 0.03, 0.03); l["t"] = 8; l["p"] = "m1"; l["g"] = 0
+			var w := People._wear("man_shirt", 903, l, {"plain": true}); w["top"] = Color(0.10, 0.14, 0.24); w["accent"] = Color(0.12, 0.17, 0.28); w["bottom"] = Color(0.15, 0.14, 0.14)
 			q = {"look": "man_shirt", "tint": w, "voice": 58}
 		"Karthik": q = {"look": "man_tee", "tint": {"skin": Color(0.60, 0.41, 0.29), "guest": {"id": "college"}}, "voice": 71}
 		"Vicky": q = {"look": "man_tee", "tint": {"skin": Color(0.60, 0.41, 0.29), "guest": {"id": "ivan"}}, "voice": 12}

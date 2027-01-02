@@ -834,7 +834,7 @@ func p_four() -> void:
 	main.traffic.set_process(false); for q in main.traffic.people.duplicate(): q.hide()
 	for n in ["Yalini", "Arjun", "Surya"]:
 		var c := Saga.cast(n); var r := CharacterRig.make(c.look, c.tint); main.add_child(r); r.global_transform = O * Transform3D(Basis(), Vector3(-1.2 + i * 0.8, 0, 0)); for k in 10: r.animate(0.05)
-		_look(O * Vector3(-1.2 + i * 0.8 + 0.25, 1.62, 0.95), O * Vector3(-1.2 + i * 0.8, 1.52, 0), 42); await _w(0.8); await shot("d_four%d" % i); i += 1
+		_look(O * Vector3(-1.2 + i * 0.8 + 0.25, 1.62, 0.95), O * Vector3(-1.2 + i * 0.8, 1.52, 0), 42); await _w(0.8); await shot("d_four%d" % i); _look(O * Vector3(-1.2 + i * 0.8 + 0.35, 1.72, -0.85), O * Vector3(-1.2 + i * 0.8, 1.55, 0), 42); await _w(0.4); await shot("d_back%d" % i); i += 1
 	GameState.outfit = 13; Goods.dress(P); P.set_physics_process(false); P.set_process(false); P.rig.show(); P.global_position = O * Vector3(1.2, 0, 0); P.rig.global_rotation.y = O.basis.get_euler().y; for k in 10: P.rig.animate(0.05)
 	_look(O * Vector3(1.45, 1.62, 0.95), O * Vector3(1.2, 1.52, 0), 42); await _w(0.6); await shot("d_four3")
 	_look(O * Vector3(0, 1.3, 3.6), O * Vector3(0, 0.95, 0), 50); await _w(0.5); await shot("d_four9")

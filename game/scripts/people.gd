@@ -84,7 +84,7 @@ static func _wear(kind: String, seed_: int, w: Dictionary, opt: Dictionary) -> D
 	var r := RandomNumberGenerator.new(); r.seed = hash([seed_, "cloth"]); var c := func(L: Array) -> Color: return L[r.randi() % L.size()]
 	var t := {"skin": TONES[w.t]}; var reg := region()
 	match kind:
-		"man_shirt": t.top = c.call(SHIRT); t.bottom = c.call(TROUSERS)
+		"man_shirt": t.top = c.call(SHIRT); t.bottom = c.call(TROUSERS); t.accent = t.top.darkened(0.10)      # the collar: without a colour it was a white patch at the neck
 		"man_formal": t.top = c.call(SHIRT if r.randf() < 0.6 else PALE); t.bottom = c.call(TROUSERS)
 		"man_tee": t.top = c.call(TEE); t.bottom = c.call(JEANS); w.d = "denim"
 		"man_work": t.top = c.call([Color(0.72, 0.72, 0.70), Color(0.60, 0.62, 0.66), Color(0.80, 0.76, 0.66)]); t.bottom = c.call([Color(0.26, 0.38, 0.62), Color(0.80, 0.42, 0.10), Color(0.30, 0.40, 0.32), Color(0.42, 0.44, 0.48)]); t.accent = t.bottom
