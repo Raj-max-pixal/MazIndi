@@ -20,7 +20,7 @@ def caption(k):
     for pas in (sh, im):
         d = ImageDraw.Draw(pas); c = (0, 0, 0, 210) if pas is sh else None
         z = 54      # a long line gets smaller letters, so that it stays in the picture
-        while d.textlength(t, font=font('AnekTamil.ttf', z, 700)) > W - 230: z -= 1
+        while d.textlength(t, font=font('AnekTamil.ttf', z, 700)) > (900 if k == 'ways' else W - 230): z -= 1
         d.text((110, H - 196 + (54 - z)), t, font=font('AnekTamil.ttf', z, 700), fill=c or (255, 255, 255, 255)); d.text((112, H - 122), e, font=font('AnekTamil.ttf', 34, 500), fill=c or (255, 214, 120, 255)); d.rectangle((84, H - 186, 90, H - 84), fill=c or (255, 190, 60, 255))
     im = Image.alpha_composite(sh.filter(ImageFilter.GaussianBlur(9)), im); im.save(f'{tmp}/c_{k}.png')
 def card(name, big, small, tamil):

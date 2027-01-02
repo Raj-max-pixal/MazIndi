@@ -1,8 +1,25 @@
 # Everything in MAZINDI
 
-Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 716 points are done, 264 partly done and 47 open.
+Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 721 points are done, 267 partly done and 47 open.
 
 ## By version
+
+<details><summary><b>0.22.0</b>: 12 points</summary>
+
+- New: 183 vehicles that differ in their shape, not only in name and colour: longer or shorter noses, higher roofs, other lamps, wheels, bumpers, spoilers, steps, racks and second colours. About 20 basic bodies stand behind them.
+- New: five sports cars from the models you downloaded: Asura R, Vaanam Turbo, Kuthirai 500, Minvetta and Kaatru. Buy them, drive them, or see one in the traffic now and then.
+- New: 19 people from the models you downloaded live in the towns. About one in four of the townspeople without uniform is one of them. Every third gang member hides the face.
+- New: dolls with an evening dress and a suit in the clothes shops.
+- New: everybody in the street runs a program of their own: four to seven rules (when this happens, I do that), a way to choose the next corner, a pace, sayings and a taste that learns.
+- New: car headlamps with a silver bowl and a lens behind the glass; they were flat white before.
+- Three makers have new signs and 28 models new names, because they were too near to real ones. Your saved cars stay.
+- Fixed: a new vehicle could appear in a parked one at the end of a street.
+- Fixed: a vehicle that ended its turn in a queue jumped sideways, sometimes into a parked one.
+- Fixed: the game could stay open in the background when you closed it, because it waited for its helpers.
+- Fixed: in the fight at a wedding the men stopped at the edge of the stage and never reached you. Two of them step up now, the others wait below.
+- Fixed: a vehicle that was blocked went on turning on the spot and swung its corner into the one beside it.
+
+</details>
 
 <details><summary><b>0.21.0</b>: 72 points</summary>
 
@@ -1608,3 +1625,11 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 - A temple festival with a row of decorated elephants, umbrellas that change colour, bananas for the elephants
 - A temple in the middle of a lake, a red fort at the sea with a lighthouse, a tower with a clock, a house boat you can ride
 - A fair at night with flags and light chains over the sand road, and a temple tower drawn in lights
+
+**Message of 2 January 2027, morning**
+
+- The free rigged man chosen on cgtrader ("Survivalist", Royalty Free): into the game as a second kind of body, several looks by clothes and colours. The raw files stay out of this public repository
+- The men at the wedding row hit you and it hurts
+- No moving vehicle drives into a parked one
+- 150 and more really different vehicles
+- A program of their own for every person

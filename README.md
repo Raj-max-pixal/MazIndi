@@ -84,6 +84,20 @@ Many people in India would love to play the big open-world games and cannot: a c
 
 ## Pictures
 
+### New in 0.22
+
+Moving, recorded in the running game at the High picture:
+
+<table>
+<tr><td width="50%"><img src="assets%202/gifs/faces_close.gif" width="100%" alt="New faces in the street"><br><b>New faces in the street</b></td><td width="50%"><img src="assets%202/gifs/fleet_street.gif" width="100%" alt="183 vehicles, each with its own shape"><br><b>183 vehicles, each with its own shape</b></td></tr>
+<tr><td width="50%"><img src="assets%202/gifs/five_cars.gif" width="100%" alt="Five new sports cars"><br><b>Five new sports cars</b></td><td width="50%"><img src="assets%202/gifs/own_program.gif" width="100%" alt="Every person runs a program of their own"><br><b>Every person runs a program of their own</b></td></tr>
+</table>
+
+<table>
+<tr><td width="33%"><img src="assets%202/0.22/hooded.jpg" width="100%" alt="A student in the morning sun"><br><b>A student in the morning sun</b></td><td width="33%"><img src="assets%202/0.22/suit.jpg" width="100%" alt="Office worker"><br><b>Office worker</b></td><td width="33%"><img src="assets%202/0.22/masked.jpg" width="100%" alt="One of the gang"><br><b>One of the gang</b></td></tr>
+<tr><td width="33%"><img src="assets%202/0.22/five.jpg" width="100%" alt="Five sports cars by the sea"><br><b>Five sports cars by the sea</b></td><td width="33%"><img src="assets%202/0.22/fleet.jpg" width="100%" alt="A street full of different cars"><br><b>A street full of different cars</b></td><td width="33%"><img src="assets%202/0.22/program.jpg" width="100%" alt="One person and their rules"><br><b>One person and their rules</b></td></tr>
+</table>
+
 ### New in 0.21
 
 Moving, recorded in the running game at the High picture:
