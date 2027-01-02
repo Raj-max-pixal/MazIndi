@@ -662,3 +662,7 @@ func p_hillblocks() -> void:
 func p_snowhall() -> void:
 	await _start("chennai", 11.0); var A := SnowHall.at(main); var o := A.y; A.paid = GameState.day; A._gate(); main.player.teleport(A.to_global(Vector3(-3.4, o + 0.3, 13.0)), A.global_rotation.y + PI); await _w(9.0); main.hud.visible = false; main.player.hide()
 	for q in [["1", Vector3(-7, 2.6, 24), Vector3(0.5, 3.8, 6)], ["2", Vector3(-3.4, 1.9, 6.4), Vector3(1.5, 2.2, -5)], ["3", Vector3(5.3, 6.1, -9.0), Vector3(-1.5, 0.6, 4)], ["4", Vector3(-3.6, 1.6, 2.8), Vector3(-6.2, 0.9, -4)]]: _look(A.to_global(q[1] + Vector3.UP * o), A.to_global(q[2] + Vector3.UP * o), 72); await _w(1.5); await shot("d_snowh" + q[0])
+
+func p_townhall() -> void:
+	await _start("mumbai", 15.0); var l: Dictionary = World.P.head.landmarks.filter(func(q): return q.type == "townhall")[0]; var o := Transform3D(Basis(Vector3.UP, l.yaw), Vector3(l.p[0], l.p[1], l.p[2])); main.player.teleport(o * Vector3(0, 1.0, 30.0), 0.0); await _w(10.0); main.hud.visible = false; main.player.hide()
+	_look(o * Vector3(14, 3.0, 68), o * Vector3(0, 25, 0), 66); await _w(1.5); await shot("d_hall1"); var w := o * TownHall.wing(1.0); _look(w * Vector3(4.0, 1.75, -2.2), w * Vector3(40.0, 2.4, -1.9), 66); await _w(1.5); await shot("d_hall2"); _look(w * Vector3(36.0, 2.0, 16.0), w * Vector3(14.0, 9.0, 0.0), 70); await _w(1.0); await shot("d_hall3")

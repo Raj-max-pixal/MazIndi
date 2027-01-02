@@ -1,6 +1,8 @@
 # Changelog
 
 ## Next
+- New in Mumbai: the great town hall opposite the old terminus, dark stone with a tower 72 m high, on its real outline from the map. You can walk under its arches.
+- Fixed: a tucked shirt with trousers of another set left a hole at the waist.
 - New: five songs of our own on the radio: Mazhai Thuli, Aaraaro, Pongalo Pongal, Vallam Kali and Shaam ki Baat. 19 in all.
 - New: a snow hall in the cities. Ticket at the counter, a run for the sled, an igloo to sit in, a snowman and falling snow.
 - Fixed: "sit here" at the clock tower stopped with an error, because it only worked inside houses.

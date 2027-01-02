@@ -1727,3 +1727,36 @@ func v9_snowhall() -> void:
 	main.player.teleport(A.to_global(Vector3(-5.9, A.y + 0.3, -8.7)), A.global_rotation.y + PI / 2); main.player.cam.yaw = A.global_rotation.y + PI / 2 + PI; await secs(0.5); GameInput.virtual = {"forward": 1.0}; await secs(6.0); GameInput.virtual = {}; var q := A.to_local(main.player.global_position); ok(q.y > A.y + 4.2 and q.x > 2.0, "the steps lead to the top", q)
 	A.slide(); await secs(2.0); q = A.to_local(main.player.global_position); ok(q.y < A.y + 4.3 and q.y > A.y + 0.2 and A.sled.position.distance_to(q) < 0.6, "on the sled, on the run", q); await secs(4.0); q = A.to_local(main.player.global_position); ok(A.runs == 1 and absf(q.y - A.y) < 0.6 and q.z > 4.0, "down below, on the feet", q)
 	A.igloo(); await secs(1.0); ok(main.life.busy.has("sit"), "sits in the igloo"); main.life._stop_busy(); await secs(0.5); A.hug(); await secs(6.0); ok(main.life.busy.is_empty(), "free again")
+
+func v9_townhall() -> void:
+	var t := Time.get_ticks_usec(); var bb := ChunkBuilder.new(); TownHall.build(bb); var ms := (Time.get_ticks_usec() - t) / 1000.0; var tri := 0; for q in [bb.base, bb.detail]: for s in q.surfs.values(): tri += s.v.size() / 2
+	print("NOTE build ms ", ms, " triangles ", tri); ok(ms < 1500.0, "built quickly, ms", ms); ok(tri < 120000, "light enough", tri)
+	await town("mumbai"); var P := World.P; var l: Array = P.head.landmarks.filter(func(q): return q.type == "townhall"); ok(l.size() == 1, "it is there once"); var o := Transform3D(Basis(Vector3.UP, l[0].yaw), Vector3(l[0].p[0], l[0].p[1], l[0].p[2])); var bad := 0
+	for s in bb.solids:
+		if s[0].origin.y - s[1].y / 2 > 5.0: continue
+		for x in 9: for z in 9: var v: Vector3 = (s[0] as Transform3D) * Vector3((x / 8.0 - 0.5) * s[1].x, 0, (z / 8.0 - 0.5) * s[1].z); if P.on_road(o * v, -0.4): bad += 1; var e: Array = P.nearest(o * v, 8, 1); print("NOTE road ", snapped(v, Vector3.ONE * 0.1), " ", P.ename(e[0]), " cls ", P.ecls(e[0]), " w ", P.ewidth(e[0]))
+	ok(bad == 0, "no street runs into it", bad)
+	for z in [-80, -60, -40, -20, 0, 10, 20, 30, 40]:
+		var L := []
+		for x in range(-70, 71, 14): var g := o * Vector3(x, 0, z); L.append(snappedf(P.height(g.x, g.z), 0.1))
+		print("NOTE h ", z, " ", L)
+	for s: float in [-1.0, 1.0]:
+		var w := o * TownHall.wing(s); var U: Array = l[0].ups.slice(0, 3) if s < 0 else l[0].ups.slice(3, 6); var a := w * Vector3(s * 3.0, U[0] + 0.5, -2.3); await to(a); await secs(1.0); var d := (w * Vector3(s * 50.0, 0, -2.3) - a) * Vector3(1, 0, 1); main.cam.yaw = atan2(d.x, d.z) + PI; GameInput.virtual = {"forward": 1.0}; await secs(14.0); GameInput.virtual = {}; var q: Vector3 = w.affine_inverse() * main.player.global_position
+		ok(q.z < -0.9 and q.z > -3.9 and absf(q.x) > 40.0 and absf(q.y - U[2] - 0.1) < 0.4, "one walks along under the arches, up the steps", [q, U])
+	await to(o * Vector3(0, 1.5, 18.0)); await secs(1.5); var y: float = main.player.global_position.y - o.origin.y; ok(y > -2.0 and y < 0.5, "the ground before the porch", y); var f := -o.basis.z; main.cam.yaw = atan2(f.x, f.z) + PI; GameInput.virtual = {"forward": 1.0}; await secs(4.0); GameInput.virtual = {}; var qz: Vector3 = o.affine_inverse() * main.player.global_position; ok(qz.z < 9.5 and absf(qz.y) < 0.5, "up to the door", qz)
+## The same with shirts and trousers of different sets.
+func v9_waistmix() -> void:
+	var bad := []; var n := 0
+	for w in 90:
+		var i := (w * 37 + 5) % Goods.OUTFITS.size(); var l := (w * 53 + 1) % Goods.OUTFITS.size(); if not Closet.two(i) or not Closet.two(l): continue
+		GameState.more["legs"] = l; GameState.outfit = i; Goods.dress(P); var m := P.rig.mesh.mesh; var T := PackedVector3Array(); var face := {}; n += 1
+		for si in m.get_surface_count():
+			var A := m.surface_get_arrays(si); var v: PackedVector3Array = A[Mesh.ARRAY_VERTEX]; var ix: PackedInt32Array = A[Mesh.ARRAY_INDEX]
+			for j in range(0, ix.size() - 2, 3):
+				var p := v[ix[j]]; var q := v[ix[j + 1]]; var r := v[ix[j + 2]]; if absf(p.x) > 0.16 or p.y < 0.75 or p.y > 1.45: continue
+				var k := T.size(); T.append_array([p, q, r]); for x in range(floori(minf(p.x, minf(q.x, r.x)) / 0.02), floori(maxf(p.x, maxf(q.x, r.x)) / 0.02) + 1): for y in range(floori(minf(p.y, minf(q.y, r.y)) / 0.02), floori(maxf(p.y, maxf(q.y, r.y)) / 0.02) + 1): face.get_or_add(Vector2i(x, y), []).append(k)
+		var gap := 0; for x: float in [-0.09, -0.045, 0.003, 0.045, 0.09]: for y in range(88, 136): for s: int in [1, -1]: gap += int(Strap._deep(T, face, x, y * 0.01 + 0.003, s) < 0.02)
+		if gap > 4: bad.append([i, l, Goods.OUTFITS[i][0], Goods.OUTFITS[l][0], gap])
+	ok(bad.is_empty(), "no hole at the waist in %d mixtures" % n, bad)
+	ok(n > 20, "sets looked at", n)
+## The power line: towers in a row on free land, never in a house, on a road or in the water.

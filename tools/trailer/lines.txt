@@ -9,5 +9,5 @@ manali|மலையில் ஒரு ஊர் முழுவதும் வ
 stadium|மைதானம் முழுவதும் ஒரே சத்தம்.|The whole stadium roars.
 fair|இரவு வந்தால், பொருட்காட்சி.|And when night comes: the exhibition.
 hall|பெரிய வீட்டுக்குள்ளும் போகலாம்.|Step inside the great houses too.
-searoad|தொண்ணூற்று ஒன்று ஊர்கள். எல்லாம் உண்மையான வரைபடத்தில் இருந்து.|91 towns, all from the real map.
+searoad|தொண்ணூற்று நான்கு ஊர்கள். எல்லாம் உண்மையான வரைபடத்தில் இருந்து.|94 towns, all from the real map.
 end|மசிந்தி. சாதாரண கணினியிலும் ஓடும். விலை இல்லை.|MAZINDI. Made for ordinary computers. Free.

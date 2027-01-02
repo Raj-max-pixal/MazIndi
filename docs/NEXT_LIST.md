@@ -1255,7 +1255,7 @@ Looked at in a real browser. Only ideas are taken; no picture, model, text or co
 - [x] Mumbai, the sea road: a long low wall where people sit and look at the sea, grey concrete blocks in the water, palms **After 0.20: 2 km in Mumbai, found from the map itself; also pieces in Panaji, Visakhapatnam and Puducherry. You can sit on the wall, looking at the sea or at the street**
 - [x] Mumbai, the great old railway terminus with the dome, pointed windows and turrets **After 0.20: built on its real outline, 21,700 triangles, own ornament. The lane runs through under the porch, lights at night**
 - [~] The row of old sea-side flats with round corners and balconies behind the sea road **our houses there come from the map, but they have no round corners yet**
-- [ ] The second old building opposite the terminus (the town hall with its own dome)
+- [x] The second old building opposite the terminus (the town hall with its own dome) **After 0.20: built on its real outline: two wings in a V, dark stone, a tower 72 m high with a ribbed dome**
 - [x] People remember: whoever you ran over and left comes back the next day **After 0.20: they stop you. Say sorry and pay the doctor, or not; they judge you by that**
 - [x] Give somebody a lift, and the next day they pay you a tea **After 0.20: lift, photo, packet, wallet, bullies, race, way: each has its own words the day after**
 - [x] Take a photo of somebody, they tell you later how many likes it got **After 0.20**
@@ -1269,8 +1269,8 @@ Looked at in a real browser. Only ideas are taken; no picture, model, text or co
 - [x] Holiday coaches with glowing eyes over the windscreen, lamps on the roof, neon behind the glass, names **After 0.20: a new tall white coach of our own, five eye colours that look about and blink, names in the script of the state; in traffic and in the showroom (Tufan Holiday Coach)**
 - [x] While the police look for you: a sign with lamps, the word in the local script and the metres to the nearest one **After 0.20: under the stars; gone when they give up**
 - [x] The great terminus at the wide crossing, ornate lamps, buses, scooters in a row **After 0.20: the terminus; the rest was there**
-- [ ] The second great building opposite, dark stone with a tall domed tower
-- [ ] Long arcades of old stone along the Mumbai streets
+- [x] The second great building opposite, dark stone with a tall domed tower **After 0.20: the same one**
+- [~] Long arcades of old stone along the Mumbai streets **After 0.20: 110 m of pointed arcades to walk under, along both wings of the town hall; not along other streets yet**
 - [x] Delivery rider with the big yellow box in the evening sun **was there as work**
 - [x] A carriage chase: auto-rickshaw with a round speedometer **was there**
 - [~] Tea hills in the morning mist, jeeps on a red stone track **tea, mist and the jeep tour are there; no red stone track**

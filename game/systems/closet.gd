@@ -23,12 +23,28 @@ static func on(i: int) -> void:      # another shirt: the trousers stay
 	GameState.outfit = i; if two(i) and two(l): GameState.more["legs"] = l
 static func whole(i: int) -> void: GameState.outfit = i; GameState.more.erase("legs")
 static func pull(i: int) -> void: if two(i): GameState.more["legs"] = i
+static var _ends := {}
+## The lowest line of a shirt and the highest of a pair of trousers, in front; do they leave skin between them?
+static func short_of(top: String, bottom: String) -> bool:
+	var k := top + "|" + bottom; if not _ends.has(k): _ends[k] = _edge(top, false) > _edge(bottom, true) - 0.015
+	return _ends[k]
+static func _edge(what: String, up: bool) -> float:
+	if what == "": return 0.0 if not up else 2.0
+	var m := what.get_slice(":", 0); var n := what.get_slice(":", 1) if ":" in what else ("bottom" if up else "top"); var a := Wardrobe.piece(m, n, Wardrobe.body("hero").joints); if a.is_empty(): return 0.0 if not up else 2.0
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]; var o := 9.0; var cols := []; cols.resize(6); cols.fill(-9.0 if up else 9.0)      # six strips over the belly and the back: the worst one counts
+	for p in v:
+		if absf(p.x) > 0.12: continue
+		var i := clampi(int((p.x + 0.12) / 0.08), 0, 2) + (3 if p.z < 0.0 else 0); cols[i] = maxf(cols[i], p.y) if up else minf(cols[i], p.y)
+	o = cols.min() if up else cols.max(); return o
 const DOWN := ["baggy", "cuff", "short", "patb", "cargo", "bare"]
 ## What is worn now, as one row of Goods.OUTFITS.
 static func row() -> Array:
 	var i := clampi(GameState.outfit, 0, Goods.OUTFITS.size() - 1); var l := legs(); if l < 0 or l == i: return Goods.OUTFITS[i]
 	var o: Array = (Goods.OUTFITS[i] as Array).duplicate(); var R: Dictionary = _R(i).duplicate(); var L := _R(l); for k in DOWN: R.erase(k); if L.has(k): R[k] = L[k]
 	R["bottom"] = L.get("bottom", String(Goods.OUTFITS[l][4]) + ":bottom"); o[2] = Goods.OUTFITS[l][2]
+	if short_of(String(R.get("top", String(o[4]) + ":top")), String(R.bottom)):      # a tucked shirt over low trousers would show a hole: its own cut of trousers, in the colour of the others
+		R.erase("bottom"); for k in ["cargo", "patb", "baggy"]: R.erase(k)
+		if (o[2] as Color).s < 0.05 and (o[2] as Color).v > 0.97 and String(Goods.OUTFITS[l][4]) in ["hero_stripe", "hero_jacket"]: o[2] = Color(0.36, 0.42, 0.56)
 	if o[4] == "hero_formal" and not R.has("accent"): R["accent"] = "hero_formal:accent"; R["ac"] = Color(0.10, 0.07, 0.05)      # a tucked shirt needs its belt
 	if o.size() > 5: o[5] = R
 	else: o.append(R)
