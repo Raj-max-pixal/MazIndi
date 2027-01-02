@@ -12,3 +12,5 @@ __pycache__/
 .DS_Store
 Thumbs.db
 tools/agents/out/
+# Models the owner of the project downloaded himself: free to use inside the game, not to be passed on as files. See docs/GUESTS.md
+game/assets/guests/

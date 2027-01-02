@@ -1,0 +1,46 @@
+class_name Guests
+## People from models made elsewhere, on our skeleton, so that they walk, talk, sit and fight like everybody else (tools/guest_people.py makes them).
+## The files are not part of the public source: where they are missing, everybody simply keeps the figure they have.
+## Who has one carries it in the tints under "guest", next to the "who" of their ordinary self.
+const DIR := "res://assets/guests/%s.glb"
+## looks: whose place they can take; jobs: only these ("" is any but the uniformed); share: how many of a hundred; cloth: surfaces that get a colour, and which.
+const ALL := {
+	"william": {"looks": ["man_tee", "man_shirt"], "jobs": [], "share": 9, "cloth": {"top": [Color.WHITE, Color(0.55, 0.72, 0.90), Color(0.90, 0.78, 0.45), Color(0.72, 0.36, 0.32), Color(0.45, 0.62, 0.50), Color(0.42, 0.42, 0.46), Color(0.86, 0.62, 0.50)], "bottom": [Color.WHITE, Color(0.75, 0.75, 0.80), Color(0.95, 0.85, 0.72)], "cap": [Color.WHITE, Color(0.95, 0.70, 0.55), Color(0.60, 0.60, 0.60)]}, "skin": [3, 9]},
+	"college": {"looks": ["man_tee"], "jobs": ["student", "office worker", "tourist"], "share": 14, "cloth": {"top": [Color.WHITE, Color(1.0, 0.72, 0.62), Color(0.72, 0.95, 0.72), Color(0.62, 0.62, 0.66)], "bottom": [Color.WHITE, Color(0.9, 0.7, 0.6), Color(0.55, 0.55, 0.6)], "shirt": [Color.WHITE, Color(0.7, 0.7, 0.75)]}, "skin": [1, 6]},
+	"office": {"looks": ["woman_tee", "woman_kurta"], "jobs": ["office worker", "bank clerk", "teacher", "tourist"], "share": 14, "cloth": {"bottom": [Color.WHITE, Color(0.45, 0.45, 0.50), Color(0.55, 0.80, 1.0)], "shirt": [Color.WHITE, Color(0.72, 0.85, 1.0), Color(1.0, 0.86, 0.80)]}, "skin": [1, 6]},
+	"survivor": {"looks": ["man_shirt", "man_work", "man_tee"], "jobs": ["labourer", "mechanic", "mason", "electrician", "driver", "worker", "farmer", "plumber", "painter"], "share": 16, "cloth": {"top": [Color.WHITE, Color(0.85, 0.72, 0.55), Color(0.62, 0.74, 0.88), Color(0.80, 0.55, 0.48), Color(0.62, 0.70, 0.55)], "bottom": [Color.WHITE, Color(0.70, 0.74, 0.85), Color(0.90, 0.80, 0.66)]}, "skin": [3, 9]},
+	"coat": {"looks": ["man_shirt", "man_formal", "man_tee"], "jobs": ["office worker", "tourist", "student", "teacher", "bank clerk", "driver"], "share": 8, "cloth": {"top": [Color.WHITE, Color(0.80, 0.72, 0.62), Color(0.60, 0.68, 0.80), Color(0.72, 0.60, 0.55)], "bottom": [Color.WHITE, Color(0.72, 0.76, 0.86), Color(0.90, 0.80, 0.68)], "shirt": [Color.WHITE, Color(0.72, 0.84, 0.95), Color(0.95, 0.80, 0.62)]}, "skin": [1, 7]},
+	"soldier": {"looks": [], "jobs": [], "share": 0, "cloth": {}, "skin": [2, 7]},
+}
+static var _there := {}
+static func ready(id: String) -> bool:
+	if not _there.has(id): _there[id] = not Web.on() and ResourceLoader.exists(DIR % id)
+	return _there[id]
+## Which one this person is, {} for none. Always the same for the same person; two with the same face never stand close to one another.
+static func pick(b: Brain, near: Array = []) -> Dictionary:
+	if b.npc and b.npc.named != "" or b.job in ["police", "traffic police", "security guard", "postman", "fireman", "doctor", "nurse", "goon", "sweeper"] or Work.LOOK.has(b.job): return {}
+	var x := absi(hash([b.id, "guest"])) % 100; var at := 0
+	for id: String in ALL:
+		var G: Dictionary = ALL[id]; if G.share == 0 or not b.look in G.looks or not G.jobs.is_empty() and not b.job in G.jobs: continue
+		at += G.share; if x >= at: continue
+		if not ready(id): return {}
+		for t: Dictionary in near: if t.get("guest", {}).get("id", "") == id: return {}
+		return wear(id, b.id)
+	return {}
+static func wear(id: String, seed_: int) -> Dictionary:
+	var r := RandomNumberGenerator.new(); r.seed = hash([seed_, id]); var G: Dictionary = ALL[id]; var o := {"id": id, "n": seed_ % 97, "skin": People.TONES[r.randi_range(G.skin[0], G.skin[1])]}
+	for n: String in G.cloth: o[n] = G.cloth[n][r.randi() % G.cloth[n].size()]
+	return o
+static var _mats := {}
+static func build(r: CharacterRig) -> void:
+	var g: Dictionary = r.tints.guest; var m: Node3D = load(DIR % g.id).instantiate(); r.add_child(m); r.body = m
+	r.skel = m.find_children("*", "Skeleton3D", true, false)[0]; r.mesh = m.find_children("*", "MeshInstance3D", true, false)[0]; r.mesh.lod_bias = 3.0; r.skirt = false; r._setup()
+	for i in r.mesh.mesh.get_surface_count():
+		var n: String = r.mesh.mesh.surface_get_material(i).resource_name; var c: Color = g.get(n, Color.WHITE); var k := "%s/%s/%s" % [g.id, n, c.to_html()]
+		if not _mats.has(k):
+			var q: StandardMaterial3D = r.mesh.mesh.surface_get_material(i).duplicate(); q.albedo_color = c; _mats[k] = q
+			if n in ["skin", "eyes"]: People.lit(q, 0.34 if n == "skin" else 0.55)
+			if n == "skin": q.backlight_enabled = true; q.backlight = Color(0.06, 0.018, 0.010)
+		r.mesh.set_surface_override_material(i, _mats[k])
+	var v := RandomNumberGenerator.new(); v.seed = hash(str(g)) + int(g.get("n", 0)); var h: int = r._b.head; r.skel.set_bone_pose_scale(h, Vector3(v.randf_range(0.93, 1.05), v.randf_range(0.96, 1.05), v.randf_range(0.95, 1.05)))      # a narrower, rounder or longer face
+	Lite.person(r, "guest " + String(g.id))

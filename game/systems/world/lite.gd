@@ -97,7 +97,7 @@ static func vehicle(m: Node3D, k: String, tint: Color, tag := "") -> void:
 const FLESH := Color(0.76, 0.545, 0.415)      # the common tone of all skin pictures
 static var _ps := {}                          # finished figures, the latest first to stay
 static func person(r: CharacterRig, kind: String) -> void:
-	var o := MeshInstance3D.new(); var t := r.tints; var w: Dictionary = t.get("who", {}); var key := kind + str(t) if w.is_empty() else "%s %s %s %s %s %s %s %s" % [kind, t.get("skin"), t.get("top"), t.get("bottom"), t.get("accent"), w.h, w.hc if w.hc.a > 0 else w.c, w.a + w.d]
+	var o := MeshInstance3D.new(); var t := r.tints; var w: Dictionary = t.get("who", {}); var key := kind + str(t.guest) if kind.begins_with("guest ") else kind + str(t) if w.is_empty() else "%s %s %s %s %s %s %s %s" % [kind, t.get("skin"), t.get("top"), t.get("bottom"), t.get("accent"), w.h, w.hc if w.hc.a > 0 else w.c, w.a + w.d]
 	if not _ps.has(key):
 		var J := [_part(r.mesh, kind, r.tints)]; if r.head: J.append(_part(r.head, "head " + kind, t)); if r.hair.mesh: J.append(_part(r.hair, "hair %s %s %s" % [kind, w.h, w.fl], t))
 		_order(key, true, J, o)

@@ -681,3 +681,14 @@ func p_leaves() -> void:
 	var e := W.nearest(best, 8, 3); var r: Array = W.along(e[0], e[1]); main.player.teleport(r[0] + Vector3.UP * 0.3, 0.0); await _w(5.0); print("LEAVES ", main.leaf_fall.count, " trees ", most); _look(r[0] - r[1] * 7.0 + Vector3.UP * 1.5, r[0] + r[1] * 9.0 + Vector3.UP * 0.9, 62); await _w(1.5); await shot("d_leaves1"); _look(best + (r[0] - best).normalized() * 3.5 + Vector3.UP * 1.3, best + Vector3.UP * 0.2, 55); await _w(1.0); await shot("d_leaves2")
 func p_moon() -> void:
 	await _start("chennai", 3.0); GameState.day = 1; main.hud.hide(); var D := DayNight.moon_way(3.0); var e := World.P.nearest(main.player.global_position, 9, 3); var r: Array = World.P.along(e[0], e[1]); main.player.teleport(r[0] + Vector3.UP * 0.3, 0.0); await _w(3.0); _look(r[0] + Vector3.UP * 2.0, r[0] + Vector3.UP * 2.0 + (D + Vector3(0, -0.16, 0)) * 50.0, 42); await _w(1.5); await shot("d_moon1")
+
+func p_guests() -> void:
+	await _start("chennai", 16.2); var e: Array = World.P.nearest(GameState.position, 6, 90); var a: Array = World.P.along(e[0], World.P.elen[e[0]] * 0.5, 1); var d: Vector3 = a[1]; var w := d.cross(Vector3.UP); main.traffic.clear_() if main.traffic.has_method("clear_") else null; Settings.v.npcs = 0; Settings.v.traffic = 0
+	var ids := Guests.ALL.keys(); var R: Array = []; main.player.teleport(a[0] - d * 14.0 + Vector3.UP * 0.3, 0.0); await _w(1.5)
+	for i in ids.size(): var t := {"guest": Guests.wear(ids[i], i * 5 + 2), "who": People.who("man_tee", 3)}; var r := CharacterRig.make("man_tee", t); main.add_child(r); var q: Vector3 = a[0] + w * ((i - ids.size() / 2.0) * 0.95 + 1.2); q.y = World.ground(q); r.global_position = q; r.rotation.y = atan2(-d.x, -d.z); R.append(r); print("NOTE guest ", ids[i], " ", r.mesh.mesh.get_surface_count(), " ", r.mesh.get_aabb().size)
+	var to: Vector3 = a[0] + w * 0.8 + Vector3.UP * 1.0
+	for k in [["1", "stand"], ["2", "walk"], ["3", "act"], ["4", "sit"]]:
+		for i in R.size(): var r: CharacterRig = R[i]; r.speed = 1.4 if k[1] == "walk" else 0.0; r.sit = 1.0 if k[1] == "sit" else 0.0; r.act = ["talk", "call", "argue", "film", "wave"][i % 5] if k[1] == "act" else ""; for f in 50 + i * 5: r.animate(0.03)
+		await _look(a[0] + w * 0.8 - d * 5.4 + Vector3.UP * 1.5, to, 52.0); await shot("d_guests" + k[0])
+	for r: CharacterRig in R: r.sit = 0.0; r.act = ""; for f in 40: r.animate(0.03)
+	for i in R.size(): await _look(R[i].global_position - d * 0.62 + Vector3.UP * 1.66 + w * 0.12, R[i].global_position + Vector3.UP * 1.60, 38.0); await shot("d_guestf%d" % i)

@@ -92,6 +92,7 @@ var rims: MeshInstance3D      # glasses
 var lite: MeshInstance3D      # drawn instead of the full body from a distance
 static func make(kind: String, tints_ := {}) -> CharacterRig:
 	var r := CharacterRig.new(); r.set_meta("look", kind); r.tints = tints_; var many := People.has(kind); if many and not tints_.has("who"): r.tints = tints_.duplicate(); r.tints["who"] = People.who(kind, hash([kind, str(tints_)]), -1, {"plain": tints_.get("plain", false), "kid": tints_.get("kid", false)})
+	if not r.tints.get("guest", {}).is_empty() and Guests.ready(r.tints.guest.id): Guests.build(r); return r
 	tints_ = r.tints; var pr := {}; if many: pr = {"top": [tints_.who.a, tints_.who.ai], "bottom": [tints_.who.d, 0 if tints_.who.d == "denim" else tints_.who.ai]} if not kind in ["woman_sari", "woman_elder"] else {"bottom": [tints_.who.a, tints_.who.ai], "accent": [tints_.who.d, 0]}
 	var m: Node3D = load(DIR % kind).instantiate(); r.add_child(m); r.body = m
 	r.skel = m.find_children("*", "Skeleton3D", true, false)[0]; r.mesh = m.find_children("*", "MeshInstance3D", true, false)[0]; r.mesh.lod_bias = 6.0      # a face is read from ten metres; the many get a coarse body below
