@@ -3,7 +3,7 @@ extends Node
 signal changed
 ## Premium is the same game drawn by the big renderer: bounced light, mirror reflections, soft shadows. It needs a real graphics card, so the game starts itself again in that mode.
 const PREMIUM := {"target_height": 1440, "shadows": 4, "view_chunks": 4, "detail_range": 260.0, "npcs": 60, "traffic": 24, "texture": 2, "msaa": 1, "glow": true}
-## Ultra Pro is Premium with everything at its top: for a strong gaming PC with 8 GB of graphics memory or more. It is only ever chosen by hand.
+## Max (called Ultra Pro before 0.21) is Premium with everything at its top: for a strong gaming PC with 8 GB of graphics memory or more. It is only ever chosen by hand.
 const PRO := {"target_height": 2160, "shadows": 4, "view_chunks": 6, "detail_range": 460.0, "npcs": 120, "traffic": 40, "texture": 2, "msaa": 1, "glow": true}
 var pro := false
 ## Premium on graphics inside the processor: the film light stays, what makes such a chip stop answering goes.
@@ -89,7 +89,7 @@ func _premium_check(c: ConfigFile, args: PackedStringArray) -> void:
 		else: premium_note = "Premium could not start on this graphics chip, so this is Normal."; _mark("off")
 	elif was == "trying" and persist: premium_note = "Premium closed before it was ready. This is Normal."; _mark("off")
 func _own() -> String: return "ultra_pro" if pro else "premium"
-## Between Premium and Ultra Pro, while the big renderer runs. Each keeps its own changes.
+## Between Premium and Max, while the big renderer runs. Each keeps its own changes.
 func use_pro(yes: bool) -> void:
 	if not premium(): return
 	pro = yes; v.merge(_best(), true); var c := ConfigFile.new(); if persist and c.load(PATH) == OK and c.has_section(_own()): for k in PREMIUM: v[k] = c.get_value(_own(), k, v[k])

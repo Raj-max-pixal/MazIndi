@@ -95,7 +95,7 @@ func _quality(v: VBoxContainer) -> void:
 	var on: bool = Settings.premium(); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 10); h.alignment = BoxContainer.ALIGNMENT_END; v.add_child(h); h.add_child(Style.label("Picture", 19, Style.CREAM, false, 600))
 	var now := 0 if not on else (2 if Settings.pro else 1)
 	for i in 3:
-		var b := Style.button(["Normal", "PREMIUM", "ULTRA PRO"][i], 19, _premium.bind(i > 0, i == 2)); h.add_child(b)
+		var b := Style.button(["Normal", "PREMIUM", "MAX"][i], 19, _premium.bind(i > 0, i == 2)); h.add_child(b)
 		if now == i: b.add_theme_stylebox_override("normal", Style.box(Style.VERM, 5, 16)); b.add_theme_stylebox_override("hover", Style.box(Style.VERM, 5, 16)); b.add_theme_color_override("font_hover_color", Style.CREAM)
 	var note := Style.label(Settings.premium_note if Settings.premium_note != "" else ["Premium: film light, for a PC with a graphics card", "Film light, reflections and soft shadows are on", "Everything at its top. Too slow? Take Premium"][now], 14, Style.DIM); note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; v.add_child(note); _gap(v, 4); Settings.premium_ready()
 var _want_pro := false
@@ -105,9 +105,9 @@ func _premium(yes: bool, top := false) -> void:
 	if not Settings.switch_premium(yes, top): main.hud.toast("Could not switch", "The game stays in this mode."); return
 	if Settings.premium() and yes: open(from)
 func _pro_page(v: VBoxContainer) -> void:
-	var c := Settings.card(RenderingServer.get_video_adapter_name()); _head(v, "Ultra Pro picture", "This computer draws with: " + RenderingServer.get_video_adapter_name())
-	for t in ["Ultra Pro needs a very strong gaming PC: a new graphics card with 8 GB of its own memory or more, like PCs that cost one or two lakh rupees.", "You get 4K, the longest view, sun rays in the haze, the finest shadows and mirrors, 120 people and 40 vehicles around you.", {"good": "This computer has its own graphics card. Try it, and go back to Premium if it is not smooth.", "weak": "This one looks like built-in graphics. Ultra Pro will be very slow here, or will not start. Please take Normal.", "none": "This computer has no graphics card at all. Please take Normal."}[c], "If it does not start, open the game again: it comes back in Normal. Your saved game is the same in all of them."]: var l := Style.label(t, 19, Style.CREAM); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 760; v.add_child(l)
-	_gap(v, 14); _btn(v, "Back to the menu", _back); _btn(v, "Start Ultra Pro" if c == "good" else "Try Ultra Pro anyway", _premium.bind(true, true), 20)
+	var c := Settings.card(RenderingServer.get_video_adapter_name()); _head(v, "Max picture", "This computer draws with: " + RenderingServer.get_video_adapter_name())
+	for t in ["Max is one level above Ultra. It needs a very strong gaming PC: a new graphics card with 8 GB of its own memory or more, like PCs that cost one or two lakh rupees.", "You get 4K, the longest view, sun rays in the haze, the finest shadows and mirrors, 120 people and 40 vehicles around you.", {"good": "This computer has its own graphics card. Try it, and go back to Premium if it is not smooth.", "weak": "This one looks like built-in graphics. Max will be very slow here, or will not start. Please take Normal.", "none": "This computer has no graphics card at all. Please take Normal."}[c], "If it does not start, open the game again: it comes back in Normal. Your saved game is the same in all of them."]: var l := Style.label(t, 19, Style.CREAM); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 760; v.add_child(l)
+	_gap(v, 14); _btn(v, "Back to the menu", _back); _btn(v, "Start Max" if c == "good" else "Try Max anyway", _premium.bind(true, true), 20)
 func _premium_page(v: VBoxContainer) -> void:
 	if _want_pro: _pro_page(v); return
 	_head(v, "Premium picture", "This computer draws with: " + RenderingServer.get_video_adapter_name())
@@ -339,7 +339,7 @@ func _settings(v: VBoxContainer) -> void:
 	_gap(v, 8)
 	match tab:
 		"Graphics":
-			var ps: Array = Settings.PRESETS.keys(); _pick(v, "Quality preset", ps, ps.find(Settings.v.preset), func(i): Settings.use_preset(ps[i]), "Custom" if Settings.v.preset == "CUSTOM" else "")
+			var ps: Array = Settings.PRESETS.keys() + ([] if Web.on() else ["MAX"]); var top: bool = Settings.premium() and Settings.pro; _pick(v, "Quality preset", ps, ps.size() - 1 if top else ps.find(Settings.v.preset), func(i): if ps[i] == "MAX": _premium(true, true) else: Settings.use_preset(ps[i]), "above Ultra" if top else "Custom" if Settings.v.preset == "CUSTOM" else "")
 			if not Web.on(): _toggle(v, "Automatic quality", "auto", "goes up or down by itself until it runs smoothly")
 			var hs := [540, 720, 900, 1080, 1440, 2160]; _pick(v, "3D resolution", ["540p", "720p", "900p", "1080p", "1440p", "4K"], hs.find(Settings.v.target_height), func(i): Settings.put("target_height", hs[i]), "4K is drawn in full on any screen")
 			_toggle(v, "Adaptive resolution", "adaptive", "lowers 3D resolution when under 30 FPS"); _pick(v, "Shadows", ["Off", "Low", "Medium", "High", "Ultra"], Settings.v.shadows, func(i): Settings.put("shadows", i)); _toggle(v, "Blur at speed", "speed_blur", "the edge of the picture runs past when you drive fast"); _pick(v, "Sun rays", ["Auto", "On", "Off"], int(Settings.v.get("rays", 0)), func(i): Settings.put("rays", i)); _pick(v, "Texture detail", ["Low", "Medium", "High"], Settings.v.texture, func(i): Settings.put("texture", i)); _pick(v, "Anti-aliasing", ["Off", "2×", "4×"], Settings.v.msaa, func(i): Settings.put("msaa", i)); _toggle(v, "Glow", "glow"); _toggle(v, "Film look", "film", "contrast, colour and sharpness"); _toggle(v, "V-Sync", "vsync"); _pick(v, "Pictures in a second", ["As many as possible", "Steady 30", "At most 60"], Settings.v.steady, func(i): Settings.put("steady", i), "Steady 30 feels calmer on a weak laptop and keeps it cooler"); _toggle(v, "Show FPS", "show_fps"); _toggle(v, "Fullscreen", "fullscreen")

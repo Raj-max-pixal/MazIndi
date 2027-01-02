@@ -53,6 +53,7 @@ func _physics_process(dt: float) -> void:
 			best = d; pick_ = [q, [e, i]]
 	_fresh -= 1; if pick_.is_empty(): return
 	var T: Transform3D = pick_[0][0]; if get_tree().get_nodes_in_group("drivable").any(func(o): return o.global_position.distance_to(T.origin) < 5.5): gone[pick_[1]] = true; return
+	var S: Vector3 = Vehicle.SPECS[pick_[0][1]].size + Vector3(0.5, 0, 1.4); for c_: TrafficCar in main.traffic.cars: if is_instance_valid(c_) and Traffic.into(T.origin, T.basis.get_euler().y, S, c_.global_position, c_.rotation.y, c_.size) > 0.0: _wait = 0.2; return      # somebody is driving there just now: a moment later
 	var v := Vehicle.make(pick_[0][1], T, _tint(pick_[0][1], pick_[0][2], T)); v.process_mode = Node.PROCESS_MODE_PAUSABLE; main.add_child(v); main.vehicles.append(v); parked.append([v, pick_[1], T.origin])
 var _of := {}
 var _fresh := 12                   # just arrived: the first ones may stand close by

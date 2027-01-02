@@ -539,11 +539,11 @@ PRINTED = {"male_casualsuit02", "male_casualsuit04", "male_casualsuit06", "femal
 YM, YF = "young_lightskinned_male_diffuse", "young_lightskinned_female_diffuse"
 # name: sex, age, face shape, muscle, weight, kind, clothes, height, hair, skin picture, brows, shoes, picture size
 SPEC = {"hero": ("m", "young", SB, "max", "average", "m", "male_casualsuit04", 1.79, "short04", YM + "2", "eyebrow001", "shoes02", 2048),
-        "hero_formal": ("m", "young", SB, "max", "average", "m", "male_casualsuit01", 1.79, "short04", YM + "2", "eyebrow001", "x", 1024),
-        "hero_stripe": ("m", "young", SB, "max", "average", "m", "male_casualsuit03", 1.79, "short04", YM + "2", "eyebrow001", "x", 1024),
-        "hero_jacket": ("m", "young", SB, "max", "average", "m", "male_casualsuit05", 1.79, "short04", YM + "2", "eyebrow001", "x", 1024),
-        "hero_suit": ("m", "young", SB, "max", "average", "m", "male_elegantsuit01", 1.79, "short04", YM + "2", "eyebrow001", "x", 1024),
-        "hero_veshti": ("m", "young", SB, "max", "average", "m", "veshti", 1.79, "short04", YM + "2", "eyebrow001", "x", 1024),
+        "hero_formal": ("m", "young", SB, "max", "average", "m", "male_casualsuit01", 1.79, "short04", YM + "2", "eyebrow001", "x", 2048),
+        "hero_stripe": ("m", "young", SB, "max", "average", "m", "male_casualsuit03", 1.79, "short04", YM + "2", "eyebrow001", "x", 2048),
+        "hero_jacket": ("m", "young", SB, "max", "average", "m", "male_casualsuit05", 1.79, "short04", YM + "2", "eyebrow001", "x", 2048),
+        "hero_suit": ("m", "young", SB, "max", "average", "m", "male_elegantsuit01", 1.79, "short04", YM + "2", "eyebrow001", "x", 2048),
+        "hero_veshti": ("m", "young", SB, "max", "average", "m", "veshti", 1.79, "short04", YM + "2", "eyebrow001", "x", 2048),
         "man_shirt": ("m", "young", SA, "average", "max", "m2", "shirt", 1.69, "short01", YM, "eyebrow001", ""),
         "man_formal": ("m", "young", SC, "average", "average", "m2", "male_casualsuit01", 1.72, "short02", YM + "3", "eyebrow002", "shoes03"),
         "man_tee": ("m", "young", SB, "average", "average", "m", "male_casualsuit06", 1.74, "short03", YM + "2", "eyebrow003", "shoes02"),
