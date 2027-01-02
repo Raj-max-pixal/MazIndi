@@ -108,7 +108,8 @@ func _dispatch() -> void:
 
 # --- vehicles -----------------------------------------------------------------
 func claim(n: int, c: TrafficCar) -> bool:
-	var q = _claims.get(n); var now := Time.get_ticks_msec(); var free: bool = q == null or not is_instance_valid(q[0])
+	var q = _claims.get(n); var now := Engine.get_physics_frames() * 1000 / Engine.physics_ticks_per_second      # time of the game, not of the clock on the wall
+	var free: bool = q == null or not is_instance_valid(q[0])
 	if free or q[0] == c or now - q[1] > 7000: _claims[n] = [c, now if free or q[0] != c else q[1]]; return true
 	return false
 func release(n: int, c: TrafficCar) -> void: if _claims.has(n) and is_instance_valid(_claims[n][0]) and _claims[n][0] == c: _claims.erase(n)
@@ -158,6 +159,13 @@ func gap_ahead(c: Node3D, f: Vector3, shift := 0.0) -> float:
 	for o in Crowd.near_: if o.distance_squared_to(p) < 400: best = minf(best, chk.call(o, 0.8, 0.10))
 	for o in people: if o.global_position.distance_squared_to(p) < 400: best = minf(best, chk.call(o.global_position, 0.8, 0.24))
 	return best
+## Is the next thing in the lane a vehicle that somebody left there?
+func parked_ahead(c: Node3D, f: Vector3) -> bool:
+	var sd := f.cross(Vector3.UP)
+	for o in get_tree().get_nodes_in_group("drivable"):
+		var d: Vector3 = o.global_position - c.global_position; if d.length_squared() > 250.0 or o == player.vehicle or o.get("speed") != null and absf(o.speed) > 0.3: continue
+		var z := d.dot(f); if z > 0.0 and z - (c.size.z + o.size.z) / 2 < 4.0 and absf(d.dot(sd)) < (c.size.x + o.size.x) / 2 + 0.3: return true
+	return false
 ## The driver gets out: thrown out by a carjacker, or angry about a crash.
 func driver_out(c: TrafficCar, by: Node3D, jacked: bool) -> Npc:
 	var n := Npc.make(c.brain); n.mgr = self; n.player = player; add_child(n); var sd := c.global_basis.x * (c.size.x / 2 + 0.6); var p := c.global_position + sd; p.y = World.ground(p) + 0.1; n.global_position = p; n._resume(); people.append(n); var r := c.get_node_or_null("driver"); if r: r.visible = false

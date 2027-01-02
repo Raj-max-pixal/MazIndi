@@ -57,8 +57,8 @@ func _leaner(c: TrafficCar, r: RandomNumberGenerator) -> void:
 func clear_up(by_hand: bool) -> void:
 	if not on(): return
 	left = 0.0; _smoke.emitting = false; _hum.stop(); var L := World.P.elen[e]
-	for c in rows: if is_instance_valid(c): c.jammed = false; c.halted = (L - c.s) * 0.14 + randf(); c._lat_to = 0.0; var g: Node = c.get_node_or_null("leaner"); if g: g.queue_free()
-	rows.clear(); head = null; e = -1; _t = randf_range(200, 420)
+	for c in rows: if is_instance_valid(c): c.jammed = false; c.halted = (L - c.s) * 0.14 + randf(); c._lat_to = c.lat; var g: Node = c.get_node_or_null("leaner"); if g: g.queue_free()
+	rows.clear(); head = null; e = -1; _t = randf_range(200, 420)      # each keeps the row it stands in: two rows that turn into one lane at once would lock each other
 	if by_hand: cleared += 1; Deeds.add(3); GameState.count("favour"); GameState.toast.emit("The road is free", "Horns, but happy ones. Forty people get home in time.")
 func _process(dt: float) -> void:
 	if main.state != main.PLAY or World.P == null: return

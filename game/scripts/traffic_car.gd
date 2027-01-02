@@ -138,14 +138,15 @@ func _physics_process(dt: float) -> void:
 	var gap := _gap - 1.6 * Weather.rain; want = minf(want, maxf(0, gap - 1.8 + brain.temper) * 1.1); if halted > 0: want = 0
 	var end := P.elen[e] - _trim(); var node := P.enode(e, 1 if dirn > 0 else 0)
 	_look -= dt; if _look <= 0 and _curve.is_empty(): _look = 0.35; _choose_lane(f, want, end - s)
-	var was := lat; lat = move_toward(lat, _lat_to, dt * minf(speed * 0.35, 1.7)); if _rider: _trip -= dt; if _trip <= 0 and _curve.is_empty() and _gap > 5: halted = 3.0; _drop()
+	var was := lat; lat = move_toward(lat, _lat_to, dt * minf(maxf(speed * 0.35, 0.6 if _aside > 0.0 and speed > 0.1 else 0.0), 1.7)); if _rider: _trip -= dt; if _trip <= 0 and _curve.is_empty() and _gap > 5: halted = 3.0; _drop()
 	if yielding > 0.0: want = minf(want, 1.2 if _lat_to == lat else 4.0)
 	if _curve.is_empty():
 		var left := end - s; want = minf(want, minf(_stop_for(left), RailGate.hold(e, s, dirn))); var ahead: Vector3 = at(minf(s + 9, P.elen[e]))[1]; want = minf(want, lerpf(3.0, 16.0, clampf(ahead.dot(f), 0, 1)))
 		if left < 14: want = minf(want, 5.5)
 		var red := left < 22 and not mgr._signals.go(node, f); waiting = red and left < 3
 		if red: want = minf(want, maxf(0, left - 0.5) * 0.7)
-		if not red and left < 14 and P.nodes[node].size() > 2 and not mgr.claim(node, self): want = minf(want, maxf(0, left - 0.6) * 0.8)
+		if not red and left < 14 and P.nodes[node].size() > 2 and (_gap < left - 1.0 or not mgr.claim(node, self)):      # only the first in the queue asks for the crossing
+			want = minf(want, maxf(0, left - 0.6) * 0.8)
 		if left <= 0.2 and not red and (P.nodes[node].size() <= 2 or mgr.claim(node, self)):
 			var p0 := global_position; var w: Array = _bend(nxt) if size.z > 5.0 else SWING[0]; e = nxt / 2; dirn = 1 if nxt % 2 == 0 else -1; s = _trim(); var a := at(s); var L := p0.distance_to(a[0]); _curve = [p0, p0 + f * L * w[0], a[0] - a[1] * L * w[1], a[0], node]; _len = maxf(L * 1.1, 0.5); _u = 0; lat = 0; _lat_to = 0
 	else: want = minf(want, 5.0)
@@ -156,7 +157,9 @@ func _physics_process(dt: float) -> void:
 	if _curve.is_empty(): s += mv; var a := at(s); global_position = a[0]; d = a[1] + Vector3.UP.cross(a[1]) * clampf((lat - was) / maxf(mv, 0.02), -0.35, 0.35)
 	else:
 		_u += mv / _len; var u := minf(_u, 1.0); global_position = _bez(u); d = _bez(u + 0.03) - _bez(u - 0.03)
-	if mv != 0.0 and _clash(before, d, dt): s = s0; _u = u0; lat = was; global_position = before; d = f; mv = 0.0; speed = 0.0
+	var hit := mv != 0.0 and _clash(before, d, dt)
+	if hit and lat != was and _curve.is_empty(): lat = was; var b := at(s); global_position = b[0]; d = b[1]; hit = _clash(before, d, dt)      # no room beside: straight on then
+	if hit: s = s0; _u = u0; lat = was; global_position = before; d = f; mv = 0.0; speed = 0.0
 	if not _curve.is_empty():
 		if _u >= 1: mgr.release(_curve[4], self); _curve = []; _pick()
 	global_position.y = World.ride(before.y, global_position, speed, dt, _curve.is_empty() and P.ebridge(e))
@@ -245,6 +248,7 @@ func _siren(dt: float, f: Vector3) -> void:
 			return
 func _choose_lane(f: Vector3, want: float, left: float) -> void:
 	if yielding > 0 or _aside > 0.0: return
+	if stuck > 4.0 and _gap < 3.5 and _back_t <= 0.0 and mgr.parked_ahead(self, f): _round(f); return
 	var P := World.P; var w := P.ewidth(e); var small := HALF.has(kind); if kind == "bus" or left < (7.0 if small else 24.0) and lat == 0.0: return
 	var base: float = minf(_mine(w), w / 2 - size.x / 2 - 0.2)      # metres left of the middle
 	if lat == 0.0 and (_gap > 9.0 or speed > want + 0.5 and _gap > 6.0 or halted > 0): return
@@ -258,6 +262,13 @@ func _choose_lane(f: Vector3, want: float, left: float) -> void:
 	if best != 0.0 and _lat_to == 0.0 and _rng.randf() < 0.25 + 0.4 * brain.temper: mgr.honk(self)
 	if best != _lat_to: mgr.stats["pass"] = mgr.stats.get("pass", 0) + int(best != 0.0)
 	_lat_to = best
+## Somebody left a vehicle in the lane: a little back, and round it on the side with more room.
+func _round(f: Vector3) -> void:
+	var P := World.P; var w := P.ewidth(e); var base: float = minf(_mine(w), w / 2 - size.x / 2 - 0.2); var hi := w / 2 - size.x / 2 - 0.1; var lo := -(Boulevard.room(P, e) - size.x / 2 - 0.3) if not P.eoneway(e) else -hi; var to := lat; var bg := _gap + 2.0
+	for y: float in [hi, base, base - 1.7, base - 2.4, base - 3.2, lo]:
+		if y > hi or y < lo or y < size.x / 2 and not P.eoneway(e) and not _clear_ahead(f, -y, 20.0): continue
+		var x := y - base; var g: float = mgr.gap_ahead(self, f, lat - x) - absf(x - lat) * 0.5; if g > bg: bg = g; to = x
+	stuck = 2.0; if to != lat: _lat_to = to; _aside = 9.0; _back_t = 1.6
 func _clear_ahead(f: Vector3, side: float, reach: float) -> bool:
 	for o in mgr.cars + ([mgr.player.vehicle] if mgr.player.vehicle else []):
 		if o == self or not is_instance_valid(o): continue
