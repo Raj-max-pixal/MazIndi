@@ -16,7 +16,8 @@ var _heat := 0.0
 static func of(d: int) -> int: return posmod(d, 28) / 7
 static func now() -> int: return of(GameState.day)
 ## Thick on winter mornings, thickest in the hills, gone by nine.
-static func fog(h: float) -> float: return smoothstep(4.0, 5.5, h) * (1.0 - smoothstep(7.0, 9.0, h)) * [1.0, 0.0, 0.15, 0.35][now()] * (1.0 if not World.P or World.P.head.kind != "hill" else 1.6)
+const WARM := ["Tamil Nadu", "Kerala", "Karnataka", "Andhra Pradesh", "Telangana", "Goa", "Maharashtra", "Puducherry", "Gujarat", "Odisha"]      # no thick winter fog near the warm sea and in the south
+static func fog(h: float) -> float: return smoothstep(4.0, 5.5, h) * (1.0 - smoothstep(7.0, 9.0, h)) * [1.0, 0.0, 0.15, 0.35][now()] * (1.6 if World.P and World.P.head.kind == "hill" else (0.22 if World.P and World.P.head.get("state", "") in WARM else 1.0))
 static func heat() -> float: return (1.0 if now() == 1 else 0.35) * smoothstep(10.0, 13.0, GameState.hour) * (1.0 - smoothstep(16.0, 18.5, GameState.hour)) * (1.0 - Weather.rain)
 func _ready() -> void:
 	var b := MeshBuilder.new(); for s in [-1.0, 1.0]: b.quad("paint", Vector3(0, 0, 0.12), Vector3(0, 0, -0.12), Vector3(s * 0.62, 0.16, -0.18), Vector3(s * 0.62, 0.16, -0.02), Color(0.93, 0.93, 0.92)); b.quad("paint", Vector3(0, 0, -0.12), Vector3(0, 0, 0.12), Vector3(s * 0.62, 0.16, -0.02), Vector3(s * 0.62, 0.16, -0.18), Color(0.80, 0.80, 0.82))
