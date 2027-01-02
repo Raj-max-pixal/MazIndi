@@ -156,13 +156,21 @@ func done() -> void:
 	if not on: return
 	book().step = at + 1 if at >= 0 else int(book().step) + 1; _album(); near = false; target = Vector3.INF; main.missions._beam.hide(); main.way = PackedVector3Array()
 	if main.life.room == null or main.life.room.f.t == "home": main.save()
-## The album of the two: every part of a chapter brings two pictures (made by the author of the game). What is in it stays in it.
-const ALBUM := ["On the roof, talking until the sun was gone", "The pinwheel at the beach", "We danced, badly", "She says I eat like a thief", "She cleaned the wound and said nothing", "The day it rained on everything", "Her scarf in the wind", "Cleaning day", "A film we did not watch", "Her first day as a director", "Jasmine, twenty rupees", "The boat"]
-static func album() -> int: return clampi(int(GameState.more.get("saga", {}).get("album", 0)), 0, ALBUM.size())
+## The album: pictures made by the author of the game. Each row: title, name of the files, from where to where in the story they come, and what Rushan wrote below them.
+const ALBUM := [
+	["When we were small", "kid", 0.25, 1.0, ["Who loses carries the tyre", "My boat sank first. She says it was hers", "She cheats at marbles", "Higher! Higher! Not so high!", "One ice for two", "She held the kite, I held the thread"]],
+	["Yalini and I", "album", 1.0, 5.0, ["On the roof, talking until the sun was gone", "The pinwheel at the beach", "We danced, badly", "She says I eat like a thief", "She cleaned the wound and said nothing", "The day it rained on everything", "Her scarf in the wind", "Cleaning day", "A film we did not watch", "Her first day as a director", "Jasmine, twenty rupees", "The boat"]],
+	["The boys", "fun", 2.5, 4.0, ["Three teas, one bill, nobody pays", "Surya plays barefoot and wins", "Fifty kilometres for one photograph", "Carrom is war", "First day, first show", "The night nobody wanted to go home"]],
+	["For the uniform", "dream", 3.0, 4.4, ["Five in the morning. Arjun ran in a shirt", "They brought tea and stayed until two", "He stood in front of us", "Reading between two engines", "The written test. Passed!", "What do you want to be? Say it loud"]],
+	["What I did not want to see", "hard", 4.0, 6.0, ["My number was not on the list", "He said he was at a wedding", "One more round", "The envelope", "The day I asked him", "Until the lamp was hot"]]]
+## How far the story has come: 1.5 is the middle of the second part.
+static func far_() -> float: return float(GameState.more.get("saga", {}).get("far", 0.0))
+static func album(k: int, p := -1.0) -> int: var q: Array = ALBUM[k]; return clampi(ceili(((p if p >= 0.0 else far_()) - q[2]) / (q[3] - q[2]) * q[4].size()), 0, q[4].size())
 func _album() -> void:
 	var b := book(); var i := 0; for q in LIST: if q[0] == b.ch: i = LIST.find(q)
-	var n := clampi(i * 2 + int(b.step * 2.0 / maxi(1, L.size())), 0, ALBUM.size())
-	if n > album(): b.album = n; GameState.toast.emit("A new picture in the album", ALBUM[n - 1])
+	var was := far_(); var p := i + float(b.step) / maxi(1, L.size()); if p <= was: return
+	b.far = p
+	for k in ALBUM.size(): var n := album(k); if n > album(k, was): GameState.toast.emit("A new picture in the album", ALBUM[k][4][n - 1])
 var aim := ""                    # the goal as it stands on the screen, also in the notebook
 func goal(t: String) -> void: aim = t; main.missions.objective.emit(t, name_of(book().ch)[2])
 ## The mission beam and the way on the map show the place.

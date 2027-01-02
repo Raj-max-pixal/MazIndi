@@ -823,8 +823,9 @@ func p_work() -> void:
 		await _w(1.2); _look(o + B * Vector3(-4.5, 2.6, 8.5), o + B * Vector3(x / 2 - 2.9, 1.0, -2.0), 60); await shot("d_wk%da" % j); _look(o + B * Vector3(x + 3.0, 3.0, -14.0), o + B * Vector3(x / 2 - 2.9, 1.1, -3.0), 60); await shot("d_wk%db" % j); j += 1; for v in q: v.queue_free()
 ## The notebook of the story with its album.
 func p_album() -> void:
-	await _start("chennai", 10.0); var G: Saga = main.saga; G.on = true; var b := G.book(); b.ch = "1b"; b.step = 0; b.erase("album"); G._album(); print("  ok  " if Saga.album() == 2 else "  FAIL  ", "two pictures after the first part: ", Saga.album())
-	G._album(); print("  ok  " if Saga.album() == 2 else "  FAIL  ", "none is given twice"); main.phone.open(); await _w(0.8); main.phone.show_app("book"); await _w(0.8); await shot("d_album1")
+	await _start("chennai", 10.0); var G: Saga = main.saga; G.on = true; var b := G.book(); b.ch = "1b"; b.step = 0; b.erase("far"); G._album(); print("  ok  " if Saga.album(0) == 6 and Saga.album(1) == 0 else "  FAIL  ", "the childhood is in the album after the first part: ", Saga.album(0), " ", Saga.album(1))
+	b.ch = "3a"; b.step = 1; G._album(); print("  ok  " if Saga.album(2) == 6 and Saga.album(1) == 10 else "  FAIL  ", "friends at chapter 3: ", Saga.album(1), " ", Saga.album(2), " ", Saga.album(3), " ", Saga.album(4)); for q in Saga.ALBUM: for i in q[4].size(): if not ResourceLoader.exists("res://assets/story/%s_%02d.jpg" % [q[1], i]): print("  FAIL  missing ", q[1], i)
+	main.phone.open(); await _w(0.8); main.phone.show_app("book"); await _w(0.8); await shot("d_album1")
 	for s in main.phone.find_children("*", "ScrollContainer", true, false): (s as ScrollContainer).scroll_vertical = 620
 	await _w(0.5); await shot("d_album2")
 ## The four of the story side by side, as they are dressed in it.

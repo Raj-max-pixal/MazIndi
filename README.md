@@ -94,6 +94,10 @@ Many people in India would love to play the big open-world games and cannot: a c
 
 <img src="assets%202/0.23/moments.jpg" width="100%" alt="Twelve moments of Yalini and Rushan">
 
+**Friends, struggle, childhood.** More pictures by the author; they are shown in the scenes of the story and collected in the album:
+
+<img src="assets%202/0.23/album.jpg" width="100%" alt="The boys, the way to the uniform, and childhood">
+
 <table>
 <tr><td width="50%"><img src="assets%202/0.23/vehicles.jpg" width="100%" alt="New working vehicles"><br><b>17 new working vehicles</b> (pictures of the models)</td><td width="50%"><img src="assets%202/0.23/malls.jpg" width="100%" alt="Six kinds of malls"><br><b>Every mall is different</b> (pictures from the game)</td></tr>
 </table>

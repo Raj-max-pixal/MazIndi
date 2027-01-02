@@ -1437,6 +1437,13 @@ Seen in the videos (ideas only, nothing is copied):
 - [ ] Walk through a market sector: big corner building with balconies, glass office, wide pavement
 
 **From the pictures "Images of yalini and time together"**
-- [x] The twelve moments as an album in the notebook; two new pictures with every part of a chapter
+- [x] The twelve moments as an album in the notebook, filling up with the story
 - [ ] The moments playable: talk on the roof, pinwheel at the beach, dance at the festival, feeding at the street stall, care for a wound, comfort in the rain, bike ride together, cleaning, TV evening, film set (Yalini directs), buying jasmine, boat ride
 - [ ] Yalini: more dresses from the sheet (college, festive, travel, interview), faces for her moods
+
+**From the pictures "Images with friends" (25 pictures)**
+- [x] Friends, police training, struggle and childhood: in the album, and as film pictures inside the scenes of chapters 1 to 3
+- [x] Yalini at the window and Rushan with the present: scene in chapter 3
+- [ ] Playable: morning run for the police test, learning at night, carrom in the garage, beach football, bike trip, first day first show
+- [ ] Childhood playable: tyre race, paper boats, marbles, swing, kite on the roof
+- [ ] The day he asks Arjun (confrontation in the workshop): chapter 4
