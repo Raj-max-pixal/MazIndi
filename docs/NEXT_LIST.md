@@ -1317,7 +1317,7 @@ World:
 - [x] To another city: go there yourself by bus, train or plane, sit in it, besides the quick travel **After 0.20: "Go there" on the map asks how: at once, by bus, by train (five classes) or by plane; you sit in it and get down at the station**
 - [x] Plants with real flowers **After 0.20: periwinkle, gazania and wood sorrel, scanned from real plants, grow beside the flower bushes; clay pots with real leaves stand at the shops**
 - [~] Detailed geometry, PBR surfaces, planar reflection, blue hour, volumetric fog, colour grading, rain **Premium has contact shadows, reflections, soft fog, light that bounces and colour grading. The rain streets mirror the lamps in both pictures. Not every building has the fine surfaces yet**
-- [ ] More Tamil and Indian songs that are free to use
+- [~] More Tamil and Indian songs that are free to use **After 0.20: five new songs of our own: rain song, lullaby, Pongal clapping song (Tamil), boat song (Malayalam), evening song (Hindi). 19 songs on the radio, all ours. Free songs by others need websites that are blocked here at the moment**
 - [x] Money at the top right: new colour, digital figures **After 0.20: **
 - [x] Map: stays as it is, only the colour of its ring changes ("actually it was good only") **After 0.20: green ring**
 - [~] Low quality as in your FPS measurement; Premium even better, faces first **After 0.20: Low is drawn in full 1920x1080 as in your measuring run, and no longer falls below it by itself. Faces are finer in both. Premium can still get better**

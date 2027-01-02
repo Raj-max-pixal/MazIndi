@@ -1,6 +1,7 @@
 # Changelog
 
 ## Next
+- New: five songs of our own on the radio: Mazhai Thuli, Aaraaro, Pongalo Pongal, Vallam Kali and Shaam ki Baat. 19 in all.
 - New: a snow hall in the cities. Ticket at the counter, a run for the sled, an igloo to sit in, a snowman and falling snow.
 - Fixed: "sit here" at the clock tower stopped with an error, because it only worked inside houses.
 - Fixed: people near you kept losing their living face for a moment when a talk ended.
