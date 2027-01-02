@@ -1368,3 +1368,47 @@ Seen in the videos (ideas only, nothing is copied):
 - [x] 150 and more really different vehicles **after 0.21: 183, tested for body, wheels and parts; about 20 basic bodies, so some are still close relatives, and two-wheelers differ by what is mounted on them**
 - [x] A program of their own for every person **after 0.21: 3000 people tested, no two programs the same**
 - [~] A professional video for YouTube of the next version
+
+## Message of 2 January 2027, after playing (story and bugs)
+
+**Bugs first**
+- [ ] The game closes by itself and goes to the home screen, many times; also on Low
+- [ ] Lagging and hanging, also on Low
+- [ ] Low must look as clear as the picture in the FPS measuring run
+- [ ] Ambulance: lying inside it you cannot get out (Ladakh); only "bring me out, got stuck" helped
+- [ ] A house in Ladakh: E goes in, but there is no way out
+- [ ] "Look inside first" before renting a house does not work
+- [ ] The driver panel on the left opened by a wrong key, and there is no visible way to close it
+- [ ] The picture of the vehicle on the left covers the directions: directions go below it
+- [ ] Bridge over the railway: the train looks broken under it, the bridge too
+- [ ] Hugging the partner does not work
+- [ ] The partner does not come into the hotel, the shop and other rooms
+- [ ] The own bike cannot be taken; the game says it is missing, ask the police
+- [ ] Water of lakes and ponds looks bad
+
+**Start of the game**
+- [ ] The maker's name: produced by MULTIMAX; coding, animation, video editing by RAJASARANYA; raj-max-pixal; rajasaranya.me; play in the browser: rajasaranya.me/MazIndi
+- [ ] Loading line below the name of the town, logo on the right
+- [ ] Opening like the big games: a song with singing, then Rushan, Yaalni, Arjun one after another (the player sends pictures)
+
+**World**
+- [ ] Many more vehicles: 500 wished; free open 3D models from the web
+- [ ] More puncture shops
+- [ ] Chennai and Tamil Nadu larger, every tourist spot; real looking bridges
+- [ ] Every mall, every cinema, every park and every beach different
+- [ ] Arriving: not always at the railway station when "go there" is clicked
+
+**Life**
+- [ ] A killed animal: a button to take and cook it, or to leave or throw it
+- [ ] Driver work only when you press a key for it
+- [ ] Electricity bill on the phone
+- [ ] Partner: hug shown as a scene, the bond goes up and is shown; presents; more things to do as a couple
+- [ ] Evening out with the partner: walk, flowers, cinema, a caring song, filmed like a love film
+- [ ] Cleaning the house together, as a scene with Skip
+- [ ] Bike taxi or car ordered on the phone really comes and picks you up
+- [ ] Food ordered on the phone: a real delivery rider with bag and bike comes, hands it over; sit and eat, or give it to somebody
+- [ ] Travel in bus, auto, train and plane as a passenger
+
+**Videos and story**
+- [ ] A new trailer each time, and short upright videos (Shorts), in the style of the player's reference videos
+- [ ] Story mode: folder `story list`, chapters 1 and 2 by the author, more twists, horror, love, family

@@ -1,6 +1,6 @@
 # Everything in MAZINDI
 
-Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 721 points are done, 269 partly done and 45 open.
+Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 721 points are done, 269 partly done and 77 open.
 
 ## By version
 

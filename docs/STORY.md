@@ -1,5 +1,7 @@
 # MAZINDI: THE LOST FILE
 
+**This is the version of December 2026. The story now lives in the folder `story list`.**
+
 A MULTIMAX original. The story as told by its author on 27 December 2026. It is not finished: the ending is open, and chapter 1 gets more twists and turns. Nothing of it is built yet.
 
 It should feel like a big Indian cinema film. The player opens it with "Story mode" in the menu. Without it, the open world is played as before.
