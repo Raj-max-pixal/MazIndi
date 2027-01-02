@@ -173,6 +173,12 @@ func _look(w: String, n: Node3D, only := "") -> void:
 	if o == null or not o.rig.visible: o = null; var bd := 6.0; for k in cast: if k != w and cast[k].rig.visible: var d: float = cast[k].global_position.distance_to(n.global_position); if d < bd: bd = d; o = cast[k]
 	var b := Film.eyes(n); var f := Vector3(sin(n.yaw), 0, cos(n.yaw)); var a := Film.eyes(o) if o else b + f * 1.5; var d := (b - a) * Vector3(1, 0, 1); if d.length() < 0.3: d = -f
 	d = d.normalized(); var s := Vector3(-d.z, 0, d.x); var F: Film = main.film; _cuts += 1; _orbit = []
+	if n is Puppet and n.lie > 0.5:      # somebody who lies: from above, past the shoulder
+		var h: Vector3 = n.global_position - f * 1.45 + Vector3.UP * 0.25; var w1 := Vector3(f.z, 0, -f.x)
+		for sd in [_side, -_side]:
+			var p := h + f * 0.85 + w1 * sd * 0.75 + Vector3.UP * 1.0
+			if _in_way(p, h, n, null) and sd == _side: continue
+			_cam = [p, h, 40.0, p + (h - p).normalized() * 0.14]; _tie = null; _tie_at = n.global_position; _cam_t = 0.0; _cam_T = 6.0; _shoot(); return
 	for kind in ([["over", "close", "side"], ["close", "side", "over"], ["side", "over", "close"]][_cuts % 3] if only == "" else [only]) + ["near", "far"]:
 		if kind == "over" and o == null: continue
 		for sd in [_side, -_side]:

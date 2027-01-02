@@ -8,6 +8,7 @@ var go := Vector3.INF
 var pace := 1.3
 var sit := 0.0
 var lie := 0.0
+var _flat_ := -1.0                # how far he lies already
 var drop := 0.36                   # how far the figure sinks when it sits
 var see: Node3D = null             # turns to this one
 var arms: Puppet = null            # holds this one
@@ -27,14 +28,16 @@ func _floor() -> void:
 func _lay(k: float) -> void:
 	if P:
 		P.global_position = global_position; P.heading = yaw; rig.rotation.y = lerp_angle(rig.rotation.y, yaw, k); rig.position.y = -drop * sit
-	else: rotation.y = lerp_angle(rotation.y, yaw, k); rig.position.y = -drop * sit
+	else:
+		rotation.y = lerp_angle(rotation.y, yaw, k); rig.position.y = -drop * sit; _flat_ = lie if _flat_ < 0.0 else move_toward(_flat_, lie, k * 0.22)
+		if _flat_ > 0.0 or rig.rotation.x != 0.0: rig.rotation.x = -PI / 2 * smoothstep(0.0, 1.0, _flat_); rig.position.y = 0.14 * _flat_      # on the back, the feet where he stood
 func _physics_process(dt: float) -> void:
 	if not is_instance_valid(rig): return
 	if P and rig != P.rig: rig = P.rig
 	if go != Vector3.INF:
 		var w := (go - global_position) * Vector3(1, 0, 1); if w.length() < 0.04: go = Vector3.INF
 		else: global_position += w.limit_length(pace * dt); yaw = atan2(w.x, w.z); _floor()
-	elif is_instance_valid(see): var d := see.global_position - global_position; if Vector2(d.x, d.z).length() > 0.15: yaw = atan2(d.x, d.z)
+	elif is_instance_valid(see) and lie < 0.1: var d := see.global_position - global_position; if Vector2(d.x, d.z).length() > 0.15: yaw = atan2(d.x, d.z)
 	rig.speed = move_toward(rig.speed, pace if go != Vector3.INF else 0.0, dt * 9.0); rig.sit = sit; rig.down = lie; close = move_toward(close, 1.0 if arms else 0.0, dt * 1.1)
 	if act in ["scroll", "call"] and rig._held_n in ["bag", "load", ""]: rig.hold("phone")
 	_lay(1.0 - exp(-9.0 * dt)); if close > 0.02 and is_instance_valid(arms): _hold()

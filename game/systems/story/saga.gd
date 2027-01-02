@@ -161,7 +161,9 @@ func _clothes(n: int) -> void:
 func _scene(q: Dictionary) -> void:
 	if q.has("out"): while main.world.focus == main.player and not main.world.ready_at(main.player.global_position): await get_tree().process_frame
 	if not on or TalkScene.on: return
-	var s: Dictionary = q.scene.call(); FilmScene.show_(main, s.o, s.who, s.beats, done, s.get("hide", []))
+	var s: Dictionary = q.scene.call()
+	if not s.who.has("You"): s.who["You"] = you(Vector3(0, 0, 3.7)); (s.beats[0] as Dictionary)["hide"] = ["You"]      # a scene without the hero
+	FilmScene.show_(main, s.o, s.who, s.beats, done, s.get("hide", []))
 func done() -> void:
 	if not on: return
 	book().step = at + 1 if at >= 0 else int(book().step) + 1; _album(); near = false; target = Vector3.INF; main.missions._beam.hide(); main.way = PackedVector3Array()
@@ -343,7 +345,7 @@ static func cast(n: String) -> Dictionary:
 		"Paati": q = {"look": "woman_elder", "tint": People.wear("woman_elder", 342, 68), "voice": 9}
 		"Divya": q = {"look": "woman_sari", "tint": People.wear("woman_sari", 361, 27), "voice": 27}
 		"The lady at the desk": q = {"look": "woman_sari", "tint": People.wear("woman_sari", 377, 44), "voice": 15}
-		"Meenakshi": q = {"look": "woman_tee", "tint": People.wear("woman_tee", 391, 38).merged({"top": Color(0.62, 0.50, 0.30), "bottom": Color(0.56, 0.45, 0.27)}, true), "voice": 33}
+		"Meenakshi": q = {"look": "woman_tee", "tint": People.wear("woman_tee", 391, 38, {"plain": true}).merged({"top": Color(0.62, 0.50, 0.30), "bottom": Color(0.56, 0.45, 0.27)}, true), "voice": 33}
 		"Naveen": q = {"look": "man_tee", "tint": People.wear("man_tee", 655, 27), "voice": 66}
 		"Sathya": q = {"look": "man_tee", "tint": People.wear("man_tee", 688, 20), "voice": 49}
 		"The lady with the clothes": q = {"look": "woman_sari", "tint": People.wear("woman_sari", 402, 41), "voice": 29}
