@@ -22,6 +22,7 @@ const ALL := {
 	"euro": {"looks": ["woman_tee", "woman_kurta"], "jobs": [], "share": 8, "cloth": {"top": [Color.WHITE, Color(1.0, 0.72, 0.72), Color(0.72, 0.84, 1.0)]}, "skin": [1, 7]},
 	"afro": {"looks": ["woman_tee"], "jobs": ["office worker", "tourist", "teacher"], "share": 5, "cloth": {"top": [Color.WHITE, Color(0.75, 0.82, 1.0)], "shoes": [Color(0.14, 0.16, 0.22), Color(0.10, 0.12, 0.15)]}, "skin": [3, 8]},
 	"asian": {"looks": ["woman_tee", "woman_kurta"], "jobs": ["office worker", "student", "bank clerk"], "share": 8, "cloth": {"top": [Color.WHITE, Color(1.0, 0.76, 0.70), Color(0.72, 0.90, 0.82)]}, "skin": [1, 6]},
+	"masked": {"looks": [], "jobs": [], "share": 0, "cloth": {"hood": [Color(0.10, 0.10, 0.12), Color(0.26, 0.10, 0.10), Color(0.20, 0.23, 0.16), Color(0.14, 0.18, 0.26)], "top": [Color(0.12, 0.13, 0.15), Color(0.22, 0.25, 0.18), Color(0.28, 0.20, 0.14), Color(0.16, 0.20, 0.30)], "shirt": [Color(0.42, 0.42, 0.44), Color(0.10, 0.10, 0.11), Color(0.45, 0.16, 0.14)], "bottom": [Color(0.13, 0.13, 0.15), Color(0.30, 0.27, 0.20), Color(0.14, 0.18, 0.28)]}, "skin": [2, 7]},
 	"soldier": {"looks": [], "jobs": [], "share": 0, "cloth": {}, "skin": [2, 7]},
 }
 const BAKED := ["man1", "woman1", "woman2", "woman3", "woman4", "ivan", "marina", "family"]      # their colour is in the picture
@@ -33,6 +34,7 @@ static func ready(id: String) -> bool:
 	return _there[id]
 ## Which one this person is, {} for none. Always the same for the same person; two with the same face never stand close to one another.
 static func pick(b: Brain, near: Array = []) -> Dictionary:
+	if b.job == "goon" and b.look in ["man_tee", "man_shirt"] and ready("masked"): return wear("masked", b.id) if absi(hash([b.id, "mask"])) % 100 < 35 else {}      # every third of a gang hides the face
 	if b.npc and b.npc.named != "" or b.job in ["police", "traffic police", "security guard", "postman", "fireman", "doctor", "nurse", "goon", "sweeper"] or Work.LOOK.has(b.job): return {}
 	var x := absi(hash([b.id, "guest"])) % 72; var at := 0
 	for id: String in ALL:

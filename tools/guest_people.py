@@ -17,11 +17,23 @@ CC = [("(Hip|Pelvis|BoneRoot)", "hips"), ("Waist", "spine"), ("(Spine0[12]|RibsT
 AT = {"hips": ("pelvis", "CC_Base_Pelvis"), "spine": ("spine_01", "CC_Base_Waist"), "chest": ("spine_02", "CC_Base_Spine01"), "neck": ("neck_01", "CC_Base_NeckTwist01"), "head": ("head", "CC_Base_Head"), "shoulder": ("clavicle_s", "CC_Base_S_Clavicle"), "upperarm": ("upperarm_s", "CC_Base_S_Upperarm"), "forearm": ("lowerarm_s", "CC_Base_S_Forearm"), "hand": ("hand_s", "CC_Base_S_Hand"), "fingersA": ("middle_01_s", "CC_Base_S_Mid1"), "fingersB": ("middle_02_s", "CC_Base_S_Mid2"), "thumb": ("thumb_02_s", "CC_Base_S_Thumb2"), "thigh": ("thigh_s", "CC_Base_S_Thigh"), "shin": ("calf_s", "CC_Base_S_Calf"), "foot": ("foot_s", "CC_Base_S_Foot"), "toe": ("ball_s", "CC_Base_S_ToeBase")}
 bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.fbx(filepath=cfg["fbx"]) if not cfg["fbx"].endswith(".blend") else bpy.ops.wm.open_mainfile(filepath=cfg["fbx"])
 arm = max((o for o in bpy.data.objects if o.type == "ARMATURE"), key=lambda a: len(a.data.bones)); cc = "CC_Base_Hip" in arm.data.bones
+mix = "mixamorig:Hips" in arm.data.bones
+MX = {"hips": "Hips", "spine": "Spine1", "chest": "Spine2", "neck": "Neck", "head": "Head", "shoulder": "Shoulder", "upperarm": "Arm", "forearm": "ForeArm", "hand": "Hand", "fingersA": "HandMiddle1", "fingersB": "HandMiddle2", "thumb": "HandThumb1", "thigh": "UpLeg", "shin": "Leg", "foot": "Foot", "toe": "ToeBase"}
+def mixed(n):
+    n = n.replace("mixamorig:", ""); s = "L" if n.startswith("Left") else ("R" if n.startswith("Right") else ""); n = n[4:] if s == "L" else (n[5:] if s else n)
+    if n == "Spine": return "hips"
+    if re.fullmatch(r"Hand(Index|Middle|Ring|Pinky)1", n): return "fingersA_" + s
+    if re.fullmatch(r"Hand(Index|Middle|Ring|Pinky)[2-4]", n): return "fingersB_" + s
+    if n.startswith("HandThumb"): return "thumb_" + s
+    for b, x in MX.items():
+        if x == n: return b + "_" + s if s else b
+    return None
 if cfg.get("lying"):      # some skeletons lie on their back at rest and only their first movement stands them up
     R_ = __import__("mathutils").Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 0), (0, 0, 0, 1)))
     for o in [o for o in bpy.data.objects if o.parent is None]: o.matrix_world = R_ @ o.matrix_world
     bpy.context.view_layer.update()
 def ours(n):
+    if mix: return mixed(n)
     if cc:
         n = n.replace("CC_Base_", ""); s = "L" if n.startswith("L_") else ("R" if n.startswith("R_") else ""); n = n[2:] if s else n; T = CC
     else: s = "L" if n.endswith("_l") else ("R" if n.endswith("_r") else ""); n = n[:-2] if s else n; T = UE
@@ -38,7 +50,7 @@ def mapped(n):      # a face bone follows the head: the nearest ancestor we know
 def up(v): return np.stack([v[..., 0], v[..., 2], -v[..., 1]], -1)      # Blender to the game: y up, looking along +z
 J = np.zeros((len(B), 3))
 for b in B:
-    k, _, s = b.partition("_"); n = AT[k][1 if cc else 0]; n = n.replace("_S_", f"_{s}_") if cc else (n[:-2] + "_" + s.lower() if n.endswith("_s") else n); J[BI[b]] = up(np.array(arm.matrix_world @ arm.data.bones[n].head_local))
+    k, _, s = b.partition("_"); n = "mixamorig:" + {"L": "Left", "R": "Right", "": ""}[s] + MX[k] if mix else AT[k][1 if cc else 0]; n = n if mix else n.replace("_S_", f"_{s}_") if cc else (n[:-2] + "_" + s.lower() if n.endswith("_s") else n); J[BI[b]] = up(np.array(arm.matrix_world @ arm.data.bones[n].head_local))
 if cfg.get("bones"): J = J[0] + (J - J[0]) * cfg["bones"]      # some files carry a skeleton of another size
 def pic(m, sock):
     if m.name in cfg.get("tx", {}) or m.name.split("_", 1)[-1] in cfg.get("tx", {}): p = (cfg["tx"].get(m.name) or cfg["tx"][m.name.split("_", 1)[-1]]).get(sock); return Image.open(p) if p else None
@@ -137,7 +149,7 @@ for name, g in cfg["surfaces"].items():
         else: H_ *= 2
     alb = Image.new("RGBA" if g.get("alpha") else "RGB", (W_, H_), (128, 128, 128, 0) if g.get("alpha") else (128, 128, 128)); nor = Image.new("RGB", (W_, H_), (128, 128, 255)); hasn = False
     for n in used:
-        s = sz[n]; im = pic(mats[n], "Base Color")
+        s = sz[n]; im = pic(mats[n], "Base Color") if not g.get("flat") else Image.new("RGB", (8, 8), tuple(int(255 * x) for x in next(c for r, c in g["flat"] if re.search(r, n))))
         if im is None: c = tuple(int(255 * max(0, x) ** (1 / 2.2)) for x in next((q.inputs["Base Color"].default_value[:3] for q in (mats[n].node_tree.nodes if mats[n].use_nodes else []) if q.type == "BSDF_PRINCIPLED"), mats[n].diffuse_color[:3])); im = Image.new("RGB", (8, 8), c); print("  no picture:", n, c)
         rgb = im.convert("RGB").resize((s, s), 3)
         if name == "skin" and cfg.get("even"):      # every skin to the same lightness: the tones of the game multiply it
@@ -146,7 +158,7 @@ for name, g in cfg["surfaces"].items():
         if g.get("brown"):      # brown eyes: whatever has a colour in the picture of the eye, but not the red veins
             a = np.asarray(rgb).astype("f4") / 255; l = a.mean(2, keepdims=True); yy, xx = np.mgrid[0:s, 0:s] / s - .5; k = np.clip((.19 - np.hypot(xx, yy)) / .02, 0, 1)[..., None]; rgb = Image.fromarray(((a * (1 - k) + k * l * np.array([.95, .58, .34])) * 255).clip(0, 255).astype("u1"))
         if g.get("draw"):      # the picture of the eye is useless: a plain brown one
-            yy, xx = np.mgrid[0:s, 0:s] / s - .5; d = np.hypot(xx, yy); ri, rp = g["draw"]; e = lambda r, w=.012: np.clip((r - d) / w + .5, 0, 1)[..., None]; rays = (.85 + .25 * np.sin(np.arctan2(yy, xx) * 23))[..., None]
+            ox, oy = g.get("at", [.5, .5]); yy, xx = np.mgrid[0:s, 0:s] / s; xx = xx - ox; yy = yy - oy; d = np.hypot(xx, yy); ri, rp = g["draw"]; e = lambda r, w=.012: np.clip((r - d) / w + .5, 0, 1)[..., None]; rays = (.85 + .25 * np.sin(np.arctan2(yy, xx) * 23))[..., None]
             a = np.ones((s, s, 3)) * np.array([.80, .775, .745]); a = a * (1 - e(ri)) + e(ri) * np.array([.13, .075, .045]); a = a * (1 - e(ri * .88)) + e(ri * .88) * np.array([.31, .175, .095]) * rays; a = a * (1 - e(rp)) + e(rp) * .012; rgb = Image.fromarray((a * 255).clip(0, 255).astype("u1"))
         if g.get("gain"): rgb = Image.fromarray((np.asarray(rgb) / 255. * g["gain"] * 255).clip(0, 255).astype("u1"))
         if g.get("grey"): a = np.asarray(rgb.convert("L")).astype("f4") / 255; m = np.median(a[a > .03]); a = np.clip(.78 * (a / m) ** .8, .15, 1); rgb = Image.fromarray(np.repeat((a * 255).astype("u1")[..., None], 3, 2))
@@ -158,6 +170,7 @@ for name, g in cfg["surfaces"].items():
     for V, L, U, MI, W, names in parts:
         for i, n in enumerate(names):
             k = MI == i
+            if g.get('within'): k = k & (np.abs(V[L][:, 0]).reshape(-1, 3).max(1).repeat(3) < g['within'])      # a shirt without the sleeves nobody sees
             if n not in at or not k.any(): continue
             u = U[k].copy(); c = u.reshape(-1, 3, 2).mean(1).repeat(3, 0); u -= np.floor(c); u = u.clip(.0015, .9985); u[:, 1] = 1 - u[:, 1]; s = sz[n]; u = (u * s + np.array(at[n])) / (W_, H_); PP.append(V[L[k]]); UU.append(u); WW.append(W[L[k]])
     P, U, W = np.concatenate(PP), np.concatenate(UU), np.concatenate(WW); N = normals(P, np.arange(len(P)).reshape(-1, 3))

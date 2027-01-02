@@ -684,10 +684,10 @@ func p_moon() -> void:
 
 func p_guestall() -> void:
 	await _start("chennai", 16.2)
-	for q in ["marina,family,woman1,man1,woman3,woman4", "euro,afro,asian,citizen,woman2,ivan", "william,college,office,survivor,coat,soldier"].slice(0): await _guests(q)
+	for q in ["marina,family,woman1,man1,woman3,woman4", "euro,afro,asian,citizen,woman2,ivan", "william,college,office,survivor,coat,masked"].slice(0): await _guests(q)
 func p_guesta() -> void: await _guests("marina,family,woman1,man1,woman3,woman4")
 func p_guestb() -> void: await _guests("euro,afro,asian,citizen,woman2,ivan")
-func p_guestc() -> void: await _guests("william,college,office,survivor,coat,soldier")
+func p_guestc() -> void: await _guests("masked,college,office,survivor,coat,masked")
 func _guests(who: String) -> void:
 	var tag := who.left(3)
 	if main.state != 2: await _start("chennai", 16.2)
