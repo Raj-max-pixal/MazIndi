@@ -2,7 +2,7 @@ class_name Phone extends CanvasLayer
 ## The mobile phone: a home screen of apps that all do something in the game. The street goes on while it is open.
 const W := 330.0
 const H := 660.0
-const APPS := [["map", "Maps", Color(0.16, 0.55, 0.30)], ["shop", "Shop", Color(0.89, 0.26, 0.18)], ["food", "Food", Color(0.92, 0.45, 0.10)], ["cab", "Cab", Color(0.95, 0.72, 0.12)], ["bank", "Bank", Color(0.10, 0.35, 0.62)], ["mail", "Messages", Color(0.20, 0.62, 0.85)], ["call", "Phone", Color(0.18, 0.66, 0.32)], ["cam", "Camera", Color(0.28, 0.28, 0.32)], ["pics", "Photos", Color(0.72, 0.30, 0.62)],
+const APPS := [["map", "Maps", Color(0.16, 0.55, 0.30)], ["shop", "Shop", Color(0.89, 0.26, 0.18)], ["food", "Food", Color(0.92, 0.45, 0.10)], ["cab", "Cab", Color(0.95, 0.72, 0.12)], ["bank", "Bank", Color(0.10, 0.35, 0.62)], ["bill", "Bills", Color(0.86, 0.58, 0.06)], ["mail", "Messages", Color(0.20, 0.62, 0.85)], ["call", "Phone", Color(0.18, 0.66, 0.32)], ["cam", "Camera", Color(0.28, 0.28, 0.32)], ["pics", "Photos", Color(0.72, 0.30, 0.62)],
 	["music", "Music", Color(0.85, 0.18, 0.42)], ["sky", "Weather", Color(0.28, 0.52, 0.86)], ["cal", "Calendar", Color(0.80, 0.24, 0.20)], ["things", "My things", Color(0.55, 0.36, 0.20)], ["jobs", "Jobs", Color(0.36, 0.30, 0.68)], ["tasks", "Tasks", Color(0.85, 0.55, 0.08)], ["biz", "Business", Color(0.10, 0.42, 0.30)], ["garage", "Garage", Color(0.32, 0.34, 0.40)], ["home", "Homes", Color(0.12, 0.56, 0.54)], ["trip", "Travel", Color(0.20, 0.42, 0.72)], ["race", "Events", Color(0.14, 0.14, 0.17)], ["snake", "Snake", Color(0.40, 0.62, 0.14)], ["set", "Settings", Color(0.45, 0.46, 0.50)], ["folk", "People", Color(0.70, 0.28, 0.46)], ["kin", "Family", Color(0.78, 0.22, 0.36)], ["wall", "Wall", Color(0.90, 0.36, 0.30)], ["news", "News", Color(0.62, 0.10, 0.12)], ["feed", "Paaru", Color(0.52, 0.16, 0.62)], ["times", "Timetable", Color(0.08, 0.38, 0.50)], ["seen", "Collection", Color(0.58, 0.44, 0.10)], ["me", "Me", Color(0.16, 0.50, 0.60)], ["inai", "Inai", Color(0.80, 0.16, 0.36)], ["help", "Help", Color(0.80, 0.55, 0.05)], ["out", "Bring me out", Color(0.12, 0.50, 0.22)]]
 const PHOTOS := "user://photos/"
 var main: Node
@@ -109,6 +109,7 @@ func _icon(c: Control, k: String, col: Color) -> void:
 		"shop": c.draw_rect(Rect2(13, 19, 24, 20), w); c.draw_arc(Vector2(25, 19), 7, PI, TAU, 12, w, 3)
 		"food": c.draw_arc(Vector2(25, 24), 13, 0, PI, 20, w, 3); c.draw_line(Vector2(10, 24), Vector2(40, 24), w, 3); for x in [19, 25, 31]: c.draw_line(Vector2(x, 12), Vector2(x, 19), w, 2.5)
 		"cab": c.draw_rect(Rect2(10, 23, 30, 11), w); c.draw_colored_polygon(PackedVector2Array([Vector2(14, 23), Vector2(18, 14), Vector2(32, 14), Vector2(36, 23)]), w); for x in [17, 33]: c.draw_circle(Vector2(x, 35), 4.5, Color(0.1, 0.1, 0.1))
+		"bill": c.draw_colored_polygon(PackedVector2Array([Vector2(28, 9), Vector2(14, 28), Vector2(23, 28), Vector2(20, 42), Vector2(36, 21), Vector2(26, 21)]), w)
 		"bank":
 			c.draw_colored_polygon(PackedVector2Array([Vector2(10, 20), Vector2(25, 11), Vector2(40, 20)]), w); for x in [14, 22, 30]: c.draw_rect(Rect2(x, 22, 5, 12), w)
 			c.draw_rect(Rect2(10, 35, 30, 4), w)
@@ -167,6 +168,7 @@ func _order(id: String, cash := false) -> void:
 	elif Credit.can(id) and not cash: close(); main.credit.offer(id, func(): open("shop"); _order(id, true), func(): open("shop"), func(): GameState.toast.emit("Bought: " + q.n, "It is in My things."))
 	elif _to_home and main.herald.can_home():
 		if main.life.pay(q.p, q.n): main.herald.to_home(id)
+	elif id in FOOD and main.doorstep.food.get("step", "cook") in ["cook", "way"] and main.life.have() >= q.p and main.doorstep.order(id): main.life.pay(q.p, q.n)
 	elif main.life.pay(q.p, q.n): GameState.orders.append([id, GameState.playtime + randf_range(22, 40)]); msg("Shop", "Order received: %s, ₹%s. The rider has left the shop." % [q.n, Store.money(q.p)]); GameState.toast.emit("Ordered: " + q.n, "It reaches you in half a minute.")
 	show_app("shop")
 ## Called every moment by daily life: hands over what has arrived.
@@ -177,13 +179,30 @@ static func deliver(player: Player) -> void:
 const FOOD := ["dosa", "meals", "biryani", "parotta", "cake", "halwa"]
 func _app_food() -> void:
 	var v := _title("Food", "From %s, brought to where you are." % (Life.title(main.life.nearest("food", main.player.global_position)) if not main.life.nearest("food", main.player.global_position).is_empty() else "the nearest kitchen")); Store.rows(v, FOOD, func(id): _order(id); show_app("food"), true)
+const CABS := {"bike": ["Bike taxi", 0.5], "auto": ["Auto", 0.75], "car": ["Car", 1.0]}
+var _cab_kind := "car"
+func _call_cab(to: Vector3, n: String, km: float, fare: int) -> void:
+	if main.life.have() < fare: GameState.toast.emit("Not enough money", "The ride costs ₹%d." % fare); return
+	close(); if main.doorstep.call_ride(_cab_kind, to, n, fare): return
+	if main.life.pay(fare, "Cab"): main.life.cab(to, km / 24.0, n)      # no street for it here: the way is skipped
 func _app_cab() -> void:
-	var P: Vector3 = main.player.global_position; var v := _title("Cab", "₹40 and ₹18 a kilometre. The ride is skipped, the clock is not."); var L: Life = main.life; var to := []
+	var P: Vector3 = main.player.global_position; var v := _title("Cab", "It comes to you. Get in and look out of the window, or skip the way."); var L: Life = main.life; var to := []
+	if main.doorstep.ride.size() > 0: _text(v, "%s is coming: %s, %s" % [main.doorstep.ride.who, CABS[main.doorstep.ride.kind][0], main.doorstep.ride.num], 16, Style.MARI); _btn(v, "Cancel the ride", func(): main.doorstep._end_ride(false); show_app("cab")); return
+	var row := HBoxContainer.new(); v.add_child(row); for k in CABS: var b := Style.button(("● " if k == _cab_kind else "") + CABS[k][0], 15, func(): _cab_kind = k; show_app("cab")); row.add_child(b)
 	if GameState.pin != Vector2.INF and Place.at_latlon(GameState.pin) == World.P.id: var q := World.P.roadside(World.P.from_latlon(GameState.pin), 1.0, 0.9); to.append([GameState.pin_name if GameState.pin_name != "" else "Your mark", q])
 	for f in L.homes(): if L.is_mine(f): to.append(["Home", Life.front(f, 2.0)])
 	for t in ["mall", "clothes", "cinema", "bus", "rail", "hospital", "food", "market", "airport", "ferry"]: var f := L.nearest(t, P); if not f.is_empty(): to.append([Life.title(f), Life.front(f, 2.0)])
 	for l in World.P.head.landmarks.slice(0, 8): if l.get("name", "") != "": to.append([l.name, World.P.roadside(Vector3(l.p[0], 0, l.p[2]), 1.0, 0.9)])
-	for q in to: var km: float = Vector2(q[1].x - P.x, q[1].z - P.z).length() * 1.3 / 1000; if km > 0.06: var fare := 40 + int(km * 18); _btn(v, q[0], func(): if L.pay(fare, "Cab"): close(); L.cab(q[1], km / 24.0, q[0]), "%.1f km    ₹%d" % [km, fare])
+	for q in to: var km: float = Vector2(q[1].x - P.x, q[1].z - P.z).length() * 1.3 / 1000; if km > 0.06: var fare := int((40 + km * 18) * float(CABS[_cab_kind][1])); _btn(v, q[0], _call_cab.bind(q[1], q[0], km, fare), "%.1f km    ₹%d" % [km, fare])
+## Electricity and water: what it costs so far, what is open, and pay with one touch.
+func _app_bill() -> void:
+	var v := _title("Bills", "Electricity and water"); if GameState.home.is_empty(): _text(v, "You have no home yet, so nobody sends you a bill.", 16); return
+	var B := House.book(); var n := int(B.owe) + (50 if B.off else 0); var c := _card_(v); c.add_child(Style.label("₹" + Store.money(n), 40, Color.WHITE, true, 800))
+	if int(B.owe) > 0: _text(c, "The power is cut off until this is paid." if B.off else "Pay before day %d, or the power is cut off." % (int(B.owe_day) + 5), 15, Style.VERM if B.off else Style.MARI); _btn(v, "Pay ₹%s now" % Store.money(n), func(): main.house.pay_bill(); show_app("bill"), "You have ₹%s" % Store.money(main.life.have()))
+	else: _text(c, "Everything is paid. The next bill comes on day %d." % (int(B.bill_day) + 8), 15)
+	var k := float(B.kwh); _text(v, "This week so far", 14, Style.DIM); var d := _card_(v); _text(d, "%.1f units of electricity    ₹%d" % [k, int(k * House.UNIT)], 16); _text(d, "%d litres of water    ₹%d" % [int(B.litres), int(float(B.litres) * House.LITRE)], 16)
+	if GameState.home.has("rent") and not GameState.home.owned: _text(d, "Rent ₹%d on day %d" % [GameState.home.rent, GameState.home.due + 1], 16)
+	_text(v, "Lights, fan, air conditioner and television cost money as long as they run. Solar panels on the roof cut the bill by two thirds.", 14, Style.DIM)
 func _app_bank() -> void:
 	var b: Dictionary = GameState.bank; var v := _title("Bank", "Savings account" if b.open else "No account yet"); if not b.open: _btn(v, "Open a free account", func(): GameState.bank.open = true; msg("Bank", "Welcome! Your savings account is open."); show_app("bank")); return
 	v.add_child(Style.label("₹" + Store.money(b.balance), 40, Color.WHITE, true, 800)); _text(v, "Cash in hand ₹%s" % Store.money(GameState.coins), 15); if GameState.home.size() > 0 and not GameState.home.owned: _text(v, "Rent ₹%d is due on day %d" % [GameState.home.rent, GameState.home.due + 1], 15)

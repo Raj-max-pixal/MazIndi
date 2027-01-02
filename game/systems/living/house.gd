@@ -377,6 +377,7 @@ func open_door() -> void:
 				_no_bell()
 			_say(w, s[2], [["Give me some · ₹%d" % s[4], buys], ["Not today, thank you", _no_bell]])
 		"parcel": _say(w, "Your neighbour is not at home. Can you keep this parcel until the evening?", [["Of course", func(): _no_bell(); book()["parcel"] = GameState.day; GameState.toast.emit("A parcel for next door", "They will come and thank you.")], ["Sorry, no", _no_bell]])
+		"food": _no_bell(); main.doorstep.take_()
 		"festival": _say(w, "%s! This is for you, open it later." % ("Happy " + main.fair.today() if main.fair.today() != "" else "A small thing for you"), [["Come in, come in!", _with_gift], ["Thank you! I am in a hurry", func(): _gift(); _no_bell()]])
 		"order": _say(w, "%s for you. Sign here with your finger, any scribble will do." % ("One parcel" if int(bell.more.get("n", 1)) == 1 else "%d parcels" % int(bell.more.n)), [["Thank you!", func(): _no_bell(); main.herald.take(["bell"])], ["Leave it at the door", func(): _no_bell(); main.herald.not_opened()]])
 		"sugar": _borrow_ask(w)

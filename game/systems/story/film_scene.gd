@@ -8,6 +8,7 @@ class_name FilmScene extends TalkScene
 static var me := "You"               # how the player is called below the picture
 static var tune := ""
 static var loud := 0.3
+var _gone := {}
 var origin := Transform3D()
 var who := {}
 var hidden: Array = []
@@ -40,7 +41,7 @@ func _ready() -> void:
 func _begin() -> void:
 	_bg.anchor_left = 0.5; _bg.anchor_right = 0.5; _bg.anchor_top = 1.0; _bg.anchor_bottom = 1.0; _bg.offset_left = -560; _bg.offset_right = 560; _bg.offset_bottom = -92; _bg.offset_top = -92; _bg.grow_vertical = Control.GROW_DIRECTION_BEGIN; _bg.add_theme_stylebox_override("panel", Style.box(Color(0, 0, 0, 0.0), 8, 6))
 	for l in [_who, _own, _eng]: l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	for l in [_who, _own, _eng, _opt]: l.add_theme_font_size_override("font_size", int(l.get_theme_font_size("font_size") * 1.3))
+	for l in [[_who, 1.3], [_own, 1.3], [_eng, 1.3], [_opt, 1.08]]: l[0].add_theme_font_size_override("font_size", int(l[0].get_theme_font_size("font_size") * l[1]))
 	_veil.color = Color.BLACK; _veil.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(_veil); _veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); move_child(_veil, 0)
 	var v := VBoxContainer.new(); v.alignment = BoxContainer.ALIGNMENT_CENTER; v.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(v); v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); v.offset_left = 80; v.offset_right = -80
 	for l in [title, under]: l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(l)
@@ -75,8 +76,8 @@ func _run(q: Dictionary) -> void:
 		if _was_hour < 0.0: _was_hour = GameState.hour
 		GameState.hour = q.hour; main.sky.update()
 	if q.has("new"): for n in q.new: _enter(n, q.new[n])
-	if q.has("hide"): for n in q.hide: if cast.has(n): cast[n].hide(); cast[n].rig.hide()
-	if q.has("show"): for n in q.show: if cast.has(n): cast[n].show(); cast[n].rig.show()
+	if q.has("hide"): for n in q.hide: if cast.has(n): cast[n].hide(); cast[n].rig.hide(); _gone[n] = true
+	if q.has("show"): for n in q.show: if cast.has(n): cast[n].show(); cast[n].rig.show(); _gone.erase(n)
 	if q.has("put"): for n in q.put: var w: Array = q.put[n]; cast[n].stand(origin * (w[0] as Vector3), yaw_(w[1]))
 	if q.has("go"): for n in q.go: cast[n].go = origin * (q.go[n] as Vector3); cast[n].pace = q.get("pace", 1.25); cast[n].see = null
 	if q.has("turn"): for n in q.turn: cast[n].see = null; cast[n].yaw = yaw_(q.turn[n])
@@ -92,6 +93,7 @@ func _run(q: Dictionary) -> void:
 	_to_dark = q.get("dark", 1.0 if q.has("card") else 0.0); if q.get("cut", false): _dark = _to_dark
 	if q.has("bond"): _bond = q.bond; _bond_t = 0.0; if _bond[2] > _bond[1]: Sfx.play("complete", -14, 1.2)
 	if q.has("opts"): opts = q.opts; var s := ""; for k in opts.size(): s += "%s[%d]  %s" % ["" if k == 0 else "\n", k + 1, opts[k][0]]; _opt.text = s
+	var ask := not opts.is_empty(); _bg.offset_bottom = -26 if ask else -92; _bg.offset_top = _bg.offset_bottom; _bg.offset_left = -400 if ask else -560; _bg.offset_right = 400 if ask else 560; _bg.add_theme_stylebox_override("panel", Style.box(Color(0, 0, 0, 0.62 if ask else 0.0), 12, 14 if ask else 6))
 	_opt.visible = not opts.is_empty(); _hint.text = Touch.say("Choose" if not opts.is_empty() else "E  Next     Esc  Skip")
 	if t != "" and not speaks: speaks = false
 	_who.text = (me if q.get("w", "") == "You" else str(q.get("w", ""))) if speaks else ""; _who.visible = speaks; var own := Tongue.own(t); var eng := Tongue.english(t); if own == "" and Voice.words(eng) != "": own = Voice.words(eng)
@@ -149,6 +151,14 @@ func _free_arc(c: Vector3, along := Vector3.ZERO) -> float:      # where the cam
 		var a := TAU * k / 12.0; var n := -2.5 * absf(along.dot(Vector3(sin(a + 0.35), 0, cos(a + 0.35)))); for j in 5: if main.film.clear_(c, c + Vector3(sin(a + j * 0.2), 0.12, cos(a + j * 0.2)) * 2.0): n += 1.0
 		if n > bn: bn = n; best = a
 	return best
+## Somebody else stands before the lens, or so near to it that the picture is all shirt.
+func _in_way(p: Vector3, to: Vector3, n: Node3D, over: Node3D) -> bool:
+	var a := Vector2(p.x, p.z); var b := Vector2(to.x, to.z)
+	for k in cast:
+		var c: Node3D = cast[k]; if c == n or not c.rig.visible or absf(c.global_position.y - p.y) > 3.0: continue
+		var q := Vector2(c.global_position.x, c.global_position.z); var bad := q.distance_to(a) < 0.62 if c == over else q.distance_to(Geometry2D.get_closest_point_to_segment(q, a, b)) < 0.36
+		if bad: return true
+	return false
 func _wide() -> void:
 	var m := Vector3.ZERO; var n := 0; for k in cast: if cast[k].rig.visible: m += cast[k].global_position; n += 1
 	m = m / maxf(1, n) + Vector3.UP * 1.1; _orbit = []; var a := _free_arc(m) + 0.4; var r := 3.6; while r > 1.6 and not main.film.clear_(m, m + Vector3(sin(a), 0.28, cos(a)) * r): r -= 0.4
@@ -168,7 +178,7 @@ func _look(w: String, n: Node3D, only := "") -> void:
 				"side": p = (a + b) * 0.5 + s * sd * maxf(2.1, a.distance_to(b) * 1.2); to = (a + b) * 0.5 - Vector3.UP * 0.14; fv = 46
 				"near": p = b - d * 0.85 + s * sd * 0.25; fv = 46
 				"far": p = (a + b) * 0.5 + s * sd * 3.4 + Vector3.UP * 1.0; to = (a + b) * 0.5; fv = 44
-			if not F.clear_(to, p): continue
+			if not F.clear_(to, p) or _in_way(p, to, n, o if kind == "over" else null): continue
 			_cam = [p, to, fv, p + (to - p).normalized() * 0.16]; _tie = n if n is Puppet and n.go != Vector3.INF else null; _tie_at = n.global_position; _cam_t = 0.0; _cam_T = 6.0; _shoot(); return
 func _shoot() -> void:
 	if not _orbit.is_empty() and is_instance_valid(_orbit[0]) and is_instance_valid(_orbit[1]):
@@ -178,6 +188,7 @@ func _shoot() -> void:
 	var off := _tie.global_position - _tie_at if is_instance_valid(_tie) else Vector3.ZERO; var q: Vector3 = (_cam[0] as Vector3).lerp(_cam[3], smoothstep(0.0, 1.0, clampf(_cam_t / _cam_T, 0, 1))) + off; var d: Vector3 = _cam[1] + off - q; if d.length() < 0.05: return
 	main.film.shot(Transform3D(Basis.looking_at(d, Vector3.UP if absf(d.normalized().y) < 0.98 else Vector3.BACK), q), _cam[2], 9999.0, "stage")
 func _process(dt: float) -> void:
+	if cast.has("You") and not _gone.has("You") and not cast.You.rig.visible: cast.You.rig.show()      # the view out of the own eyes hides the own body: not in a film
 	_age += dt; _cam_t += dt; GameInput.enabled = false; _dark = move_toward(_dark, _to_dark, dt * 1.6); _veil.color.a = _dark; _shoot(); main.film.k = 1.0; var x: Transform3D = main.film._x; _key.global_position = x * Vector3(0.9, 0.55, 0.2); _key.light_energy = lerpf(_key.light_energy, 0.5 + 1.1 * World.night if not DayNight.indoors else 0.35, 0.2)
 	if not _bond.is_empty(): _bond_t += dt; _heart.queue_redraw(); if _bond_t > 5.5: _bond = []; _heart.queue_redraw()
 	if _age < 0.25: return

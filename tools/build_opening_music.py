@@ -1,5 +1,6 @@
-"""The music of the opening film, composed and synthesised here, no samples: a drone and bells, a plucked melody, drums that grow, a long pipe, a last chord. usage: build_opening_music.py <out>"""
+"""The music of the opening film, composed and synthesised here, no samples: a drone and bells, a plucked melody, drums that grow, a long pipe, a last chord. With a folder of spoken lines (open_0..3.wav, made with tools/voice) four lines are sung over it. usage: build_opening_music.py <out> [<spoken>]"""
 import sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "build_music.py")).read().split("# a fast street beat")[0]; exec(src)
 s = Song(92, 52, 21); SEC = s.b      # 52 beats: 33.9 s
@@ -24,6 +25,17 @@ for b in range(12, 48):      # two-headed drum: the right hand rings, the left h
 for b, d, k in ((24, 2.6, 4), (27, .9, 5), (28, 2.8, 7), (31, .9, 6), (32, 1.8, 7), (34, .9, 8), (35, .9, 9), (36, 2.7, 11), (39, .9, 10), (40, 1.8, 9), (42, .9, 8), (43, .9, 6), (44, 5.6, 7)): put(b, pipe(f(k), d * SEC), .26)
 for k, g in ((0, .9), (4, .7), (7, .8), (9, .4)): put(44, bell(f(k), 5.0), g * .75); put(44, s.pluck(f(k, .5), 4.0), g * .7)
 put(44, s.thump(50, .9), 1.6)
+# The words are our own: "In the town that was lost, one shadow / he came back, your friend / the love never told is the song of the sea / lie and truth have one face"
+LINES = ["தொலைந்த ஊரில் ஒரு நிழல்", "திரும்பி வந்தான் உன் நண்பன்", "சொல்லாத காதல் கடலின் பாட்டு", "பொய்யும் நிஜமும் ஒரே முகம்"]
+TUNE = [(12, .5, [(1, 0), (.5, 2), (.5, 3), (1, 4), (.5, 5), (.5, 4), (.5, 3), (.5, 2), (2.6, 4)]), (20, .5, [(.5, 4), (.5, 5), (1, 7), (.5, 6), (1, 5), (.5, 4), (.5, 5), (.5, 6), (2.6, 7)]), (28, .5, [(.5, 7), (.5, 9), (1, 8), (.5, 7), (.5, 6), (.5, 7), (1, 5), (.5, 4), (.5, 3), (2.2, 4)]), (36, .5, [(.5, 7), (.5, 8), (.5, 9), (.5, 11), (.5, 10), (.5, 9), (1, 8), (.5, 6), (.5, 8), (3.0, 7)])]
+if len(sys.argv) > 2:
+    from voice.sing import sing
+    band = s.x.copy(); s.x *= 0; quiet = np.ones(s.L)
+    for i, (b, o, q) in enumerate(TUNE):
+        n = []; at = 0.
+        for d, k in q: n.append([at * SEC, d * SEC * .98, f(k, o)]); at += d
+        y = sing(f"{sys.argv[2]}/open_{i}.wav", LINES[i], n, 8 * SEC, SR); put(b, y, 1.0); j = int(b * SEC * SR); u = np.ones(len(y)); r = int(.25 * SR); u[:r] = np.linspace(1, .42, r); u[r:-r] = .42; u[-r:] = np.linspace(.42, 1, r); quiet[j:j + len(u)] = np.minimum(quiet[j:j + len(u)], u[:max(0, s.L - j)])
+    sung = s.x / np.abs(s.x).max(); s.x = band / np.abs(band).max() * quiet * .8 + sung * .85
 s.b = SEC; x = s.x; y = x.copy()
 for d, k in ((.29, .20), (.43, .13), (.71, .08)): n = int(d * SR); y[n:] += k * x[:-n]
 y = np.tanh(y / np.abs(y).max() * 1.6); y = y / np.abs(y).max() * .8; y[-int(.4 * SR):] *= np.linspace(1, 0, int(.4 * SR)); w = wave.open(f"{OUT}/opening.wav", "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((y * 32767).astype("<i2").tobytes()); w.close(); print("%.1f s" % (len(y) / SR))

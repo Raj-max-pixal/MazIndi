@@ -33,15 +33,39 @@ var _by := Style.label("", 24, Style.CREAM, false, 600)
 var _skip := Style.label("Any key: skip", 15, Color(Style.CREAM, 0.55))
 var _rain: MeshInstance3D
 ## The names on the right side, one after the other, while the town rises on the left.
-const CAST := [[10.0, "MULTIMAX", "presents"], [13.2, "RAYAN", "as himself"], [16.4, "ARJUN", "his oldest friend"], [19.6, "SURYA", "always two steps behind"], [22.8, "AND ALL OF INDIA", "as the neighbours"], [26.0, "MULTIMAX", "written, built and directed by"]]
+const CAST := [[10.0, "RUSHAN", "who lost a file, and a friend"], [13.2, "YAALNI", "who never sent the letter"], [16.4, "ARJUN", "his oldest friend"], [19.6, "SURYA", "always two steps behind"], [22.8, "AND ALL OF INDIA", "as the neighbours"], [26.0, "RAJASARANYA", "coding, animation and video editing"]]
 var _cast_a := Style.label("", 58, Style.MARI, true, 800)
 var _cast_b := Style.label("", 21, Style.CREAM, false, 500)
 var _cast_l := ColorRect.new()
+## The four of the story, each in a panel of their own colour, in living pictures: nobody is a still photograph.
+const FACES := [["Rushan", "look", Color(0.07, 0.36, 0.40)], ["Yaalni", "hair", Color(0.52, 0.12, 0.20)], ["Arjun", "fold", Color(0.20, 0.30, 0.16)], ["Surya", "neck", Color(0.62, 0.34, 0.07)]]
+var _stage := SubViewport.new()
+var _card := Control.new()
+var _eye := Camera3D.new()
+var _rigs: Array = []
+var _dt_ := 0.016
+func _people() -> void:
+	_stage.size = Vector2i(_vp.size.y * 7 / 12, _vp.size.y * 3 / 4); var key := DirectionalLight3D.new(); key.rotation = Vector3(-0.5, 0.7, 0); key.light_color = Color(1, 0.90, 0.76); key.light_energy = 1.25; _stage.add_child(key); var rim := DirectionalLight3D.new(); rim.rotation = Vector3(-0.25, 3.75, 0); rim.light_color = Color(0.72, 0.84, 1.0); rim.light_energy = 1.1; _stage.add_child(rim)
+	var e := Environment.new(); e.background_mode = Environment.BG_COLOR; e.background_color = Color(0, 0, 0, 0); e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.75, 0.72, 0.80); e.ambient_light_energy = 0.55; e.tonemap_mode = Environment.TONE_MAPPER_AGX; var we := WorldEnvironment.new(); we.environment = e; _stage.add_child(we); _stage.add_child(_eye); _eye.fov = 24
+	for q in FACES:
+		var c := {"look": "hero_formal", "tint": {"skin": Color(0.56, 0.38, 0.26)}} if q[0] == "Rushan" else Saga.cast(q[0]); var r := CharacterRig.make(c.look, c.tint); _stage.add_child(r); r.act = q[1]; r.visible = false; _rigs.append(r)
+func _paint() -> void:
+	var i := clampi(int((t - CAST[0][0]) / 3.2), 0, 3); var s := _card.size; var c: Color = FACES[i][2]; var k := 0.10 * s.x
+	_card.draw_polygon(PackedVector2Array([Vector2(k, 0), Vector2(s.x, 0), Vector2(s.x - k, s.y), Vector2(0, s.y)]), PackedColorArray([c.lightened(0.28), c.lightened(0.10), c.darkened(0.55), c.darkened(0.45)]))
+	for j in 9: var y := s.y * (0.10 + j * 0.11) + fmod(t * 9.0, s.y * 0.11); if y < s.y: _card.draw_line(Vector2(k * (1.0 - y / s.y), y), Vector2(s.x - k * y / s.y, y), Color(1, 1, 1, 0.05), 2.0, true)
+	_card.draw_texture_rect(_stage.get_texture(), Rect2(Vector2.ZERO, s), false); for q in [[Vector2(k, 0), Vector2(s.x, 0)], [Vector2(0, s.y), Vector2(s.x - k, s.y)]]: _card.draw_line(q[0], q[1], Style.MARI, 4.0, true)
+func _faces() -> void:
+	var i := int(floor((t - CAST[0][0]) / 3.2)); var on := i >= 0 and i < 4 and _rigs.size() == 4; _card.visible = on; _stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
+	for j in _rigs.size(): _rigs[j].visible = on and j == i
+	if not on: return
+	var u: float = t - CAST[i][0]; var a := _k(0.0, 0.35, u) * (1.0 - _k(2.75, 3.15, u)); var W: Vector2 = _card.get_parent_area_size(); var h := W.y * 0.60; _card.size = Vector2(h * 7.0 / 9.0, h); _card.modulate.a = a; _card.position = Vector2(W.x - _card.size.x - 56.0 + pow(1.0 - _k(0.0, 0.6, u), 2.0) * 160.0 - u * 6.0, W.y * 0.08)
+	_rigs[i].animate(_dt_); _rigs[i].rotation.y = lerpf(-0.45, 0.10, _k(0.0, 2.6, u)) * (1.0 if i % 2 else -1.0); var far := lerpf(2.55, 2.05, u / 3.2); _eye.position = Vector3(0.0, 1.50, far); _eye.look_at(Vector3(0, 1.46, 0)); _card.queue_redraw()
 func _cast() -> void:
+	_faces(); var low := 0.70 if t < CAST[4][0] else 0.34
 	var a := 0.0; var x := 0.0
 	for q in CAST: if t >= q[0] and t < q[0] + 3.0: a = _k(0.0, 0.45, t - q[0]) * (1.0 - _k(2.45, 2.95, t - q[0])); x = pow(1.0 - _k(0.0, 0.8, t - q[0]), 2.0) * 90.0 - _k(2.3, 3.0, t - q[0]) * 30.0; _cast_a.text = q[1]; _cast_b.text = q[2]
-	for l in [[_cast_b, 0.34, 0.0, 34.0], [_cast_a, 0.34, 30.0, 110.0]]: var c: Label = l[0]; c.modulate.a = a; c.anchor_left = 0.45; c.anchor_right = 1.0; c.anchor_top = l[1]; c.anchor_bottom = l[1]; c.offset_left = 0; c.offset_right = -64.0 + x * (1.0 if c == _cast_a else 0.5); c.offset_top = l[2]; c.offset_bottom = l[3]
-	_cast_l.modulate.a = a; _cast_l.anchor_left = 1.0; _cast_l.anchor_right = 1.0; _cast_l.anchor_top = 0.34; _cast_l.anchor_bottom = 0.34; _cast_l.offset_left = -64.0 - 320.0 * a; _cast_l.offset_right = -64.0; _cast_l.offset_top = 114.0; _cast_l.offset_bottom = 117.0
+	for l in [[_cast_b, low, 0.0, 34.0], [_cast_a, low, 30.0, 110.0]]: var c: Label = l[0]; c.modulate.a = a; c.anchor_left = 0.45; c.anchor_right = 1.0; c.anchor_top = l[1]; c.anchor_bottom = l[1]; c.offset_left = 0; c.offset_right = -64.0 + x * (1.0 if c == _cast_a else 0.5); c.offset_top = l[2]; c.offset_bottom = l[3]
+	_cast_l.modulate.a = a; _cast_l.anchor_left = 1.0; _cast_l.anchor_right = 1.0; _cast_l.anchor_top = low; _cast_l.anchor_bottom = low; _cast_l.offset_left = -64.0 - 320.0 * a; _cast_l.offset_right = -64.0; _cast_l.offset_top = 114.0; _cast_l.offset_bottom = 117.0
 var _quiet := false
 static func hello(state: String) -> String: return Brain.HELLO.get(state, "Namaste")
 func _ready() -> void:
@@ -50,13 +74,15 @@ func _ready() -> void:
 	_view.texture = _vp.get_texture(); _view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; _view.stretch_mode = TextureRect.STRETCH_SCALE; _ink.draw.connect(_kolam); _vp.add_child(_cam); _cam.fov = 38; _vp.add_child(_sun); _sun.shadow_enabled = Settings.v.shadows > 0; _sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; _sun.directional_shadow_max_distance = 26
 	_env.background_mode = Environment.BG_COLOR; _env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; _env.tonemap_mode = Environment.TONE_MAPPER_AGX; _env.fog_enabled = true; _env.fog_density = 0.012; var we := WorldEnvironment.new(); we.environment = _env; _vp.add_child(we)
 	add_child(_crest); _crest.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); _crest.offset_left = 36; _crest.offset_right = 286; _crest.offset_top = -280; _crest.offset_bottom = -30; _crest.modulate.a = 0
-	for q in [[_logo, 0.44, 0.0], [_pre, 0.44, 78.0], [_name, 0.30, 0.0], [_by, 0.30, 118.0]]: var l: Label = q[0]; add_child(l); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.set_anchors_preset(Control.PRESET_TOP_WIDE); l.anchor_top = q[1]; l.anchor_bottom = q[1]; l.offset_left = 0; l.offset_right = 0; l.offset_top = q[2] - 90; l.offset_bottom = q[2] + 90; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; l.modulate.a = 0; l.mouse_filter = Control.MOUSE_FILTER_IGNORE; l.add_theme_color_override("font_outline_color", Color(0.10, 0.03, 0.05, 0.85)); l.add_theme_constant_override("outline_size", 14)
+	for q in [[_logo, 0.44, 0.0], [_pre, 0.44, 78.0], [_name, 0.30, 0.0], [_by, 0.30, 138.0]]: var l: Label = q[0]; add_child(l); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.set_anchors_preset(Control.PRESET_TOP_WIDE); l.anchor_top = q[1]; l.anchor_bottom = q[1]; l.offset_left = 0; l.offset_right = 0; l.offset_top = q[2] - 90; l.offset_bottom = q[2] + 90; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; l.modulate.a = 0; l.mouse_filter = Control.MOUSE_FILTER_IGNORE; l.add_theme_color_override("font_outline_color", Color(0.10, 0.03, 0.05, 0.85)); l.add_theme_constant_override("outline_size", 14)
+	_stage.own_world_3d = true; _stage.transparent_bg = true; _stage.msaa_3d = Viewport.MSAA_4X; add_child(_stage); _card.mouse_filter = Control.MOUSE_FILTER_IGNORE; _card.draw.connect(_paint); add_child(_card); _card.hide()
 	for l in [_cast_a, _cast_b]: add_child(l); (l as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; (l as Label).modulate.a = 0.0; (l as Label).add_theme_color_override("font_shadow_color", Color(0.10, 0.03, 0.02, 0.9)); (l as Label).add_theme_constant_override("shadow_offset_y", 3)
+	_cast_b.add_theme_color_override("font_outline_color", Color(0.06, 0.02, 0.03, 0.85)); _cast_b.add_theme_constant_override("outline_size", 7); _by.add_theme_color_override("font_outline_color", Color(0.06, 0.02, 0.03, 0.85)); _by.add_theme_constant_override("outline_size", 7)
 	_cast_l.color = Style.VERM; _cast_l.modulate.a = 0.0; add_child(_cast_l)
 	add_child(_skip); _skip.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); _skip.offset_left = -170; _skip.offset_top = -44; hide()
 func play(p: Place) -> void:
-	place = p; var W: Vector2 = get_viewport().get_visible_rect().size; var h := mini(int(Settings.v.target_height), 1080); _vp.size = Vector2i(int(h * W.x / maxf(1.0, W.y)), h); _by.text = "%s, %s    ·    a game by MULTIMAX" % [p.head.name, p.head.state]
-	_model(); show(); t = 0.0; get_viewport().disable_3d = true; _vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS; _snd.stream = load("res://assets/audio/opening.wav"); _snd.volume_db = linear_to_db(maxf(0.0005, Settings.v.music)); _snd.play(); _step(0.0)
+	place = p; var W: Vector2 = get_viewport().get_visible_rect().size; var h := mini(int(Settings.v.target_height), 1080); _vp.size = Vector2i(int(h * W.x / maxf(1.0, W.y)), h); _by.text = "%s, %s    ·    produced by MULTIMAX\nrajasaranya.me/MazIndi   ·   github.com/Raj-max-pixal" % [p.head.name, p.head.state]
+	_model(); _people(); show(); t = 0.0; get_viewport().disable_3d = true; _vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS; _snd.stream = load("res://assets/audio/opening.wav"); _snd.volume_db = linear_to_db(maxf(0.0005, Settings.v.music)); _snd.play(); _step(0.0)
 func stop() -> void:
 	if t < 0: return
 	t = -1.0; get_viewport().disable_3d = false; _vp.render_target_update_mode = SubViewport.UPDATE_DISABLED; hide(); var tw := create_tween(); tw.tween_property(_snd, "volume_db", -60.0, 0.5); tw.tween_callback(_snd.stop); finished.emit(); queue_free.call_deferred() if not _snd.playing else tw.tween_callback(queue_free)
@@ -136,7 +162,8 @@ func _add(m: Mesh, gloss: float) -> void: var x := MeshInstance3D.new(); x.mesh 
 
 # --- the pictures ----------------------------------------------------------------------------------
 static func _k(a: float, b: float, x: float) -> float: return smoothstep(a, b, x)
-func _step(_dt: float) -> void:
+func _step(dt: float) -> void:
+	_dt_ = maxf(dt, 0.001)
 	_cast()
 	_logo.modulate.a = _k(1.0, 2.2, t) * (1 - _k(FAN - 0.9, FAN - 0.2, t)); _pre.modulate.a = _k(2.4, 3.4, t) * (1 - _k(FAN - 0.9, FAN - 0.2, t)); _view.modulate.a = _k(FAN - 0.4, FAN + 0.5, t) * (1 - _k(END - 1.0, END - 0.1, t)); _name.modulate.a = _k(TITLE - 0.05, TITLE + 0.15, t) * (1 - _k(END - 1.0, END - 0.1, t)); _by.modulate.a = _k(TITLE + 0.8, TITLE + 1.5, t) * (1 - _k(END - 1.0, END - 0.1, t)); _crest.modulate.a = _by.modulate.a; _name.pivot_offset = _name.size * 0.5; _name.scale = Vector2.ONE * (1.0 + 0.25 * pow(1.0 - _k(TITLE - 0.05, TITLE + 0.5, t), 3.0)); _skip.modulate.a = _k(2.0, 3.0, t) * (1 - _k(12.0, 13.0, t)); _ink.visible = t < FAN + 0.2; if _ink.visible: _ink.queue_redraw()
 	if t < FAN - 0.5: return

@@ -109,3 +109,55 @@ func v9_saga() -> void:
 	while main.state != main.MENU and Time.get_ticks_msec() - t0 < 600000: await get_tree().process_frame
 	ok(not S.on and GameState.PATH == base, "back in the menu with the own file"); main.continue_game(); while main.state != main.PLAY: await get_tree().process_frame
 	await secs(0.5); ok(GameState.coins == 4321 and not GameState.more.has("saga"), "the free world is untouched", GameState.coins); ok(not Saga.peek().is_empty(), "the story is kept")
+
+## Food and rides ordered on the phone: they really come, in three towns.
+func v9_doorstep() -> void:
+	for id in (["chennai", "bengaluru", "madurai"] if OS.get_environment("IDS") == "" else OS.get_environment("IDS").split(",")):
+		await town(id); var D: Doorstep = main.doorstep; var P: Player = main.player; GameState.coins = 5000; GameState.hour = 12.0; await secs(1.0)
+		var n0 := Goods.count("dosa"); main.phone._order("dosa"); ok(D.food.size() > 0, id + ": the kitchen takes the order", D.food.get("step")); var t := 0.0; var seen := false; var jump := 0.0
+		while t < 110.0 and D.food.size() > 0 and not (D.food.step == "walk" and is_instance_valid(D.food.p) and D.food.p.global_position.distance_to(P.global_position) < 2.2):
+			await get_tree().process_frame; t += get_process_delta_time(); if D.food.get("step") == "way" and D.food.has("run") and is_instance_valid(D.food.run): seen = true; var r: StreetRun = D.food.run; jump = maxf(jump, absf(r.global_position.y - World.ground(r.global_position)))
+		ok(seen and jump < 0.6, id + ": a bike comes along the street", [jump, t]); ok(D.food.get("step") == "walk", id + ": the rider stands before you", [t, D.food.get("step"), [D.food.run.at, D.food.run.len, D.food.run.v, D.food.run._stuck, D.food.run.global_position.distance_to(P.global_position), D.food.run.free_()] if D.food.has("run") and is_instance_valid(D.food.run) else 0]); await secs(0.5); tap("interact"); await secs(0.5); ok(Goods.count("dosa") == n0 + 1 and main.life.asking(), id + ": the food is yours", Goods.count("dosa"))
+		main.life.close(); D._for_other("dosa"); var n: Npc = null; for q in get_tree().get_nodes_in_group("npc"): if q is Npc and q.visible and q.brain and q.state != "ride": n = q; break
+		if n: P.teleport(n.global_position + Vector3(0.8, 0.1, 0), 0.0); await secs(0.4); var g: int = D.stats.given; if D._hungry(): tap("interact"); await secs(0.4); ok(D.stats.given == g + 1, id + ": given to somebody", n.brain.name)
+		D.bag = ""; t = 0.0; while D.food.size() > 0 and t < 30.0: await secs(0.5); t += 0.5
+		ok(D.food.is_empty(), id + ": the rider drives on", t)
+		for k in ["bike", "auto", "car"]:
+			var f: Dictionary = main.life.nearest("hospital", P.global_position); if f.is_empty() or Life.front(f).distance_to(P.global_position) < 200.0: f = main.life.nearest("rail", P.global_position)
+			var to := Life.front(f, 2.0); main.phone._cab_kind = k; var c0 := GameState.coins; main.phone._call_cab(to, Life.title(f), 1.0, 60); ok(D.ride.size() > 0, "%s: %s ordered" % [id, k], D.ride.get("num")); if D.ride.is_empty(): continue
+			t = 0.0; while D.ride.size() > 0 and D.ride.step == "come" and t < 100.0: await secs(0.25); t += 0.25
+			ok(D.ride.get("step") == "wait", "%s: %s stands at the kerb" % [id, k], [t, D.ride.get("step")]); if D.ride.get("step") != "wait": D._end_ride(false); continue
+			P.teleport(D.ride.run.to_global(Vector3(D.ride.run.size.x / 2 + 0.7, 0.2, 0)), 0.0); await secs(0.4); tap("interact"); await secs(0.5); ok(D.aboard() and GameState.coins == c0 - 60, "%s: %s: you sit in it" % [id, k], GameState.coins)
+			if not D.aboard(): D._end_ride(false); continue
+			t = 0.0; var low := 0.0; while D.aboard() and t < (160.0 if k == "car" else 14.0): await secs(0.25); t += 0.25; low = maxf(low, absf(P.global_position.y - World.ground(P.global_position)) if D.aboard() else 0.0)
+			if k == "car" : ok(D.ride.is_empty() and P.global_position.distance_to(to) < 60.0, "%s: you are brought there" % id, [t, P.global_position.distance_to(to)])
+			else: tap("vehicle"); await secs(4.0); ok(D.ride.is_empty() and P.riding == null, "%s: %s: out on the way" % [id, k], low)
+			ok(low < 1.5, "%s: %s keeps to the road" % [id, k], low); await secs(1.0); ok(absf(P.global_position.y - World.ground(P.global_position)) < 1.2 and P.collision_layer != 0, "%s: you stand on the ground" % id, P.global_position); D._end_ride(false)
+
+## Puncture shops, what is done with a dead animal, the bill on the phone.
+func v9_bits() -> void:
+	for id in (["chennai", "madurai"] if OS.get_environment("IDS") == "" else OS.get_environment("IDS").split(",")):
+		await town(id); var T: TyreMan = main.tyre_man; var P: Player = main.player; GameState.coins = 5000; await secs(1.5); ok(T.at.size() >= 5, id + ": puncture shops", T.at.size())
+		for q in T.at.slice(0, 3):
+			await to(q[0] + Vector3(sin(q[1]), 0, cos(q[1])) * 1.6); await secs(1.6); ok(T._up.size() > 0, id + ": built", q[2]); ok(World.P.on_road(q[0], 0.0) == false, id + ": not on the road")
+			var v: Vehicle = main.life.bring("bike"); if v == null: continue
+			main.garage.flat(v, 1); v.global_position = q[0] + Vector3(sin(q[1]), 0.3, cos(q[1])) * 3.2; v.speed = 0.0; await secs(0.4); var c := GameState.coins; tap("interact"); await secs(0.3); ok(main.life.asking(), id + ": he asks"); T._work(v, 80, true); await secs(3.6); ok(main.garage.state(v).tyres.all(func(t): return t > 0) and GameState.coins == c - 80, id + ": mended", GameState.coins); main.life.close()
+	var P2: Player = main.player; await to(main.spawn_point())
+	for k in [["hen", 0], ["pig", 1], ["dog", 2]]:
+		var b: Pets.Beast = main.pets.add_stray(k[0], P2.global_position + Vector3(0.9, 0, 0)); await secs(0.2); b.hp = 0; await secs(0.2); ok(b.prompt() != "", "a dead %s: a button" % k[0], b.prompt()); main.pets.menu(b); ok(main.life.asking(), "  and a choice"); main.life.close()
+		if k[1] == 1: main.pets._meat(b); await secs(0.2); ok(not is_instance_valid(b) and Goods.count(Pets.MEAT.pig[0]) > 0, "  meat in the bag")
+		else: main.pets._lay_away(b); await secs(0.2); ok(not is_instance_valid(b), "  laid away")
+	var hf: Dictionary = main.life.homes()[0]; GameState.home = {"place": World.P.id, "x": hf.p[0], "z": hf.p[2], "rent": 700, "rk": "home", "owned": false, "due": GameState.day + 7}; var B := House.book(); B.owe = 240; B.owe_day = GameState.day; main.phone.open("bill"); await secs(0.5); ok(main.phone.on, "the bill is on the phone"); main.house.pay_bill(); ok(int(House.book().owe) == 0, "and is paid", House.book().owe); main.phone.close()
+	await to(Life.front(hf)); main.life.go_in(hf); await secs(1.5); ok(main.life.room != null and main.house.mine(), "at home"); main.phone._order("dosa"); var t := 0.0; while t < 110.0 and main.house.bell.is_empty(): await secs(0.5); t += 0.5
+	ok(main.house.bell.get("kind", "") == "food", "the rider rings at your door", t); main.house.open_door(); await secs(0.3); ok(main.life.asking() and Goods.count("dosa") > 0, "and the food is yours"); main.life.close(); main.doorstep.eat("dosa"); await secs(7.0); ok(Goods.count("dosa") == 0 and main.life.busy.is_empty(), "eaten at home")
+
+## A visit does not always begin at the same corner.
+func v9_visit() -> void:
+	for id in (["chennai", "madurai"] if OS.get_environment("IDS") == "" else OS.get_environment("IDS").split(",")):
+		await town(id); var seen := {}; var bad := 0
+		for i in 6:
+			var w := Arrive.first(main, i); if w.size() == 0: bad += 1; continue
+			seen[w[2]] = true; await to(w[0]); await secs(0.6); var P: Player = main.player; if Vector2(P.global_position.x - w[0].x, P.global_position.z - w[0].z).length() > 2.5 or not P.is_on_floor() or P.global_position.y < World.surface(P.global_position, 2.0, 4.0) - 0.4: bad += 1; print("NOTE ", w, P.global_position)
+		ok(seen.size() >= 4, id + ": different places to begin", seen.keys()); ok(bad == 0, id + ": one stands on free ground at each", bad)
+	main.saga.on = false; main.visit = true; GameState.place = "nagercoil"; GameState.position = Vector3.ZERO; main._enter(); var t := 0.0; while main.state != main.PLAY and t < 90.0: await secs(0.5); t += 0.5
+	ok(main.state == main.PLAY and main.player.global_position.distance_to(main.spawn_point()) > 15.0, "a real visit starts away from the station", main.player.global_position.distance_to(main.spawn_point()))

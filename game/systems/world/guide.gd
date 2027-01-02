@@ -18,6 +18,7 @@ func _process(dt: float) -> void:
 	_t -= dt; if _t > 0: return
 	_t = 0.12; var on: bool = main.state == main.PLAY and World.P != null and main.life.room == null and not main.fly.on and not main.race.active() and not main.missions.talking() and TalkScene.on == null and not main.saga.on
 	if World.P: var k := hash([World.P.id, GameState.home]); if k != _key: _key = k; _build()
+	if is_instance_valid(_root): _root.visible = not main.saga.on
 	if not on: for l in [_home, _pin] + _lets: l.hide()
 	if not on: return
 	var p: Vector3 = main.player.global_position; var i := 0; _home.hide(); for l in _lets: l.hide()

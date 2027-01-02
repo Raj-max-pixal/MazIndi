@@ -36,6 +36,7 @@ func _physics_process(dt: float) -> void:
 		else: global_position += w.limit_length(pace * dt); yaw = atan2(w.x, w.z); _floor()
 	elif is_instance_valid(see): var d := see.global_position - global_position; if Vector2(d.x, d.z).length() > 0.15: yaw = atan2(d.x, d.z)
 	rig.speed = move_toward(rig.speed, pace if go != Vector3.INF else 0.0, dt * 9.0); rig.sit = sit; rig.down = lie; close = move_toward(close, 1.0 if arms else 0.0, dt * 1.1)
+	if act in ["scroll", "call"] and rig._held_n in ["bag", "load", ""]: rig.hold("phone")
 	_lay(1.0 - exp(-9.0 * dt)); if close > 0.02 and is_instance_valid(arms): _hold()
 	else: rig.act = act
 	rig.animate(dt)

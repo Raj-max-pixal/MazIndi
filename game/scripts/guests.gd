@@ -51,7 +51,8 @@ static func wear(id: String, seed_: int) -> Dictionary:
 	return o
 static var _mats := {}
 static func build(r: CharacterRig) -> void:
-	var g: Dictionary = r.tints.guest; var m: Node3D = load(DIR % g.id).instantiate(); r.add_child(m); r.body = m
+	var g: Dictionary = r.tints.guest.duplicate(); if not g.has("skin") and not g.id in BAKED: g["skin"] = People.TONES[6]      # never the bare white of the model
+	var m: Node3D = load(DIR % g.id).instantiate(); r.add_child(m); r.body = m
 	r.skel = m.find_children("*", "Skeleton3D", true, false)[0]; r.mesh = m.find_children("*", "MeshInstance3D", true, false)[0]; r.mesh.lod_bias = 3.0; r.skirt = false; if g.id in BUSY: r.set_meta("busy", true)
 	r._setup()
 	for i in r.mesh.mesh.get_surface_count():

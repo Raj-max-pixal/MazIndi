@@ -100,3 +100,16 @@ func lane(g: Vector3, v: Vehicle) -> Array:
 		if first.is_empty(): first = [at, yaw]
 		q.transform = Transform3D(Basis(Vector3.UP, yaw), at + Vector3.UP * (v.size.y * 0.5 + 0.25)); if sp.intersect_shape(q, 1).is_empty(): return [at, yaw]
 	return first
+
+# --- where a visit begins -------------------------------------------------------------------------------------------
+## Somewhere else each time: a sight, a market, the bus stand, a park, the beach. Returns [position, direction, name] or nothing.
+const GATES := ["bus", "market", "mall", "park", "cinema", "hotel", "temple", "college", "airport", "beach", "rail", "library", "stadium", "museum", "tea", "gym", "bakery"]
+static func first(main: Node, turn := -1) -> Array:
+	var P := World.P; var c := []; var L: Life = main.life
+	for l in P.head.landmarks: if not l.type in ["bus_stand", "tea_factory"]: c.append([Vector3(l.p[0], 0, l.p[2]), str(l.get("name", ""))])
+	for t in GATES: for f in L.facilities(t).slice(0, 2): c.append([Life.front(f, 2.0), Life.title(f)])
+	var had := {}; c = c.filter(func(q): var old: bool = had.has(q[1]); had[q[1]] = true; return not old and q[1] != "" and absf(q[0].x) < P.R - 60 and absf(q[0].z) < P.R - 60); if c.is_empty(): return []
+	var M: Dictionary = GameState.more.get_or_add("visits", {}); var n: int = turn if turn >= 0 else int(M.get(P.id, 0)); M[P.id] = n + 1
+	for i in c.size():
+		var q: Array = c[(hash(P.id) % c.size() + (n + i) * (5 if c.size() % 5 else 7)) % c.size()]; var s := street(P, q[0], door(L, q[0])); if Vector2(s[0].x - q[0].x, s[0].z - q[0].z).length() < 90.0: return [s[0], s[1], q[1]]
+	return []

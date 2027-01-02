@@ -383,7 +383,8 @@ func p_page() -> void:
 	for c in main.find_children("*", "", true, false): if c.get_script() and String(c.get_script().resource_path).ends_with("opening.gd"): print("NOTE opening ", c.get_path())
 func p_credits() -> void:
 	await _start("nagercoil", 10.0); main.show_film(); await _w(3.0); var o: Opening = main.opening; o.set_process(false); var i := 0
-	for t in [14.6, 21.0]: i += 1; o.t = t; o._step(0.02); await _w(1.0); await shot("d_cred%d" % i)
+	for t in [11.9, 15.1, 18.3, 21.5, 31.0]: i += 1; for k in 40: o.t = t - 0.8 + k * 0.02; o._step(0.02)
+		await _w(0.6); await shot("d_cred%d" % i)
 ## Faces at 6, 14 and 24 metres, and the dummies of a clothes shop.
 func p_afar() -> void:
 	await _start("nagercoil", 11.0); var P: Player = main.player; var f := Vector3(sin(P.heading), 0, cos(P.heading)); var x := Vector3(f.z, 0, -f.x); var o: Vector3 = P.global_position; P.teleport(o - f * 6.0, P.heading); var i := 0
@@ -786,3 +787,6 @@ func p_collar() -> void:
 		GameState.outfit = i; Goods.dress(P); P.set_physics_process(false); P.set_process(false); P.global_position = O.origin; P.rig.rotation.y = O.basis.get_euler().y; P.rig.act = ""; for k in 20: P.rig.animate(0.05)
 		_look(O * Vector3(-0.5, 1.75, -0.75), O * Vector3(0, 1.5, 0), 40); await _w(1.0); await shot("g_col%d" % i)
 		_look(O * Vector3(0.35, 1.68, 0.85), O * Vector3(0, 1.48, 0), 40); await _w(0.6); await shot("g_colt%d" % i)
+## The screen while a town is built.
+func p_loading() -> void:
+	await _start("nagercoil", 11.0); main.menu.show_loading(true, {"name": "Nagercoil", "area": "Kanyakumari district", "state": "Tamil Nadu", "lat": 8.177, "lon": 77.433}); main.menu.set_loading(0.62); await _w(0.6); await shot("d_loading")

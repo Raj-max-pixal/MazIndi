@@ -184,7 +184,7 @@ func _ready() -> void:
 	for n in [reel, play, journey, work, heist, fair, civic, dwell, shows, trade, motors, mirror, learn, kin, kids, vault, town, identity, season, snow, street, broker, flagday, chatter, signposts, look, soak, jam, sway, bridge_stop, crime_wave, functions, valet, birds, marks, club_night, quarry, shore_walk, free_, stowaway, patrol, crowd_scenes, night_shop, team_bus, pan_cook, get_away, impact, faces, rays, kite_wing, drone, dare_ride, hunted, surf_trip, hill_tour, shore_nets, pylons, holy, gate, fare_talk, mundu, myplace, recorder, board]: n.main = self
 	for n in [reel, civic, dwell, shows, trade, motors, mirror, learn, kin, kids, vault, town, identity, season, snow, street, broker, flagday, chatter, signposts, look, soak, jam, sway, bridge_stop, crime_wave, functions, valet, birds, marks, club_night, quarry, shore_walk, stowaway, patrol, crowd_scenes, night_shop, team_bus, pan_cook, get_away, impact, faces, rays, kite_wing, drone, dare_ride, hunted, surf_trip, hill_tour, shore_nets, pylons, holy, gate, fare_talk, mundu, myplace]: n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
 	add_child(board); add_child(photo); add_child(recorder); dive.main = self; dive.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(dive)
-	for n in [saga, leaf_fall, hill_blocks, feed, times, herald, seen, shade, pairs, buddy, company, bike_taxi, soft, rounds, politics, whispers, customs, credit, around, fight, aid, scenes, street_life, again, sea_folk, plunge, hill_road, bank_rail, palm, finds, heaps, signs, lunch, ventures, wild, monsoon, storm, shoot, forest, haul]: n.main = self; n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
+	for n in [saga, leaf_fall, hill_blocks, feed, times, herald, seen, shade, pairs, buddy, company, bike_taxi, doorstep, tyre_man, soft, rounds, politics, whispers, customs, credit, around, fight, aid, scenes, street_life, again, sea_folk, plunge, hill_road, bank_rail, palm, finds, heaps, signs, lunch, ventures, wild, monsoon, storm, shoot, forest, haul]: n.main = self; n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
 	outdoors.main = self; outdoors.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(outdoors); sport.main = self; add_child(sport); contest.main = self; add_child(contest); social.main = self; add_child(social); firms.main = self; add_child(firms); tutor.main = self; add_child(tutor); film.main = self; add_child(film); growth.main = self; add_child(growth)
 	living.main = self; living.process_mode = Node.PROCESS_MODE_PAUSABLE; player.living = living; add_child(living); house.main = self; house.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(house)
 	for n in [arms, force, garage, cabin, body, play, journey, work, heist, fair]: n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
@@ -216,8 +216,11 @@ func _load_then(f: Callable) -> void:
 	if not World.P or World.P.id != GameState.place:
 		for v in vehicles: if is_instance_valid(v): v.queue_free()
 		tasks.leave(); vehicles.clear(); traffic.clear(); force.clear(); world.open(GameState.place); Venues.add(World.P, life); Shops.find(World.P); hubs.open(World.P); gates.open(hubs); fair.open(World.P); kerb.arrive(); holes.arrive(); petrol.arrive(); own.open(World.P); identity.open(World.P); morning.open(World.P); haul.open(World.P); quarry.open(World.P); stands.open(World.P); carts.clear(); carts.gone.clear(); traffic.settle(World.P); _park(); missions.people_here()
-	plunge.leave(); life.arrive(); look.arrive(); finds.arrive(); heaps.arrive(); hill_blocks.arrive(); leaf_fall.arrive(); signs.arrive(); jam.arrive(); bike_taxi.arrive(); soft.arrive(); town.arrive(); season.arrive(); snow.arrive(); street.arrive(); civic.arrive(); flagday.arrive(); growth.arrive(); outdoors.arrive(); shade.arrive(); pairs.arrive(); buddy.arrive(); rounds.arrive(); politics.arrive(); whispers.arrive(); customs.arrive(); around.arrive(); ventures.arrive(); street_life.arrive(); again.arrive(); sea_folk.arrive(); bank_rail.arrive(); hill_road.arrive(); wild.arrive(); forest.stop(); culture.arrive(); tales.arrive(); FishFarm.place(fair); Grove.place(fair); TileHouse.place(fair); shore_nets.arrive(); birds.arrive(); marks.arrive(); shore_walk.arrive(); crime_wave.arrive(); functions.arrive(); valet.arrive(); bridge_stop.arrive(); surf_trip.arrive(); NightStreet.place(fair); GardenWedding.place(fair); stowaway.place(tales.river); patrol.arrive(); crowd_scenes.arrive(); night_shop.arrive(); HouseKinds.place(fair); fair.settle(); pylons.arrive(); holy.arrive(); gate.arrive(); hill_tour.arrive(); if go_to != Vector2.INF: _at_pin()
-	if GameState.position == Vector3.ZERO: GameState.position = spawn_point(); GameState.yaw = PI - deg_to_rad(World.P.head.look)
+	plunge.leave(); life.arrive(); look.arrive(); finds.arrive(); heaps.arrive(); hill_blocks.arrive(); leaf_fall.arrive(); signs.arrive(); jam.arrive(); bike_taxi.arrive(); doorstep.arrive(); tyre_man.arrive(); soft.arrive(); town.arrive(); season.arrive(); snow.arrive(); street.arrive(); civic.arrive(); flagday.arrive(); growth.arrive(); outdoors.arrive(); shade.arrive(); pairs.arrive(); buddy.arrive(); rounds.arrive(); politics.arrive(); whispers.arrive(); customs.arrive(); around.arrive(); ventures.arrive(); street_life.arrive(); again.arrive(); sea_folk.arrive(); bank_rail.arrive(); hill_road.arrive(); wild.arrive(); forest.stop(); culture.arrive(); tales.arrive(); FishFarm.place(fair); Grove.place(fair); TileHouse.place(fair); shore_nets.arrive(); birds.arrive(); marks.arrive(); shore_walk.arrive(); crime_wave.arrive(); functions.arrive(); valet.arrive(); bridge_stop.arrive(); surf_trip.arrive(); NightStreet.place(fair); GardenWedding.place(fair); stowaway.place(tales.river); patrol.arrive(); crowd_scenes.arrive(); night_shop.arrive(); HouseKinds.place(fair); fair.settle(); pylons.arrive(); holy.arrive(); gate.arrive(); hill_tour.arrive(); if go_to != Vector2.INF: _at_pin()
+	if GameState.position == Vector3.ZERO:
+		GameState.position = spawn_point(); GameState.yaw = PI - deg_to_rad(World.P.head.look)
+		if visit and not saga.on and GameState.arrive == "": var w := Arrive.first(self); if w.size() > 0: GameState.position = w[0]; GameState.yaw = w[1]; came_to = w[2]
+	visit = false
 	var g_ := World.P.height(GameState.position.x, GameState.position.z); if absf(GameState.position.y - g_) > 150.0: GameState.position.y = g_ + 0.3      # a save from before the high towns were set down
 	player.respawn = spawn_point(); player.teleport(GameState.position, GameState.yaw); focus.position = GameState.position; world.focus = focus; _t = 0; traffic.fresh = 2.5; _after_load = f
 var touch := Touch.new()
@@ -229,6 +232,8 @@ var guide := Guide.new()                # name boards and floating names
 var warm := Warm.new()
 var go_to := Vector2.INF                 # lat, lon to arrive at
 var fly_in: Dictionary = {}              # arriving in the air: {k, speed}
+var visit := false                       # came by the map or the picture list: not always the same corner
+var came_to := ""
 func _at_pin() -> void:
 	var p := World.clamp_pos(World.P.from_latlon(go_to)); go_to = Vector2.INF; p.y = World.P.height(p.x, p.z)
 	var s := Arrive.street(World.P, p, Arrive.door(life, p)); GameState.position = s[0]; GameState.yaw = s[1]
@@ -270,6 +275,8 @@ var outdoors := Outdoors.new()
 var pairs := Pairs.new()                # couples in the street
 var soft := Soft.new()                  # sleeping darts and flares
 var bike_taxi := BikeTaxi.new()
+var tyre_man := TyreMan.new()            # puncture shops at the edge of the road
+var doorstep := Doorstep.new()          # food and rides ordered on the phone that really come
 var buddy := Buddy.new()                # the one you love, walking with you
 var credit := Credit.new()              # costly things on monthly instalments
 var shade := Shade.new()                # hideouts, the dealer in old things, lost gold
@@ -298,12 +305,12 @@ func travel_pin(ll: Vector2, ask := false) -> bool:
 func travel(id: String) -> void:
 	if state == MENU: if not GameState.load_game(): GameState.reset()
 	if player.vehicle: player.leave_vehicle()
-	GameState.place = id; GameState.position = Vector3.ZERO; GameState.health = maxf(GameState.health, minf(100.0, living.cap())); GameState.more.erase("where"); menu.close(); _enter()
+	visit = Settings.persist; GameState.place = id; GameState.position = Vector3.ZERO; GameState.health = maxf(GameState.health, minf(100.0, living.cap())); GameState.more.erase("where"); menu.close(); _enter()
 func _enter() -> void: _load_then(_play)
 func _play() -> void:
 	state = PLAY; player.rig.visible = true; player.set_physics_process(true); world.focus = player; sky.running = true; cam.active = true; cam.cam.current = true; menu.close(); hud.show(); missions.begin(); player.teleport(GameState.position, GameState.yaw); arrive.soon(); var old := GameState.playtime > 1.0; var gift := Wardrobe.gift(not old); life.wear(GameState.outfit); _resume_input(); var h: Dictionary = World.P.head; if not World.P.id in GameState.visited: GameState.visited.append(World.P.id); GameState.count("place")
 	if fly_in.size() > 0: _arrive_flying()
-	hud.arrive(h.name, "%s, %s" % [h.area, h.state])
+	hud.arrive(h.name, "%s, %s" % [h.area, h.state]); if came_to != "": hud.toast("You are at " + came_to, "Another visit begins somewhere else. Press the phone for a cab, M for the map."); came_to = ""
 	if teach: teach = false; tutor.start()
 	if watch.said != "": hud.toast("The game had stood still", watch.said); watch.said = ""
 	if gift and old: hud.toast("New clothes for you", "Two hoodies, a shoulder bag and a watch. They are in your wardrobe and in My things.")
@@ -394,7 +401,7 @@ func _interact() -> void:
 	elif player.air: hud.set_prompt("", ""); _air_prompt()
 	elif race.active(): hud.set_prompt("")
 	elif life.flight or player.vehicle is Aeroplane and player.vehicle.auto != "": hud.say_prompt("Flight to %s" % (life.flight.get_meta("to") if life.flight else ""))
-	elif company.tick() or tales.tick() or customs.tick() or around.tick() or palm.tick() or jam.tick() or fight.tick() or heaps.tick(): pass
+	elif doorstep.tick() or tyre_man.tick() or company.tick() or tales.tick() or customs.tick() or around.tick() or palm.tick() or jam.tick() or fight.tick() or heaps.tick(): pass
 	elif not rate.aside() and life.tick(): pass
 	elif player.vehicle is Aeroplane: _plane_line(player.vehicle)
 	elif player.vehicle:
