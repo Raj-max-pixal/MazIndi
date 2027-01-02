@@ -98,10 +98,34 @@ static func load_place(n: String) -> Place:
 	p.kerb = raw.call("kerb").to_float32_array(); p.trees = raw.call("tree").to_float32_array(); p.bi = raw.call("bi").to_int32_array(); p.bf = raw.call("bf").to_float32_array(); p.bv = raw.call("bv").to_vector2_array(); p.be = raw.call("be"); p.ei = raw.call("ei").to_int32_array(); p.ep = raw.call("ep").to_vector3_array()
 	for k in ["road", "walk", "path", "water", "kerb", "tree", "bld", "apron"]: if s.has("i_" + k): p.ix[k] = raw.call("i_" + k).to_int32_array()
 	if s.has("apron"): p.apron = raw.call("apron").to_vector3_array()
+	p._lower()
 	for l in p.head.landmarks: if l.has("axis"):          # an open view: no trees between the garden gate and the monument
 		for i in range(0, p.trees.size(), 5): if absf(p.trees[i] - l.p[0]) < l.axis[0] and p.trees[i + 2] - l.p[2] > 0 and p.trees[i + 2] - l.p[2] < l.axis[1]: p.trees[i + 4] = 0.0
 	for k in ["facilities", "own", "civic", "plots", "ways", "gates"]: if not p.head.has(k): p.head[k] = []      # all rows exist before other threads read this table: a new row while they read can end the game
 	OldTerminus.plan(p); TownHall.plan(p); Skyline.raise(p); p._harden(); p._graph(); p._cliff(); p._lift_streets(); p._join_bridges(); Skyline.clear(p); p._low_decks(); BusStand.plan(p); Civic.plan(p); OwnPlaces.plan(p); p.names = Names.of(p); p._old_town(); Boulevard.plan(p); SeaRoad.plan(p); return p
+## Towns in the hills lie up to 3500 m above the sea, and rooms stand at y 3000. So a high town is set down near zero; above_sea is what was taken away.
+## Without this a room in Leh lay inside the mountain, and everything that asks "am I in a room?" by the height was wrong above 900 m.
+const HIGH := 350.0
+var above_sea := 0.0
+func _lower() -> void:
+	if sea or h.is_empty(): return
+	var lo := INF; for v in h: lo = minf(lo, v)
+	if lo < HIGH: return
+	above_sea = floorf(lo) - 20.0; var b := above_sea; for i in h.size(): h[i] -= b
+	for i in far.size(): far[i] -= b
+	var D := Vector3(0, b, 0); for i in road.size(): road[i] -= D
+	for i in walk.size(): walk[i] -= D
+	for i in path.size(): path[i] -= D
+	for i in water.size(): water[i] -= D
+	for i in ep.size(): ep[i] -= D
+	for i in apron.size(): apron[i] -= D
+	for i in range(0, kerb.size() - 5, 6): kerb[i + 4] -= b; kerb[i + 5] -= b
+	for i in range(1, trees.size(), 5): trees[i] -= b
+	for i in range(0, bf.size() - 3, 4): bf[i] -= b; bf[i + 2] -= b
+	head.spawn[1] -= b
+	for k in ["facilities", "landmarks"]: for q in head.get(k, []): if q.has("p") and q.p.size() > 2: q.p[1] -= b
+	for q in head.get("stops", []): q[1] -= b
+	for q in head.get("rails", []): for i in range(1, q.p.size(), 3): q.p[i] -= b
 ## The old quarter: where the small houses of the real map stand closest together, not far from the middle. x, z and its radius.
 var old := Vector3.ZERO
 func _old_town() -> void:
