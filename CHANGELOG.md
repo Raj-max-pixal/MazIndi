@@ -1,6 +1,7 @@
 # Changelog
 
 ## Next
+- New: the moon grows and shrinks in 28 days and crosses the sky in the night. Full moon nights are brighter. The calendar in the phone shows them.
 - Somebody you helped can ring at your home the next day. Forget a birthday of your family and they are cold until you say sorry.
 - New in Mumbai: the great town hall opposite the old terminus, dark stone with a tower 72 m high, on its real outline from the map. You can walk under its arches.
 - Fixed: a tucked shirt with trousers of another set left a hole at the waist.

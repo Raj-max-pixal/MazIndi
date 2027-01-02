@@ -18,6 +18,7 @@ static func of(day: int) -> Array:
 	for n in ["you"] + Kin.PALS.map(func(q): return q[0]) + ([Kin.mate().n] if Kin.mate().size() > 0 else []): if Kin.birthday(n) == day % MONTH: o.append([Color(0.95, 0.45, 0.62), "Your birthday" if n == "you" else "Birthday: " + n, "A cake, balloons and a few friends at home." if n == "you" else "Bring something. A cake is never wrong."])
 	for q in Credit.book(): if int(q.left) > 0 and (day - int(q.due)) >= 0 and (day - int(q.due)) % Credit.MONTH == 0 and (day - int(q.due)) / Credit.MONTH < int(q.left): o.append([Style.VERM, "Pay ₹%d" % int(q.each), "Monthly payment for: %s." % q.n])
 	if Kin.book().has("wedding") and int(Kin.book().wedding.day) == day: o.append([Color(0.95, 0.75, 0.25), "Your wedding", "At ten in the morning. Do not be late."])
+	var mw := DayNight.moon_word(day); if mw != "": o.append([Color(0.86, 0.85, 0.74), mw, "The whole street is silver tonight. Walk without a torch." if mw == "Full moon" else ("The darkest night of the month, and the most stars." if mw == "New moon" else "Look up after two at night.")])
 	if House.dry_day(day): o.append([Color(0.35, 0.60, 0.85), "No town water", "Fill the drum the evening before."])
 	return o
 static func when(day: int) -> String: var d := day - GameState.day; return "today" if d == 0 else ("tomorrow" if d == 1 else ("%d days ago" % -d if d < 0 else "in %d days" % d))

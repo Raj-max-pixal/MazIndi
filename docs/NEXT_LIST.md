@@ -1023,7 +1023,7 @@ The whole story stands in [STORY.md](STORY.md). The author's questions are answe
 - [x] Wireless earphones **0.16**
 - [x] More girls and women in the streets with new dresses **0.16**
 - [~] Insects: butterflies, dragonflies, fireflies, mosquitoes round the lamps **0.16: butterflies, dragonflies, fireflies, moths round the lamps; mosquitoes open**
-- [ ] More ideas of our own
+- [~] More ideas of our own **so far: fort, clock tower, lifting bridge, snow hall, exhibition ground, riders' rest, moon phases and more, see the changelog**
 - [x] The new logo everywhere **0.16, Windows game and README; the website keeps its old build**
 - [x] A big, attractive README with pictures and moving pictures, the full list of features, and the pictures sent in the chat (folder `assets 2`) **0.16**
 
@@ -1322,7 +1322,7 @@ World:
 - [x] Map: stays as it is, only the colour of its ring changes ("actually it was good only") **After 0.20: green ring**
 - [~] Low quality as in your FPS measurement; Premium even better, faces first **After 0.20: Low is drawn in full 1920x1080 as in your measuring run, and no longer falls below it by itself. Faces are finer in both. Premium can still get better**
 Sources you sent (only what is free and allowed in a game; each one is noted with its licence):
-- [ ] cgtrader.com, blendswap.com, opengamehq/game-character-database, store.godotengine.org (kobo town buildings, SimplexTerrain, Road Generator, Sky3D, Terrain3D), three people from pixabay.com; lastinkerala.com as an idea **opengamehq/game-character-database: looked at and not used. Its licence allows the figures inside a game, but not passing them on in a public repository like this one**
+- [~] cgtrader.com, blendswap.com, opengamehq/game-character-database, store.godotengine.org (kobo town buildings, SimplexTerrain, Road Generator, Sky3D, Terrain3D), three people from pixabay.com; lastinkerala.com as an idea **opengamehq/game-character-database: looked at and not used. Its licence allows the figures inside a game, but not passing them on in a public repository like this one. Terrain3D, Sky3D and Road Generator: read. All three are free (MIT). Our ground and roads are built from the real map for 94 places, so swapping them would break the towns. The idea taken from Sky3D: a moon with phases, in our own code. cgtrader, blendswap, the Godot store, pixabay and lastinkerala: this work computer may not open them yet**
 - [x] Your next videos on GitHub **Seen, and put into this list below**
 
 ## Uploads of 2 January 2027, 02:42 to 02:53 (five videos, a text, two descriptions)

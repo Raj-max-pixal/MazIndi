@@ -1771,3 +1771,11 @@ func v9_bellhome() -> void:
 	var K: Kin = main.kin; Kin.book()["cold"] = {}; Kin.book()["wished"] = {}; Kin.book().love["Amma"] = 0.7; GameState.day = Kin.birthday("Amma") + Kin.MONTH; ok("Amma" in Kin.today(), "her birthday"); GameState.day += 1; K.morning(); ok(Kin.cold("Amma") and Kin.love("Amma") < 0.6, "forgotten: cold", Kin.love("Amma"))
 	K.call_("Amma"); ok(L.asking(), "answers shortly"); L._dlg[1][1].call(); ok(Kin.cold("Amma"), "an excuse does not help"); K.call_("Amma"); L._dlg[0][1].call(); ok(not Kin.cold("Amma"), "sorry does")
 	GameState.day = Kin.birthday("Appa") + Kin.MONTH; K.wish("Appa"); L._dlg[0][1].call(); GameState.day += 1; K.morning(); ok(not Kin.cold("Appa"), "who remembers is not punished"); ok(JSON.parse_string(JSON.stringify(Kin.book())) is Dictionary, "fits into a saved game")
+## The moon grows and shrinks in 28 days and crosses the sky in one night; the street never gets too dark to play.
+func v9_moon() -> void:
+	await town("nagercoil"); var D: DayNight = main.day_night if "day_night" in main else null; GameState.day = 0; var L := {}
+	for d in 28: GameState.day = d; var w := DayNight.moon_word(d); if w != "": L[w] = snappedf(DayNight.moon_full(), 0.01)
+	ok(L.size() == 4 and L["Full moon"] == 1.0 and L["New moon"] == 0.0, "four words in a month", L); var a := DayNight.moon_way(1.5); var b := DayNight.moon_way(3.6); var c := DayNight.moon_way(6.0); ok(a.x > 0.3 and absf(b.x) < 0.1 and c.x < -0.3 and minf(a.y, minf(b.y, c.y)) > 0.35, "from east to west, high enough for short shadows", [a, b, c])
+	GameState.hour = 3.5; var e := []; for d in [3, 17]: GameState.day = d; for n in main.find_children("*", "DirectionalLight3D", true, false): await secs(0.5); e.append(snappedf(n.light_energy, 0.01)); break
+	ok(e.size() == 2 and e.min() > 0.25 and e.max() > e.min() + 0.05, "brighter at full moon, never black", e)
+	GameState.day = 3; ok(Almanac.of(3).any(func(q): return q[1] == "Full moon"), "in the calendar of the phone", Almanac.of(3))
