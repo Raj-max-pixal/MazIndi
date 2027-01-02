@@ -18,9 +18,9 @@ const ALL := {
 	"woman2": {"looks": ["woman_tee", "woman_kurta"], "jobs": ["office worker", "bank clerk", "teacher", "tourist"], "share": 10, "cloth": {"top": [Color.WHITE, Color(1.0, 0.80, 0.80)], "bottom": [Color.WHITE]}, "skin": [1, 6]},
 	"woman3": {"looks": ["woman_tee", "woman_kurta"], "jobs": [], "share": 8, "cloth": {"top": [Color.WHITE, Color(0.90, 0.62, 1.0), Color(1.0, 0.72, 0.50), Color(0.58, 0.90, 0.90)], "bottom": [Color.WHITE, Color(0.66, 0.60, 0.60)]}, "skin": [1, 6]},
 	"woman4": {"looks": ["woman_tee"], "jobs": [], "share": 8, "cloth": {"top": [Color.WHITE, Color(1.0, 0.60, 0.56), Color(0.66, 0.74, 1.0)], "bottom": [Color.WHITE]}, "skin": [1, 6]},
-	"marina": {"looks": ["woman_tee"], "jobs": ["tourist", "office worker"], "share": 6, "cloth": {"top": [Color.WHITE, Color(0.78, 0.86, 1.0)]}, "skin": [1, 5]},
+	"marina": {"looks": ["woman_tee"], "jobs": ["tourist", "office worker", "student", "teacher"], "share": 6, "cloth": {"top": [Color.WHITE, Color(0.78, 0.86, 1.0)]}, "skin": [1, 5]},
 	"euro": {"looks": ["woman_tee", "woman_kurta"], "jobs": [], "share": 8, "cloth": {"top": [Color.WHITE, Color(1.0, 0.72, 0.72), Color(0.72, 0.84, 1.0)]}, "skin": [1, 7]},
-	"afro": {"looks": ["woman_tee"], "jobs": ["office worker", "tourist", "teacher"], "share": 5, "cloth": {"top": [Color.WHITE, Color(0.75, 0.82, 1.0)], "shoes": [Color(0.14, 0.16, 0.22), Color(0.10, 0.12, 0.15)]}, "skin": [3, 8]},
+	"afro": {"looks": ["woman_tee", "woman_kurta"], "jobs": ["office worker", "tourist", "teacher", "student", "bank clerk", "shopkeeper"], "share": 5, "cloth": {"top": [Color.WHITE, Color(0.75, 0.82, 1.0)], "shoes": [Color(0.14, 0.16, 0.22), Color(0.10, 0.12, 0.15)]}, "skin": [3, 8]},
 	"asian": {"looks": ["woman_tee", "woman_kurta"], "jobs": ["office worker", "student", "bank clerk"], "share": 8, "cloth": {"top": [Color.WHITE, Color(1.0, 0.76, 0.70), Color(0.72, 0.90, 0.82)]}, "skin": [1, 6]},
 	"masked": {"looks": [], "jobs": [], "share": 0, "cloth": {"hood": [Color(0.10, 0.10, 0.12), Color(0.26, 0.10, 0.10), Color(0.20, 0.23, 0.16), Color(0.14, 0.18, 0.26)], "top": [Color(0.12, 0.13, 0.15), Color(0.22, 0.25, 0.18), Color(0.28, 0.20, 0.14), Color(0.16, 0.20, 0.30)], "shirt": [Color(0.42, 0.42, 0.44), Color(0.10, 0.10, 0.11), Color(0.45, 0.16, 0.14)], "bottom": [Color(0.13, 0.13, 0.15), Color(0.30, 0.27, 0.20), Color(0.14, 0.18, 0.28)]}, "skin": [2, 7]},
 	"soldier": {"looks": [], "jobs": [], "share": 0, "cloth": {}, "skin": [2, 7]},
@@ -36,9 +36,10 @@ static func ready(id: String) -> bool:
 static func pick(b: Brain, near: Array = []) -> Dictionary:
 	if b.job == "goon" and b.look in ["man_tee", "man_shirt"] and ready("masked"): return wear("masked", b.id) if absi(hash([b.id, "mask"])) % 100 < 35 else {}      # every third of a gang hides the face
 	if b.npc and b.npc.named != "" or b.job in ["police", "traffic police", "security guard", "postman", "fireman", "doctor", "nurse", "goon", "sweeper"] or Work.LOOK.has(b.job): return {}
-	var x := absi(hash([b.id, "guest"])) % 72; var at := 0
-	for id: String in ALL:
-		var G: Dictionary = ALL[id]; if G.share == 0 or not b.look in G.looks or not G.jobs.is_empty() and not b.job in G.jobs: continue
+	var x := absi(hash([b.id, "guest"])) % 40; var at := 0
+	var K := ALL.keys(); var from := absi(hash([b.id, "turn"])) % K.size()
+	for i in K.size():
+		var id: String = K[(from + i) % K.size()]; var G: Dictionary = ALL[id]; if G.share == 0 or not b.look in G.looks or not G.jobs.is_empty() and not b.job in G.jobs: continue
 		at += G.share; if x >= at: continue
 		if not ready(id): return {}
 		if near.any(func(t): return t.get("guest", {}).get("id", "") == id): continue      # somebody here looks like that already: the next one

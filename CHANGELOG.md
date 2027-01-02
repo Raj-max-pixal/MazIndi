@@ -3,7 +3,7 @@
 ## 0.22.0
 - New: 183 vehicles that differ in their shape, not only in name and colour: longer or shorter noses, higher roofs, other lamps, wheels, bumpers, spoilers, steps, racks and second colours. About 20 basic bodies stand behind them.
 - New: five sports cars from the models you downloaded: Asura R, Vaanam Turbo, Kuthirai 500, Minvetta and Kaatru. Buy them, drive them, or see one in the traffic now and then.
-- New: 19 people from the models you downloaded live in the towns. About one in four of the townspeople without uniform is one of them. Every third gang member hides the face.
+- New: 19 people from the models you downloaded live in the towns. About 39 of every 100 people can be one of them, each figure only once in the streets at a time. Every third gang member hides the face.
 - New: dolls with an evening dress and a suit in the clothes shops.
 - New: everybody in the street runs a program of their own: four to seven rules (when this happens, I do that), a way to choose the next corner, a pace, sayings and a taste that learns.
 - New: car headlamps with a silver bowl and a lens behind the glass; they were flat white before.
