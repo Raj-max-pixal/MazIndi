@@ -5,8 +5,8 @@ class_name Saga extends Node
 ##   scene: callable that gives {o, who, beats, hide}
 ##   go: say (what to do), to (callable: the place), r, press (words at the place: E), limit (seconds) and late (callable)
 ##   do: f, and then on at once
-const LIST := [["1a", "Chapter 1, part 1", "The memories we left behind"], ["1b", "Chapter 1, part 2", "Seven hundred and forty rupees"], ["2a", "Chapter 2, part 1", "A stranger in the mirror"], ["2b", "Chapter 2, part 2", "Behind the friendly faces"], ["3a", "Chapter 3, part 1", "Easy money"], ["3b", "Chapter 3, part 2", "The tour"], ["4a", "Chapter 4", "The photograph"]]
-const READY := ["1a", "1b", "2a", "2b", "3a", "3b", "4a"]
+const LIST := [["1a", "Chapter 1, part 1", "The memories we left behind"], ["1b", "Chapter 1, part 2", "Seven hundred and forty rupees"], ["2a", "Chapter 2, part 1", "A stranger in the mirror"], ["2b", "Chapter 2, part 2", "Behind the friendly faces"], ["3a", "Chapter 3, part 1", "Easy money"], ["3b", "Chapter 3, part 2", "The tour"], ["4a", "Chapter 4", "The photograph"], ["5a", "Chapter 5", "The watch"], ["6a", "Chapter 6", "The night at Besant Nagar"], ["7a", "Chapter 7", "Home"], ["8a", "Chapter 8", "South"], ["9a", "Chapter 9", "Inspector Rushan"]]
+const READY := ["1a", "1b", "2a", "2b", "3a", "3b", "4a", "5a", "6a", "7a", "8a", "9a"]
 var main: Node
 var on := false
 var at := -1
@@ -34,6 +34,7 @@ func flag(k: String, v = true) -> void: book().flags[k] = v
 func has(k: String) -> bool: return bool(book().flags.get(k, false))
 func said(k: String, v: String) -> bool: return str(book().flags.get(k, "")) == v
 func trust(n: String, d := 0.0) -> float: var t: Dictionary = book().trust; t[n] = clampf(float(t.get(n, 0.3)) + d, 0.0, 1.0); return t[n]
+func honest_() -> float: return float(book().honest)
 func honest(d: float) -> void: book().honest = clampf(float(book().honest) + d, 0.0, 1.0)
 func note(t: String, money := 0) -> void:
 	(book().notes as Array).append([book().ch, t, money]); if money != 0: GameState.coins = maxi(0, GameState.coins + money); Sfx.play("coin", -10)
@@ -50,7 +51,7 @@ func play(ch := "") -> void:      # "": go on where you were
 	if b.is_empty() or ch != "":
 		GameState.reset(); if b.is_empty(): b = fresh()
 		if ch != "": b.ch = ch; b.step = 0; b.notes = (b.notes as Array).filter(func(q): return String(q[0]) < ch)
-		b.step = int(b.step); GameState.more["saga"] = b; GameState.coins = {"1a": 300, "1b": 740, "2a": 210, "2b": 1260, "3a": 640, "3b": 900, "4a": 2150}.get(b.ch, 300); GameState.outfit = 0; GameState.place = town_of(b.ch); GameState.playtime = 2.0
+		b.step = int(b.step); GameState.more["saga"] = b; GameState.coins = {"1a": 300, "1b": 740, "2a": 210, "2b": 1260, "3a": 640, "3b": 900, "4a": 2150, "5a": 1900, "6a": 1840, "7a": 540, "8a": 380, "9a": 120}.get(b.ch, 300); GameState.outfit = 0; GameState.place = town_of(b.ch); GameState.playtime = 2.0
 	else: b.step = int(b.step); GameState.position = Vector3.ZERO
 	main.menu.close(); main._load_then(main._play)
 static func town_of(ch: String) -> String: return "bengaluru" if ch == "1a" else "chennai"
@@ -68,6 +69,11 @@ func steps() -> Array:
 		"3a": return SagaFive.steps(self)
 		"3b": return SagaTour.steps(self)
 		"4a": return SagaSix.steps(self)
+		"5a": return SagaSeven.steps(self)
+		"6a": return SagaEight.steps(self)
+		"7a": return SagaNine.steps(self)
+		"8a": return SagaTen.steps(self)
+		"9a": return SagaEnd.steps(self)
 	return []
 
 # --- places ---------------------------------------------------------------------------------------------------------
@@ -92,7 +98,7 @@ func _chennai(H: Array, h: Dictionary) -> void:
 		var q: Dictionary = (rest[mini(k, rest.size() - 1)] as Dictionary).duplicate(); q["t"] = n[1] if n[1] != "ruin" else "home"; q["story"] = true; q.erase("rk"); if n[2] != "": q["rk"] = n[2]
 		if k == 2: q.t = "office"; q["n"] = "Mani Transport"
 		places[n[0]] = q; k += 1
-	for n in [["food", "food"], ["workshop", "workshop"], ["police", "police"], ["shop1", "grocery"], ["shop2", "office"], ["shop3", "clothes"]]:
+	for n in [["food", "food"], ["workshop", "workshop"], ["police", "police"], ["hospital", "hospital"], ["shop1", "grocery"], ["shop2", "office"], ["shop3", "clothes"]]:
 		var f: Dictionary = main.life.nearest(n[1], Life.front(h)); if f.is_empty(): f = (rest[mini(k, rest.size() - 1)] as Dictionary).duplicate(); f.erase("rk"); f["t"] = n[1]; k += 1
 		f = f.duplicate(); f["story"] = true; places[n[0]] = f
 func door(n: String) -> Vector3: return Life.front(places[n], 2.2)
@@ -150,7 +156,8 @@ func _begin() -> void:
 func _clothes(n: int) -> void:
 	var o := 13; for i in n + 1: o = int(L[i].get("wear", o))
 	var q: Dictionary = L[n]; var b: bool = q.get("in", "") in ["home", "flat"] or q.get("room", "") in ["home", "flat"] and q.has("in"); GameState.more.erase("legs"); GameState.worn.erase("back")
-	if o != GameState.outfit or b != bare: GameState.outfit = o; bare = b; Goods.dress(main.player)
+	var cut := "shaven" if book().ch in ["7a", "8a"] else ""; for i in n + 1: cut = L[i].get("cut", cut)      # he gave his hair in chapter 6
+	if o != GameState.outfit or b != bare or cut != String(GameState.more.get("cut", "")): GameState.outfit = o; bare = b; GameState.more["cut"] = cut; Goods.dress(main.player)
 func _scene(q: Dictionary) -> void:
 	if q.has("out"): while main.world.focus == main.player and not main.world.ready_at(main.player.global_position): await get_tree().process_frame
 	if not on or TalkScene.on: return
@@ -223,7 +230,7 @@ func _finish() -> void:
 	if i + 1 < LIST.size() and LIST[i + 1][0] in READY:
 		b.ch = LIST[i + 1][0]; b.step = 0; if not b.ch in b.open: b.open.append(b.ch)
 		at = -1; L = []; _for = ""; main.save(); return
-	b.step = maxi(0, L.size()); main.save(); GameState.toast.emit("To be continued", "The next part comes with the next version. Your choices are kept."); at = -2; _wait = 4.0; get_tree().create_timer(3.5).timeout.connect(func(): if on and main.state == main.PLAY: main.to_menu())
+	b.step = maxi(0, L.size()); main.save(); GameState.toast.emit("The end", "Play it again from any chapter: there are three endings."); at = -2; _wait = 4.0; get_tree().create_timer(3.5).timeout.connect(func(): if on and main.state == main.PLAY: main.to_menu())
 
 # --- driving --------------------------------------------------------------------------------------------------------
 var car: Vehicle = null
