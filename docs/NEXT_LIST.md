@@ -1336,9 +1336,9 @@ From the text in "Reference text for development":
 - [ ] Free models from cgtrader for trees, people, clothes, bikes and vehicles (only those whose licence allows a game)
 From the descriptions:
 - [x] Places like in the video of 02:51 (a city in autumn light: metro, wet night streets, park) **After 0.20: metro hall with its picture wall, wet night streets with long lights, families in the park, glass towers in the newer quarters, leaves on the ground below the trees by season**
-- [ ] The README shows moving pictures (GIF) of every update, not only still ones
-- [ ] A premium video with a voice for YouTube
-- [ ] The new year video as an idea: everything in it, but in high quality
+- [x] The README shows moving pictures (GIF) of every update, not only still ones
+- [x] A premium video with a voice for YouTube
+- [x] The new year video as an idea: everything in it, but in high quality
 Seen in the videos (ideas only, nothing is copied):
 - [x] Ride inside the metro: hall with a picture wall, stairs, people who stand and hold the loops **After 0.20: the hall has its picture wall of small tiles; ride, stairs and loops were there**
 - [x] A green road board at the top that tells the way and the minutes on foot, by car and by metro **After 0.20**

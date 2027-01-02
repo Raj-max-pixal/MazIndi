@@ -10,7 +10,7 @@
 <a href="CHANGELOG.md"><img src="assets%202/button-new.svg" height="52" alt="What is new"></a>
 <a href="docs/PLAY.txt"><img src="assets%202/button-keys.svg" height="52" alt="How to play"></a>
 
-![Godot 4.7](https://img.shields.io/badge/Godot-4.7-478cbf) ![Windows](https://img.shields.io/badge/Windows-0.20.0-f5a623) ![Browser](https://img.shields.io/badge/Browser-0.11.0-c0392b) ![Price](https://img.shields.io/badge/Price-free-2e8b57) ![Places](https://img.shields.io/badge/Places-94-8e44ad)
+![Godot 4.7](https://img.shields.io/badge/Godot-4.7-478cbf) ![Windows](https://img.shields.io/badge/Windows-0.21.0-f5a623) ![Browser](https://img.shields.io/badge/Browser-0.11.0-c0392b) ![Price](https://img.shields.io/badge/Price-free-2e8b57) ![Places](https://img.shields.io/badge/Places-94-8e44ad)
 
 **[Play now](https://rajasaranya.me/MazIndi/)** · [See it move](#see-it-move) · [Why](#why-this-game-exists) · [What you can do](#what-you-can-do) · [Pictures](#pictures) · [Keys](#keys) · [All features](docs/FEATURES.md) · [The list](docs/NEXT_LIST.md) · [Build it](#build-it-yourself)
 
@@ -83,6 +83,28 @@ Many people in India would love to play the big open-world games and cannot: a c
 <img src="assets%202/road.svg" width="100%" alt="">
 
 ## Pictures
+
+### New in 0.21
+
+Moving, recorded in the running game at the High picture:
+
+<table>
+<tr><td width="50%"><img src="assets%202/gifs/pooram_festival.gif" width="100%" alt="Temple festival in Kerala: elephants, silk umbrellas, drums"><br><b>Temple festival in Kerala: elephants, silk umbrellas, drums</b></td><td width="50%"><img src="assets%202/gifs/fair_night.gif" width="100%" alt="The exhibition ground at night"><br><b>The exhibition ground at night</b></td></tr>
+<tr><td width="50%"><img src="assets%202/gifs/stadium_night.gif" width="100%" alt="Cricket under floodlights"><br><b>Cricket under floodlights</b></td><td width="50%"><img src="assets%202/gifs/dal_lake.gif" width="100%" alt="Carved house boats on Dal Lake, Srinagar"><br><b>Carved house boats on Dal Lake, Srinagar</b></td></tr>
+<tr><td width="50%"><img src="assets%202/gifs/manali_snow.gif" width="100%" alt="Snow in Manali"><br><b>Snow in Manali</b></td><td width="50%"><img src="assets%202/gifs/searoad_dusk.gif" width="100%" alt="The sea road at sunset"><br><b>The sea road at sunset</b></td></tr>
+<tr><td width="50%"><img src="assets%202/gifs/drive_hyper.gif" width="100%" alt="The new supercar"><br><b>The new supercar</b></td><td width="50%"><img src="assets%202/gifs/crowd_street.gif" width="100%" alt="Everybody has a life of their own"><br><b>Everybody has a life of their own</b></td></tr>
+<tr><td width="50%"><img src="assets%202/gifs/city_dawn.gif" width="100%" alt="Chennai wakes up"><br><b>Chennai wakes up</b></td><td width="50%"><img src="assets%202/gifs/hall_rich.gif" width="100%" alt="Inside a rich house"><br><b>Inside a rich house</b></td></tr>
+<tr><td width="50%"><img src="assets%202/gifs/wet_night.gif" width="100%" alt="Rain at night"><br><b>Rain at night</b></td></tr>
+</table>
+
+<table>
+<tr><td width="33%"><img src="assets%202/0.21/market_rain.jpg" width="100%" alt="The market in the rain"><br><b>The market in the rain</b></td><td width="33%"><img src="assets%202/0.21/stadium_seat.jpg" width="100%" alt="Your seat in the stadium"><br><b>Your seat in the stadium</b></td><td width="33%"><img src="assets%202/0.21/open%20car.jpg" width="100%" alt="The open car"><br><b>The open car</b></td></tr>
+<tr><td width="33%"><img src="assets%202/0.21/painted%20lorry.jpg" width="100%" alt="Painted lorries"><br><b>Painted lorries</b></td><td width="33%"><img src="assets%202/0.21/train_door.jpg" width="100%" alt="At the door of the train"><br><b>At the door of the train</b></td><td width="33%"><img src="assets%202/0.21/sea%20promenade.jpg" width="100%" alt="The sea promenade"><br><b>The sea promenade</b></td></tr>
+<tr><td width="33%"><img src="assets%202/0.21/town_hall.jpg" width="100%" alt="The town hall of Mumbai"><br><b>The town hall of Mumbai</b></td><td width="33%"><img src="assets%202/0.21/town_hall_arches.jpg" width="100%" alt="Under its arches"><br><b>Under its arches</b></td><td width="33%"><img src="assets%202/0.21/snow_hall.jpg" width="100%" alt="The snow hall"><br><b>The snow hall</b></td></tr>
+<tr><td width="33%"><img src="assets%202/0.21/dal.jpg" width="100%" alt="House boats in the winter sun"><br><b>House boats in the winter sun</b></td><td width="33%"><img src="assets%202/0.21/snow.jpg" width="100%" alt="The snow lies on the ground"><br><b>The snow lies on the ground</b></td><td width="33%"><img src="assets%202/0.21/purdah.jpg" width="100%" alt="Purdah in eight colours"><br><b>Purdah in eight colours</b></td></tr>
+<tr><td width="33%"><img src="assets%202/0.21/grand.jpg" width="100%" alt="The marble hall of the rich"><br><b>The marble hall of the rich</b></td><td width="33%"><img src="assets%202/0.21/fairwheel.jpg" width="100%" alt="Giant wheel and drop tower"><br><b>Giant wheel and drop tower</b></td><td width="33%"><img src="assets%202/0.21/faces.jpg" width="100%" alt="Faces at arm's length"><br><b>Faces at arm's length</b></td></tr>
+<tr><td width="33%"><img src="assets%202/0.21/flowers.jpg" width="100%" alt="Flowers scanned from real plants"><br><b>Flowers scanned from real plants</b></td><td width="33%"><img src="assets%202/0.21/digits.jpg" width="100%" alt="Money and time in lit digits"><br><b>Money and time in lit digits</b></td></tr>
+</table>
 
 ### New in 0.20
 

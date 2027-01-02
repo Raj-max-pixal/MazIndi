@@ -1,6 +1,8 @@
 # Changelog
 
 ## Next
+- Fixed: the game could close by itself while somebody spoke, mostly on the phone. Voices now run in a small program of their own (MAZINDI-voice.exe); if it stops, the game goes on.
+- Low is drawn in full 1920x1080 as you measured it, and no longer gets blurred by itself.
 - Fixed: a dark band along the horizon at dawn and dusk, seen from high places.
 - Fixed: in the park the ball could go round for a long time without ever coming to you.
 - New: the hairpin bends of the hill roads have a surface of grooved concrete.
