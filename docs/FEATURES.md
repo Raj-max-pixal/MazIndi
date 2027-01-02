@@ -1,10 +1,10 @@
 # Everything in MAZINDI
 
-Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 721 points are done, 267 partly done and 47 open.
+Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change log](../CHANGELOG.md). Of the list, 721 points are done, 269 partly done and 45 open.
 
 ## By version
 
-<details><summary><b>0.22.0</b>: 12 points</summary>
+<details><summary><b>0.22.0</b>: 14 points</summary>
 
 - New: 183 vehicles that differ in their shape, not only in name and colour: longer or shorter noses, higher roofs, other lamps, wheels, bumpers, spoilers, steps, racks and second colours. About 20 basic bodies stand behind them.
 - New: five sports cars from the models you downloaded: Asura R, Vaanam Turbo, Kuthirai 500, Minvetta and Kaatru. Buy them, drive them, or see one in the traffic now and then.
@@ -18,6 +18,8 @@ Made by `tools/make_features.py` from the [list](NEXT_LIST.md) and the [change l
 - Fixed: the game could stay open in the background when you closed it, because it waited for its helpers.
 - Fixed: in the fight at a wedding the men stopped at the edge of the stage and never reached you. Two of them step up now, the others wait below.
 - Fixed: a vehicle that was blocked went on turning on the spot and swung its corner into the one beside it.
+- New: 276 more lines that people say in the streets of Tamil Nadu are spoken in Tamil, by a woman and by a man.
+- Fixed: two people with the same new face could walk side by side. Now each of these faces is in the streets only once at a time.
 
 </details>
 

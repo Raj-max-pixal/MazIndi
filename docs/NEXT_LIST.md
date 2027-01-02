@@ -899,7 +899,7 @@ Written down as told. The work on it starts when the player says so. A video fol
 - [x] Office work: go to the chair, sit down in front of the computer, then work **Sit at a free desk, computer on, then the work**
 
 **Voices and subtitles**
-- [ ] Real Tamil voices everywhere. Amma speaks Tamil well, many others still do not
+- [~] Real Tamil voices everywhere. Amma speaks Tamil well; since 0.22 most of the talk in the street too (723 lines). Lines with a street name or a price in them, and shop talk, are still English
 - [ ] Look at the free voice programs on GitHub (the player names Omni Voice Studio): quality in Tamil, licence, size
 - [ ] People speak the language of their state: Tamil Nadu in Tamil and so on
 - [x] Subtitles for every talk, at the right side of the screen, not below where the keys are shown **0.16**
@@ -1333,7 +1333,7 @@ From the text in "Reference text for development":
 - [x] When you call your girlfriend she really comes, on a bike taxi **"Come to me!" on the phone: a yellow bike taxi brings her**
 - [~] More tourist places of India **After 0.20: 21 places came with 0.20; then Srinagar with Dal Lake, Gulmarg, Manali with snow, and three parts of Chennai. 94 places in all; more can follow**
 - [x] More weapons **After 0.20: drum gun, gilded pistol and a silent crossbow with its bolts; silambam staff, hockey stick, rolling pin. All our own design**
-- [ ] Free models from cgtrader for trees, people, clothes, bikes and vehicles (only those whose licence allows a game)
+- [~] Free models from cgtrader for trees, people, clothes, bikes and vehicles: 19 people, two dolls and five cars that the player downloaded are in since 0.22; trees and bikes not yet. The licences were not checked by us
 From the descriptions:
 - [x] Places like in the video of 02:51 (a city in autumn light: metro, wet night streets, park) **After 0.20: metro hall with its picture wall, wet night streets with long lights, families in the park, glass towers in the newer quarters, leaves on the ground below the trees by season**
 - [x] The README shows moving pictures (GIF) of every update, not only still ones
