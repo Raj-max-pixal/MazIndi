@@ -3,7 +3,7 @@
 ## Next
 - Fixed: after a traffic jam the cars locked each other and stayed for minutes. They keep their rows now, the first in the queue takes the crossing, and a vehicle left in the lane is driven round.
 - Fixed: the game could close by itself while somebody spoke, mostly on the phone. Voices now run in a small program of their own (MAZINDI-voice.exe); if it stops, the game goes on.
-- Low is drawn in full 1920x1080 as you measured it, and no longer gets blurred by itself.
+- Low is drawn in full 1920x1080 as you measured it. When it gets slow, shadows, people and distance give way first and the picture stays sharp.
 - Fixed: a dark band along the horizon at dawn and dusk, seen from high places.
 - Fixed: in the park the ball could go round for a long time without ever coming to you.
 - New: the hairpin bends of the hill roads have a surface of grooved concrete.

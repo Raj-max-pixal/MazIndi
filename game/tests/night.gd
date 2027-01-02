@@ -94,7 +94,7 @@ func v9_level() -> void:
 	for p in Settings.PRESETS: Settings.use_preset(p); ok(Settings.v.preset == p and Settings.v.target_height == Settings.PRESETS[p].target_height, "level " + p)
 	var a := Settings.PRESETS.values(); for i in a.size() - 1: ok(a[i].npcs < a[i + 1].npcs and a[i].target_height <= a[i + 1].target_height, "each level is richer than the one before", i)
 	Settings.use_preset("LOW"); Settings.v.auto = true; Settings.v.auto_most = 3; for i in 10: Settings._auto(1.0, 20.0)
-	ok(Settings.v.preset == "VERY LOW", "too slow: goes down by itself", Settings.v.preset); for i in 40: Settings._auto(1.0, 60.0)
+	ok(Settings.v.preset == "VERY LOW", "too slow: goes down by itself", Settings.v.preset); ok(Settings.v.target_height == 1080 and Settings.floor_() == 1.0, "but the picture stays sharp", Settings.v.target_height); for i in 40: Settings._auto(1.0, 60.0)
 	ok(Settings.v.preset == "VERY LOW", "and does not try the slow one again", Settings.v.preset); Settings.use_preset("MEDIUM"); Settings.v.auto = true; Settings.v.auto_most = 3; var most0: int = Settings.most; Settings.most = 2; for i in 40: Settings._auto(1.0, 60.0)
 	ok(Settings.v.preset == "MEDIUM", "a weak card never climbs to high by itself", Settings.v.preset); Settings.most = 3; for i in 40: Settings._auto(1.0, 60.0)
 	Settings.most = most0; ok(Settings.v.preset == "HIGH", "smooth: goes up", Settings.v.preset); Settings.put("steady", 1); ok(Settings.v.preset == "HIGH", "steady is no picture setting"); Settings.put("steady", 0)

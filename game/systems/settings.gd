@@ -132,7 +132,9 @@ func apply() -> void:
 	changed.emit()
 
 ## How far the picture may shrink when it is slow. Below 720 lines a face is only a brown spot, so people, shadows and distance give way first.
-func floor_() -> float: var h := minf(float(v.target_height), maxf(float(get_window().size.y), 1.0)); return clampf(900.0 / h, 0.75, 1.0) if v.preset != "VERY LOW" else 0.89
+func floor_() -> float:
+	if v.preset == "LOW" or v.preset == "VERY LOW" and v.target_height >= 1080: return 1.0      # the clear picture comes first: shadows, people and distance give way
+	var h := minf(float(v.target_height), maxf(float(get_window().size.y), 1.0)); return clampf(900.0 / h, 0.75, 1.0) if v.preset != "VERY LOW" else 0.89
 func _scale() -> void:
 	var h := float(get_window().size.y)
 	var w := get_window(); var k := clampf(float(mini(v.target_height, 1080) if shared() else v.target_height) / maxf(h, 1.0), 0.25, 2.0 if v.target_height >= 2160 else 1.0) * _adapt      # 4K is drawn in full and scaled down on a smaller screen
@@ -159,8 +161,10 @@ func _auto(dt: float, fps: float) -> void:
 	var to := at
 	if _good > 30.0 and at < mini(v.auto_most, most): to = at + 1
 	elif _bad > 8.0 and at > 0: to = at - 1; v.auto_most = to
+	if at == 0 and _bad > 8.0 and v.target_height > 810 and fps < 25: _bad = 0.0; v.target_height = 810; apply(); return      # only when nothing else helped
 	if to == at: return
-	_good = 0.0; _bad = 0.0; use_preset(STEPS[to]); v.auto = true; apply(); picked.emit(STEPS[to])
+	_good = 0.0; _bad = 0.0; use_preset(STEPS[to]); v.auto = true; if to == 0 and at == 1: v.target_height = 1080
+	apply(); picked.emit(STEPS[to])
 func _process(dt: float) -> void:
 	if v.auto and v.steady != 1 and persist and not Web.on() and dt < 1.0 and not get_tree().paused and get_tree().get_first_node_in_group("player") and World.P: _auto(dt, Engine.get_frames_per_second())
 	# Adaptive resolution: drop the 3D render scale when under 30 FPS, recover above 50.
