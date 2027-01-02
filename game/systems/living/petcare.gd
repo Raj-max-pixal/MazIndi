@@ -34,7 +34,7 @@ func _place() -> Array:
 				best = [c * Vector3(1, 0, 1), yaw]; bd = d; break
 	return best
 func _build() -> void:
-	if not is_instance_valid(_room) or main.life.room != _room: return
+	if not is_instance_valid(_room) or main.life.room != _room or main.saga.on: return
 	var at := _place(); if at.is_empty(): _tries += 1; _wait = 20 if _tries < 3 else 0; return
 	var n := Node3D.new(); n.name = "PetCorner"; n.position = at[0]; n.rotation.y = at[1]; _room.add_child(n); var b := MeshBuilder.new(); var red := Color(0.62, 0.16, 0.14)
 	b.box("cloth", Vector3(0, 0.012, 0.05), Vector3(1.66, 0.02, 0.92), Color(0.22, 0.36, 0.44), "t"); b.lathe("cloth", Vector3(-0.42, 0.02, 0), [Vector2(0.0, 0.07), Vector2(0.27, 0.07), Vector2(0.31, 0.17), Vector2(0.38, 0.16), Vector2(0.40, 0.04), Vector2(0.38, 0)], 22, Color(0.72, 0.46, 0.22)); b.lathe("cloth", Vector3(-0.42, 0.095, 0), [Vector2(0.28, 0), Vector2(0.2, 0.035), Vector2(0, 0.04)], 18, Color(0.92, 0.86, 0.74))

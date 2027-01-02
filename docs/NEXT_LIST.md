@@ -1377,9 +1377,9 @@ Seen in the videos (ideas only, nothing is copied):
 - [ ] Low must look as clear as the picture in the FPS measuring run
 - [x] Ambulance: lying inside it you cannot get out (Ladakh); only "bring me out, got stuck" helped (done for 0.23: a button to get out, tested in Leh)
 - [x] A house in Ladakh: E goes in, but there is no way out (done for 0.23: 187 checks in Leh)
-- [ ] "Look inside first" before renting a house does not work
+- [x] "Look inside first" before renting a house does not work (done for 0.23: some houses had a shop behind the same door; played through in Chennai, Bengaluru, Srinagar and Leh)
 - [x] The driver panel on the left opened by a wrong key, and there is no visible way to close it (done for 0.23)
-- [ ] The picture of the vehicle on the left covers the directions: directions go below it
+- [x] The picture of the vehicle on the left covers the directions: directions go below it (done for 0.23: they move below the VAANGA panel)
 - [x] Bridge over the railway: the train looks broken under it, the bridge too (done for 0.23: bridges rise over the rails in every town, road surface, kerbs, lamps; where there is no room a crossing with gates)
 - [x] Hugging the partner does not work (done for 0.23)
 - [x] The partner does not come into the hotel, the shop and other rooms (done for 0.23)

@@ -81,6 +81,7 @@ func _list(who: String, text: String, items: Array, from := 0) -> void:     # it
 func tick() -> bool:
 	if _wake > 0: main.hud.set_prompt(""); return true
 	if main.play.on: main.play.tick(); return true
+	if main.saga.near: return true
 	if asking(): _answer(); return true
 	if busy.size() > 0: _busy_line(); return true
 	if room: return _inside()
@@ -91,7 +92,7 @@ func tick() -> bool:
 		if t.at_halt.size() > 0 and t.doors > 0.6 and t.near(p) < 1.5: main.hud.set_prompt("Board the train   [SPACE] stand in the open door" if t.k == "rail" else "Board the train"); if GameInput.just("interact"): tickets(t.k)
 		if t.at_halt.size() > 0 and t.near(p) < 1.5: return true
 	for f in World.P.head.get("facilities", []) + homes():
-		var d := Vector2(f.p[0] - p.x, f.p[2] - p.z).length(); if d < bd and absf(f.p[1] - p.y) < 3.0: bd = d; b = f
+		var d := Vector2(f.p[0] - p.x, f.p[2] - p.z).length(); if d - (0.8 if f.t == "home" and is_mine(f) else 0.0) < bd and absf(f.p[1] - p.y) < 3.0: bd = d - (0.8 if f.t == "home" and is_mine(f) else 0.0); b = f
 		if f.has("lift"):
 			for i in 2:
 				if f.lift[i].distance_to(p) < 2.3: main.hud.set_prompt("Lift to the platform" if i == 0 else "Lift down to the street"); if GameInput.just("interact"): player.teleport(f.lift[1 - i] + Vector3.UP * 0.1, player.heading)
@@ -241,11 +242,13 @@ func homes() -> Array:
 			var m := (a + b) / 2; var nn := (b - a).orthogonal().normalized(); if nn.dot(m - mid) < 0: nn = -nn
 			var s := m.distance_to(g) - 4 * nn.dot((g - m).normalized()); if best.is_empty() or s < best[0]: best = [s, m, nn]
 		if best.is_empty() or best[2].dot(g - best[1]) < 0.5: continue
-		var p: Vector2 = best[1] + best[2] * 0.7; var w: Vector2 = best[1] + best[2] * 1.6; var ch := P.chunk_of(Vector3(w.x, 0, w.y)); if not P.has_chunk(ch) or P.corners_near(ch, w, 0.9) > 0 or P.on_road(Vector3(p.x, 0, p.y), 0.2) or _homes.any(func(h): return Vector2(h.p[0], h.p[2]).distance_to(p) < 40): continue
+		var p: Vector2 = best[1] + best[2] * 0.7; var w: Vector2 = best[1] + best[2] * 1.6; var ch := P.chunk_of(Vector3(w.x, 0, w.y)); if not P.has_chunk(ch) or P.corners_near(ch, w, 0.9) > 0 or P.on_road(Vector3(p.x, 0, p.y), 0.2) or _homes.any(func(h): return Vector2(h.p[0], h.p[2]).distance_to(p) < 40) or k[0] > -900.0 and door_taken(p): continue
 		var y := P.height(p.x, p.y); if absf(P.height(w.x, w.y) - y) > 0.6 or P.sea and y < 0.6: continue
 		if Doors.why(P, Vector3(p.x, y, p.y), atan2(best[2].x, best[2].y)) != "": continue
 		_homes.append({"t": "home", "n": "", "p": [p.x, y, p.y], "yaw": atan2(best[2].x, best[2].y), "rent": int(roundf((140 + absf(area) * 1.6) / 10) * 10), "c": [mid.x, mid.y], "guess": 1})
 	main.dwell.more_homes(_homes); MyPlace.more(_homes); _keep_bought(); return _homes
+## Is this the door of a shop or another working place? Two places behind one door: one of them could never be entered.
+func door_taken(p: Vector2, far := 5.0) -> bool: return World.P.head.get("facilities", []).any(func(f): return Vector2(f.p[0], f.p[2]).distance_to(p) < far)
 ## The houses in this town that are yours: the one you live in and those you own besides.
 func _bought() -> Array:
 	var o: Array = main.dwell.book().props.filter(func(h): return h.place == World.P.id); if GameState.home.size() > 0 and GameState.home.place == World.P.id: o.append(GameState.home)

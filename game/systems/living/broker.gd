@@ -30,7 +30,7 @@ static func more(L: Life, H: Array) -> void:      # houses for sale, besides tho
 	var d: Array = L.doors(26, 60, 1100, 733, 1800.0); var n := 0
 	for q in d:
 		if n >= EXTRA.size(): return
-		if H.any(func(h): return Vector2(h.p[0] - q.p[0], h.p[2] - q.p[2]).length() < 24): continue
+		if H.any(func(h): return Vector2(h.p[0] - q.p[0], h.p[2] - q.p[2]).length() < 24) or L.door_taken(Vector2(q.p[0], q.p[2])): continue
 		var k: String = EXTRA[n]; var s := absi(hash(Vector2i(int(q.p[0]), int(q.p[2])))); H.append({"t": "home", "n": "", "p": q.p, "yaw": q.yaw, "c": q.c, "rk": k, "guess": 1, "sale": true, "rent": {"home": 280, "flat": 130, "villa": 1450, "pent": 2300}[k] + (s % 9 - 3) * {"home": 20, "flat": 10, "villa": 110, "pent": 160}[k]}); n += 1
 static func feet(f: Dictionary) -> int: return {"home": 1150, "flat": 620, "villa": 2900, "pent": 1850}[f.get("rk", "home")] + absi(hash(int(f.p[0]))) % 24 * 10
 static func called(f: Dictionary) -> String: var o: Array = WHERE[f.get("rk", "home")]; return String(o[absi(hash(int(f.p[2]))) % o.size()]).capitalize()

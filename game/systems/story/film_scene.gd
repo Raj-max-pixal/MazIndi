@@ -5,6 +5,7 @@ class_name FilmScene extends TalkScene
 ##   w/t/act: who speaks    say: words of a teller without a face    card/sub: words on black    t: seconds    go: {name: place}    pace    turn: {name: yaw}    see: {name: name}
 ##   pose: {name: gesture}   sit: {name: 0/1}   lie   hold: {name: thing}   hug: [a, b]   part: true   cam: [from, to, angle, from at the end]   near: name, a face   wide: true
 ##   music: [piece, loudness]   snd: [name, db]   dark: 0..1   bond: [name, before, after]   f: callable   hide/show: [names]   hour: of the day   opts: [[label, beats or callable]]
+static var me := "You"               # how the player is called below the picture
 static var tune := ""
 static var loud := 0.3
 var origin := Transform3D()
@@ -39,6 +40,7 @@ func _ready() -> void:
 func _begin() -> void:
 	_bg.anchor_left = 0.5; _bg.anchor_right = 0.5; _bg.anchor_top = 1.0; _bg.anchor_bottom = 1.0; _bg.offset_left = -560; _bg.offset_right = 560; _bg.offset_bottom = -92; _bg.offset_top = -92; _bg.grow_vertical = Control.GROW_DIRECTION_BEGIN; _bg.add_theme_stylebox_override("panel", Style.box(Color(0, 0, 0, 0.0), 8, 6))
 	for l in [_who, _own, _eng]: l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	for l in [_who, _own, _eng, _opt]: l.add_theme_font_size_override("font_size", int(l.get_theme_font_size("font_size") * 1.3))
 	_veil.color = Color.BLACK; _veil.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(_veil); _veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); move_child(_veil, 0)
 	var v := VBoxContainer.new(); v.alignment = BoxContainer.ALIGNMENT_CENTER; v.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(v); v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); v.offset_left = 80; v.offset_right = -80
 	for l in [title, under]: l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(l)
@@ -92,7 +94,7 @@ func _run(q: Dictionary) -> void:
 	if q.has("opts"): opts = q.opts; var s := ""; for k in opts.size(): s += "%s[%d]  %s" % ["" if k == 0 else "\n", k + 1, opts[k][0]]; _opt.text = s
 	_opt.visible = not opts.is_empty(); _hint.text = Touch.say("Choose" if not opts.is_empty() else "E  Next     Esc  Skip")
 	if t != "" and not speaks: speaks = false
-	_who.text = q.get("w", "") if speaks else ""; _who.visible = speaks; var own := Tongue.own(t); var eng := Tongue.english(t); if own == "" and Voice.words(eng) != "": own = Voice.words(eng)
+	_who.text = (me if q.get("w", "") == "You" else str(q.get("w", ""))) if speaks else ""; _who.visible = speaks; var own := Tongue.own(t); var eng := Tongue.english(t); if own == "" and Voice.words(eng) != "": own = Voice.words(eng)
 	_show(_own, own); _show(_eng, eng); _eng.add_theme_color_override("font_color", Style.CREAM if own == "" else Color(0.86, 0.84, 0.78)); _bg.visible = speaks or t != "" or not opts.is_empty()
 	if speaks or t != "": _left = maxf(_left, 1.3 + eng.length() * 0.062)
 	elif _left == 0.0 and opts.is_empty(): _left = 0.05 if not q.has("card") else 3.2
@@ -123,14 +125,14 @@ func _open(to: Vector3, p: Vector3) -> Vector3:
 	for k in 8: if main.film.clear_(to, to + (p - to) * (1.0 - k * 0.11) * 1.06): return to + (p - to) * (1.0 - k * 0.11)
 	return p
 ## An open piece of street near a point, with room to walk ahead (z) and for the camera at both sides. The street runs along z.
-static func open_spot(m: Node, near_: Vector3, ahead := 12.0, side := 3.5, reach := 70.0) -> Transform3D:
+static func open_spot(m: Node, near_: Vector3, ahead := 12.0, side := 3.5, reach := 70.0, pull := 0.03) -> Transform3D:
 	var P := World.P; var best := Transform3D(Basis(), near_); var bs := -INF; var F: Film = m.film
 	for i in 48:
 		var a := i * 2.399; var q := near_ + Vector3(cos(a), 0, sin(a)) * reach * sqrt(i / 48.0); var b := P.nearest(q, 8, 2); if b[0] < 0 or P.ebridge(b[0]) or P.ewidth(b[0]) < 5.0: continue
 		for sd in [1.0, -1.0]:
 			var c := P.roadside(q, sd, -1.1); var t: Vector3 = (P.along(b[0], b[1])[1] as Vector3).normalized(); c.y = World.ground(c); var y := World.surface(c, 2.0, 2.0); if y != INF and absf(y - c.y) > 0.5: continue
 			if y != INF: c.y = y
-			var r := Vector3(t.z, 0, -t.x); var up := Vector3.UP * 1.2; var s := -c.distance_to(near_) * 0.03
+			var r := Vector3(t.z, 0, -t.x); var up := Vector3.UP * 1.2; var s := -c.distance_to(near_) * pull
 			for z in [0.0, 0.35, 0.7, 1.0]:
 				var at: Vector3 = c + t * ahead * z + up; s += 2.0 if F.clear_(c + up, at) else -2.0
 				for x in [-1.0, 1.0]: s += 0.8 if F.clear_(at, at + r * side * x) else 0.0

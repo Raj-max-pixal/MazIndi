@@ -16,7 +16,7 @@ func _ready() -> void:
 	for l in [_home, _pin] + _lets: add_child(l)
 func _process(dt: float) -> void:
 	_t -= dt; if _t > 0: return
-	_t = 0.12; var on: bool = main.state == main.PLAY and World.P != null and main.life.room == null and not main.fly.on and not main.race.active() and not main.missions.talking()
+	_t = 0.12; var on: bool = main.state == main.PLAY and World.P != null and main.life.room == null and not main.fly.on and not main.race.active() and not main.missions.talking() and TalkScene.on == null and not main.saga.on
 	if World.P: var k := hash([World.P.id, GameState.home]); if k != _key: _key = k; _build()
 	if not on: for l in [_home, _pin] + _lets: l.hide()
 	if not on: return

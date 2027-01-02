@@ -48,6 +48,7 @@ func open(p: String) -> void:
 			_pause(v)
 		"settings": _settings(v)
 		"players": _players(v)
+		"story": _story(v)
 		"travel": _travel(v)
 		"globes": _globes(v)
 		"map": _map(v)
@@ -116,7 +117,7 @@ func _premium_page(v: VBoxContainer) -> void:
 func _main(v: VBoxContainer) -> void:
 	var t := Style.label("MAZINDI", 92, Style.MARI, true, 800); t.add_theme_color_override("font_shadow_color", Style.VERM); t.add_theme_constant_override("shadow_offset_x", 4); t.add_theme_constant_override("shadow_offset_y", 4); v.add_child(t); v.add_child(Style.label("a game by  MULTIMAX", 20, Style.MARI, true, 600)); v.add_child(Style.label("வணக்கம்  ·  നമസ്കാരം  ·  ನಮಸ್ಕಾರ  ·  నమస్కారం  ·  South India", 21, Style.CREAM, false, 600))
 	var H := Hang.make(420); v.add_child(H); v.offset_top = 6; v.offset_bottom = -10; var has := GameState.has_save(); if has or Saves.has_any(): H.board("Continue", main.continue_game)
-	H.board("Start game" if not has else "New game", main.new_game); H.board("Travel to a place", open.bind("globes")); H.board("Map of India", open.bind("map")); H.board("Player: " + (str(Profiles.current().name) if Profiles.current().size() > 0 else "guest"), open.bind("players")); H.board("Settings", open.bind("settings")); if not Web.on(): H.board("Webcam setup", open.bind("webcam"))
+	H.board("Start game" if not has else "New game", main.new_game); H.board("Story", open.bind("story")); H.board("Travel to a place", open.bind("globes")); H.board("Map of India", open.bind("map")); H.board("Player: " + (str(Profiles.current().name) if Profiles.current().size() > 0 else "guest"), open.bind("players")); H.board("Settings", open.bind("settings")); if not Web.on(): H.board("Webcam setup", open.bind("webcam"))
 	H.row([["Controls", open.bind("controls")], ["Saves", open.bind("saves")], ["Credits", open.bind("credits")]]); _exit(H)
 	# right below: the picture logo, Normal or Premium, and the version
 	var c := VBoxContainer.new(); c.alignment = BoxContainer.ALIGNMENT_END; root.add_child(c); c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); c.offset_left = 540; c.offset_right = -28; c.offset_bottom = -12; c.offset_top = 20; c.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -158,6 +159,15 @@ func _events(v: VBoxContainer) -> void:
 	if not co.is_empty(): for k in Race.KINDS: var t: float = GameState.best.get("%s/%s" % [P.id, k], 0.0); _btn(v, Race.KINDS[k] + ("     best %d:%05.2f" % [int(t) / 60, fmod(t, 60)] if t > 0 else ""), main.begin_event.bind(k))
 	_gap(v, 6); _btn(v, "Back", _back if from == "main" else main.resume, 20)
 ## Players on this computer. Google sign-in would need a registered server of the owner, so accounts are local.
+## Story mode: its own saved game; the free world waits untouched.
+func _story(v: VBoxContainer) -> void:
+	_head(v, "Story", "The life of Rushan, in chapters. It has a saved game of its own: your free world stays as it is."); var b := Saga.peek(); var op: Array = b.get("open", ["1a"])
+	if not b.is_empty(): var q := Saga.name_of(str(b.ch)); _btn(v, "Continue: %s" % q[1], main.saga.play.bind(""), 26); v.add_child(Style.label(q[2], 17, Style.DIM)); _gap(v, 14)
+	for q in Saga.LIST:
+		if not q[0] in Saga.READY: v.add_child(Style.label("%s:  %s   (comes later)" % [q[1], q[2]], 19, Style.DIM)); continue
+		if q[0] in op: _btn(v, "%s:  %s" % [q[1], q[2]], main.saga.play.bind(q[0]), 21).custom_minimum_size.x = 620
+		else: v.add_child(Style.label("%s:  play the part before it first" % q[1], 19, Style.DIM))
+	_gap(v, 10); v.add_child(Style.label("Family, friendship, love, fear. Some scenes are sad. Children are never hurt.", 16, Style.DIM)); _gap(v, 8); _btn(v, "Back", _back, 20)
 func _players(v: VBoxContainer) -> void:
 	_head(v, "Players", "Every player has an own saved game on this computer. A PIN is optional. Nothing is sent anywhere."); var now := Profiles.current(); var pin := LineEdit.new(); pin.secret = true; pin.placeholder_text = "PIN, if you set one"; pin.max_length = 12; pin.custom_minimum_size = Vector2(320, 40); var nm := LineEdit.new(); nm.placeholder_text = "New player's name"; nm.max_length = 20; nm.custom_minimum_size = Vector2(320, 40)
 	var after := func(e: String):

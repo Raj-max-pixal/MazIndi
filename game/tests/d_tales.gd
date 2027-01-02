@@ -753,3 +753,28 @@ func p_railwhere() -> void:
 	var t := Train.make(B[3], "rail", 1); t._done = B[3].halts.duplicate(); main.hubs._root.add_child(t); t.s = B[4] + 30.0; t.speed = 14.0; print("view AT0 ", main.player.global_position, main.world.chunks.keys()); await _w(0.3); print("view AT ", m, d, r, main.player.global_position, main.world.chunks.keys(), World.P.chunk_of(m))
 	for q in [["g_w1", m + r * 30.0 + d * 9.0 - Vector3.UP * 4.0, 60], ["g_w2", m - r * 30.0 - d * 9.0 - Vector3.UP * 4.0, 60], ["g_w3", m - r * 24.0 + d * 30.0 + Vector3.UP * 7.0, 66]]: _look(q[1], m - Vector3.UP * 1.5, q[2]); await _w(0.3); await shot(q[0]); print("view CAM ", get_viewport().get_camera_3d().global_position, main.player.global_position, main.world.chunks.size(), main.world.visible)
 	await _start("chennai", 9.5); var X := RailOver.crossings(World.P, World.P.sunk); var c: Array = X.values()[0]; m = Vector3(c[0][2].x, c[0][1], c[0][2].y); main.player.teleport(m + Vector3(0, 1, 0), 0.0); await _w(6.0); main.hud.visible = false; var w := World.P.along(X.keys()[0], c[0][0]); d = w[1]; _look(m - d * 20.0 + Vector3.UP * 3.0, m, 64); await _w(0.4); await shot("g_w4")
+## Who could play whom in the story: everyone in rows.
+func p_cast() -> void:
+	await _start("bengaluru", 10.0); main.hud.visible = false; main.player.visible = false; var O := FilmScene.open_spot(main, main.player.global_position, 14.0, 3.5); var rows := [[], [], [], []]
+	for g in ["woman1", "woman2", "woman3", "woman4", "marina", "euro", "asian", "office"]: rows[0].append(["woman_tee", {"skin": Color(0.72, 0.50, 0.36), "guest": {"id": g}}])
+	for g in ["william", "college", "survivor", "coat", "man1", "ivan", "family", "citizen"]: rows[1].append(["man_tee", {"skin": Color(0.62, 0.42, 0.29), "guest": {"id": g}}])
+	for i in 8: var k: String = ["woman_salwar", "woman_kurta", "woman_sari", "woman_elder"][i / 2]; rows[2].append([k, People.wear(k, 300 + i * 7, [21, 21, 22, 22, 46, 46, 60, 60][i], {})])
+	for i in 8: var k: String = ["man_shirt", "man_veshti", "man_lungi", "man_formal"][i / 2]; rows[3].append([k, People.wear(k, 500 + i * 7, [52, 52, 54, 54, 55, 55, 45, 38][i], {})])
+	var n := 0
+	for R in rows:
+		var L := []; for i in R.size(): var r := CharacterRig.make(R[i][0], R[i][1]); main.add_child(r); r.global_position = O * Vector3((i - 3.5) * 0.72, 0, 4.0); r.global_position.y = World.ground(r.global_position) + 0.03; r.rotation.y = O.basis.get_euler().y + PI; r.animate(0.1); L.append(r)
+		_look(O * Vector3(0, 1.35, 0.6), O * Vector3(0, 0.95, 4.0), 62); await _w(0.8); await shot("g_cast%d" % n); n += 1; for r in L: r.queue_free()
+## The scenes of the story: SAGA="1a:1,3,5" and up to N pictures of each.
+func p_saga() -> void:
+	var a := OS.get_environment("SAGA").split(":"); var most := int(OS.get_environment("N")) if OS.get_environment("N") != "" else 4; var S: Saga = main.saga; S.play(a[0]); while main.state != main.PLAY: await get_tree().process_frame
+	for w in a[1].split(","):
+		var n := int(w); if TalkScene.on is FilmScene: TalkScene.on.i = 9999; TalkScene.on._end()
+		await _w(0.2); S.grown(); main.player.rig.hold(""); S.book().step = n; S.at = -1; var t := 0.0
+		while not TalkScene.on is FilmScene and t < 25.0: await get_tree().process_frame; t += get_process_delta_time(); if S.now().get("k", "") == "go" and S.at == n and t > 3.0: break
+		if not TalkScene.on is FilmScene: await _w(1.5); await shot("sg%s_%02d_play" % [a[0], n]); continue
+		var F: FilmScene = TalkScene.on; F.auto = false; var tot := F.lines.size(); var every := maxi(1, int(ceil(float(tot) / most))); var c := 0
+		while TalkScene.on == F and c < most + 1 and F.i < F.lines.size():
+			if F.opts.size() > 0: await _w(1.3); await shot("sg%s_%02d_%02d" % [a[0], n, F.i]); c += 1; F.choose(0); continue
+			if F.i % every == every - 1 or tot < 4: await _w(2.2); await shot("sg%s_%02d_%02d" % [a[0], n, F.i]); c += 1
+			else: await _w(0.45)
+			F.next()

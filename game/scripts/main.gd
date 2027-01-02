@@ -184,7 +184,7 @@ func _ready() -> void:
 	for n in [reel, play, journey, work, heist, fair, civic, dwell, shows, trade, motors, mirror, learn, kin, kids, vault, town, identity, season, snow, street, broker, flagday, chatter, signposts, look, soak, jam, sway, bridge_stop, crime_wave, functions, valet, birds, marks, club_night, quarry, shore_walk, free_, stowaway, patrol, crowd_scenes, night_shop, team_bus, pan_cook, get_away, impact, faces, rays, kite_wing, drone, dare_ride, hunted, surf_trip, hill_tour, shore_nets, pylons, holy, gate, fare_talk, mundu, myplace, recorder, board]: n.main = self
 	for n in [reel, civic, dwell, shows, trade, motors, mirror, learn, kin, kids, vault, town, identity, season, snow, street, broker, flagday, chatter, signposts, look, soak, jam, sway, bridge_stop, crime_wave, functions, valet, birds, marks, club_night, quarry, shore_walk, stowaway, patrol, crowd_scenes, night_shop, team_bus, pan_cook, get_away, impact, faces, rays, kite_wing, drone, dare_ride, hunted, surf_trip, hill_tour, shore_nets, pylons, holy, gate, fare_talk, mundu, myplace]: n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
 	add_child(board); add_child(photo); add_child(recorder); dive.main = self; dive.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(dive)
-	for n in [leaf_fall, hill_blocks, feed, times, herald, seen, shade, pairs, buddy, company, bike_taxi, soft, rounds, politics, whispers, customs, credit, around, fight, aid, scenes, street_life, again, sea_folk, plunge, hill_road, bank_rail, palm, finds, heaps, signs, lunch, ventures, wild, monsoon, storm, shoot, forest, haul]: n.main = self; n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
+	for n in [saga, leaf_fall, hill_blocks, feed, times, herald, seen, shade, pairs, buddy, company, bike_taxi, soft, rounds, politics, whispers, customs, credit, around, fight, aid, scenes, street_life, again, sea_folk, plunge, hill_road, bank_rail, palm, finds, heaps, signs, lunch, ventures, wild, monsoon, storm, shoot, forest, haul]: n.main = self; n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
 	outdoors.main = self; outdoors.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(outdoors); sport.main = self; add_child(sport); contest.main = self; add_child(contest); social.main = self; add_child(social); firms.main = self; add_child(firms); tutor.main = self; add_child(tutor); film.main = self; add_child(film); growth.main = self; add_child(growth)
 	living.main = self; living.process_mode = Node.PROCESS_MODE_PAUSABLE; player.living = living; add_child(living); house.main = self; house.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(house)
 	for n in [arms, force, garage, cabin, body, play, journey, work, heist, fair]: n.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(n)
@@ -248,6 +248,7 @@ func _park() -> void:
 	for q in Aeroplane.park(P): var v := Aeroplane.make_plane(q[0], q[1]); v.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(v); vehicles.append(v)
 	for b in Fleet.place(self): vehicles.append(b)
 func open_menu() -> void:
+	saga.leave()
 	state = MENU; GameState.health = 100.0; cam.active = false; menu_cam.current = true; world.focus = focus; sky.running = false; GameState.hour = 0.55; sky.update(); GameInput.enabled = false; hud.hide(); menu.open("main"); Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; player.teleport(spawn_point()); player.rig.visible = false; player.set_physics_process(true); get_tree().paused = false
 	_eye = spawn_point() + Vector3(0, 2.6, 0); _look = -deg_to_rad(World.P.head.look)
 ## The film each time the game starts, and again from the credits.
@@ -274,6 +275,7 @@ var credit := Credit.new()              # costly things on monthly instalments
 var shade := Shade.new()                # hideouts, the dealer in old things, lost gold
 var sport := Sport.new()
 var contest := Contest.new()
+var saga := Saga.new()                  # story mode
 var teach := false
 ## Saves what is being played and closes the game.
 func quit_game() -> void:
@@ -305,8 +307,8 @@ func _play() -> void:
 	if teach: teach = false; tutor.start()
 	if watch.said != "": hud.toast("The game had stood still", watch.said); watch.said = ""
 	if gift and old: hud.toast("New clothes for you", "Two hoodies, a shoulder bag and a watch. They are in your wardrobe and in My things.")
-	living.back_in(); pets.arrive(); if Settings.v.dive and Settings.persist and not Web.on() and life.room == null and player.vehicle == null and tales.come.want.is_empty(): dive.begin()
-	tales.come.start()
+	living.back_in(); pets.arrive(); if Settings.v.dive and not saga.on and Settings.persist and not Web.on() and life.room == null and player.vehicle == null and tales.come.want.is_empty(): dive.begin()
+	if not saga.on: tales.come.start()
 	if GameInput.mode() != GameInput.Mode.KEYBOARD: BodySync.start()
 ## The end of a flight: on the approach to the runway, or 380 m above the mark where there is none.
 func _arrive_flying() -> void:

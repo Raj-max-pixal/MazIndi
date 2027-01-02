@@ -46,7 +46,7 @@ func people_here() -> void:
 		p.global_position = at; var e := P.nearest(at, 8, 4); if e[0] >= 0: p.e = e[0]; p.s = e[1]
 		var d: Vector3 = P.along(e[0], e[1])[0] - at; p._heading = atan2(d.x, d.z); p.set_meta("yaw", p._heading); people[n] = p
 func here(st: Dictionary) -> bool: return World.P != null and st.get("place", "chennai") == World.P.id
-func mission() -> Dictionary: return data.missions[GameState.mission] if GameState.mission < data.missions.size() else {}
+func mission() -> Dictionary: return {} if get_parent().saga.on else data.missions[GameState.mission] if GameState.mission < data.missions.size() else {}
 func step() -> Dictionary: var m := mission(); return m.steps[GameState.step] if not m.is_empty() and GameState.step < m.steps.size() else {}
 ## Near a door, but far enough from every door that the player talks instead of walking in.
 func _beside_door(c: Vector3) -> Vector3:
@@ -88,6 +88,7 @@ func _clear() -> void:
 	for q in items: if is_instance_valid(q): q.queue_free()
 	crew.clear(); items.clear(); _on = false; _far_t = 0.0; get_parent().tales.end_scene()
 func begin() -> void:
+	if get_parent().saga.on: _clear(); _beam.hide(); marker = Vector3.INF; get_parent().saga.at = -1; return
 	settle(); _clear(); _goal = Vector3.INF
 	time_left = -1; _arm = 0.5; var s := step(); marker = Vector3.INF; player.carrying = false
 	if GameState.step == 0 and not s.is_empty() and here(s) and _card != mission().id: _card = mission().id; get_parent().hud.title_card(Place.index()[World.P.id].name, "2026  ·  day %d  ·  %02d:%02d" % [GameState.day + 1, int(GameState.hour), int(fmod(GameState.hour, 1.0) * 60)], mission().title)

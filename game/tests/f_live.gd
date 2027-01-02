@@ -70,3 +70,38 @@ func v9_mine() -> void:
 	main.phone._fetch(i); await secs(0.5); ok(main.vehicles.any(func(v): return is_instance_valid(v) and v.get_meta("own", -1) == i), "and it comes when you call")
 	var v: Vehicle = main.life.bring("auto"); P.enter_vehicle(v); await secs(0.5); await tap("duty"); ok(not main.tasks.duty, "one wrong key does nothing"); await tap("duty"); ok(main.tasks.duty, "twice opens it"); await secs(1.0); ok(main.nav._card.offset_top > 500.0, "directions stand below", main.nav._card.offset_top); await tap("duty"); ok(not main.tasks.duty, "once closes it"); await secs(1.0); ok(main.nav._card.offset_top < 250.0, "directions back", main.nav._card.offset_top)
 	GameState.garage.remove_at(i)
+## As the player does it: to the door, E, "Look inside first", and out again.
+func v9_lookin() -> void:
+	for id in (["chennai"] if OS.get_environment("IDS") == "" else OS.get_environment("IDS").split(",")):
+		if not Place.index().has(id): print("NOTE no town ", id); continue
+		await town(id); GameState.hour = 11.0; GameState.coins = 900000; GameState.home = {}; var L: Life = main.life
+		for f in L.homes():
+			var tag := "%s %s" % [id, f.get("rk", "")]; GameState.hour = 11.0; await to(Life.front(f)); P.heading = atan2(f.p[0] - P.global_position.x, f.p[2] - P.global_position.z); await secs(1.2); await tap("interact"); await secs(0.6)
+			if not L.asking(): ok(false, tag + ": the owner answers at the door", [P.global_position, f.p, Life.front(f), f.keys(), L.room.f.t if L.room else "", L.room.f.get("rk", "") if L.room else "", GameState.home, main.dwell.owns(f)]); continue
+			var o: Array = L._dlg.filter(func(q): return q[0] == "Look inside first"); if o.is_empty(): ok(false, tag + ": can look inside", L._dlg); L.close(); continue
+			var c: int = GameState.coins; o[0][1].call(); await secs(1.5); ok(L.room != null and P.global_position.y > 900.0, tag + ": inside", [L.room != null, P.global_position]); if L.room == null: continue
+			ok(GameState.coins == c and GameState.home.is_empty(), tag + ": nothing paid"); var e: Vector3 = L.room.position; for q in L.room.spots: if q[1] == "exit": e += q[0]; break
+			await _walk_away_in(e); P.teleport(e + Vector3.UP * 0.05, 0.0); await secs(0.2); await tap("interact"); await secs(1.5); ok(L.room == null and P.global_position.y < 900.0, tag + ": out again", P.global_position); if L.room: L.go_out()
+## Story mode from the menu to the end of a part: every scene, every goal, and the free world is as it was.
+func v9_saga() -> void:
+	var ch := OS.get_environment("IDS"); if ch == "": ch = "1a"
+	await town("chennai"); var base: String = GameState.PATH; GameState.coins = 4321; main.save(); var S: Saga = main.saga; main.to_menu(); await secs(0.5); S.play(ch); var t0 := Time.get_ticks_msec(); var last := -1; var seen := 0; var stuck := 0.0; var says := 0; var pick := 1
+	while main.state != main.PLAY: await get_tree().process_frame
+	ok(S.on and GameState.PATH != base, "the story has its own saved game", GameState.PATH); ok(main.missions.mission().is_empty(), "no mission of the free world in it")
+	while S.at != -2 and Time.get_ticks_msec() - t0 < 560000:
+		await get_tree().process_frame; if S.at != last and S.at >= 0: last = S.at; seen += 1; stuck = 0.0; print("   step %d  %s  %s  room %s" % [S.at, S.now().get("k"), S.now().get("say", ""), main.life.room.f.t if main.life.room else "-"])
+		stuck += get_process_delta_time(); if stuck > 40.0: ok(false, "stuck at step", [S.at, S.now().get("say", ""), S.target, P.global_position, S.near, TalkScene.on]); break
+		if main.state != main.PLAY: continue
+		if TalkScene.on is FilmScene:
+			var F: FilmScene = TalkScene.on; if F._age < 0.3: continue
+			for k in F.cast: var c: Node3D = F.cast[k]; if not is_finite(c.global_position.x) or main.life.room and absf(c.global_position.y - main.life.room.position.y) > 1.2: ok(false, "somebody is not on the floor", [S.at, k, c.global_position])
+			if F.opts.size() > 0: pick = (pick + 1) % F.opts.size(); F.choose(pick); says += 1
+			else: F.next()
+		elif S.target != Vector3.INF and S.now().get("k") == "go" and stuck > 0.5:
+			if S.near: GameInput.virtual["interact!"] = true; await secs(0.25); continue
+			if P.global_position.distance_to(S.target) > 1.2: P.teleport(S.target + Vector3(0, 0.05, 0), 0.0); await secs(0.25)
+			elif main.life.room and S.target.y > 900 and S.now().get("room", "") == "" : main.life.go_out(); await secs(0.3)
+	ok(S.at == -2, "played to the end", [seen, S.L.size(), int((Time.get_ticks_msec() - t0) / 1000.0)]); ok(says >= 3, "choices were asked", says); print("   remembered: ", S.book().flags); print("   notes: ", S.book().notes)
+	while main.state != main.MENU and Time.get_ticks_msec() - t0 < 600000: await get_tree().process_frame
+	ok(not S.on and GameState.PATH == base, "back in the menu with the own file"); main.continue_game(); while main.state != main.PLAY: await get_tree().process_frame
+	await secs(0.5); ok(GameState.coins == 4321 and not GameState.more.has("saga"), "the free world is untouched", GameState.coins); ok(not Saga.peek().is_empty(), "the story is kept")
