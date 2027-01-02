@@ -5,8 +5,8 @@ class_name Saga extends Node
 ##   scene: callable that gives {o, who, beats, hide}
 ##   go: say (what to do), to (callable: the place), r, press (words at the place: E), limit (seconds) and late (callable)
 ##   do: f, and then on at once
-const LIST := [["1a", "Chapter 1, part 1", "The memories we left behind"], ["1b", "Chapter 1, part 2", "Seven hundred and forty rupees"], ["2a", "Chapter 2, part 1", "A stranger in the mirror"], ["2b", "Chapter 2, part 2", "Behind the friendly faces"]]
-const READY := ["1a", "1b", "2a", "2b"]
+const LIST := [["1a", "Chapter 1, part 1", "The memories we left behind"], ["1b", "Chapter 1, part 2", "Seven hundred and forty rupees"], ["2a", "Chapter 2, part 1", "A stranger in the mirror"], ["2b", "Chapter 2, part 2", "Behind the friendly faces"], ["3a", "Chapter 3", "Easy money"]]
+const READY := ["1a", "1b", "2a", "2b", "3a"]
 var main: Node
 var on := false
 var at := -1
@@ -50,7 +50,7 @@ func play(ch := "") -> void:      # "": go on where you were
 	if b.is_empty() or ch != "":
 		GameState.reset(); if b.is_empty(): b = fresh()
 		if ch != "": b.ch = ch; b.step = 0; b.notes = (b.notes as Array).filter(func(q): return String(q[0]) < ch)
-		b.step = int(b.step); GameState.more["saga"] = b; GameState.coins = {"1a": 300, "1b": 740, "2a": 210, "2b": 1260}.get(b.ch, 300); GameState.outfit = 0; GameState.place = town_of(b.ch); GameState.playtime = 2.0
+		b.step = int(b.step); GameState.more["saga"] = b; GameState.coins = {"1a": 300, "1b": 740, "2a": 210, "2b": 1260, "3a": 640}.get(b.ch, 300); GameState.outfit = 0; GameState.place = town_of(b.ch); GameState.playtime = 2.0
 	else: b.step = int(b.step); GameState.position = Vector3.ZERO
 	main.menu.close(); main._load_then(main._play)
 static func town_of(ch: String) -> String: return "bengaluru" if ch == "1a" else "chennai"
@@ -65,6 +65,7 @@ func steps() -> Array:
 		"1b": return SagaTwo.steps(self)
 		"2a": return SagaThree.steps(self)
 		"2b": return SagaFour.steps(self)
+		"3a": return SagaFive.steps(self)
 	return []
 
 # --- places ---------------------------------------------------------------------------------------------------------
@@ -84,7 +85,7 @@ func _find() -> void:
 func _chennai(H: Array, h: Dictionary) -> void:
 	h["rk"] = "flat"; h["story"] = true; places["her"] = h; places.erase("home"); var m := h.duplicate(); m["rk"] = "small"; places["mine"] = m; var near_ := Vector2(h.p[0], h.p[2]); var rest := H.filter(func(q): return Vector2(q.p[0], q.p[2]).distance_to(near_) > 60.0); rest.sort_custom(func(a, b): return Vector2(a.p[0], a.p[2]).distance_to(near_) < Vector2(b.p[0], b.p[2]).distance_to(near_))
 	var k := 0
-	for n in [["boys", "home", "home"], ["ruin", "ruin", "ruin"], ["mani", "office", ""], ["office", "office", ""]]:
+	for n in [["boys", "home", "home"], ["ruin", "ruin", "ruin"], ["mani", "office", ""], ["office", "office", ""], ["coast", "home", "small"]]:
 		var q: Dictionary = (rest[mini(k, rest.size() - 1)] as Dictionary).duplicate(); q["t"] = n[1] if n[1] != "ruin" else "home"; q["story"] = true; q.erase("rk"); if n[2] != "": q["rk"] = n[2]
 		if k == 2: q.t = "office"; q["n"] = "Mani Transport"
 		places[n[0]] = q; k += 1
@@ -155,12 +156,12 @@ func done() -> void:
 	if not on: return
 	book().step = at + 1 if at >= 0 else int(book().step) + 1; _album(); near = false; target = Vector3.INF; main.missions._beam.hide(); main.way = PackedVector3Array()
 	if main.life.room == null or main.life.room.f.t == "home": main.save()
-## The album of the two: every part of a chapter brings three pictures (made by the author of the game). What is in it stays in it.
+## The album of the two: every part of a chapter brings two pictures (made by the author of the game). What is in it stays in it.
 const ALBUM := ["On the roof, talking until the sun was gone", "The pinwheel at the beach", "We danced, badly", "She says I eat like a thief", "She cleaned the wound and said nothing", "The day it rained on everything", "Her scarf in the wind", "Cleaning day", "A film we did not watch", "Her first day as a director", "Jasmine, twenty rupees", "The boat"]
 static func album() -> int: return clampi(int(GameState.more.get("saga", {}).get("album", 0)), 0, ALBUM.size())
 func _album() -> void:
 	var b := book(); var i := 0; for q in LIST: if q[0] == b.ch: i = LIST.find(q)
-	var n := clampi(i * 3 + int(b.step * 3.0 / maxi(1, L.size())), 0, ALBUM.size())
+	var n := clampi(i * 2 + int(b.step * 2.0 / maxi(1, L.size())), 0, ALBUM.size())
 	if n > album(): b.album = n; GameState.toast.emit("A new picture in the album", ALBUM[n - 1])
 var aim := ""                    # the goal as it stands on the screen, also in the notebook
 func goal(t: String) -> void: aim = t; main.missions.objective.emit(t, name_of(book().ch)[2])
@@ -319,6 +320,9 @@ static func cast(n: String) -> Dictionary:
 		"Divya": q = {"look": "woman_sari", "tint": People.wear("woman_sari", 361, 27), "voice": 27}
 		"The lady at the desk": q = {"look": "woman_sari", "tint": People.wear("woman_sari", 377, 44), "voice": 15}
 		"Meenakshi": q = {"look": "woman_tee", "tint": People.wear("woman_tee", 391, 38).merged({"top": Color(0.62, 0.50, 0.30), "bottom": Color(0.56, 0.45, 0.27)}, true), "voice": 33}
+		"Naveen": q = {"look": "man_tee", "tint": People.wear("man_tee", 655, 27), "voice": 66}
+		"Sathya": q = {"look": "man_tee", "tint": People.wear("man_tee", 688, 20), "voice": 49}
+		"The lady with the clothes": q = {"look": "woman_sari", "tint": People.wear("woman_sari", 402, 41), "voice": 29}
 		"Boy": q = {"look": "man_tee", "tint": People.wear("man_tee", 611, 10, {"kid": true}), "voice": 30, "scale": 0.62}
 		"Girl": q = {"look": "woman_salwar", "tint": People.wear("woman_salwar", 622, 9, {"kid": true}), "voice": 47, "scale": 0.62}
 		_: q = {"look": "man_shirt", "tint": People.wear("man_shirt", absi(hash(n)) % 9999, 35), "voice": absi(hash(n)) % 97}

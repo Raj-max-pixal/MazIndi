@@ -29,6 +29,8 @@ var _tie: Puppet = null             # the picture goes along with this one
 var _tie_at := Vector3.ZERO
 var _key := OmniLight3D.new()      # a soft lamp beside the camera, so that faces can be read at night
 var _heart := Control.new()
+var _pic := TextureRect.new()      # a picture of the story fills the screen and slowly comes nearer
+var _pic_in := 0.0
 var _other := ""
 var _spoke := ""
 var _cuts := 0
@@ -44,6 +46,7 @@ func _begin() -> void:
 	for l in [[_who, 1.3], [_own, 1.3], [_eng, 1.3], [_opt, 1.08]]: l[0].add_theme_font_size_override("font_size", int(l[0].get_theme_font_size("font_size") * l[1]))
 	_veil.color = Color.BLACK; _veil.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(_veil); _veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); move_child(_veil, 0)
 	var v := VBoxContainer.new(); v.alignment = BoxContainer.ALIGNMENT_CENTER; v.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(v); v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); v.offset_left = 80; v.offset_right = -80
+	add_child(_pic); move_child(_pic, 1); _pic.mouse_filter = Control.MOUSE_FILTER_IGNORE; _pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; _pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; _pic.modulate.a = 0.0; _pic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for l in [title, under]: l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(l)
 	add_child(_heart); _heart.mouse_filter = Control.MOUSE_FILTER_IGNORE; _heart.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); _heart.draw.connect(_draw_heart)
 	for n in hidden: if is_instance_valid(n): n.set_meta("was", n.visible); n.visible = false
@@ -90,6 +93,8 @@ func _run(q: Dictionary) -> void:
 	if q.has("hug"): _hug(cast[q.hug[0]], cast[q.hug[1]])
 	if q.has("music"): tune = q.music[0]; loud = q.music[1]
 	if q.has("snd"): Sfx.play(q.snd[0], q.snd[1], q.snd[2] if q.snd.size() > 2 else 1.0)
+	_pic_in = 1.0 if q.has("pic") else 0.0
+	if q.has("pic"): _pic.texture = load("res://assets/story/%s.jpg" % q.pic); _pic.scale = Vector2.ONE; _pic.pivot_offset = _pic.size / 2
 	_to_dark = q.get("dark", 1.0 if q.has("card") else 0.0); if q.get("cut", false): _dark = _to_dark
 	if q.has("bond"): _bond = q.bond; _bond_t = 0.0; if _bond[2] > _bond[1]: Sfx.play("complete", -14, 1.2)
 	if q.has("opts"): opts = q.opts; var s := ""; for k in opts.size(): s += "%s[%d]  %s" % ["" if k == 0 else "\n", k + 1, opts[k][0]]; _opt.text = s
@@ -188,6 +193,7 @@ func _shoot() -> void:
 	var off := _tie.global_position - _tie_at if is_instance_valid(_tie) else Vector3.ZERO; var q: Vector3 = (_cam[0] as Vector3).lerp(_cam[3], smoothstep(0.0, 1.0, clampf(_cam_t / _cam_T, 0, 1))) + off; var d: Vector3 = _cam[1] + off - q; if d.length() < 0.05: return
 	main.film.shot(Transform3D(Basis.looking_at(d, Vector3.UP if absf(d.normalized().y) < 0.98 else Vector3.BACK), q), _cam[2], 9999.0, "stage")
 func _process(dt: float) -> void:
+	_pic.modulate.a = move_toward(_pic.modulate.a, _pic_in, dt * 1.6); if _pic.modulate.a > 0.0: _pic.scale += Vector2.ONE * dt * 0.012
 	if cast.has("You") and not _gone.has("You") and not cast.You.rig.visible: cast.You.rig.show()      # the view out of the own eyes hides the own body: not in a film
 	_age += dt; _cam_t += dt; GameInput.enabled = false; _dark = move_toward(_dark, _to_dark, dt * 1.6); _veil.color.a = _dark; _shoot(); main.film.k = 1.0; var x: Transform3D = main.film._x; _key.global_position = x * Vector3(0.9, 0.55, 0.2); _key.light_energy = lerpf(_key.light_energy, 0.5 + 1.1 * World.night if not DayNight.indoors else 0.35, 0.2)
 	if not _bond.is_empty(): _bond_t += dt; _heart.queue_redraw(); if _bond_t > 5.5: _bond = []; _heart.queue_redraw()
