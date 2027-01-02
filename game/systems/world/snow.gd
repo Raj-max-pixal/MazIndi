@@ -55,7 +55,8 @@ static func ball(b: MeshBuilder, c: Vector3, r: float) -> void:
 	for i in 9: var a := PI * i / 8.0; pr.append(Vector2(sin(a) * r if i % 8 else 0.0, r - cos(a) * r))
 	b.lathe("plaster", c, pr, 18, W)
 static func man(b: MeshBuilder, scarf: Color) -> void:
+	var o := b.xf
 	ball(b, Vector3(0, -0.08, 0), 0.44); ball(b, Vector3(0, 0.66, 0), 0.31); ball(b, Vector3(0, 1.18, 0), 0.21); b.lathe("cloth", Vector3(0, 1.18, 0), [Vector2(0.18, 0), Vector2(0.235, 0.03), Vector2(0.22, 0.09), Vector2(0.17, 0.10)], 16, scarf); b.box("cloth", Vector3(0.12, 1.02, 0.29), Vector3(0.10, 0.36, 0.03), scarf * 0.9, "fblrt")
-	for s in [-1.0, 1.0]: b.box("gloss", Vector3(s * 0.075, 1.45, 0.195), Vector3(0.035, 0.035, 0.03), Color(0.03, 0.03, 0.03), "fblrt"); b.xf = Transform3D(Basis(Vector3.BACK, -s * 1.05), Vector3(s * 0.27, 1.02, 0)); b.lathe("wood", Vector3.ZERO, [Vector2(0.018, 0), Vector2(0.012, 0.5), Vector2(0, 0.56)], 6, Color(0.36, 0.22, 0.12)); b.xf = Transform3D()
+	for s in [-1.0, 1.0]: b.box("gloss", Vector3(s * 0.075, 1.45, 0.195), Vector3(0.035, 0.035, 0.03), Color(0.03, 0.03, 0.03), "fblrt"); b.xf = o * Transform3D(Basis(Vector3.BACK, -s * 1.05), Vector3(s * 0.27, 1.02, 0)); b.lathe("wood", Vector3.ZERO, [Vector2(0.018, 0), Vector2(0.012, 0.5), Vector2(0, 0.56)], 6, Color(0.36, 0.22, 0.12)); b.xf = o
 	for i in 3: b.box("gloss", Vector3(0, 0.80 + i * 0.13, 0.30 - 0.02 * absi(i - 1)), Vector3(0.035, 0.035, 0.03), Color(0.03, 0.03, 0.03), "fblrt")
-	b.xf = Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3(0, 1.39, 0.19)); b.lathe("paint", Vector3.ZERO, [Vector2(0.028, 0), Vector2(0.016, 0.10), Vector2(0, 0.19)], 8, Color(0.95, 0.42, 0.08)); b.xf = Transform3D(); b.lathe("cloth", Vector3(0, 1.53, -0.01), [Vector2(0.19, 0), Vector2(0.20, 0.05), Vector2(0.15, 0.13), Vector2(0, 0.17)], 14, scarf * 0.8)
+	b.xf = o * Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3(0, 1.39, 0.19)); b.lathe("paint", Vector3.ZERO, [Vector2(0.028, 0), Vector2(0.016, 0.10), Vector2(0, 0.19)], 8, Color(0.95, 0.42, 0.08)); b.xf = o; b.lathe("cloth", Vector3(0, 1.53, -0.01), [Vector2(0.19, 0), Vector2(0.20, 0.05), Vector2(0.15, 0.13), Vector2(0, 0.17)], 14, scarf * 0.8)
