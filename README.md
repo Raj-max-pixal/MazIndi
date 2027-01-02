@@ -86,7 +86,9 @@ Many people in India would love to play the big open-world games and cannot: a c
 
 ### New in 0.23 and 0.24
 
-**Story mode, chapters 1 to 4.** Choices are remembered, a notebook, an album, and two other people to play: Surya and Yalini.
+**Story mode from beginning to end: nine chapters and three endings.** Your choices are remembered, there is a notebook and an album, and for a while you play Surya and Yalini too.
+
+![The tour: pictures by the author](assets%202/0.23/tour.jpg)
 
 **The four of the story.** Pictures made by the author:
 

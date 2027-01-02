@@ -4,7 +4,8 @@
 - Opening: the author's own pictures of Rushan, Yalini, Arjun and Surya.
 - Notebook: pictures of the four, and an album of Yalini and Rushan that grows with the story (12 pictures).
 - The four of the story are dressed as in the pictures. The heroine is written Yalini.
-- Story mode goes on: chapter 3 "Easy money" and chapter 4 "The photograph" (you play one evening as Yalini).
+- Story mode can be played to the end: chapters 3 to 9, the tour with both families, and three endings that depend on what you did before (the uniform, the friend, the chair).
+- You also play Yalini for one evening, hide from a guard, count masks at a village festival and drive the last ride.
 - 25 more pictures by the author (friends, police training, struggle, childhood) inside the scenes and in the album.
 - Many men had a white patch at the back of the neck: the collar of the shirt had no colour. Mended.
 - An upright film for phones (tools/trailer/upright.py).

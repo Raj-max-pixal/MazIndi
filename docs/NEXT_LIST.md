@@ -982,19 +982,19 @@ The whole story stands in [STORY.md](STORY.md). The author's questions are answe
 **Menu**
 - [x] The logo and the words of the menu stay exactly as they are. Only the look of boards joined by ropes is added **0.16**
 - [x] Bug: "Player: guest" lies half under the red Exit button. All lines must be seen or scroll cleanly **0.16**
-- [ ] A menu entry "Story mode". Without it the free world is played as before, with its own saved game
+- [x] A menu entry "Story mode". Without it the free world is played as before, with its own saved game
 
 **Building the story**
-- [ ] The feeling of a big Indian film: title, chapters, music, slow camera, intermission card "The story continues after the break"
+- [x] The feeling of a big Indian film: title, chapters, music, slow camera, intermission card "The story continues after the break"
 - [ ] Rayan and Arjun as people of their own: faces, clothes, voices; Rayan also at 35
 - [ ] The girl, the four friends, the doctor and the children, each with a face, a voice and a way of talking
-- [ ] Chapter 1: Bengaluru, journey, the girl's house, small jobs (auto, bike taxi, fishing), Arjun as a passenger, the apartment for ₹7,000, evenings with the friends
-- [ ] Chapter 2, first half: calls without an answer, police station, race to Besant Nagar, the people who film, hospital, doctor
-- [ ] Chapter 2, second half: temple with Anga Pradakshinam and hair offering, earning ₹50,000 and ₹30,000, robbery, Marina beach, starting again, the thief is known, sent out of the hospital
+- [x] Chapter 1: Bengaluru, journey, the girl's house, small jobs (auto, bike taxi, fishing), Arjun as a passenger, the apartment for ₹7,000, evenings with the friends
+- [x] Chapter 2, first half: calls without an answer, police station, race to Besant Nagar, the people who film, hospital, doctor
+- [x] Chapter 2, second half: temple with Anga Pradakshinam and hair offering, earning ₹50,000 and ₹30,000, robbery, Marina beach, starting again, the thief is known, sent out of the hospital
 - [ ] Places: Besant Nagar beach, hospital with ward and front yard, apartment building with rooms for all six, large apartment 13 years later
-- [ ] 13 years later: the children, the question about Arjun, intermission
+- [x] 13 years later: the children, the question about Arjun, intermission
 - [ ] Tamil talk with subtitles in all scenes
-- [ ] After the break: Tirunelveli, Nagercoil and Kanyakumari, when the story for it is told
+- [x] After the break: Tirunelveli, Nagercoil and Kanyakumari, when the story for it is told
 
 **Hanging on the player's computer**
 - [ ] The computer has AMD Radeon RX Vega 11 graphics inside the processor. Tune "Normal" and medium quality for exactly this kind: it shares the memory of the computer
@@ -1411,7 +1411,7 @@ Seen in the videos (ideas only, nothing is copied):
 
 **Videos and story**
 - [ ] A new trailer each time, and short upright videos (Shorts), in the style of the player's reference videos
-- [ ] Story mode: folder `story list`, chapters 1 and 2 by the author, more twists, horror, love, family
+- [x] Story mode: folder `story list`, chapters 1 and 2 by the author, more twists, horror, love, family
 
 ## Message of 2 January 2027, evening (pack first, then go on) and the uploads on GitHub
 
@@ -1426,7 +1426,7 @@ Seen in the videos (ideas only, nothing is copied):
 - [ ] Surya: more dresses from the sheet (check shirt, lungi, racer)
 - [x] A professional video for Instagram, upright, not a trailer, made to be shared
 - [ ] Pictures and moving pictures of the new version in the README each time
-- [ ] Story mode finished: chapters 3 to 9 and the three endings
+- [x] Story mode finished: chapters 3 to 9 and the three endings
 
 **From the six new videos (only ideas, nothing copied)**
 - [ ] Train from close up: express with generator car, number boards, water pipes and hoses at the platform

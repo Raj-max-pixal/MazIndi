@@ -205,3 +205,15 @@ func v9_fleet17() -> void:
 		for c in main.traffic.cars.duplicate(): main.traffic.cars.erase(c); c.queue_free()
 		await secs(0.1)
 	var w := WORK.filter(func(k): return seen.has(k)); ok(w.size() >= 12, "working vehicles in the traffic", [w, seen.size()]); ok(not seen.has("harvester"), "no harvester between the buses")
+## Each of the three endings shows its own scenes and nothing of the others; too many lies turn the uniform into the friend.
+func v9_endings() -> void:
+	await town("chennai"); main.save(); var S: Saga = main.saga; main.to_menu(); await secs(0.5); S.play("9a"); while main.state != main.PLAY: await get_tree().process_frame
+	for q in [["uniform", 0.8, "uniform", [10, 11]], ["uniform", 0.2, "friend", [12, 13]], ["friend", 0.5, "friend", [12, 13]], ["chair", 0.5, "chair", [14, 15]]]:
+		S._wait = 99.0; if TalkScene.on is FilmScene: TalkScene.on.i = 9999; TalkScene.on._end()
+		await secs(0.3); S.book().honest = q[1]; SagaEnd.decide(S, q[0]); ok(S.said("ending", q[2]), "%s with honesty %.1f ends as" % [q[0], q[1]], S.book().flags.get("ending"))
+		S._wait = 0.0; S.book().step = 10; S.at = -1; var ran := []; var t := 0.0
+		while t < 60.0 and int(S.book().step) < 16:
+			await get_tree().process_frame; t += get_process_delta_time()
+			if TalkScene.on is FilmScene and int(S.book().step) < 16: var n := int(S.book().step); if not n in ran: ran.append(n)
+			if TalkScene.on is FilmScene and TalkScene.on._age > 0.3: TalkScene.on.next()
+		ok(ran == q[3], "only its own scenes", ran)

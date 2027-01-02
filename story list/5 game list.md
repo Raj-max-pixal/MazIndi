@@ -12,7 +12,11 @@
 - [x] Chapter 2 part 2
 - [x] Chapter 3 (played through by the test; 12 of 12 checks)
 - [x] Chapter 4
-- [ ] Chapter 5 · [ ] Chapter 6 and intermission
-- [ ] Chapter 7 · [ ] Chapter 8 · [ ] Chapter 9 and three endings
+- [x] Chapter 3 part 2, The tour (from the author's pictures)
+- [x] Chapter 5
+- [x] Chapter 6 and intermission
+- [x] Chapter 7
+- [x] Chapter 8
+- [x] Chapter 9 and three endings (a test plays every ending)
 - [ ] Voices: made with the Tamil voices we have; each person keeps one pitch
 - [x] Chapter cards, one song for the couple, one theme for the unknown number
