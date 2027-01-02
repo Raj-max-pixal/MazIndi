@@ -1,6 +1,11 @@
 # Changelog
 
 ## Next
+- New: 183 vehicles that differ in their shape, not only in name and colour: longer or shorter noses, higher roofs, other lamps, wheels, bumpers, spoilers, steps, racks and second colours. About 20 basic bodies stand behind them.
+- New: five sports cars from the models you downloaded: Asura R, Vaanam Turbo, Kuthirai 500, Minvetta and Kaatru. Buy them, drive them, or see one in the traffic now and then.
+- New: 19 people from the models you downloaded live in the towns. About one in four of the townspeople without uniform is one of them. Every third gang member hides the face.
+- New: everybody in the street runs a program of their own: four to seven rules (when this happens, I do that), a way to choose the next corner, a pace, sayings and a taste that learns.
+- Fixed: the game could stay open in the background when you closed it, because it waited for its helpers.
 - Fixed: in the fight at a wedding the men stopped at the edge of the stage and never reached you. Two of them step up now, the others wait below.
 - Fixed: a vehicle that was blocked went on turning on the spot and swung its corner into the one beside it.
 

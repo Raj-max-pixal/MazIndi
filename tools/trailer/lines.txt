@@ -1,7 +1,11 @@
 00|ஒரு ஊர் இல்லை. ஒரு நாடு.|Not one town. One country.
 city|காலை ஆறு மணி. சென்னை விழிக்கிறது.|Six in the morning. Chennai wakes up.
 crowd|இங்கே ஒவ்வொரு மனிதருக்கும் ஒரு வாழ்க்கை இருக்கிறது.|Everybody here has a life of their own.
-drive|நூற்று எண்பது வண்டிகள். எதை வேண்டுமானாலும் ஓட்டலாம்.|180 vehicles. Drive any of them.
+faces|புதிய முகங்கள். ஒவ்வொருவரும் வேறு.|New faces. No two alike.
+ways|ஒவ்வொரு மனிதருக்கும் சொந்தமாக ஒரு நிரல்.|Every person runs a program of their own.
+fleet|நூற்று எண்பத்து மூன்று வண்டிகள். ஒவ்வொன்றும் வேறு வடிவம்.|183 vehicles. Every one with a shape of its own.
+five|வேகம் வேண்டுமா? இதோ, ஐந்து ராட்சசர்கள்.|You want speed? Here are five beasts.
+drive|எதை வேண்டுமானாலும் ஓட்டலாம்.|Drive any of them.
 wet|மழை பெய்யும் இரவில், சாலையே ஒரு கண்ணாடி.|On a rainy night the road is a mirror.
 pooram|கேரளத்தில் திருவிழா. யானைகள், குடைகள், மேளம்.|A festival in Kerala. Elephants, umbrellas, drums.
 dal|காஷ்மீரில் பனி. ஏரியில் ஒரு படகு.|Snow in Kashmir. A boat on the lake.
