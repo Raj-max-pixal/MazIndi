@@ -145,6 +145,9 @@ for name, g in cfg["surfaces"].items():
         if g.get("dark"): a = np.asarray(rgb).astype("f4") / 255; l = a.mean(2, keepdims=True); l = np.clip(l / max(.02, np.median(l[l > .02])), .3, 2.2); rgb = Image.fromarray((l * np.array(g["dark"]) * 255).clip(0, 255).astype("u1"))      # black hair, its strands kept
         if g.get("brown"):      # brown eyes: whatever has a colour in the picture of the eye, but not the red veins
             a = np.asarray(rgb).astype("f4") / 255; l = a.mean(2, keepdims=True); yy, xx = np.mgrid[0:s, 0:s] / s - .5; k = np.clip((.19 - np.hypot(xx, yy)) / .02, 0, 1)[..., None]; rgb = Image.fromarray(((a * (1 - k) + k * l * np.array([.95, .58, .34])) * 255).clip(0, 255).astype("u1"))
+        if g.get("draw"):      # the picture of the eye is useless: a plain brown one
+            yy, xx = np.mgrid[0:s, 0:s] / s - .5; d = np.hypot(xx, yy); ri, rp = g["draw"]; e = lambda r, w=.012: np.clip((r - d) / w + .5, 0, 1)[..., None]; rays = (.85 + .25 * np.sin(np.arctan2(yy, xx) * 23))[..., None]
+            a = np.ones((s, s, 3)) * np.array([.80, .775, .745]); a = a * (1 - e(ri)) + e(ri) * np.array([.13, .075, .045]); a = a * (1 - e(ri * .88)) + e(ri * .88) * np.array([.31, .175, .095]) * rays; a = a * (1 - e(rp)) + e(rp) * .012; rgb = Image.fromarray((a * 255).clip(0, 255).astype("u1"))
         if g.get("gain"): rgb = Image.fromarray((np.asarray(rgb) / 255. * g["gain"] * 255).clip(0, 255).astype("u1"))
         if g.get("grey"): a = np.asarray(rgb.convert("L")).astype("f4") / 255; m = np.median(a[a > .03]); a = np.clip(.78 * (a / m) ** .8, .15, 1); rgb = Image.fromarray(np.repeat((a * 255).astype("u1")[..., None], 3, 2))
         rgb = wipe(rgb, n, s, g)

@@ -1852,3 +1852,23 @@ func v9_habits() -> void:
 	ok(W.weight("tea") < up, "learns from what went wrong"); W.scared(5); ok(W.shy.has(5), "remembers a bad street")
 	t0 = Time.get_ticks_usec(); var c := 0; for n in M.people: if is_instance_valid(n) and n.state == "act": for i in 20: n.brain.ways._beat = 9.0; n.brain.ways.beat(n, 0.016, 100.0); c += 1
 	ok(c == 0 or (Time.get_ticks_usec() - t0) / float(c) < 60.0, "a program costs next to nothing", "%.1f us" % ((Time.get_ticks_usec() - t0) / maxf(1.0, c)))
+
+## The people from elsewhere in a real crowd: how many, no twins side by side, and they do what everybody does.
+func v9_guests() -> void:
+	var n := 0; var ids := {}; for i in 1500: var b := Brain.make(i * 17 + 3, "Tamil Nadu"); var g := Guests.pick(b); if g.size() > 0: n += 1; ids[g.id] = ids.get(g.id, 0) + 1
+	ok(ids.size() >= 15, "guests of all kinds in the crowd", [n, ids])
+	await town("chennai"); Settings.v.npcs = 60; GameState.hour = 11.0; var M: Traffic = main.traffic; await secs(8.0); var seen := {}; var twins := []
+	for t in 10:
+		await secs(1.0); var L := M.people.filter(func(o): return is_instance_valid(o) and o.rig.tints.has("guest") and not o.rig.tints.guest.is_empty())
+		for a in L: seen[a.brain.id] = a.rig.tints.guest.id; for b in L: if a.brain.id < b.brain.id and a.rig.tints.guest.id == b.rig.tints.guest.id and a.global_position.distance_to(b.global_position) < 6.0: twins.append(a.rig.tints.guest.id)
+	ok(seen.size() >= 4, "they walk in the street", [seen.values(), M.people.size()]); ok(twins.size() <= 2, "no twins side by side", twins)
+	var P: Player = main.player
+	for id in Guests.ALL:
+		if not Guests.ready(id): continue
+		var b := Brain.make(hash(id) % 9000, "Tamil Nadu", "tourist"); b.look = "woman_tee" if "woman_tee" in Guests.ALL[id].looks else "man_shirt"; People.dress(b); b.tints["guest"] = Guests.wear(id, 5); var c := Npc.make(b, ""); c.mgr = M; main.add_child(c); c.global_position = P.global_position + Vector3(2, 0, 2); c.set_physics_process(false); var R := c.rig; var bad := ""
+		for q in [["walk", 1.4, 0.0, ""], ["run", 4.5, 0.0, ""], ["sit", 0.0, 1.0, ""], ["talk", 0.0, 0.0, "talk"], ["phone", 0.0, 0.0, "call"], ["cower", 0.0, 0.0, "cower"]]:
+			R.speed = q[1]; R.sit = q[2]; R.act = q[3]; for f in 40: R.animate(0.03)
+			for k in R.skel.get_bone_count(): var x := R.skel.get_bone_global_pose(k); if not x.is_finite() or x.origin.length() > 2.6: bad = "%s %s" % [q[0], R.skel.get_bone_name(k)]
+		R.sit = 0.0; R.speed = 0.0; R.act = ""; for f in 90: R.animate(0.03)
+		R.hold("phone"); var held := R._held != null; var head: float = (R.skel.global_transform * R.skel.get_bone_global_pose(R._b.head)).origin.y - R.global_position.y
+		ok(bad == "" and held and head > 1.2 and head < 1.9, "guest " + id, [bad, held, snappedf(head, 0.01)]); c.queue_free()

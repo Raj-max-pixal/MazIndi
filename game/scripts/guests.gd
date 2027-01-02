@@ -34,7 +34,7 @@ static func ready(id: String) -> bool:
 ## Which one this person is, {} for none. Always the same for the same person; two with the same face never stand close to one another.
 static func pick(b: Brain, near: Array = []) -> Dictionary:
 	if b.npc and b.npc.named != "" or b.job in ["police", "traffic police", "security guard", "postman", "fireman", "doctor", "nurse", "goon", "sweeper"] or Work.LOOK.has(b.job): return {}
-	var x := absi(hash([b.id, "guest"])) % 100; var at := 0
+	var x := absi(hash([b.id, "guest"])) % 72; var at := 0
 	for id: String in ALL:
 		var G: Dictionary = ALL[id]; if G.share == 0 or not b.look in G.looks or not G.jobs.is_empty() and not b.job in G.jobs: continue
 		at += G.share; if x >= at: continue
