@@ -176,7 +176,7 @@ func _look(w: String, n: Node3D, only := "") -> void:
 	if n is Puppet and n.lie > 0.5:      # somebody who lies: from above, past the shoulder
 		var h: Vector3 = n.global_position - f * 1.45 + Vector3.UP * 0.25; var w1 := Vector3(f.z, 0, -f.x)
 		for sd in [_side, -_side]:
-			var p := h + f * 0.85 + w1 * sd * 0.75 + Vector3.UP * 1.0
+			var p: Vector3 = h + f * 0.85 + w1 * sd * 0.75 + Vector3.UP * 1.0
 			if _in_way(p, h, n, null) and sd == _side: continue
 			_cam = [p, h, 40.0, p + (h - p).normalized() * 0.14]; _tie = null; _tie_at = n.global_position; _cam_t = 0.0; _cam_T = 6.0; _shoot(); return
 	for kind in ([["over", "close", "side"], ["close", "side", "over"], ["side", "over", "close"]][_cuts % 3] if only == "" else [only]) + ["near", "far"]:
