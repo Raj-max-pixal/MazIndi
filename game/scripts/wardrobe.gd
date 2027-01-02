@@ -147,6 +147,43 @@ static func tube(b: MeshBuilder, mat: String, pts: Array, rad: Array, col: Color
 		var y := x.cross(d).normalized()
 		for j in n + 1: var t := TAU * j / n; var o := x * cos(t) * flat + y * sin(t); s.v.append(pts[i] + o * rad[i]); s.n.append((x * cos(t) / flat + y * sin(t)).normalized()); s.t.append_array([d.x, d.y, d.z, 1.0]); s.u.append(Vector2(float(j) / n, i * 0.2)); s.c.append(col)
 	for i in pts.size() - 1: for j in n: var p := k + i * (n + 1) + j; var q := p + n + 1; s.i.append_array([p, p + 1, q, p + 1, q + 1, q])
+## A shirt collar sewn to the edge of the neck hole as it is today: up at the neck, folded, lying on the shoulders, two points in front.
+static func _collar(a: Array) -> Array:
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]; var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]; var at := PackedInt32Array(); at.resize(v.size()); var seen := {}
+	for i in v.size():
+		var k := Vector3i((v[i] * 4000.0).round())
+		if not seen.has(k): seen[k] = i
+		at[i] = seen[k]
+	var ed := {}; var T := []
+	for t in range(0, ix.size(), 3):
+		var A := v[ix[t]]; if A.y < 1.38 or absf(A.x) > 0.22: continue
+		T.append([A, v[ix[t + 1]], v[ix[t + 2]]])
+		for j in 3: var p := at[ix[t + j]]; var q := at[ix[t + (j + 1) % 3]]; var k := Vector2i(mini(p, q), maxi(p, q)); ed[k] = int(ed.get(k, 0)) + 1
+	var rim := []; for k: Vector2i in ed: if ed[k] == 1: for i in [k.x, k.y]: if v[i].y > 1.46 and absf(v[i].x) < 0.11: rim.append(i)
+	if rim.size() < 8: return []
+	var C := Vector3.ZERO; for i in rim: C += v[i] / rim.size()
+	var P := []; for i in rim: P.append([atan2(v[i].x, v[i].z - C.z), i])
+	P.sort_custom(func(x, y): return x[0] < y[0])
+	var V := PackedVector3Array(); var bo := PackedInt32Array(); var w := PackedFloat32Array(); var N := 40; var M := 7; var ob: PackedInt32Array = a[Mesh.ARRAY_BONES]; var ow: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
+	for n in N + 1:
+		var an := lerpf(0.30, TAU - 0.30, float(n) / N); var x := an if an < PI else an - TAU; var j := 0; while j < P.size() and P[j][0] < x: j += 1
+		var p: Array = P[(j + P.size() - 1) % P.size()]; var q: Array = P[j % P.size()]; var gap := wrapf(q[0] - p[0], 0.0, TAU); var e := v[p[1]].lerp(v[q[1]], clampf(wrapf(x - p[0], 0.0, TAU) / gap, 0, 1) if gap > 0.0001 else 0.0)
+		var out := Vector3(sin(an), 0, cos(an)); var dia := (out + Vector3.UP).normalized(); var dn := (out - Vector3.UP).normalized(); var tip := clampf(1.0 - minf(an, TAU - an) / 1.1, 0, 1); var long := 0.040 + 0.024 * tip * tip
+		var row := [e - out * 0.001 - Vector3(0, 0.014, 0), e + Vector3(0, 0.005, 0), e + out * 0.006 + Vector3(0, 0.006, 0)]
+		for k in [0.33, 0.66, 1.0]:
+			var from: Vector3 = e + dia * 0.10 + dn * long * k; var best := INF; for t in T: var h: Variant = Geometry3D.ray_intersects_triangle(from, -dia, t[0], t[1], t[2]); if h != null: best = minf(best, from.distance_to(h))
+			if best > 0.16: best = 0.10
+			row.append(from - dia * (best - lerpf(0.011, 0.006, k)))
+		row.append(row[5] - dia * 0.006 - dn * 0.002)
+		for r in row: V.append(r); for k in 4: bo.append(ob[p[1] * 4 + k]); w.append(ow[p[1] * 4 + k])
+	var nn := PackedVector3Array(); nn.resize(V.size()); var I := PackedInt32Array()
+	for n in N: for k in M - 1:
+		var i := n * M + k; for t in [[i, i + M, i + 1], [i + 1, i + M, i + M + 1]]:
+			var f := (V[t[2]] - V[t[0]]).cross(V[t[1]] - V[t[0]]); for z in t: nn[z] += f
+			I.append_array(t)
+	for i in nn.size(): nn[i] = nn[i].normalized()
+	var uv := PackedVector2Array(); var tg := PackedFloat32Array(); var co := PackedColorArray(); for i in V.size(): uv.append(Vector2(float(i / M) / N, float(i % M) / M)); tg.append_array([1, 0, 0, 1]); co.append(Color.WHITE)
+	var R := []; R.resize(Mesh.ARRAY_MAX); R[Mesh.ARRAY_VERTEX] = V; R[Mesh.ARRAY_NORMAL] = nn; R[Mesh.ARRAY_TANGENT] = tg; R[Mesh.ARRAY_TEX_UV] = uv; R[Mesh.ARRAY_COLOR] = co; R[Mesh.ARRAY_INDEX] = I; R[Mesh.ARRAY_BONES] = bo; R[Mesh.ARRAY_WEIGHTS] = w; return R
 ## A real hoodie out of a buttoned shirt: no collar, no slit at the neck, sleeves pushed up to part t of the forearm.
 static func _pull(a: Array, J: PackedVector3Array, t: float) -> void:
 	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]; var b: PackedInt32Array = a[Mesh.ARRAY_BONES]; var w: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]; var off := PackedByteArray(); off.resize(v.size())
@@ -210,6 +247,7 @@ static func hero_mesh(model: String, R: Dictionary, shoes: String, hat := false)
 	if R.has("bare"): L.append(["shin", "man_kurta", "bottom"])
 	if R.has("inner"): L.append(["inner", R.inner, "top"])
 	for q in L:
+		if q[0] == "accent" and q[1] == "man_shirt" and R.has("top"): continue      # its collar is sewn on below
 		var a := piece(q[1], q[2], J); if a.is_empty(): continue
 		var n: String = q[0]; if n == "skin": _ears(a)
 		if n in ["skin", "brow", "lash", "eyes", "hair"]: face(a, F, n)
@@ -229,6 +267,8 @@ static func hero_mesh(model: String, R: Dictionary, shoes: String, hat := false)
 		if n == "top" and R.has("print"): _panel(a, R.print in ["zari", "sherwani", "mirror"])
 		if R.has("fold") and n in ["bottom", "accent"]: Mundu.fold(a, J)
 		_add(o, a, n, body(q[1]).mesh.surface_get_material(body(q[1]).at[q[2]]), {} if n == "inner" or n in ["bottom", "accent"] and R.has("fold") or n == "bottom" and R.has("short") or n == "top" and R.has("print") else Props.simpler(body(q[1]).mesh, body(q[1]).at[q[2]]))
+	if R.get("accent", "") == "man_shirt" and R.has("top"):
+		for i in o.get_surface_count(): if o.surface_get_name(i) == "top": var c := _collar(o.surface_get_arrays(i)); if not c.is_empty(): _add(o, c, "accent", null, {})
 	if R.has("cargo") and R.has("bottom"):
 		var a := piece(R.bottom, "bottom", J); _flesh(a, J, m, f); _loose(a, J, R, "bottom")
 		for s in [1, -1]: _add(o, _solid(_cargo(a, J, s), 12 if s > 0 else 23), "bottom", null, {})

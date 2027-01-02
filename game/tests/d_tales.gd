@@ -768,8 +768,8 @@ func p_cast() -> void:
 func p_saga() -> void:
 	var a := OS.get_environment("SAGA").split(":"); var most := int(OS.get_environment("N")) if OS.get_environment("N") != "" else 4; var S: Saga = main.saga; S.play(a[0]); while main.state != main.PLAY: await get_tree().process_frame
 	for w in a[1].split(","):
-		var n := int(w); if TalkScene.on is FilmScene: TalkScene.on.i = 9999; TalkScene.on._end()
-		await _w(0.2); S.grown(); main.player.rig.hold(""); S.book().step = n; S.at = -1; var t := 0.0
+		var n := int(w); S._wait = 99.0; if TalkScene.on is FilmScene: TalkScene.on.i = 9999; TalkScene.on._end()
+		await _w(0.2); S._wait = 0.0; S.grown(); main.player.rig.hold(""); S.book().step = n; S.at = -1; var t := 0.0
 		while not TalkScene.on is FilmScene and t < 25.0: await get_tree().process_frame; t += get_process_delta_time(); if S.now().get("k", "") == "go" and S.at == n and t > 3.0: break
 		if not TalkScene.on is FilmScene: await _w(1.5); await shot("sg%s_%02d_play" % [a[0], n]); continue
 		var F: FilmScene = TalkScene.on; F.auto = false; var tot := F.lines.size(); var every := maxi(1, int(ceil(float(tot) / most))); var c := 0
@@ -778,3 +778,11 @@ func p_saga() -> void:
 			if F.i % every == every - 1 or tot < 4: await _w(2.2); await shot("sg%s_%02d_%02d" % [a[0], n, F.i]); c += 1
 			else: await _w(0.45)
 			F.next()
+
+## The collar of the shirts from behind, in a talk.
+func p_collar() -> void:
+	await _start("chennai", 11.0); main.hud.visible = false; var P: Player = main.player; var O := FilmScene.open_spot(main, P.global_position, 10.0, 3.0)
+	for i in [83, 93, 32]:
+		GameState.outfit = i; Goods.dress(P); P.set_physics_process(false); P.set_process(false); P.global_position = O.origin; P.rig.rotation.y = O.basis.get_euler().y; P.rig.act = ""; for k in 20: P.rig.animate(0.05)
+		_look(O * Vector3(-0.5, 1.75, -0.75), O * Vector3(0, 1.5, 0), 40); await _w(1.0); await shot("g_col%d" % i)
+		_look(O * Vector3(0.35, 1.68, 0.85), O * Vector3(0, 1.48, 0), 40); await _w(0.6); await shot("g_colt%d" % i)
