@@ -132,7 +132,7 @@ func r_faces() -> void:
 func r_ways() -> void:
 	Settings.v.npcs = 50; await start("madurai", 16.0); await ready_here(); await wait(6.0); P.hide(); var who: Npc = null; var bd := 1e9
 	for q: Npc in main.traffic.people: if is_instance_valid(q) and q.named == "" and q.e >= 0 and q.state in ["act", "commute"] and q.rig.speed > 0.5 and World.P.ewidth(q.e) > 6.0 and not Ways.ROADS.is_empty():
-		var o := q.global_position + Vector3.UP * 1.5; var b0 := Basis(Vector3.UP, q.rotation.y); var sp := P.get_world_3d().direct_space_state; if not [Vector3(1.4, 0.2, 3.2), Vector3(0, 6, 0), Vector3(-2, 0, 3), Vector3(0, 0, 6)].all(func(z): return sp.intersect_ray(PhysicsRayQueryParameters3D.create(o, o + b0 * z, 17)).is_empty()): continue
+		var o := q.global_position + Vector3.UP * 1.5; var b0 := Basis(Vector3.UP, q.rotation.y); var sp := P.get_world_3d().direct_space_state; if not [Vector3(1.4, 0.2, 3.2), Vector3(0, 6, 0), Vector3(-2, 0, 3), Vector3(0, 0, 8), Vector3(-0.3, -0.9, 7), Vector3(1.0, -0.9, 6), Vector3(1.8, -0.6, 5)].all(func(z): return sp.intersect_ray(PhysicsRayQueryParameters3D.create(o, o + b0 * z, 25)).is_empty()): continue
 		var d := q.global_position.distance_to(P.global_position); if d < bd: bd = d; who = q
 	if who == null: print("NOTE nobody walks"); return
 	var W := who.brain.ways; var cl := CanvasLayer.new(); main.add_child(cl); var box := PanelContainer.new(); var sb := StyleBoxFlat.new(); sb.bg_color = Color(0.02, 0.03, 0.05, 0.78); sb.border_color = Color(1.0, 0.72, 0.15); sb.border_width_left = 5; sb.set_content_margin_all(22); box.add_theme_stylebox_override("panel", sb); cl.add_child(box); box.position = Vector2(700, 110); box.scale = Vector2.ONE * 0.9; var l := Label.new(); l.add_theme_font_size_override("font_size", 23); l.add_theme_constant_override("line_spacing", 7); box.add_child(l)
@@ -146,7 +146,7 @@ her own program no. %d
 	for q in W.rules: T += "WHEN %s
     DO %s
 " % [Ways.WHEN[q[0]], Ways.DO[q[1]][2]]
-	T += "AT A CORNER: %s" % Ways.ROADS[W.road]; l.text = T; P.teleport(who.global_position + Vector3(0, 0.5, 0), 0.0); P.hide(); var yaw := [who.rotation.y]; var cp := [Vector3.ZERO]
+	T += "AT A CORNER: %s" % Ways.ROADS[W.road]; l.text = T; P.teleport(who.global_position - Basis(Vector3.UP, who.rotation.y).z * 16.0 + Vector3(0, 0.5, 0), 0.0); P.hide(); var yaw := [who.rotation.y]; var cp := [Vector3.ZERO]
 	await roll(func(t: float):
 		l.visible_ratio = clampf(t * 1.9, 0.0, 1.0); yaw[0] = lerp_angle(yaw[0], who.rotation.y, 0.05); var c := who.global_position; if cp[0] == Vector3.ZERO: cp[0] = c
-		cp[0] = (cp[0] as Vector3).lerp(c, 0.4); var b := Basis(Vector3.UP, yaw[0]); look(cp[0] + b * Vector3(lerpf(1.0, 1.7, t), 1.65, 3.0), cp[0] + b * Vector3(-0.75, 1.12, 0.0), 46))
+		cp[0] = (cp[0] as Vector3).lerp(c, 0.4); var b := Basis(Vector3.UP, yaw[0]); look(cp[0] + b * Vector3(lerpf(1.0, 1.7, t), 1.65, 3.0), cp[0] + b * Vector3(0.72, 1.12, 0.0), 46))
