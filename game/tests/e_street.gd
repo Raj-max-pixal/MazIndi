@@ -1509,6 +1509,10 @@ static func _into(a: Node3D, b: Node3D, sa: Vector3, sb: Vector3) -> float:     
 		least = minf(least, gap)
 	return least
 ## Nobody drives into another vehicle: all pairs in the street, for a minute in five towns.
+func v9_moved() -> void:      # towns that ship beside the game open like the others
+	for id in ["agra", "kozhikode", "visakhapatnam"]:
+		await town(id); Settings.v.npcs = 10; Settings.v.traffic = 12; await secs(6.0); ok(World.P.id == id and World.P.ename(0) != null and main.traffic.cars.size() > 0, "%s opens and has traffic" % id, [World.P.head.name, main.traffic.cars.size()])
+
 func v9_apart() -> void:
 	var tot := 0; var secs_ := 0; var ex := {}; var moved := 0.0; var still := 0
 	for id in ["nagercoil", "chennai", "mumbai", "delhi", "munnar"]:
