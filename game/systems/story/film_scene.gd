@@ -1,7 +1,7 @@
 class_name FilmScene extends TalkScene
 ## A filmed scene: people walk in, speak, hold each other; the camera cuts; words below in the black bar; E goes on, Esc skips to the next choice or to the end.
-## FilmScene.show(main, origin, {"Yaalni": {"look": "woman_kurta", "tint": {..}, "at": Vector3(1, 0, 0), "yaw": 1.2}}, beats, done). Places are seen from origin (z ahead, x right hand of the picture).
-## Beats: ["Yaalni", "You are late.", "talk"]  or a table with one or more of:
+## FilmScene.show(main, origin, {"Yalini": {"look": "woman_kurta", "tint": {..}, "at": Vector3(1, 0, 0), "yaw": 1.2}}, beats, done). Places are seen from origin (z ahead, x right hand of the picture).
+## Beats: ["Yalini", "You are late.", "talk"]  or a table with one or more of:
 ##   w/t/act: who speaks    say: words of a teller without a face    card/sub: words on black    t: seconds    go: {name: place}    pace    turn: {name: yaw}    see: {name: name}
 ##   pose: {name: gesture}   sit: {name: 0/1}   lie   hold: {name: thing}   hug: [a, b]   part: true   cam: [from, to, angle, from at the end]   near: name, a face   wide: true
 ##   music: [piece, loudness]   snd: [name, db]   dark: 0..1   bond: [name, before, after]   f: callable   hide/show: [names]   hour: of the day   opts: [[label, beats or callable]]
@@ -111,7 +111,7 @@ func _run(q: Dictionary) -> void:
 	if q.has("cam"): var c: Array = q.cam; _orbit = []; _tie = null; _cam = [origin * (c[0] as Vector3), origin * (c[1] as Vector3), float(c[2]) if c.size() > 2 else 45.0, origin * (c[3] as Vector3) if c.size() > 3 else origin * (c[0] as Vector3)]; _cam_t = 0.0; _cam_T = maxf(_left, 2.0); _cam[0] = _open(_cam[1], _cam[0]); _cam[3] = _open(_cam[1], _cam[3]); _shoot()
 	if q.has("f"): q.f.call()
 func _voice(w: String, eng: String) -> void:
-	var n: Puppet = cast.get(w); var f: bool = n.woman if n else w in ["Yaalni", "Amma", "Nila"]; var own := Voice.tamil(eng, f); if own: Voice._play(own, n.seed_ if n else absi(hash(w)) % 97, 1.0, true); return
+	var n: Puppet = cast.get(w); var f: bool = n.woman if n else w in ["Yalini", "Amma", "Nila"]; var own := Voice.tamil(eng, f); if own: Voice._play(own, n.seed_ if n else absi(hash(w)) % 97, 1.0, true); return
 	if w == "You" and not f: Voice.me(eng)
 	else: Voice.say(eng, n.seed_ if n else 5, f, 1.0, true)
 ## Nothing that is parked or drives stands in the picture.

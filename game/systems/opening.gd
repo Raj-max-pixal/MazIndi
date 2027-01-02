@@ -33,18 +33,20 @@ var _by := Style.label("", 24, Style.CREAM, false, 600)
 var _skip := Style.label("Any key: skip", 15, Color(Style.CREAM, 0.55))
 var _rain: MeshInstance3D
 ## The names on the right side, one after the other, while the town rises on the left.
-const CAST := [[10.0, "RUSHAN", "who lost a file, and a friend"], [13.2, "YAALNI", "who never sent the letter"], [16.4, "ARJUN", "his oldest friend"], [19.6, "SURYA", "always two steps behind"], [22.8, "AND ALL OF INDIA", "as the neighbours"], [26.0, "RAJASARANYA", "coding, animation and video editing"]]
+const CAST := [[10.0, "RUSHAN", "who lost a file, and a friend"], [13.2, "YALINI", "who never sent the letter"], [16.4, "ARJUN", "his oldest friend"], [19.6, "SURYA", "always two steps behind"], [22.8, "AND ALL OF INDIA", "as the neighbours"], [26.0, "RAJASARANYA", "coding, animation and video editing"]]
 var _cast_a := Style.label("", 58, Style.MARI, true, 800)
 var _cast_b := Style.label("", 21, Style.CREAM, false, 500)
 var _cast_l := ColorRect.new()
 ## The four of the story, each in a panel of their own colour, in living pictures: nobody is a still photograph.
-const FACES := [["Rushan", "look", Color(0.07, 0.36, 0.40)], ["Yaalni", "hair", Color(0.52, 0.12, 0.20)], ["Arjun", "fold", Color(0.20, 0.30, 0.16)], ["Surya", "neck", Color(0.62, 0.34, 0.07)]]
+const FACES := [["Rushan", "look", Color(0.07, 0.36, 0.40)], ["Yalini", "hair", Color(0.52, 0.12, 0.20)], ["Arjun", "fold", Color(0.20, 0.30, 0.16)], ["Surya", "neck", Color(0.62, 0.34, 0.07)]]
 var _stage := SubViewport.new()
 var _card := Control.new()
+var _pics: Array = []      # the pictures the author made of the four
 var _eye := Camera3D.new()
 var _rigs: Array = []
 var _dt_ := 0.016
 func _people() -> void:
+	for q in FACES: var p := "res://assets/story/%s.jpg" % String(q[0]).to_lower(); _pics.append(load(p) if ResourceLoader.exists(p) else null)
 	_stage.size = Vector2i(_vp.size.y * 7 / 12, _vp.size.y * 3 / 4); var key := DirectionalLight3D.new(); key.rotation = Vector3(-0.5, 0.7, 0); key.light_color = Color(1, 0.90, 0.76); key.light_energy = 1.25; _stage.add_child(key); var rim := DirectionalLight3D.new(); rim.rotation = Vector3(-0.25, 3.75, 0); rim.light_color = Color(0.72, 0.84, 1.0); rim.light_energy = 1.1; _stage.add_child(rim)
 	var e := Environment.new(); e.background_mode = Environment.BG_COLOR; e.background_color = Color(0, 0, 0, 0); e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.75, 0.72, 0.80); e.ambient_light_energy = 0.55; e.tonemap_mode = Environment.TONE_MAPPER_AGX; var we := WorldEnvironment.new(); we.environment = e; _stage.add_child(we); _stage.add_child(_eye); _eye.fov = 24
 	for q in FACES:
@@ -53,7 +55,11 @@ func _paint() -> void:
 	var i := clampi(int((t - CAST[0][0]) / 3.2), 0, 3); var s := _card.size; var c: Color = FACES[i][2]; var k := 0.10 * s.x
 	_card.draw_polygon(PackedVector2Array([Vector2(k, 0), Vector2(s.x, 0), Vector2(s.x - k, s.y), Vector2(0, s.y)]), PackedColorArray([c.lightened(0.28), c.lightened(0.10), c.darkened(0.55), c.darkened(0.45)]))
 	for j in 9: var y := s.y * (0.10 + j * 0.11) + fmod(t * 9.0, s.y * 0.11); if y < s.y: _card.draw_line(Vector2(k * (1.0 - y / s.y), y), Vector2(s.x - k * y / s.y, y), Color(1, 1, 1, 0.05), 2.0, true)
-	_card.draw_texture_rect(_stage.get_texture(), Rect2(Vector2.ZERO, s), false); for q in [[Vector2(k, 0), Vector2(s.x, 0)], [Vector2(0, s.y), Vector2(s.x - k, s.y)]]: _card.draw_line(q[0], q[1], Style.MARI, 4.0, true)
+	if _pics.size() == 4 and _pics[i] != null:      # the picture itself, slowly coming nearer
+		var u := clampf((t - CAST[i][0]) / 3.2, 0.0, 1.0); var z := lerpf(0.94, 0.82, u); var o := Vector2((1.0 - z) * (0.5 + 0.10 * sin(i * 2.1) * u), (1.0 - z) * 0.35); var f := func(p: Vector2) -> Vector2: return o + p * z
+		_card.draw_polygon(PackedVector2Array([Vector2(k, 0), Vector2(s.x, 0), Vector2(s.x - k, s.y), Vector2(0, s.y)]), PackedColorArray([Color.WHITE]), PackedVector2Array([f.call(Vector2(0.10, 0)), f.call(Vector2(1, 0)), f.call(Vector2(0.90, 1)), f.call(Vector2(0, 1))]), _pics[i])
+	else: _card.draw_texture_rect(_stage.get_texture(), Rect2(Vector2.ZERO, s), false)
+	for q in [[Vector2(k, 0), Vector2(s.x, 0)], [Vector2(0, s.y), Vector2(s.x - k, s.y)]]: _card.draw_line(q[0], q[1], Style.MARI, 4.0, true)
 func _faces() -> void:
 	var i := int(floor((t - CAST[0][0]) / 3.2)); var on := i >= 0 and i < 4 and _rigs.size() == 4; _card.visible = on; _stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
 	for j in _rigs.size(): _rigs[j].visible = on and j == i

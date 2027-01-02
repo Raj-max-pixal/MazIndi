@@ -23,7 +23,7 @@ Appa kept the books of the auto company. When he understood them, he took the le
 So Arjun has known since the first hug in the auto whose son this is. "Sorry, bro" is not a threat. He brought Rushan into the gang because the order was to bring him **or** to bring the father. He thought he could protect him inside.
 
 ## The notebook
-Yaalni's present, income and expenses, date, place, passenger. Mani's whole network stands in it, in Rushan's tidy police-exam handwriting. It convicts him.
+Yalini's present, income and expenses, date, place, passenger. Mani's whole network stands in it, in Rushan's tidy police-exam handwriting. It convicts him.
 
 ## Last picture
 The door bell on the balcony evening: a man of 36 with a stick and a box of biryani. "First rule: don't touch my food." The children had asked about Arjun uncle because he was coming for dinner.

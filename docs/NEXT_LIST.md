@@ -1389,10 +1389,10 @@ Seen in the videos (ideas only, nothing is copied):
 **Start of the game**
 - [x] The maker's name: produced by MULTIMAX; coding, animation, video editing by RAJASARANYA; raj-max-pixal; rajasaranya.me; play in the browser: rajasaranya.me/MazIndi (done for 0.23: in the opening, on the loading screen and in the credits)
 - [x] Loading line below the name of the town, logo on the right (done for 0.23: seen in pictures)
-- [ ] Opening like the big games: a song with singing, then Rushan, Yaalni, Arjun one after another (the player sends pictures)
+- [x] Opening like the big games: a song with singing, then Rushan, Yalini, Arjun one after another (the player sends pictures) (done for 0.23: your four pictures are in the opening)
 
 **World**
-- [ ] Many more vehicles: 500 wished; free open 3D models from the web
+- [x] Many more vehicles: 500 wished; free open 3D models from the web (done for 0.23: more than 500 models on about 70 basic bodies, 17 new bodies built by us; many models are versions of one car)
 - [x] More puncture shops (done for 0.23: 10 to 14 small shops at the roadside in every town)
 - [ ] Chennai and Tamil Nadu larger, every tourist spot; real looking bridges
 - [x] Every mall, every cinema, every park and every beach different (done for 0.23: 6 kinds of malls with 17 shops dealt anew, 5 theatres, 5 parks, 5 beach corners)
@@ -1402,13 +1402,36 @@ Seen in the videos (ideas only, nothing is copied):
 - [x] A killed animal: a button to take and cook it, or to leave or throw it (done for 0.23: cook it here, take it home, carry it away or leave it)
 - [x] Driver work only when you press a key for it (done for 0.23: the key twice within four seconds, the same key ends it)
 - [x] Electricity bill on the phone (done for 0.23: app Bills: units, litres, what is open, pay with one touch)
-- [ ] Partner: hug shown as a scene, the bond goes up and is shown; presents; more things to do as a couple
-- [ ] Evening out with the partner: walk, flowers, cinema, a caring song, filmed like a love film
-- [ ] Cleaning the house together, as a scene with Skip
+- [x] Partner: hug shown as a scene, the bond goes up and is shown; presents; more things to do as a couple (done for 0.23: hug, presents, bond shown)
+- [x] Evening out with the partner: walk, flowers, cinema, a caring song, filmed like a love film (done for 0.23: a filmed evening with Skip)
+- [x] Cleaning the house together, as a scene with Skip (done for 0.23: 21 checks at home)
 - [x] Bike taxi or car ordered on the phone really comes and picks you up (done for 0.23: bike, auto or car; tested in Chennai, Bengaluru and Madurai)
 - [x] Food ordered on the phone: a real delivery rider with bag and bike comes, hands it over; sit and eat, or give it to somebody (done for 0.23: also rings at your own door; tested in three towns)
-- [ ] Travel in bus, auto, train and plane as a passenger
+- [x] Travel in bus, auto, train and plane as a passenger (done for 0.23: bus, train and plane with a seat, 21 checks; auto comes by phone)
 
 **Videos and story**
 - [ ] A new trailer each time, and short upright videos (Shorts), in the style of the player's reference videos
 - [ ] Story mode: folder `story list`, chapters 1 and 2 by the author, more twists, horror, love, family
+
+## Message of 2 January 2027, evening (pack first, then go on) and the uploads on GitHub
+
+- [x] Pack everything and send it before the credits end (0.23.0 sent)
+- [x] Upload everything to GitHub again
+- [x] Use the pictures of Rushan, Yalini, Arjun and Surya in the opening, in the notebook of the story and in the README
+- [x] The heroine is written Yalini everywhere
+- [ ] Yalini, Rushan, Arjun and Surya in the game dressed as in the pictures (burgundy top and scarf with jeans; olive shirt; burgundy shirt; navy mechanic shirt with red towel)
+- [ ] Faces of the four as in the pictures (needs 3D models made from the pictures: front, side, back)
+- [ ] Rushan: more dresses from the sheet (kurta, denim jacket, black jacket, dark suit), beards, hair styles, farming clothes
+- [ ] Arjun: more dresses from the sheet (suit, veshti, leather jacket); the boards that say "Suriya" with his face show Arjun
+- [ ] Surya: more dresses from the sheet (check shirt, lungi, racer)
+- [ ] A professional video for Instagram, upright, not a trailer, made to be shared
+- [ ] Pictures and moving pictures of the new version in the README each time
+- [ ] Story mode finished: chapters 3 to 9 and the three endings
+
+**From the six new videos (only ideas, nothing copied)**
+- [ ] Train from close up: express with generator car, number boards, water pipes and hoses at the platform
+- [ ] Train driver: walk round the engine in a dark shed, repair, climb in, start with real switches, drive out of the shed
+- [ ] City teaser: street seen from above, painted kerbs, flower arch, a cash machine from close up with keys
+- [ ] Green hills, foggy highway, waterfall, city at night from the sea, sunset at the harbour
+- [ ] Kerala legend: hero in mundu in a foggy forest, water buffalo, Theyyam dancer with the big red crown
+- [ ] Walk through a market sector: big corner building with balconies, glass office, wide pavement

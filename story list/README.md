@@ -11,6 +11,6 @@ Everything for Story mode is in this folder. It follows the author's documents o
 | `5 game list.md` | What has to be built, with ticks |
 | `original/` | The author's text |
 
-The author's "structure locked" table decides where drafts differ: Chapter 1 is only Rushan, his family and Yaalni; Arjun comes in Chapter 2; the warehouse and the father's watch come later.
+The author's "structure locked" table decides where drafts differ: Chapter 1 is only Rushan, his family and Yalini; Arjun comes in Chapter 2; the warehouse and the father's watch come later.
 
 Marked **[new]**: added by us as a suggestion. The author can strike out any of it.

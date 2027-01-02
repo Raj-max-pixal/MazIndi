@@ -2,8 +2,8 @@
 
 - [ ] Menu entry "Story" with its own saved game; the free world is not touched
 - [ ] Scene player: dialogue in Tamil with English below, camera cuts, skip, bars, music
-- [ ] People of their own: Rushan, Yaalni, Appa, Amma, Nila, Arjun, Surya, Karthik, Vicky, Mani (pictures come from the author)
-- [ ] Choices that are remembered: Yaalni's trust, Surya's trust, Arjun's trust, honesty, purse
+- [ ] People of their own: Rushan, Yalini, Appa, Amma, Nila, Arjun, Surya, Karthik, Vicky, Mani (pictures come from the author)
+- [ ] Choices that are remembered: Yalini's trust, Surya's trust, Arjun's trust, honesty, purse
 - [ ] Notebook: goals, income and expenses, things found
 - [ ] Chapter 1 part 1, Bengaluru
 - [ ] Chapter 1 part 2, Chennai

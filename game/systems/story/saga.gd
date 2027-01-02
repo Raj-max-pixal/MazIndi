@@ -25,8 +25,11 @@ var _wait := 0.0
 func _ready() -> void: process_mode = Node.PROCESS_MODE_PAUSABLE
 
 # --- the book of the story -------------------------------------------------------------------------------------------
-static func fresh() -> Dictionary: return {"ch": "1a", "step": 0, "open": ["1a"], "trust": {"Yaalni": 0.4, "Surya": 0.3, "Arjun": 0.3}, "honest": 0.5, "flags": {}, "notes": []}
-func book() -> Dictionary: return GameState.more.get_or_add("saga", fresh())
+static func fresh() -> Dictionary: return {"ch": "1a", "step": 0, "open": ["1a"], "trust": {"Yalini": 0.4, "Surya": 0.3, "Arjun": 0.3}, "honest": 0.5, "flags": {}, "notes": []}
+func book() -> Dictionary:
+	var b: Dictionary = GameState.more.get_or_add("saga", fresh())
+	if b.trust.has("Yaal" + "ni"): b.trust["Yalini"] = b.trust["Yaal" + "ni"]; b.trust.erase("Yaal" + "ni")      # her name was spelled differently in 0.23.0
+	return b
 func flag(k: String, v = true) -> void: book().flags[k] = v
 func has(k: String) -> bool: return bool(book().flags.get(k, false))
 func said(k: String, v: String) -> bool: return str(book().flags.get(k, "")) == v
@@ -290,7 +293,7 @@ static func cast(n: String) -> Dictionary:
 	if _cast.has(n): return _cast[n]
 	var q := {}
 	match n:
-		"Yaalni": q = {"look": "woman_tee", "tint": {"skin": Color(0.72, 0.50, 0.36), "guest": {"id": "woman1"}}, "voice": 21}
+		"Yalini": q = {"look": "woman_tee", "tint": {"skin": Color(0.72, 0.50, 0.36), "guest": {"id": "woman1"}}, "voice": 21}
 		"Arjun": q = {"look": "man_tee", "tint": {"skin": Color(0.55, 0.37, 0.25), "guest": {"id": "man1"}}, "voice": 34}
 		"Surya": q = {"look": "man_work", "tint": {"skin": Color(0.50, 0.33, 0.22), "guest": {"id": "survivor"}}, "voice": 58}
 		"Karthik": q = {"look": "man_tee", "tint": {"skin": Color(0.60, 0.41, 0.29), "guest": {"id": "college"}}, "voice": 71}

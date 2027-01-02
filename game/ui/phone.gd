@@ -200,7 +200,10 @@ func _app_cab() -> void:
 func _app_book() -> void:
 	var S: Saga = main.saga; var B := S.book(); var v := _title("Notebook", S.name_of(B.ch)[2]); var c := _card_(v); _text(c, "To do", 13, Style.MARI); _text(c, S.aim if S.aim != "" else "Go on. It will show itself.", 17)
 	var h := _card_(v); _text(h, "How they stand to me", 13, Style.MARI)
-	for n in B.trust: var x := float(B.trust[n]); _text(h, "%s   %s" % [n, "a wall between us" if x < 0.15 else ("careful" if x < 0.35 else ("friends" if x < 0.55 else ("close" if x < 0.8 else "would go through fire")))], 15)
+	for n in B.trust:
+		var x := float(B.trust[n]); var pic := "res://assets/story/%s.jpg" % String(n).to_lower()
+		if ResourceLoader.exists(pic): var im := TextureRect.new(); im.texture = load(pic); im.custom_minimum_size = Vector2(0, 150); im.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; im.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; h.add_child(im)
+		_text(h, "%s   %s" % [n, "a wall between us" if x < 0.15 else ("careful" if x < 0.35 else ("friends" if x < 0.55 else ("close" if x < 0.8 else "would go through fire")))], 15)
 	var m := _card_(v); _text(m, "Money: ₹%s" % Store.money(GameState.coins), 17); var p := _card_(v); _text(p, "Written down", 13, Style.MARI); var N: Array = B.notes; if N.is_empty(): _text(p, "The first page is empty.", 15, Style.DIM)
 	for i in range(N.size() - 1, maxi(-1, N.size() - 31), -1): var q: Array = N[i]; _text(p, "%s%s" % [q[1], "" if int(q[2]) == 0 else "   %s₹%s" % ["+" if int(q[2]) > 0 else "−", Store.money(absi(int(q[2])))]], 15)
 ## Electricity and water: what it costs so far, what is open, and pay with one touch.

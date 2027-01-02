@@ -84,6 +84,16 @@ Many people in India would love to play the big open-world games and cannot: a c
 
 ## Pictures
 
+### New in 0.23
+
+**The four of the story.** Pictures made by the author:
+
+<img src="assets%202/0.23/people.jpg" width="100%" alt="Rushan, Yalini, Arjun and Surya">
+
+<table>
+<tr><td width="50%"><img src="assets%202/0.23/vehicles.jpg" width="100%" alt="New working vehicles"><br><b>17 new working vehicles</b> (pictures of the models)</td><td width="50%"><img src="assets%202/0.23/malls.jpg" width="100%" alt="Six kinds of malls"><br><b>Every mall is different</b> (pictures from the game)</td></tr>
+</table>
+
 ### New in 0.22
 
 Moving, recorded in the running game at the High picture:

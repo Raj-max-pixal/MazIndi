@@ -46,19 +46,19 @@ Frame: Rushan, 35, sits with his two children on a balcony during a power cut. "
 **Part 2, behind the friendly faces**
 1. Packing. The stairs. He stops and does not go back up.
 2. "You moved because you were scared of your feelings?" "Maybe."
-3. Yaalni meets Surya: brother and sister from the first minute.
+3. Yalini meets Surya: brother and sister from the first minute.
 4. Tea. "I asked a simple question."
 5. ▶ Surya's day: you play Surya, repair the engine, find the tracker.
 6. ▶ The party: dance, take the group photograph. Choose who stands where ◆ (it is evidence later).
 7. The office with the map. "First find out what his father told him."
 8. ▶ "Just a small help." The warehouse yard. You can only look away or look ◆. He is sick. Surya calls the ambulance.
 9. The workshop at dawn. Water. Shaking hands.
-10. Yaalni learns it. 11. The first lie. 12. Three in the morning: the sign on the car, the black car, three slow knocks.
+10. Yalini learns it. 11. The first lie. 12. Three in the morning: the sign on the car, the black car, three slow knocks.
 
 ## Chapter 3: Easy money (crime, romance)
-1. The shutter: Surya lets them search. The box lies in the one place nobody looks: in Yaalni's lunch tin, which she forgot there.
+1. The shutter: Surya lets them search. The box lies in the one place nobody looks: in Yalini's lunch tin, which she forgot there.
 2. ▶ Rent is due, Nila's fees are due. ▶ First package. ▶ Second package. The money in the notebook gets bigger, the writing smaller.
-3. ▶ A whole day with Yaalni: her shoot needs an extra, he plays a police officer. He stands in the uniform. Everybody claps. He cannot look into the mirror.
+3. ▶ A whole day with Yalini: her shoot needs an extra, he plays a police officer. He stands in the uniform. Everybody claps. He cannot look into the mirror.
 4. Rain, a closed tea stall, the first kiss that does not happen: her phone rings; an unknown number, no voice.
 5. Raghu sees him. "You have your father's eyes."
 6. ▶ The lonely house on the coast. Collect a bag. A boy is locked in there. ◆ **The first wrong decision:** let him out and give the guard's name to save yourself, or keep silent and come back at night. Both cost somebody.
@@ -68,7 +68,7 @@ Frame: Rushan, 35, sits with his two children on a balcony during a power cut. "
 1. "Do you know what your friend is doing?" 2. The diner at midnight: "You lost it because you stopped caring about the cost."
 3. ▶ He wants out. Arjun: "Nobody gets out. I tried." His back is full of scars.
 4. ▶ Imran lets him go at the checkpoint and says: "I have a daughter."
-5. ▶ Yaalni follows him on her own (you play her): hide, film, run.
+5. ▶ Yalini follows him on her own (you play her): hide, film, run.
 6. Surya's story: the black car, eight years ago, and who sat in it.
 7. Karthik gone. His phone rings inside the wall **[new]**.
 
@@ -100,7 +100,7 @@ Frame: Rushan, 35, sits with his two children on a balcony during a power cut. "
 ## Chapter 8: South (Tirunelveli, Nagercoil, Kanyakumari)
 1. ▶ Bike with Surya through the windmills. 2. ▶ The village festival, masks, one mask too many.
 3. ▶ The lighthouse at the meeting of the seas: what Appa hid.
-4. Yaalni and Rushan, sunrise. He says it at last. No hurry, no joke.
+4. Yalini and Rushan, sunrise. He says it at last. No hurry, no joke.
 5. The master speaks for the first time with his real voice.
 
 ## Chapter 9: Inspector Rushan
