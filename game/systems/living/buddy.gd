@@ -54,9 +54,9 @@ func leave(why: String) -> void:
 	along = false; out = {}; _helping = false; _free(); if main.life.room: main.kin.settle()
 func _talk() -> void:
 	var o := [["Where shall we go?", places]]; if out.size() > 0: o = [["Not today after all", func(): _stop(); say("Another day, then.")]]
-	o.append(["Tell me something", func(): main.life.close(); say(CHAT[randi() % CHAT.size()]); if _day("told"): Kin.warm(name_(), 0.01)]); o.append(["Go home now, it is late", func(): main.life.close(); leave("Good night. Drive slowly.")]); o.append(["Come, let us walk", main.life.close])
+	o.append(["Hug", func(): main.life.close(); Couple.hug(main)]); o.append(["Give a present", Couple.give.bind(main)]); o.append(["Tell me something", func(): main.life.close(); say(CHAT[randi() % CHAT.size()]); if _day("told"): Kin.warm(name_(), 0.01)]); o.append(["Go home now, it is late", func(): main.life.close(); leave("Good night. Drive slowly.")])
 	if main.life.room and main.life.room.f.t == "home" and main.life.is_mine(main.life.room.f): o.insert(1, ["Stay here tonight" if int(Kin.mate().get("stay", -1)) != GameState.day else "Good that you stay", func(): main.life.close(); stay_()])
-	main.life.ask(name_(), ["I am here. What is the plan?", "Two hands, one bag of peanuts. I am ready."][randi() % 2], o)
+	main.life._list(name_(), ["I am here. What is the plan?", "Two hands, one bag of peanuts. I am ready."][randi() % 2], o)
 ## A guest for the night: they are there in the evening and at breakfast, and go home after it.
 func stay_() -> void:
 	if Kin.love(name_()) < 0.40 and not Kin.wed(): say("Not yet. But I stay for the tea."); return
@@ -84,6 +84,7 @@ func places() -> void:
 	var rows := []; for k in Kin.DATES:
 		var d: Array = Kin.DATES[k]; var w := where(k); var q := {"n": d[0], "p": "₹%d" % d[1] if d[1] > 0 else "free", "d": ("%s, %d metres" % [w.n, int(w.d)] if k != "ride" else "%s sits behind you, one and a half kilometres" % name_()) if w.size() > 0 else "Not in this town", "f": outing.bind(k)}
 		Kin._add(rows, q, "Not in this town" if w.is_empty() else ("Tomorrow again" if int(Kin.mate().get("last", -1)) == GameState.day else ""))
+	Kin._add(rows, {"n": "An evening like in a film", "p": "₹600", "d": "Walk, jasmine, cinema, and the last light; told like a film, with a song", "f": func(): main.board.close(); Couple.evening(main)}, "Tomorrow again" if int(Kin.mate().get("film", -1)) == GameState.day else "")
 	rows.append({"n": "Back", "f": main.kin.together}); main.board.open("Going out with " + name_(), "The real thing: you go there, and it takes as long as it takes.", rows)
 func outing(k: String) -> void:
 	main.board.close(); var w := where(k); if w.is_empty(): return
@@ -115,7 +116,8 @@ func _physics_process(dt: float) -> void:
 	if not along: return
 	if Kin.mate().is_empty() or not is_instance_valid(rig) or not is_instance_valid(body): var was := Kin.mate().size() > 0; _free(); if was: _make(_beside())
 	if Kin.mate().is_empty(): along = false; return
-	var P: Player = main.player; body.visible = not main.life.room and not P.air; if not body.visible: return
+	var P: Player = main.player; if TalkScene.on is FilmScene: return
+	body.visible = not main.life.room and not P.air; if not body.visible: return
 	if riding and (not is_instance_valid(riding) or P.vehicle != riding): _get_off()
 	if riding: body.global_position = riding.global_position; rig.sit = 1.0; rig.speed = 0.0; rig.animate(dt)
 	else: _walk(dt)

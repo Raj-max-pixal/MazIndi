@@ -75,6 +75,7 @@ func _physics_process(dt: float) -> void:
 		if last and is_instance_valid(last): st(last).belt = false; st(last)["inside"] = false; if st(last).on: Sfx.at("engine_off", last.global_position, -10); st(last)["left"] = _now()
 		last = v; tries = 0; _w = 0.0; if v: _enter(v)
 	_dial.visible = v != null and main.hud.visible and not main.reel.on; if v: _drive(v, st(v), dt); _dial.queue_redraw()
+	if Engine.get_physics_frames() % 120 == 7: for i in GameState.garage.size(): var g: Dictionary = GameState.garage[i]; if g.has("gone") and g.gone.get("told", false) and _now() - float(g.gone.get("at", _now() - 3.1)) > 3.0: _found(i)
 	_wash(v, dt); _towing(); _tried(v, dt)
 static func _now() -> float: return GameState.day * 24.0 + GameState.hour
 func _enter(v: Vehicle) -> void:
@@ -234,10 +235,18 @@ func morning() -> void:
 		if g.has("gone"): _search(i, g); continue
 		for v in main.vehicles.duplicate():
 			if not is_instance_valid(v) or v.get_meta("own", -1) != i or v == player.vehicle or v.global_position.distance_to(player.global_position) < 70: continue
-			if not st(v).locked and randf() < 0.22: taken(i, v)
+			if not st(v).locked and GameState.day > 6 and int(g.get("warned", 0)) < 1 and randf() < 0.3: g["warned"] = 1; Phone.msg("A neighbour", "I saw somebody look at your %s last night. It is not locked. Stand beside it, [U], Lock." % Motors.name_of(g)); continue
+			if not st(v).locked and int(g.get("warned", 0)) > 0 and randf() < 0.05: taken(i, v)
 func taken(i: int, v: Vehicle) -> void:
-	var g: Dictionary = GameState.garage[i]; g["gone"] = {"day": GameState.day, "told": false}; main.vehicles.erase(v); v.queue_free(); Phone.msg("A neighbour", "Is your %s with you? It is not where you left it last night. It was not locked. Tell the police." % Motors.name_of(g))
+	var g: Dictionary = GameState.garage[i]; g["gone"] = {"day": GameState.day, "told": false}; main.vehicles.erase(v); v.queue_free(); Phone.msg("A neighbour", "Is your %s with you? It is not where you left it last night. It was not locked. Phone, Garage: one touch tells the police." % Motors.name_of(g))
 static func gone(i: int) -> bool: return i < GameState.garage.size() and GameState.garage[i].has("gone")
+## Told on the phone: the police know it at once, and by the evening it stands at the road again.
+func by_phone(i: int) -> void:
+	var g: Dictionary = GameState.garage[i]; if not g.has("gone"): return
+	if not g.gone.told: g.gone.told = true; g.gone["on"] = GameState.day; g.gone["at"] = _now(); Phone.msg("Police", "We have your report about %s. The patrols look for it. We write to you." % Motors.name_of(g)); GameState.toast.emit("Told the police", "They look for your %s now. It takes about three hours of the day." % Motors.name_of(g))
+	else: GameState.toast.emit("They are looking for it", "A message comes when it is found.")
+func _found(i: int) -> void:
+	var g: Dictionary = GameState.garage[i]; var s: Dictionary = g.get("st", {}); g.erase("gone"); g["warned"] = 0; s["body"] = maxf(20.0, float(s.get("body", 100)) - 12.0); s["dirt"] = 0.8; s["fuel"] = maxf(0.25, float(s.get("fuel", 0.3))); Phone.msg("Police", "Your %s was found behind a godown. Call it from the garage in your phone." % Motors.name_of(g)); GameState.toast.emit("Found", "Your %s is back. Phone, Garage brings it to you." % Motors.name_of(g))
 ## At the police desk: one line for each vehicle that is missing.
 func reports() -> Array:
 	var o := []; for i in GameState.garage.size():

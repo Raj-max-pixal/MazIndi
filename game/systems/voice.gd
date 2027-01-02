@@ -51,16 +51,17 @@ static func voices() -> Array:
 	return _all
 static func _bare(n: String) -> String: return n.replace("Microsoft ", "").get_slice(" ", 0)
 ## Recorded Tamil: every line of tools/voice/ta.tsv was spoken by a real Tamil voice model and lies in assets/voice/ta. Heard where Tamil is spoken; the text below stays as it is.
+static var story := false            # the people of the story speak Tamil wherever they are
 const TA := "res://assets/voice/ta/"
 static var _pl: Array = []
 static func tamil(t: String, woman: bool) -> AudioStream:
-	if not Settings.v.local_talk or World.P == null or Local.LANG.get(World.P.head.state, "") != "ta": return null
+	if not Settings.v.local_talk or World.P == null or not story and Local.LANG.get(World.P.head.state, "") != "ta": return null
 	var k := t.get_slice("|", 0).md5_text().left(12); for g in (["f", "m"] if woman else ["m", "f"]): var f: String = TA + k + "_" + g + ".ogg"; if ResourceLoader.exists(f): return load(f)
 	return null
 ## The Tamil words of a line, shown above the English ones.
 static var _words: Dictionary = {}
 static func words(t: String) -> String:
-	if not Settings.v.local_talk or World.P == null or Local.LANG.get(World.P.head.state, "") != "ta": return ""
+	if not Settings.v.local_talk or World.P == null or not story and Local.LANG.get(World.P.head.state, "") != "ta": return ""
 	if _words.is_empty(): _words = JSON.parse_string(FileAccess.get_file_as_string("res://data/tamil.json"))
 	return _words.get(t, "")
 static func _play(a: AudioStream, seed_: int, loud: float, first: bool) -> void:

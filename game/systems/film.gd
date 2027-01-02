@@ -54,7 +54,10 @@ func _ready() -> void:
 	process_priority = 20; process_mode = PROCESS_MODE_PAUSABLE; add_child(_a); _a.volume_db = -80
 	main.missions.dialogue.connect(line); main.missions.completed.connect(func(_t2, _r): finish())
 static func ease_(v: float) -> float: return v * v * (3.0 - 2.0 * v)
-func on() -> bool: return bool(Settings.v.get("shots", true)) and main.state == main.PLAY and main.cam.active and main.player.air == null
+var force := false                 # a scene of the story is always filmed, also with "Film camera" off
+func on() -> bool:
+	if force: return main.state == main.PLAY
+	return bool(Settings.v.get("shots", true)) and main.state == main.PLAY and main.cam.active and main.player.air == null
 ## Holds a shot for some seconds; the camera of the game goes on underneath, so that the way back always ends where play is.
 func shot(x: Transform3D, fov: float, secs: float, kind: String, drift := Vector3.ZERO) -> void: _x = x; _fov = fov; _left = secs; want = true; last = kind; shots += 1; _drift = drift
 func stop() -> void: want = false; _left = 0
@@ -134,6 +137,7 @@ func _process(dt: float) -> void:
 ## What fits now: [piece, loudness]. Most of the time a street needs no music at all.
 func mood_now() -> Array:
 	if main.state != main.PLAY or main.phone.song >= 0: return ["", 0.0]
+	if FilmScene.tune != "": return [FilmScene.tune, FilmScene.loud]
 	var L: Law = main.traffic.law; if L.stars() >= 2: return ["song_chase", 0.42]
 	if main.race.active(): return ["song_beat", 0.40]
 	if L.stars() == 1 or GameState.health < 22 or robbing(): return ["song_tense", 0.45]
@@ -154,7 +158,7 @@ func hymn() -> float:
 	v = 0.5 * clampf(1.0 - d / 190.0, 0.0, 1.0); _hy[0] = v if v > 0.03 else 0.0; return _hy[0]
 func _music(dt: float) -> void:
 	var q := mood_now(); var to: float = float(q[1]) * float(Settings.v.music) if q[0] == piece else 0.0
-	vol = move_toward(vol, to, dt * 0.16); if vol <= 0.001 and q[0] != piece: piece = q[0]; _a.stop(); if piece != "": _a.stream = Sfx.stream(piece); _a.play()
+	vol = move_toward(vol, to, dt * (0.16 if FilmScene.tune == "" else 0.5)); if vol <= 0.001 and q[0] != piece: piece = q[0]; _a.stop(); if piece != "": _a.stream = Sfx.stream(piece); _a.play()
 	_a.volume_db = linear_to_db(maxf(vol, 0.0002))
 	if piece == "" and _a.playing: _a.stop()
 

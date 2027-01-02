@@ -723,3 +723,16 @@ func _fleet(part: int) -> void:
 func p_dolls() -> void:
 	await _start("chennai", 11.0); main.life.go_in({"t": "clothes", "n": "", "p": [main.player.global_position.x, main.player.global_position.y, main.player.global_position.z], "yaw": 0.0}); await _w(1.0); var o: Vector3 = main.life.room.position; main.player.rig.hide(); main.hud.visible = false
 	for n in main.life.room.get_children(): if n is Node3D and n.scene_file_path.contains("dolls"): var p: Vector3 = n.global_position; var z: Vector3 = n.global_basis.z; print("NOTE doll ", n.scene_file_path, " ", p - o); _look(p + z * -2.3 + Vector3(0.6, 1.5, 0), p + Vector3(0.3, 0.9, 0), 55); await _w(0.3); await shot("d_doll_b" + n.scene_file_path.get_file().get_basename()); _look(p + z * 1.5 + Vector3(0.3, 1.4, 0), p + Vector3(0.3, 0.9, 0), 75); await _w(0.3); await shot("d_doll_" + n.scene_file_path.get_file().get_basename())
+func _mate_() -> void:
+	Kin.book()["mate"] = {"n": "Priya", "look": "woman_kurta", "job": "teacher", "trait": "laughs", "wed": true, "since": 0, "last": -1}; Kin.book().love["Priya"] = 0.6
+func p_hug() -> void:
+	await _start("chennai", 17.0); _mate_(); var P: Player = main.player; P.teleport(World.P.roadside(main.spawn_point(), 1.0, 0.9) + Vector3.UP * 0.2, 0.0); await _w(3.0); main.buddy.come(); await _w(1.0); _free_cam()
+	Couple.hug(main); await _w(0.8); await shot("h_hug0"); await _w(3.4); await shot("h_hug1"); await _w(2.5); await shot("h_hug2"); while TalkScene.on is FilmScene and (TalkScene.on as FilmScene)._bond.is_empty(): await _w(0.2)
+	await _w(1.6); await shot("h_hug3"); TalkScene.on.skip(); await _w(0.5); Goods.give("roses"); Couple._given(main, "roses"); await _w(1.0); for k in 3: TalkScene.on.next(); await _w(1.0)
+	await shot("h_gift")
+func p_evening() -> void:
+	await _start("chennai", 17.0); _mate_(); var P: Player = main.player; P.teleport(World.P.roadside(main.spawn_point(), 1.0, 0.9) + Vector3.UP * 0.2, 0.0); await _w(3.0); main.buddy.come(); await _w(1.0); _free_cam()
+	GameState.coins = 9000; Couple.evening(main); var last := -1; var n := 0; while TalkScene.on and n < 19:
+		if TalkScene.on.i != last: last = TalkScene.on.i; await _w(0.5); await shot("h_eve%d" % n); n += 1; if TalkScene.on: TalkScene.on.next()
+		await get_tree().process_frame
+func _free_cam() -> void: pass

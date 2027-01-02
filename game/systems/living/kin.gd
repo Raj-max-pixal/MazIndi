@@ -84,7 +84,7 @@ func together() -> void:
 	if not wed(): _add(rows, {"n": "Ask to marry", "c": Style.MARI, "d": "They say yes when it is real", "f": propose}, "" if love(m.n) >= 0.55 else "Too early, you hardly know each other"); rows.append({"n": "Say goodbye", "c": Style.VERM, "d": "It ends here, without shouting", "f": part})
 	else:
 		var again: bool = Functions.book().list.any(func(q): return q.k == "mine"); _add(rows, {"n": "Marry again, with everybody", "c": Style.MARI, "d": "Tent, priest, garlands and dancing, %s" % ("for the first time" if int(m.get("times", 1)) < 1 else "as often as you like"), "f": propose}, "The day is fixed already" if again else "")
-		rows.append({"n": "Do the housework together", "d": "Clean floor, better mood", "f": chores})
+		rows.append({"n": "Do the housework together", "d": "You sweep, they wipe, and the radio plays", "f": func(): main.board.close(); Couple.clean(main)})
 	rows.append({"n": "Back", "f": page}); main.board.open(m.n, _heart(m.n), rows)
 static func _add(rows: Array, q: Dictionary, off: String) -> void:
 	if off != "": q["off"] = off
@@ -166,7 +166,7 @@ func settle() -> void:
 		if i >= places.size(): break
 		put(R, places[i][0] + Vector3(0.55, 0, 0.35), q[0], q[1], q[2], q[3]); i += 1
 func put(R: Interior, p: Vector3, n: String, look: String, size: float, what: String) -> void:
-	p.x = clampf(p.x, -Interior.SIZE[R.kind].x / 2 + 0.5, Interior.SIZE[R.kind].x / 2 - 0.5); p.z = clampf(p.z, -Interior.SIZE[R.kind].z / 2 + 0.5, Interior.SIZE[R.kind].z / 2 - 0.9); var w := R._who(p, randf() * TAU, look, "" if size < 1 else ["talk", "look", "fold"][absi(hash(n)) % 3]); w.who = n; w.player = main.player; small(w.rig, size); _here.append([w, n])
+	p.x = clampf(p.x, -Interior.SIZE[R.kind].x / 2 + 0.5, Interior.SIZE[R.kind].x / 2 - 0.5); p.z = clampf(p.z, -Interior.SIZE[R.kind].z / 2 + 0.5, Interior.SIZE[R.kind].z / 2 - 0.9); var w := R._who(p, randf() * TAU, look, "" if size < 1 else ["talk", "look", "fold"][absi(hash(n)) % 3]); w.who = n; w.player = main.player; small(w.rig, size); _here.append([w, n]); if what == "along": w.set_meta("along", true); _trail.clear()
 	R.spots.append([p + Vector3(0, 0, 0.5), "kin", ("Hug " if what == "child" else "Talk to ") + n, [n, what], 0.0])
 ## A child is not a shrunk adult: the head stays bigger, the body gets short.
 static func small(r: CharacterRig, size: float) -> void:
@@ -177,7 +177,7 @@ func at_spot(q: Array) -> bool:
 	var n: String = q[3][0]; if cold(n): _sorry(n); return true
 	match q[3][1]:
 		"along": main.buddy._talk()
-		"mate": main.life.ask(n, ["There is sambar on the stove. Eat, then talk.", "The tap drips again. I named it.", "You were in the news? No? Good.", "Sit with me for five minutes."][(GameState.day + int(GameState.hour)) % 4], [["Eat together", func(): main.life.close(); main.life.eat(0.6, 15); warm(n, 0.03); main.life.skip(0.7)], ["Plan the evening", func(): main.life.close(); together()], ["A hug, and out", func(): main.life.close(); warm(n, 0.01)]])
+		"mate": main.life.ask(n, ["There is sambar on the stove. Eat, then talk.", "The tap drips again. I named it.", "You were in the news? No? Good.", "Sit with me for five minutes."][(GameState.day + int(GameState.hour)) % 4], [["Eat together", func(): main.life.close(); main.life.eat(0.6, 15); warm(n, 0.03); main.life.skip(0.7)], ["Plan the evening", func(): main.life.close(); together()], ["Hug", func(): main.life.close(); Couple.hug(main)], ["Clean the house together", func(): main.life.close(); Couple.clean(main)]])
 		"child": main.life._do("kneel", 2.0, func(): warm(n, 0.02); GameState.toast.emit(n, "\"Carry me!\"" if not book().kids.any(func(k): return k.n == n and baby(k)) else "A very small hand holds your finger.")); main.board.close()
 		"friend": main.life.ask(n, ["Your music is terrible. Louder!", "Who made these snacks? You? Really?", "Next time at my place."][randi() % 3], [["Dance!", func(): main.life.close(); main.player.rig.act = "dance"], ["Eat something", func(): main.life.close(); main.life.eat(0.2, 5)]])
 		_: call_(n) if PALS.any(func(p): return p[0] == n) else main.life.close()
@@ -199,8 +199,20 @@ func party_word() -> String:
 	return "Everybody sings, nobody in the same key."
 func _guests(n: int) -> void:
 	var R: Interior = main.life.room; _party = 120.0; var M := MEET.filter(func(q): return q[0] != mate().get("n", "")); for i in n: var a := TAU * i / n; var q: Array = M[(i + GameState.day) % M.size()]; put(R, R.enter * Vector3(1, 0, 1) + Vector3(cos(a) * 0.9 - 1.2, 0, sin(a) * 0.7 - 1.5), q[0], q[1], 1.0, "friend"); _here[-1][0].act = ["dance", "talk", "laugh", "clap"][i % 4]
+## Whoever came in with you walks where you walked, through the whole shop.
+var _trail: Array[Vector3] = []
+func _follow() -> void:
+	var R: Interior = main.life.room; if R == null or TalkScene.on: _trail.clear(); return
+	var p: Vector3 = main.player.global_position - R.position; if _trail.is_empty() or _trail[-1].distance_to(p) > 0.5: _trail.append(p); if _trail.size() > 120: _trail.pop_front()
+	for q in _here:
+		if not is_instance_valid(q[0]) or not q[0].has_meta("along"): continue
+		var w: Interior.Person = q[0]; if w.position.distance_to(p) < 1.7: w.go = Vector3.INF; _trail = _trail.slice(-3); continue
+		while _trail.size() > 1 and Vector2(_trail[0].x - w.position.x, _trail[0].z - w.position.z).length() < 0.4: _trail.remove_at(0)
+		w.pace = 1.5 if w.position.distance_to(p) < 4.0 else 3.2; w.go = _trail[0]; w.position.y = move_toward(w.position.y, _trail[0].y, 0.12)
+		for s in R.spots: if s[1] == "kin" and s[3][0] == q[1]: s[0] = w.position + Vector3(0, 0, 0.3)
 func _process(dt: float) -> void:
 	if main.state != main.PLAY: return
+	_follow()
 	if _party > 0.0: _party -= dt; if _party <= 0.0: settle(); GameState.toast.emit("The guests go home", "Shoes are mixed up at the door.") if main.life.room else null
 	var h := int(GameState.hour); if h != _hour: _hour = h; _tick()
 func _tick() -> void:

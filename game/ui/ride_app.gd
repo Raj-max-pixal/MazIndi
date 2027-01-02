@@ -24,12 +24,13 @@ func job() -> Dictionary: var j: Dictionary = main.tasks.job; return j if j.get(
 func wants() -> bool: return main.state == main.PLAY and main.tasks.duty and main.player.vehicle != null and main.life.room == null and main.hud.visible
 func _process(dt: float) -> void:
 	if main.state != main.PLAY: hide(); return
-	_slide = move_toward(_slide, 1.0 if wants() else 0.0, dt * 4.0); visible = _slide > 0.01; if not visible: _of = {}; return
+	_slide = move_toward(_slide, 1.0 if wants() else 0.0, dt * 4.0); visible = _slide > 0.01; if not visible: _of = {}; main.nav.lower(240.0); return
 	_t += dt; _done = maxf(0.0, _done - dt); var j := job()
 	if not j.is_empty() and not is_same(j, _of): _of = j; _new(j)
 	elif j.is_empty() and not _of.is_empty(): _over(_of); _of = {}
 	var no := Input.is_physical_key_pressed(KEY_BACKSPACE); if no and not _down and j.get("wait", false): decline()
 	_down = no; var v := get_viewport().get_visible_rect().size; box.position = Vector2(lerpf(-W - 20.0, 18.0, smoothstep(0.0, 1.0, _slide)), minf(238.0, v.y - H - 100.0)); if Engine.get_process_frames() % 6 == 0: box.queue_redraw()
+	main.nav.lower(box.position.y + H + 36.0 if _slide > 0.3 else 240.0)
 func _new(j: Dictionary) -> void:
 	var to := Life.front(j.f, 1.0); var r := World.P.route(j.get("home", main.player.global_position), to); way = 0.0; for i in range(1, r.size()): way += r[i].distance_to(r[i - 1])
 	if r.size() < 2: way = to.distance_to(j.get("home", main.player.global_position)) * 1.3
@@ -47,6 +48,7 @@ func _text(t: String, x: float, y: float, s: int, c: Color, bold := false, w := 
 	box.draw_string(f, Vector2(x, y), t, 0, -1, s, c)
 func _draw_app() -> void:
 	var j := job(); var P: Vector3 = main.player.global_position; var g := Color(0.42, 0.42, 0.45)
+	var kn := "[%s]  close, no more passengers" % GameInput.key_name(GameInput.key_of("duty")); box.draw_style_box(Style.box(Color(Style.INK, 0.85), 8), Rect2(0, H + 4, W, 24)); _text(kn, 12, H + 21, 13, Style.CREAM)
 	box.draw_style_box(Style.box(Color(0.03, 0.03, 0.04, 0.96), 20), Rect2(0, 0, W, H)); box.draw_style_box(Style.box(Color(0.98, 0.98, 0.97), 13), Rect2(7, 7, W - 14, H - 14)); box.draw_style_box(Style.box(Y, 13), Rect2(7, 7, W - 14, 44)); box.draw_rect(Rect2(7, 36, W - 14, 18), Y)
 	_text("VAANGA", 18, 38, 21, INK, true); var b := book(); var s := "₹%d" % int(b.sum); var f := Style.font(false, 800); _text(s, W - 18 - f.get_string_size(s, 0, -1, 19).x, 32, 19, INK, true); var n := "%d rides today" % int(b.n); _text(n, W - 18 - Style.font(false, 600).get_string_size(n, 0, -1, 11).x, 47, 11, INK)
 	if _done > 0.0 and (j.is_empty() or j.get("wait", false)):

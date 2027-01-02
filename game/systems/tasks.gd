@@ -5,6 +5,7 @@ var main: Node
 var player: Player
 var job := {}                    # the favour or fare in hand
 var asker: Npc = null            # somebody nearby who wants to ask you something
+var _sure := 0.0                # seconds in which the second press counts
 var duty := false                # driving passengers
 var _next := 45.0
 var _sign := Label3D.new()
@@ -63,7 +64,10 @@ func _physics_process(dt: float) -> void:
 	if is_instance_valid(asker): _sign.global_position = asker.global_position + Vector3.UP * (2.25 + 0.06 * sin(Time.get_ticks_msec() * 0.005))
 	if duty: _hail(dt)
 	elif _calm(): _next -= dt; if _next <= 0: _next = 6.0; _find_asker()
-	if player.vehicle and not player.vehicle is Boat and GameInput.just("duty"): toggle()
+	_sure -= dt
+	if player.vehicle and not player.vehicle is Boat and GameInput.just("duty"):      # one wrong key does not make you a driver: twice within four seconds
+		if duty or _sure > 0.0: _sure = 0.0; toggle()
+		else: _sure = 4.0; GameState.toast.emit("Drive passengers?", "Press [%s] once more to open the driver telephone. The same key closes it." % GameInput.key_name(GameInput.key_of("duty")))
 func _calm() -> bool: return player.vehicle == null and not player.air and not main.race.active() and not main.fly.on and not main.life.room and main.life.shift.is_empty() and main.traffic.law.stars() == 0 and not main.missions._on and not main.missions.talking() and not is_instance_valid(asker)
 const FRAGILE := ["fare", "lift", "lunch", "headtea", "hills"]      # jobs that count the bumps themselves
 func _meter(dt: float) -> void:

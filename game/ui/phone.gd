@@ -314,7 +314,7 @@ func _app_biz() -> void:
 func _app_garage() -> void:
 	var K: Tasks = main.tasks; var v := _title("Garage", "Your own vehicles come free of charge, wherever you are.")
 	for i in GameState.garage.size():
-		var g: Dictionary = GameState.garage[i]; _btn(v, "%s, %s" % [Motors.name_of(g), Tasks.PAINT[int(g.c)][0].to_lower()], func(): _fetch(i), "Bring it here.   Engine stage %d" % int(g.tune))
+		var g: Dictionary = GameState.garage[i]; _btn(v, "%s, %s" % [Motors.name_of(g), Tasks.PAINT[int(g.c)][0].to_lower()], func(): _fetch(i), "Bring it here.   Engine stage %d" % int(g.tune) if not Cabin.gone(i) else ("STOLEN.  Touch: tell the police" if not g.gone.told else "Stolen. The police are looking for it"))
 		_btn(v, "Paint: next colour", func(): g.c = (int(g.c) + 1) % Tasks.PAINT.size(); _own(i); show_app("garage"), "free"); if int(g.tune) < 3: _btn(v, "Tune the engine", func(): if main.life.pay(K.tune_price(g), "Engine tuning"): g.tune = int(g.tune) + 1; _own(i); show_app("garage"), "Stage %d for ₹%s: quicker and faster" % [int(g.tune) + 1, Store.money(K.tune_price(g))])
 	_btn(v, "Showroom catalogue", func(): close(); main.motors.page(1), "%d models, papers, exchange" % Motors.CAT.size()); _btn(v, "Sell or see the papers", func(): close(); main.motors.yours(), "What yours are worth"); _text(v, "Buy", 20, Style.MARI); for k in Tasks.PRICE: _btn(v, Vehicle.SPECS[k].name.capitalize(), func(): K.buy_vehicle(k); show_app("garage"), "₹" + Store.money(Tasks.PRICE[k]))
 func _own(i: int) -> void: for w in main.vehicles: if is_instance_valid(w) and w.get_meta("own", -1) == i: Tasks.dress(w, GameState.garage[i])
@@ -322,7 +322,7 @@ func _fetch(i: int) -> void:
 	var P := World.P; if main.life.room or main.player.vehicle: GameState.toast.emit("Go to the street", "The vehicle needs a road beside you."); return
 	var b := P.nearest(main.player.global_position, 8, 4); if b[0] < 0 or b[2] > 60 or P.ewidth(b[0]) < Vehicle.SPECS[GameState.garage[i].kind].size.x + 1.2: GameState.toast.emit("No road near you", "Walk to a wider street and call again."); return
 	if Firms.at_work(i) != "": GameState.toast.emit("It is out working", "Bring it home first: Business, %s." % Firms.KINDS[Firms.at_work(i)].n); return
-	if Cabin.gone(i): GameState.toast.emit("It was stolen", "Tell the police at the station, then wait for a message."); return
+	if Cabin.gone(i): main.cabin.by_phone(i); show_app("garage"); return
 	close(); var v: Vehicle = main.tasks.fetch(i); if v: GameState.toast.emit(v.spec.name, "It stands at the side of the road. Press F to drive.")
 func _app_home() -> void:
 	var L: Life = main.life; var v := _title("Homes", "Flats, houses, villas."); _btn(v, "Compare all homes", func(): close(); main.dwell.offers(), "Size, rooms, price"); _btn(v, "Your houses", func(): close(); main.dwell.estate(), "Sell, let, repair"); for f in L.homes(): _btn(v, "Your home" if L.is_mine(f) else "%s, ₹%d a week" % [Dwell.kind(f)[0], f.rent], _way.bind(Life.front(f), "Your home" if L.is_mine(f) else "House to rent"), "%d m away.%s" % [Vector2(f.p[0] - main.player.global_position.x, f.p[2] - main.player.global_position.z).length(), "" if L.is_mine(f) else " To buy: ₹%s" % Store.money(f.rent * 45)])

@@ -20,6 +20,9 @@ func _ready() -> void:
 	main.hud._put(_card, 0, 0, 24, 240, 330, 92); _card.draw.connect(_draw_card); _card.hide()
 	for i in 10:
 		var s := Sprite3D.new(); s.billboard = BaseMaterial3D.BILLBOARD_ENABLED; s.shaded = false; s.pixel_size = 0.0135; s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; s.visibility_range_end = 130; s.visibility_range_end_margin = 12; s.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF; s.hide(); add_child(s); _signs.append(s)
+## The card of the directions moves down when something else stands at the left.
+func lower(y: float) -> void:
+	if absf(_card.offset_top - y) > 0.5: _card.offset_top = y; _card.offset_bottom = y + 92.0
 func on() -> bool: return to != Vector3.INF
 func here() -> Vector3: return main.life.out_at if main.life.room and main.life.out_at is Vector3 and main.life.out_at != Vector3.ZERO else main.player.global_position
 ## Go to p. Marks it with the red pin and draws the way.

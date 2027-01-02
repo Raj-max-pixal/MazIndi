@@ -94,6 +94,7 @@ func _set_part(p: String, i: int) -> void:
 ## Builds the room again around the player.
 func refresh() -> void:
 	var L: Life = main.life; var f: Dictionary = L.room.f; var old: Interior = L.room; var n := Interior.make(f); L.room = n; L.add_child(n); old.queue_free(); for q in n.staff: q.player = main.player
+	main.kin.settle()
 func show_trophies() -> void:
 	var T := trophies(); main.board.open("Trophies and certificates", "%d so far." % T.size() if T.size() > 0 else "The shelf is empty. Win a race, get a promotion, pass a course.", T.map(func(t): return {"n": t[0], "d": t[1], "p": "Day %d" % (int(t[2]) + 1), "c": Style.MARI}))
 

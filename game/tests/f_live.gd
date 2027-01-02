@@ -40,3 +40,33 @@ func v9_ward() -> void:
 		ok(amb == 0, "the ambulance is gone", amb); if L.room: L.go_out(); await secs(1.0); var w := await _walk_away(); ok(w > 1.5, id + ": free in front of it", w)
 		P.damage(500); await secs(1.0); P.damage(500); await secs(1.0); P.damage(500); await secs(12.0); ok(L.room != null and GameInput.enabled and P.is_physics_processing() and P.visible, "hurt three times in a row"); if L.room: L.go_out()
 		await secs(1.0); main.traffic.law.clear(); Life.rise = false
+func _mate() -> void:
+	Kin.book()["mate"] = {"n": "Priya", "look": "woman_kurta", "job": "teacher", "trait": "laughs", "wed": true, "since": 0, "last": -1}; Kin.book().love["Priya"] = 0.6
+func _watch_scene(limit: float) -> float:
+	var t := 0.0
+	while TalkScene.on and t < limit: await secs(0.25); t += 0.25
+	return t
+## The partner: hug in the street and in a shop, comes in with you and walks after you, present, cleaning, an evening out.
+func v9_couple() -> void:
+	await town("chennai"); GameState.hour = 11.0; GameState.coins = 90000; _mate(); await to(World.P.roadside(main.spawn_point(), 1.0, 0.8)); ok(main.buddy.come(), "comes along"); await secs(1.0)
+	var was := Kin.love("Priya"); Couple.hug(main); await secs(3.2); ok(TalkScene.on is FilmScene, "the hug is a scene"); var F: FilmScene = TalkScene.on; var a: Puppet = F.cast.You; var b: Puppet = F.cast.Priya
+	var d := Vector2(a.global_position.x - b.global_position.x, a.global_position.z - b.global_position.z).length(); ok(d < 0.42 and d > 0.2, "they stand in each other's arms", d); ok(a.close > 0.8 and b.close > 0.8, "the arms are round", [a.close, b.close])
+	var t := await _watch_scene(40.0); ok(TalkScene.on == null and t < 30.0, "it ends by itself", t); ok(Kin.love("Priya") > was, "the bond grows", [was, Kin.love("Priya")]); ok(GameInput.enabled and P.is_physics_processing() and main.hud.root.visible and main.buddy.body.visible, "you can walk again")
+	var w := await _walk_away(); ok(w > 1.0, "and do", w)
+	for k in ["clothes", "hotel", "mall", "food"]:
+		var fs: Array = main.life.facilities(k); if fs.is_empty(): continue
+		await to(Life.front(fs[0])); main.life.go_in(fs[0]); await secs(0.8); var R: Interior = main.life.room; ok(R != null and main.kin._here.size() > 0, k + ": the partner is in the room"); if R == null or main.kin._here.is_empty(): continue
+		var h: Node3D = main.kin._here[0][0]; ok(h.position.distance_to(P.global_position - R.position) < 2.5, k + ": beside you", h.position.distance_to(P.global_position - R.position)); var goal := Vector3.INF; for s in R.spots: if s[1] not in ["exit", "kin"] and absf(s[0].y) < 0.5 and s[0].distance_to(R.enter) > 4.0: goal = s[0]
+		if goal != Vector3.INF:
+			for i in 20: P.cam.yaw = atan2(goal.x - (P.global_position - R.position).x, goal.z - (P.global_position - R.position).z) + PI; GameInput.virtual = {"forward": 1.0}; await secs(0.12)
+			GameInput.virtual = {}; await secs(1.5); ok(h.position.distance_to(P.global_position - R.position) < 3.0, k + ": walks after you", h.position.distance_to(P.global_position - R.position))
+		if k == "clothes": Couple.hug(main); await secs(3.0); ok(TalkScene.on != null, "a hug in the shop too"); await _watch_scene(30.0); ok(main.life.room != null, "still in the shop")
+		main.life.go_out(); await secs(0.5)
+	Goods.give("roses"); was = Kin.love("Priya"); await secs(0.6); Couple._given(main, "roses"); ok(TalkScene.on != null, "a present"); await secs(0.5); TalkScene.on.skip(); ok(Kin.love("Priya") > was and Goods.count("roses") == 0, "roses are given")
+	await secs(0.3); Couple.evening(main); ok(TalkScene.on != null, "an evening like in a film"); t = await _watch_scene(75.0); ok(TalkScene.on == null, "the evening ends", t); ok(GameState.hour > 21.5, "it is late", GameState.hour)
+func v9_mine() -> void:
+	await town("chennai"); GameState.garage.append({"kind": "bike", "c": 0, "tune": 0, "st": {"plate": "TN 01 A 1"}}); var i := GameState.garage.size() - 1; var g: Dictionary = GameState.garage[i]; g["gone"] = {"day": 0, "told": false}
+	ok(Cabin.gone(i), "stolen"); main.phone._fetch(i); await to(World.P.roadside(main.spawn_point(), 1.0, 0.8)); main.phone._fetch(i); ok(g.gone.told, "one touch tells the police"); await secs(2.5); ok(Cabin.gone(i), "not at once"); GameState.hour += 3.2; await secs(2.6); ok(not Cabin.gone(i), "found after three hours")
+	main.phone._fetch(i); await secs(0.5); ok(main.vehicles.any(func(v): return is_instance_valid(v) and v.get_meta("own", -1) == i), "and it comes when you call")
+	var v: Vehicle = main.life.bring("auto"); P.enter_vehicle(v); await secs(0.5); await tap("duty"); ok(not main.tasks.duty, "one wrong key does nothing"); await tap("duty"); ok(main.tasks.duty, "twice opens it"); await secs(1.0); ok(main.nav._card.offset_top > 500.0, "directions stand below", main.nav._card.offset_top); await tap("duty"); ok(not main.tasks.duty, "once closes it"); await secs(1.0); ok(main.nav._card.offset_top < 250.0, "directions back", main.nav._card.offset_top)
+	GameState.garage.remove_at(i)
