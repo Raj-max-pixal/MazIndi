@@ -1,6 +1,8 @@
 # Changelog
 
 ## Next
+- New: three more parts of Chennai: Adyar with the beach of Besant Nagar, Anna Nagar and Velachery. 94 places in all.
+- New: holiday coaches wait beside the road in front of the temples of Kerala.
 - New: an old red fort at the sea. Walk on the walls, fire the cannon, climb 112 steps to the lamp of the lighthouse; at night its beam goes round.
 - New: the black lifting bridge of the harbour. Bell, barrier, the middle goes up and a ferry passes below. Stand on it and you go up too.
 - New: a clock tower in the towns. All four clocks show the time of the game and the bell counts the hours. Sit below it and wait for somebody.

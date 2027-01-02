@@ -23,19 +23,21 @@ def caption(k):
     im = Image.alpha_composite(sh.filter(ImageFilter.GaussianBlur(9)), im); im.save(f'{tmp}/c_{k}.png')
 def card(name, big, small, tamil):
     im = Image.new('RGB', (W, H), (7, 8, 14)); g = Image.new('RGB', (W, H), (7, 8, 14)); d = ImageDraw.Draw(g); d.ellipse((W/2-760, H/2-420, W/2+760, H/2+380), fill=(58, 30, 12)); im = g.filter(ImageFilter.GaussianBlur(170))
-    if big: lg = Image.open(here + '/../../assets 2/logo/mazindi_1280.png').convert('RGBA'); lg = lg.resize((900, int(900 * lg.height / lg.width)), Image.LANCZOS); im.paste(lg, ((W - 900) // 2, 500 - lg.height // 2), lg)
-    d = ImageDraw.Draw(im); y = 800 if big else 470
-    for s, f, c in ((tamil, font('AnekTamil.ttf', 62, 700), (255, 255, 255)), (small, font('AnekTamil.ttf', 38, 500), (255, 206, 110))): w = d.textlength(s, font=f); d.text(((W - w) / 2, y), s, font=f, fill=c); y += 92
+    if big: lg = Image.open(here + '/../../assets 2/logo/mazindi_1280.png').convert('RGBA'); k = 700 / lg.height; lg = lg.resize((int(lg.width * k), 700), Image.LANCZOS); im.paste(lg, ((W - lg.width) // 2, 60), lg)
+    d = ImageDraw.Draw(im); y = 800 if big else 450
+    for s, f, c in ((tamil, font('AnekTamil.ttf', 54 if big else 84, 700), (255, 255, 255)), (small, font('AnekTamil.ttf', 38 if big else 46, 500), (255, 206, 110))): w = d.textlength(s, font=f); d.text(((W - w) / 2, y), s, font=f, fill=c); y += 92 if big else 124
     im.save(f'{tmp}/{name}.png')
 def dur(p): return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p]))
 card('open', False, L['00'][1], L['00'][0]); card('last', True, L['end'][1], L['end'][0])
-parts = [('open', 3.4)] + [(k, len(glob.glob(f'{shots}/{k}/*.jpg')) / F) for k in ORDER if glob.glob(f'{shots}/{k}/*.jpg')] + [('last', 6.0)]
+def long(k):      # a shot lasts as long as its line; then it runs in slow motion, never slower than two thirds
+    n = len(glob.glob(f'{shots}/{k}/*.jpg')); v = f'{vo}/{k}.wav'; return min(max(n / F, (dur(v) + 1.25) if os.path.exists(v) else 0), n / 15.0)
+parts = [('open', 3.6)] + [(k, long(k)) for k in ORDER if glob.glob(f'{shots}/{k}/*.jpg')] + [('last', 6.2)]
 inp = []; fl = []; n = 0; starts = []; t = 0.0
 for k, d in parts:
     if k in ('open', 'last'): inp += ['-loop', '1', '-framerate', str(F), '-t', str(d), '-i', f'{tmp}/{k}.png']; fl.append(f'[{n}:v]format=yuv420p,setsar=1,fade=t=in:d=0.6[v{len(starts)}]'); n += 1
     else:
-        caption(k); inp += ['-framerate', str(F), '-i', f'{shots}/{k}/%04d.jpg', '-loop', '1', '-framerate', str(F), '-t', str(d), '-i', f'{tmp}/c_{k}.png']
-        fl.append(f'[{n}:v]scale={W}:{H}:flags=lanczos,unsharp=5:5:0.35,eq=contrast=1.04:saturation=1.08,vignette=PI/7[b{n}];[{n+1}:v]format=rgba,fade=t=in:st=0.5:d=0.4:alpha=1,fade=t=out:st={d-0.8:.2f}:d=0.4:alpha=1[t{n}];[b{n}][t{n}]overlay=shortest=1,format=yuv420p,setsar=1,fps={F}[v{len(starts)}]'); n += 2
+        caption(k); inp += ['-framerate', f'{len(glob.glob(shots + "/" + k + "/*.jpg")) / d:.4f}', '-i', f'{shots}/{k}/%04d.jpg', '-loop', '1', '-framerate', str(F), '-t', str(d), '-i', f'{tmp}/c_{k}.png']
+        fl.append(f'[{n}:v]framerate=fps={F},scale={W}:{H}:flags=lanczos,unsharp=5:5:0.35,eq=contrast=1.04:saturation=1.08,vignette=PI/7[b{n}];[{n+1}:v]format=rgba,fade=t=in:st=0.5:d=0.4:alpha=1,fade=t=out:st={d-0.8:.2f}:d=0.4:alpha=1[t{n}];[b{n}][t{n}]overlay=shortest=1,format=yuv420p,setsar=1,fps={F}[v{len(starts)}]'); n += 2
     starts.append(t); t += d - FADE
 total = t + FADE; last = 'v0'; acc = parts[0][1]
 for i in range(1, len(parts)): fl.append(f'[{last}][v{i}]xfade=transition=fade:duration={FADE}:offset={acc - FADE:.3f}[x{i}]'); last = f'x{i}'; acc += parts[i][1] - FADE

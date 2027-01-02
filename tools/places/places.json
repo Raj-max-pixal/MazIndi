@@ -89,5 +89,8 @@
  "kodaikanal": {"auto": true, "name": "Kodaikanal", "area": "The star lake and Coaker's Walk", "state": "Tamil Nadu", "at": [10.234, 77.49], "r": 1500},
  "srinagar": {"auto": true, "name": "Srinagar", "area": "Dal Lake and the Boulevard", "state": "Jammu and Kashmir", "at": [34.0865, 74.8445], "r": 1700},
  "gulmarg": {"auto": true, "name": "Gulmarg", "area": "The meadow under Apharwat", "state": "Jammu and Kashmir", "at": [34.051, 74.383], "r": 1500},
- "manali": {"auto": true, "name": "Manali", "area": "Mall Road and the Beas", "state": "Himachal Pradesh", "at": [32.245, 77.188], "r": 1500}
+ "manali": {"auto": true, "name": "Manali", "area": "Mall Road and the Beas", "state": "Himachal Pradesh", "at": [32.245, 77.188], "r": 1500},
+  "chennai_adyar": {"auto": true, "plain": 1, "name": "Chennai Adyar", "area": "Besant Nagar beach, Adyar bridge and Kalakshetra", "state": "Tamil Nadu", "at": [13.0005, 80.2625], "r": 1700, "kind": "city", "floors": [2, 5], "modern": 1},
+  "chennai_annanagar": {"auto": true, "plain": 1, "name": "Chennai Anna Nagar", "area": "Tower Park, Second Avenue and Shanthi Colony", "state": "Tamil Nadu", "at": [13.0865, 80.212], "r": 1700, "kind": "city", "floors": [2, 6], "modern": 1},
+  "chennai_velachery": {"auto": true, "plain": 1, "name": "Chennai Velachery", "area": "The lake, the bypass and Vijaya Nagar", "state": "Tamil Nadu", "at": [12.979, 80.2205], "r": 1700, "kind": "city", "floors": [2, 6], "modern": 1}
 }

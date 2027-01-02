@@ -239,3 +239,4 @@ func v9_w_metro() -> void:
 	M.token = {"from": from, "to": to, "fare": 10}; M.board(); await secs(1.0); var dz := L.room.spots.filter(func(q): return q[1] == "metro_door"); M.u = Metro.HOLD - 0.1; await secs(1.0); ok(not M.halted(), "again on the way"); J.use(dz[0]); await secs(0.2); ok(J.on, "no getting out while it moves"); M.u = M.long - 1.0; await secs(3.2); ok(M.halted() and M.open > 0.5, "doors open", M.open); L.close(); var first: Dictionary = M.at_; J.use(dz[0]); await secs(0.4); ok(not J.on and L.room == null and P.global_position.distance_to(first.get("halt", Life.front(first))) < 5.0, "out at the first station", first.n)
 
 func v9_w_doors10() -> void: await _doors(["srinagar", "gulmarg", "manali"])
+func v9_w_doors11() -> void: await _doors(["chennai_adyar", "chennai_annanagar", "chennai_velachery"])

@@ -278,7 +278,7 @@ The post says Opus 5.6 made them. How strong the computers were is not told.
 - [x] A new programming language is not planned: it does not make the graphics chip faster. Fast parts go in C++ and shaders **Decided.**
 - [ ] Light, soft shadows and reflections worked out beforehand and stored, so that the laptop only shows them
 - [ ] Far streets as pictures, near ones in full; hidden things not drawn; small picture made sharp again (FSR)
-- [ ] Goal: 30 frames a second on Ryzen 5 without graphics card. Not promised until measured
+- [~] Goal: 30 frames a second on Ryzen 5 without graphics card. Not promised until measured **You measured 0.18.3 on your PC: 37 to 67 pictures a second on average at 1920x1080, in all 18 runs above 30. Single seconds still fall below it, 8 at the worst; the newer versions are not measured there yet**
 
 ## State by state (look up each one first)
 - [x] Autos in the right colours for each state: Delhi green-yellow, Tamil Nadu yellow, Kerala black with yellow, and the others **Sources differ for Karnataka, Uttar Pradesh and Rajasthan; the most common one is taken.**
@@ -1279,7 +1279,7 @@ Looked at in a real browser. Only ideas are taken; no picture, model, text or co
 - [~] Stone quarry with a tipper on a road along the cliff **the quarry with its loads is there; not yet on a cliff road**
 - [x] Railway gate with the train going by **0.20**
 - [x] Van on the beach sand **was there**
-- [~] Kerala temple with its wide red roofs and the coaches in front **the temple is there; coaches do not stand in front yet**
+- [x] Kerala temple with its wide red roofs and the coaches in front **After 0.20: two holiday coaches stand beside the road in front of it, where the road has room**
 - [x] Motorbike ride from the rider's eyes, with mirrors **was there**
 - [x] Painted arch at the edge of the town **0.20: in every town**
 - [x] An elephant on the forest road: the bikes stop, lamps on, and wait until it has gone **After 0.20: **
@@ -1307,7 +1307,7 @@ Home, clothes, people:
 - [x] Your wife is at home when you come home **she is there whenever you come home**
 - [x] Salwar, and purdah in different colours **After 0.20: purdah in eleven colours on the street and eight in the shop, eight new salwar and chudidar sets**
 - [x] Talking to people like a film: the camera goes slowly nearer **After 0.20: the camera glides to the faces, comes slowly nearer and changes its side with every answer**
-- [ ] "Old text only showing": newer look for the texts
+- [~] "Old text only showing": newer look for the texts **Understood as: old textures everywhere. After 0.20 new ones for lawns, stone walls, water, snow, wet tar, the metro hall, flowers from real plants; roads and house walls follow**
 - [x] Faces clearer, also of the people on the street **After 0.20: looked at from 3.6 m: eyes, brows, beards and lips are clear**
 - [x] Helmet: two steps after getting off the bike it is taken off and put away by itself **After 0.20: it is thrown aside, and back on your head for the next ride**
 - [x] Standing on the bike; key U: more things to do (sit on the floor with style, dance, folded arms, many more) **After 0.20: U while riding: up on the saddle. U on foot: 24 poses, among them sitting in three styles, hands tied behind the back, squatting, showing muscles, singing**
@@ -1316,22 +1316,22 @@ World:
 - [x] Kashmir side: snow **After 0.20: Leh is white all year, Shimla in winter: roads, roofs, trees, falling flakes, footprints, snowmen you can build**
 - [x] To another city: go there yourself by bus, train or plane, sit in it, besides the quick travel **After 0.20: "Go there" on the map asks how: at once, by bus, by train (five classes) or by plane; you sit in it and get down at the station**
 - [x] Plants with real flowers **After 0.20: periwinkle, gazania and wood sorrel, scanned from real plants, grow beside the flower bushes; clay pots with real leaves stand at the shops**
-- [ ] Detailed geometry, PBR surfaces, planar reflection, blue hour, volumetric fog, colour grading, rain
+- [~] Detailed geometry, PBR surfaces, planar reflection, blue hour, volumetric fog, colour grading, rain **Premium has contact shadows, reflections, soft fog, light that bounces and colour grading. The rain streets mirror the lamps in both pictures. Not every building has the fine surfaces yet**
 - [ ] More Tamil and Indian songs that are free to use
 - [x] Money at the top right: new colour, digital figures **After 0.20: **
 - [x] Map: stays as it is, only the colour of its ring changes ("actually it was good only") **After 0.20: green ring**
-- [ ] Low quality as in your FPS measurement; Premium even better, faces first
+- [~] Low quality as in your FPS measurement; Premium even better, faces first **After 0.20: Low is drawn in full 1920x1080 as in your measuring run, and no longer falls below it by itself. Faces are finer in both. Premium can still get better**
 Sources you sent (only what is free and allowed in a game; each one is noted with its licence):
 - [ ] cgtrader.com, blendswap.com, opengamehq/game-character-database, store.godotengine.org (kobo town buildings, SimplexTerrain, Road Generator, Sky3D, Terrain3D), three people from pixabay.com; lastinkerala.com as an idea **opengamehq/game-character-database: looked at and not used. Its licence allows the figures inside a game, but not passing them on in a public repository like this one**
-- [ ] Your next videos on GitHub
+- [x] Your next videos on GitHub **Seen, and put into this list below**
 
 ## Uploads of 2 January 2027, 02:42 to 02:53 (five videos, a text, two descriptions)
 From the text in "Reference text for development":
-- [ ] More places in Chennai, and its main roads; the middle of Chennai looks like a modern big city, villages stay villages
+- [~] More places in Chennai, and its main roads; the middle of Chennai looks like a modern big city, villages stay villages **After 0.20: three more parts of Chennai from the open map: Adyar with Besant Nagar beach, Anna Nagar, Velachery. Ten parts in all, each with its real main roads; the newer parts have taller, modern houses. Not every quarter is there**
 - [~] More dresses for the people and for the player **After 0.20: 22 new outfits (11 for men, 11 for women), purdah in eight colours, new chudidars, and more colours for the people in the street. 147 outfits in all; more can follow**
 - [~] Every person decides for themselves **each one has a job, a day plan, a temper, a memory of you and a family; more kinds of things to do come**
 - [x] When you call your girlfriend she really comes, on a bike taxi **"Come to me!" on the phone: a yellow bike taxi brings her**
-- [~] More tourist places of India **After 0.20: 21 places came with 0.20; now Srinagar with Dal Lake, Gulmarg and Manali, with snow. 91 places in all; more can follow**
+- [~] More tourist places of India **After 0.20: 21 places came with 0.20; then Srinagar with Dal Lake, Gulmarg, Manali with snow, and three parts of Chennai. 94 places in all; more can follow**
 - [x] More weapons **After 0.20: drum gun, gilded pistol and a silent crossbow with its bolts; silambam staff, hockey stick, rolling pin. All our own design**
 - [ ] Free models from cgtrader for trees, people, clothes, bikes and vehicles (only those whose licence allows a game)
 From the descriptions:
@@ -1345,7 +1345,7 @@ Seen in the videos (ideas only, nothing is copied):
 - [x] A board game with the family on a carpet in the park, and football with the children there **After 0.20: in the bigger city parks; the children pass the ball to you too**
 - [x] A name plate of the street under the small map **After 0.20: a blue enamel plate**
 - [x] Wet night streets: long red and white lights on the tar **After 0.20: every lamp lies as a long light on the tar, with rings of rain in it**
-- [ ] A walk at the water with a giant wheel, a drop tower, two floors of shops, a snow hall and a speed boat
+- [~] A walk at the water with a giant wheel, a drop tower, two floors of shops, a snow hall and a speed boat **After 0.20: giant wheel, drop tower and stalls stand on the exhibition ground, speed boats at the beaches. Not yet all together at one walk by the water; the snow hall is missing**
 - [x] The black lifting bridge of the harbour **After 0.20: in the harbour towns. Bell, barrier, the middle piece rises with its weights coming down, a ferry or house boat passes below; you can ride up on it**
 - [x] A temple festival with a row of decorated elephants, umbrellas that change colour, bananas for the elephants **After 0.20: in the nine towns of Kerala: five elephants with golden shields, riders, umbrellas that change together, ten drums, a tower of lamps, bananas to give**
 - [x] A temple in the middle of a lake, a red fort at the sea with a lighthouse, a tower with a clock, a house boat you can ride **After 0.20: red sea fort with walls to walk on, a cannon to fire and a lighthouse to climb; clock tower with the right time and a bell; the temple pond has its shrine in the water; house boats were there and can be steered**

@@ -1699,3 +1699,11 @@ func v9_liftbridge() -> void:
 	ok(L.size() >= 3, "harbour bridges", L); if L.is_empty(): return
 	await town(L[0]); var A := LiftBridge.at(main); var P: Player = main.player; A.t = 0.0; P.teleport(A.to_global(Vector3(0, A.deck + 0.3, 3)), A.s.rotation.y); await secs(1.5); A.t = 0.0; ok(P.is_on_floor(), "you stand on the planks"); var k := 0.0; while k < 16.0 and A.to_local(P.global_position).z < 47.0: P.cam.yaw = A.s.rotation.y + PI; GameInput.virtual = {"forward": 1.0, "run": 1.0}; await secs(0.1); k += 0.1
 	GameInput.virtual = {}; ok(A.to_local(P.global_position).z > 45.0, "across to the other side", A.to_local(P.global_position)); P.teleport(A.to_global(Vector3(0, A.deck + 0.2, 28)), 0.0); await secs(0.5); A.t = LiftBridge.ROUND - 42.0; await secs(7.0); ok(A.bars[0].collision_layer == 16, "the barrier is shut"); await secs(12.0); ok(A.high > 8.0 and A.to_local(P.global_position).y > A.deck + 7.5, "it lifts, and you with it", A.to_local(P.global_position)); ok(A.boat.visible, "a boat passes below"); await secs(25.0); ok(A.high < 0.05 and absf(A.to_local(P.global_position).y - A.deck) < 0.3, "and down again", A.to_local(P.global_position)); ok(A.bars[0].collision_layer == 0, "the way is free")
+
+func v9_coaches() -> void:
+	var L := {}; for id in ["kochi", "alappuzha", "thrissur", "kozhikode", "munnar", "trivandrum"]:
+		if not Place.index().has(id): continue
+		await town(id); var T := TempleSite.here(main); if T == null: continue
+		main.player.teleport(T.at(0, 16.0, 0.6), 0.0); await secs(4.0); L[id] = T.coaches.size(); for v in T.coaches: ok(v.global_basis.y.y > 0.97 and not World.P.on_road(v.global_position, -0.2), "a coach stands level beside the road in " + id, v.global_basis.y.y)
+	var n := 0; for k in L: if L[k] > 0: n += 1
+	ok(n >= 2, "coaches before the temples", L)

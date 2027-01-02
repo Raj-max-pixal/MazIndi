@@ -51,7 +51,24 @@ var _told := 0.0
 
 static func book() -> Dictionary: return GameState.more.get_or_add("temple", {"bare": false, "day": -1, "gave": 0, "prasad": -1, "rounds": -1})
 static func bare() -> bool: return GameState.more.has("temple") and bool(GameState.more.temple.get("bare", false))
-static func make(F_: Fair, s_: Fair.Site) -> void: var c := TempleSite.new(); c.F = F_; c.s = s_; c.main = F_.main; c.name = "temple"; s_.add_child(c); c._plan()
+static func make(F_: Fair, s_: Fair.Site) -> void: var c := TempleSite.new(); c.F = F_; c.s = s_; c.main = F_.main; c.name = "temple"; s_.add_child(c); c._plan(); if c.kit.style == "kerala": var w := Timer.new(); w.name = "coaches"; w.wait_time = 1.5; w.timeout.connect(c._coaches.bind(w)); c.add_child(w); w.start()
+## The pilgrims' coaches stand beside the road in front of a temple of Kerala, where there is room for twelve metres of bus.
+var coaches: Array = []
+func _coaches(w: Timer) -> void:
+	if not is_instance_valid(main.player) or main.state != main.PLAY or main.player.global_position.distance_to(global_position) > 110.0: return
+	w.queue_free(); var P := World.P; var sp := get_world_3d().direct_space_state; var box := BoxShape3D.new(); box.size = Vector3(3.0, 2.2, 12.4); var q := PhysicsShapeQueryParameters3D.new(); q.shape = box; q.collision_mask = 24; var n := 0; var tried := {}
+	for far: float in [16.0, 24.0, 34.0, 46.0, 60.0]:
+		for k in 16:
+			if n >= 2: return
+			var o := at(sin(k * TAU / 16) * far, 6.0 + cos(k * TAU / 16) * far); var e := P.nearest(o, 8, 2); if e[0] < 0 or e[2] > 14.0 or P.ebridge(e[0]): continue
+			var a := P.along(e[0], e[1]); var id := "%d %d" % [e[0], int(e[1] / 14.0)]; if tried.has(id): continue
+			tried[id] = 1
+			for side: float in [1.0, -1.0]:
+				var d: Vector3 = a[1]; var p: Vector3 = a[0] + d.cross(Vector3.UP).normalized() * side * (P.ewidth(e[0]) / 2 + 1.75); p.y = P.height(p.x, p.z) + 0.35; var ok := true; var lo := p.y; var hi := p.y
+				for z: float in [-6.2, -3.0, 0.0, 3.0, 6.2]: for x: float in [-1.3, 1.3]: var c := p + d * z + d.cross(Vector3.UP) * x; var y := P.height(c.x, c.z); lo = minf(lo, y); hi = maxf(hi, y); if Arrive.inside(P, c) or P.on_road(c, -0.1) or inside(c): ok = false
+				if not ok or hi - lo > 1.0 or coaches.any(func(v): return v.global_position.distance_to(p) < 14.0): continue
+				var B := Basis(Vector3.UP, atan2(d.x, d.z) + (0.0 if side < 0 else PI)); q.transform = Transform3D(B, p + Vector3.UP * 1.3); if not sp.intersect_shape(q, 1).is_empty(): continue
+				var v := Vehicle.make("tourer", Transform3D(B, p), Color.WHITE); main.add_child(v); main.vehicles.append(v); coaches.append(v); n += 1; if n >= 2: return
 ## The temple of this place, or null.
 static func here(m: Node) -> TempleSite: var q: Fair.Site = m.fair.site("temple"); return q.get_node_or_null("temple") if q else null
 func at(x: float, z: float, y := 0.0) -> Vector3: return global_transform * Vector3(x, y, z)
