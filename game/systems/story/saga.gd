@@ -152,7 +152,8 @@ func done() -> void:
 	if not on: return
 	book().step = at + 1 if at >= 0 else int(book().step) + 1; near = false; target = Vector3.INF; main.missions._beam.hide(); main.way = PackedVector3Array()
 	if main.life.room == null or main.life.room.f.t == "home": main.save()
-func goal(t: String) -> void: main.missions.objective.emit(t, name_of(book().ch)[2])
+var aim := ""                    # the goal as it stands on the screen, also in the notebook
+func goal(t: String) -> void: aim = t; main.missions.objective.emit(t, name_of(book().ch)[2])
 ## The mission beam and the way on the map show the place.
 func _tick(dt: float) -> void:
 	var q := now(); if q.is_empty(): return

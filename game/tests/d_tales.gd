@@ -383,7 +383,8 @@ func p_page() -> void:
 	for c in main.find_children("*", "", true, false): if c.get_script() and String(c.get_script().resource_path).ends_with("opening.gd"): print("NOTE opening ", c.get_path())
 func p_credits() -> void:
 	await _start("nagercoil", 10.0); main.show_film(); await _w(3.0); var o: Opening = main.opening; o.set_process(false); var i := 0
-	for t in [11.9, 15.1, 18.3, 21.5, 31.0]: i += 1; for k in 40: o.t = t - 0.8 + k * 0.02; o._step(0.02)
+	for t in [11.9, 15.1, 18.3, 21.5, 31.0]:
+		i += 1; for k in 40: o.t = t - 0.8 + k * 0.02; o._step(0.02)
 		await _w(0.6); await shot("d_cred%d" % i)
 ## Faces at 6, 14 and 24 metres, and the dummies of a clothes shop.
 func p_afar() -> void:
@@ -790,3 +791,25 @@ func p_collar() -> void:
 ## The screen while a town is built.
 func p_loading() -> void:
 	await _start("nagercoil", 11.0); main.menu.show_loading(true, {"name": "Nagercoil", "area": "Kanyakumari district", "state": "Tamil Nadu", "lat": 8.177, "lon": 77.433}); main.menu.set_loading(0.62); await _w(0.6); await shot("d_loading")
+## Malls, theatres, the middles of parks and beach corners beside one another.
+func p_variety() -> void:
+	await _start("nagercoil", 11.0); var P: Player = main.player; main.hud.hide(); P.rig.visible = false; var C: Camera3D = Camera3D.new(); main.add_child(C); C.current = true; C.far = 300; C.fov = 70
+	for k in ["mall", "cinema"]:
+		var had := {}; var i := 0
+		while had.size() < (6 if k == "mall" else 5) and i < 90:
+			i += 1; var f := {"t": k, "rk": k, "n": "Place %d" % i, "p": [i * 3.0, 0.0, 0.0], "yaw": 0.0}; var M: Dictionary = Variety.mall(f) if k == "mall" else Variety.film(f); var id: String = M.get("mid", M.get("deco", "")); if had.has(id): continue
+			had[id] = true; var R: Interior = Interior.make(f); main.add_child(R); R.global_position = P.global_position + Vector3(0, 400, 0); var o := R.global_position; C.global_position = o + (Vector3(15.6, 7.6, 1.0) if k == "mall" else Vector3(5.5, 3.6, 7.2)); C.look_at(o + (Vector3(2.0, 3.0, -0.4) if k == "mall" else Vector3(-1.0, 2.6, -8.0))); await _w(1.2); await shot("d_var_%s_%s" % [k, id])
+			if k == "mall": C.global_position = o + Vector3(5.6, 2.3, 0.9); C.look_at(o + Vector3(10.4, 1.5, -0.2)); await _w(0.5); await shot("d_varm_" + id)
+			R.queue_free(); await _w(0.3)
+	var n := Node3D.new(); main.add_child(n); n.global_position = P.global_position + Vector3(0, 300, 0); var b := MeshBuilder.new(); b.box("lawn", Vector3.ZERO, Vector3(70, 0.05, 40), Color(0.20, 0.36, 0.12), "t"); var x := 0
+	var g := MeshInstance3D.new(); g.mesh = b.commit(); n.add_child(g)
+	for q in Variety.PARKS: if q[2] != "fountain": var m := MeshBuilder.new(); Variety.green(m, q[2]); var mi := MeshInstance3D.new(); mi.mesh = m.commit(); n.add_child(mi); mi.position = Vector3(-12 + x * 8.0, 0.05, 0); x += 1
+	x = 0
+	for q in Variety.SHORES: var m := MeshBuilder.new(); Variety.shore(m, q[3], Vector3.ZERO); var mi := MeshInstance3D.new(); mi.mesh = m.commit(); n.add_child(mi); mi.position = Vector3(-14 + x * 7.0, 0.05, 11); x += 1
+	C.global_position = n.global_position + Vector3(0, 6.0, 15.0); C.look_at(n.global_position + Vector3(0, 1.0, 0)); await _w(0.8); await shot("d_var_parks"); C.global_position = n.global_position + Vector3(0, 5.0, 27.0); C.look_at(n.global_position + Vector3(0, 1.0, 11)); await _w(0.8); await shot("d_var_shores")
+## The same malls as you see them, with the light of the room.
+func p_malls() -> void:
+	await _start("nagercoil", 11.0); var P: Player = main.player; main.hud.hide(); var had := {}; var i := 0; var h: Dictionary = main.life.homes()[0]
+	while had.size() < 4 and i < 90:
+		i += 1; var f := {"t": "mall", "rk": "mall", "n": "Place %d" % i, "p": [h.p[0] + i * 3.0, h.p[1], h.p[2]], "yaw": h.yaw}; var id: String = Variety.mall(f).mid; if had.has(id): continue
+		had[id] = true; main.life.go_in(f); await _w(1.0); var o: Vector3 = main.life.room.global_position; P.teleport(o + Vector3(13.0, 5.5, 1.0), 0.0); await _w(0.6); P.rig.visible = false; await _look(o + Vector3(7.0, 7.2, 1.2), o + Vector3(-1.5, 7.3, -0.6), 74.0); await shot("d_mallu_" + id); P.teleport(o + Vector3(4.0, 0.1, 1.6), 0.0); await _w(0.6); P.rig.visible = false; await _look(o + Vector3(5.2, 2.0, 1.5), o + Vector3(10.4, 1.5, -0.3), 70.0); await shot("d_mallg_" + id); main.life.go_out(); await _w(0.4)

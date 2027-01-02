@@ -1387,26 +1387,26 @@ Seen in the videos (ideas only, nothing is copied):
 - [x] Water of lakes and ponds looks bad (done for 0.23: new surface with ripples and soft reflections)
 
 **Start of the game**
-- [ ] The maker's name: produced by MULTIMAX; coding, animation, video editing by RAJASARANYA; raj-max-pixal; rajasaranya.me; play in the browser: rajasaranya.me/MazIndi
-- [ ] Loading line below the name of the town, logo on the right
+- [x] The maker's name: produced by MULTIMAX; coding, animation, video editing by RAJASARANYA; raj-max-pixal; rajasaranya.me; play in the browser: rajasaranya.me/MazIndi (done for 0.23: in the opening, on the loading screen and in the credits)
+- [x] Loading line below the name of the town, logo on the right (done for 0.23: seen in pictures)
 - [ ] Opening like the big games: a song with singing, then Rushan, Yaalni, Arjun one after another (the player sends pictures)
 
 **World**
 - [ ] Many more vehicles: 500 wished; free open 3D models from the web
-- [ ] More puncture shops
+- [x] More puncture shops (done for 0.23: 10 to 14 small shops at the roadside in every town)
 - [ ] Chennai and Tamil Nadu larger, every tourist spot; real looking bridges
-- [ ] Every mall, every cinema, every park and every beach different
-- [ ] Arriving: not always at the railway station when "go there" is clicked
+- [x] Every mall, every cinema, every park and every beach different (done for 0.23: 6 kinds of malls with 17 shops dealt anew, 5 theatres, 5 parks, 5 beach corners)
+- [x] Arriving: not always at the railway station when "go there" is clicked (done for 0.23: each visit begins somewhere else, on free ground beside a street)
 
 **Life**
-- [ ] A killed animal: a button to take and cook it, or to leave or throw it
-- [ ] Driver work only when you press a key for it
-- [ ] Electricity bill on the phone
+- [x] A killed animal: a button to take and cook it, or to leave or throw it (done for 0.23: cook it here, take it home, carry it away or leave it)
+- [x] Driver work only when you press a key for it (done for 0.23: the key twice within four seconds, the same key ends it)
+- [x] Electricity bill on the phone (done for 0.23: app Bills: units, litres, what is open, pay with one touch)
 - [ ] Partner: hug shown as a scene, the bond goes up and is shown; presents; more things to do as a couple
 - [ ] Evening out with the partner: walk, flowers, cinema, a caring song, filmed like a love film
 - [ ] Cleaning the house together, as a scene with Skip
-- [ ] Bike taxi or car ordered on the phone really comes and picks you up
-- [ ] Food ordered on the phone: a real delivery rider with bag and bike comes, hands it over; sit and eat, or give it to somebody
+- [x] Bike taxi or car ordered on the phone really comes and picks you up (done for 0.23: bike, auto or car; tested in Chennai, Bengaluru and Madurai)
+- [x] Food ordered on the phone: a real delivery rider with bag and bike comes, hands it over; sit and eat, or give it to somebody (done for 0.23: also rings at your own door; tested in three towns)
 - [ ] Travel in bus, auto, train and plane as a passenger
 
 **Videos and story**

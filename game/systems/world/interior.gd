@@ -36,6 +36,7 @@ var chairs: Array = []                # [where, yaw] of every chair
 var tables: Array = []                # [middle, size]
 var pcs: Array = []                   # where the computers stand: a chair before one is a place to work
 var _r := RandomNumberGenerator.new()
+var mood := {}                   # colours and centrepiece of this mall or theatre, see Variety
 var _at := Transform3D()              # where the part being built stands in the room
 var tvs: Array[TvSet] = []
 var lamps: Array[OmniLight3D] = []     # in the order they were hung, for the switches (systems/living/house.gd)
@@ -78,7 +79,7 @@ func _fan(p: Vector3) -> void:
 	var b := MeshBuilder.new(); b.lathe("paint", Vector3(0, -0.06, 0), [Vector2(0, -0.05), Vector2(0.13, -0.03), Vector2(0.13, 0.05), Vector2(0.03, 0.09), Vector2(0.015, 0.42)], 14, Color(0.42, 0.30, 0.20))
 	for i in 3: b.xf = Transform3D(Basis(Vector3.UP, i * TAU / 3) * Basis(Vector3.RIGHT, 0.14), Vector3.ZERO); b.box("paint", Vector3(0.38, -0.05, 0), Vector3(0.62, 0.012, 0.14), Color(0.50, 0.37, 0.25), "fblrtd")
 	var m := MeshInstance3D.new(); m.mesh = b.commit(); m.position = _at * (p - Vector3(0, 0.42, 0)); m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m); _fans.append(m)
-func _light(p: Vector3, e := 1.0, r := 8.0) -> void: var l := OmniLight3D.new(); l.position = _at * p; l.light_energy = e; l.omni_range = r; l.light_color = Color(1, 0.95, 0.86); l.omni_attenuation = 1.1; l.shadow_enabled = false; add_child(l); lamps.append(l)
+func _light(p: Vector3, e := 1.0, r := 8.0) -> void: var l := OmniLight3D.new(); l.position = _at * p; l.light_energy = e; l.omni_range = r; l.light_color = mood.lamp if kind == "mall" and mood.size() > 0 else Color(1, 0.95, 0.86); l.omni_attenuation = 1.1; l.shadow_enabled = false; add_child(l); lamps.append(l)
 func _window(c: Vector3, w: float, h: float, yaw: float) -> void:
 	wins.append([_at * Transform3D(Basis(Vector3.UP, yaw), c), w, h])
 	_b.xf = _at * Transform3D(Basis(Vector3.UP, yaw), c); _b.box("daylight", Vector3(0, 0, 0.012), Vector3(w, h, 0.01), Color(0.85, 0.93, 1.0), "f"); var g := Color(0.32, 0.22, 0.15)
@@ -88,7 +89,9 @@ func _window(c: Vector3, w: float, h: float, yaw: float) -> void:
 	_b.box("paint", Vector3(0, -h / 2 - 0.06, 0.09), Vector3(w + 0.24, 0.045, 0.18), Color(0.80, 0.78, 0.74), "flrtd"); _b.xf = _at
 
 func _build() -> void:
-	var S: Vector3 = SIZE[kind]; var C: Array = PAINT[kind]; var x := S.x / 2; var z := S.z / 2; var H := S.y; _body.collision_layer = 17; _body.collision_mask = 0; add_child(_body)
+	if kind == "mall": mood = Variety.mall(f)
+	elif kind == "cinema": mood = Variety.film(f)
+	var S: Vector3 = SIZE[kind]; var C: Array = PAINT[kind] if mood.is_empty() else [mood.wall, PAINT[kind][1]]; var x := S.x / 2; var z := S.z / 2; var H := S.y; _body.collision_layer = 17; _body.collision_mask = 0; add_child(_body)
 	_panel(FLOOR.get(kind, "tile"), Vector3(-x, 0, z), Vector3(S.x, 0, 0), Vector3(0, 0, -S.z), {"shed": Color(0.44, 0.44, 0.43), "den": Color(0.42, 0.38, 0.33), "bus": Color(0.30, 0.31, 0.32), "coach": Color(0.36, 0.38, 0.40), "plane": Color(0.24, 0.28, 0.38), "metro": Color(0.46, 0.48, 0.52), "gym": Color(0.20, 0.20, 0.22), "studio": Color(0.30, 0.25, 0.30), "club": Color(0.16, 0.13, 0.18), "home": Color(0.93, 0.89, 0.82), "mall": Color(0.95, 0.94, 0.92), "cinema": Color(0.26, 0.10, 0.12)}.get(kind, Color(0.90, 0.87, 0.81))); _panel("plaster" if not kind in OWN else "wallpaint", Vector3(-x, H, -z), Vector3(S.x, 0, 0), Vector3(0, 0, S.z), Color(0.93, 0.93, 0.91) if kind != "cinema" else Color(0.10, 0.06, 0.08), 0.8, 0.72)
 	for q in [[Vector3(-x, 0, -z), Vector3(S.x, 0, 0)], [Vector3(x, 0, -z), Vector3(0, 0, S.z)], [Vector3(-x, 0, z), Vector3(0, 0, -S.z)], [Vector3(x, 0, z), Vector3(-S.x, 0, 0)]]:
 		if kind == "metro" and absf(q[1].x) < 0.1: continue      # its side walls have real openings

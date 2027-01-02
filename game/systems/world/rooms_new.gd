@@ -220,19 +220,20 @@ func _fish(p: Vector3, c: Color, k: float) -> void: _b.xf = _at * Transform3D(Ba
 # --- the mall: a second floor, an escalator, a lift, a self-service market with trolleys ---------------------------
 const UPPER := [["laptops", "Vaanam Computers", -13.6, 0], ["books", "Aram Books", -6.8, 0], ["coffee", "Filter and Foam", 0.0, 0], ["pizza", "Oven Street", 6.8, 0], ["burger", "Bun and Co", 13.6, 0], ["cakes", "Butter Lane", 0.0, 1], ["salon", "Mirror Mirror", 6.8, 1], ["sports", "Maidan Sports", 13.6, 1]]
 func _mall(S: Vector3) -> void:
-	super._mall(Vector3(S.x, 5.32, S.z)); _commit(); var low := get_child_count(); var folk := staff.size(); var x := S.x / 2; var z := S.z / 2; var W := 6.6; var D := 6.0; var fc := Color(0.84, 0.80, 0.74); var hx0 := -5.6; var hx1 := 1.6; var hz := 1.45
+	deal = Variety.shops(f, MALL, UPPER); super._mall(Vector3(S.x, 5.32, S.z)); _commit(); var low := get_child_count(); var folk := staff.size(); var x := S.x / 2; var z := S.z / 2; var W := 6.6; var D := 6.0; var fc: Color = mood.floor; var hx0 := -5.6; var hx1 := 1.6; var hz := 1.45
 	_slab(UP, -x, hx0, -z, z, fc); _slab(UP, hx1, x, -z, z, fc); _slab(UP, hx0, hx1, -z, -hz, fc); _slab(UP, hx0, hx1, hz, z, fc)
 	for q in [[Vector3(hx0, UP, -hz), Vector3(hx1, UP, -hz)], [Vector3(hx0, UP, hz), Vector3(hx1, UP, hz)], [Vector3(hx0, UP, -hz), Vector3(hx0, UP, hz)]]: _glassrail(q[0], q[1])
 	for k in 2: _escalator(Vector3(-8.0, 0, -0.68 + k * 1.36), Vector3(1.6, UP, -0.68 + k * 1.36), k == 0)
 	_lift(Vector3(x - 0.02, 0, 0), -PI / 2, "mall_lift", "Lift to the upper floor"); _lift(Vector3(x - 0.02, UP, 0), -PI / 2, "mall_lift", "Lift to the ground floor"); _commit()
-	for q in UPPER:
+	Variety.air(_b, mood.air, hx0, hx1, S.y - 0.05, hz); _commit()
+	for q in deal[1]:
 		var far: bool = q[3] == 1; _at = Transform3D(Basis(Vector3.UP, PI if far else 0.0), Vector3(q[2], UP, (z - D / 2) if far else (-z + D / 2))); _b.xf = _at; _front(q[1], q[0], W, D, 3.2, S.y - UP); _unit(q[0], W, D, q[1]); _commit()
 	_at = Transform3D(Basis(Vector3.UP, PI), Vector3(-10.2, UP, z - D / 2)); _b.xf = _at; _front("Nalam Hyper", "grocery", W * 2 + 0.2, D, 3.2, S.y - UP); _hyper(W * 2 + 0.2, D); _commit(); _at = Transform3D(); _b.xf = _at
 	for i in 5: var lx := -13.6 + i * 6.8; _b.box("room_light", Vector3(lx, S.y - 0.02, 0), Vector3(4.4, 0.03, 1.5), Color(0.92, 0.96, 1.0), "d"); _light(Vector3(lx, S.y - 1.2, 0), 1.4, 9.0)
 	_who(Vector3(4.5, UP, 0.4), 0.4, "woman_tee", "talk"); _who(Vector3(5.2, UP, 0.9), -2.4, "man_shirt", "laugh"); _who(Vector3(-9.0, UP, -0.6), 1.2, "woman_sari", "look"); _who(Vector3(2.6, 0, z - 4.4), PI, "man_shirt", "", 0, {"top": Color(0.20, 0.24, 0.40), "bottom": Color(0.10, 0.10, 0.14)}); _commit()
 	for i in get_child_count(): var n := get_child(i); if n is OmniLight3D or n is Person: _floors[1 if n.position.y > UP else 0].append(n)
 func _front(name_: String, t: String, W: float, D: float, H: float, top: float) -> void:
-	for s in [-1, 1]: _panel("wallpaint", Vector3(s * W / 2, 0, D / 2 if s > 0 else -D / 2), Vector3(0, 0, -D if s > 0 else D), Vector3.UP * H, CREAM, 0.6, 0.72); _b.box("gloss", Vector3(s * (W / 2 + 0.05), top / 2, D / 2 + 0.02), Vector3(0.26, top, 0.16), Color(0.82, 0.80, 0.76), "fblr"); _solid(Vector3(s * (W / 2 + 0.05), H / 2, 0), Vector3(0.1, H, D))
+	for s in [-1, 1]: _panel("wallpaint", Vector3(s * W / 2, 0, D / 2 if s > 0 else -D / 2), Vector3(0, 0, -D if s > 0 else D), Vector3.UP * H, mood.get("wall", CREAM), 0.6, 0.72); _b.box("gloss", Vector3(s * (W / 2 + 0.05), top / 2, D / 2 + 0.02), Vector3(0.26, top, 0.16), mood.get("post", Color(0.82, 0.80, 0.76)), "fblr"); _solid(Vector3(s * (W / 2 + 0.05), H / 2, 0), Vector3(0.1, H, D))
 	_panel("wallpaint", Vector3(-W / 2, H, -D / 2), Vector3(W, 0, 0), Vector3(0, 0, D), Color(0.94, 0.94, 0.92), 0.6, 0.8); _panel("wallpaint", Vector3(-W / 2, 0, -D / 2 + 0.01), Vector3(W, 0, 0), Vector3.UP * H, CREAM, 0.6, 0.76); _b.box("paint", Vector3(0, H + 0.40, D / 2 + 0.05), Vector3(W + 0.1, 0.92, 0.10), Hubs.SIGN.get(t, Color(0.35, 0.1, 0.2)), "fblrtd"); _text(name_, Vector3(0, H + 0.40, D / 2 + 0.11), 0, minf(W - 0.8, 5.0), 0.46, Color(1, 0.96, 0.88))
 	_lamp(Vector3(-W / 4, H, -0.6), 1.1, 5.5 * W / 6.6, 0.5); _lamp(Vector3(W / 4, H, 0.6), 1.1, 5.5 * W / 6.6, 0.5)
 func _escalator(a: Vector3, b: Vector3, up: bool) -> void:

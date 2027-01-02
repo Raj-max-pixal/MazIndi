@@ -272,21 +272,23 @@ func _store(S: Vector3) -> void:
 
 # --- the mall: a lit walk with shops on both sides --------------------------------------------------
 const MALL := [["clothes", "Kavya Silks", -13.6, 0], ["shoes", "Nadai Shoes", -6.8, 0], ["access", "Minuku", 0.0, 0], ["mobile", "Pesi Mobiles", 6.8, 0], ["jewel", "Thanga Maligai", 13.6, 0], ["flower", "Malli Flowers", -13.6, 1], ["gift", "Pattam Toys", -6.8, 1], ["electric", "Minnal Digital", 6.8, 1], ["food", "Food Court", 13.6, 1]]
+var deal := []                   # which shop is where in this mall: below, above
 func _mall(S: Vector3) -> void:
-	var z := S.z / 2; var W := 6.6; var D := 6.0; _panel("tile", Vector3(-S.x / 2, 0.006, 3.2), Vector3(S.x, 0, 0), Vector3(0, 0, -6.4), Color(0.80, 0.74, 0.66), 1.2, 0.85)
+	var z := S.z / 2; var W := 6.6; var D := 6.0; _panel("tile", Vector3(-S.x / 2, 0.006, 3.2), Vector3(S.x, 0, 0), Vector3(0, 0, -6.4), mood.base, 1.2, 0.85); if deal.is_empty(): deal = Variety.shops(f, MALL, [])
 	for i in [0, 1, 3, 4]: var lx: float = -13.6 + i * 6.8; _b.box("room_light", Vector3(lx, S.y - 0.02, 0), Vector3(4.4, 0.03, 1.5), Color(0.92, 0.96, 1.0), "d"); _b.box("paint", Vector3(lx, S.y - 0.06, 0), Vector3(4.6, 0.10, 1.7), Color(0.85, 0.84, 0.82), "fblr"); _light(Vector3(lx, S.y - 1.2, 0), 1.5, 9.0)
 	_light(Vector3(0, 3.6, 0), 1.3, 9.0)
-	for i: int in [0, 2, 3]: var c := Vector3(-10.2 + i * 6.8, 0, 0); _box("wood", c + Vector3(0, 0.21, 0), Vector3(1.9, 0.42, 0.55), WOOD, true); for s in [-1, 1]: _plant(c + Vector3(s * 1.25, 0, 0), 1.5)
+	var big := Vector3(10.2, 0, 0); _solid(big + Vector3(0, 1.2, 0), Variety.middle(_b, mood.mid, big)); _light(big + Vector3(0, 3.4, 1.2), 0.9, 4.5)
+	for i: int in [0, 2]: var c := Vector3(-10.2 + i * 6.8, 0, 0); _box("wood", c + Vector3(0, 0.21, 0), Vector3(1.9, 0.42, 0.55), WOOD, true); for s in [-1, 1]: _plant(c + Vector3(s * 1.25, 0, 0), 1.5)
 	_who(Vector3(-10.5, 0, 0.62), 0.1, "woman_kurta", "scroll", 1.0); _who(Vector3(3.0, 0, 0.62), 0.0, "man_tee", "scroll", 1.0); _who(Vector3(-3.6, 0, -2.4), PI / 2, "woman_tee", "talk"); _who(Vector3(-2.7, 0, -2.4), -PI / 2, "woman_kurta", "laugh"); _who(Vector3(9.0, 0, 1.7), -0.9, "man_formal", "call"); _commit()
-	for q in MALL:
+	for q in deal[0]:
 		var far: bool = q[3] == 1; _at = Transform3D(Basis(Vector3.UP, PI if far else 0.0), Vector3(q[2], 0, (z - D / 2) if far else (-z + D / 2))); _b.xf = _at; var H := 3.3
-		for s in [-1, 1]: _panel("wallpaint", Vector3(s * W / 2, 0, D / 2 if s > 0 else -D / 2), Vector3(0, 0, -D if s > 0 else D), Vector3.UP * H, CREAM, 0.6, 0.72); _b.box("gloss", Vector3(s * (W / 2 + 0.05), S.y / 2, D / 2 + 0.02), Vector3(0.26, S.y, 0.16), Color(0.82, 0.80, 0.76), "fblr"); _solid(Vector3(s * (W / 2 + 0.05), H / 2, 0), Vector3(0.1, H, D))
+		for s in [-1, 1]: _panel("wallpaint", Vector3(s * W / 2, 0, D / 2 if s > 0 else -D / 2), Vector3(0, 0, -D if s > 0 else D), Vector3.UP * H, mood.wall, 0.6, 0.72); _b.box("gloss", Vector3(s * (W / 2 + 0.05), S.y / 2, D / 2 + 0.02), Vector3(0.26, S.y, 0.16), mood.post, "fblr"); _solid(Vector3(s * (W / 2 + 0.05), H / 2, 0), Vector3(0.1, H, D))
 		_panel("wallpaint", Vector3(-W / 2, H, -D / 2), Vector3(W, 0, 0), Vector3(0, 0, D), Color(0.94, 0.94, 0.92), 0.6, 0.8); var sg: Color = Hubs.SIGN.get(q[0], Color(0.35, 0.1, 0.2)); _b.box("paint", Vector3(0, H + 0.40, D / 2 + 0.05), Vector3(W + 0.1, 0.92, 0.10), Color(0.10, 0.09, 0.11), "fblrtd"); _b.box("room_light", Vector3(0, H - 0.03, D / 2 + 0.11), Vector3(W, 0.03, 0.02), sg.lightened(0.45), "f"); _text(q[1], Vector3(0, H + 0.44, D / 2 + 0.115), 0, W - 1.2, 0.46, sg.lightened(0.65)); _panel("wallpaint", Vector3(-W / 2, H + 0.86, D / 2 + 0.04), Vector3(W, 0, 0), Vector3.UP * (S.y - H - 0.86), CREAM, 0.4, 0.85)
 		_lamp(Vector3(-1.5, H, -0.6), 1.1, 5.5, 0.5); _lamp(Vector3(1.6, H, 0.6), 1.1, 5.5, 0.5)
 		if q[0] != "food": _unit(q[0], W, D, q[1])
 		else: _court(W, D)
 		_commit(); _at = Transform3D(); _b.xf = _at
-	_b.box("gloss", Vector3(-1.3, 0.55, z - 3.6), Vector3(0.10, 1.1, 1.2), Color(0.85, 0.85, 0.86), "fblrt", true); _solid(Vector3(-1.3, 0.55, z - 3.6), Vector3(0.1, 1.1, 1.2)); _b.box("signpaint", Vector3(-3.42, 1.7, z - 1.6), Vector3(0.05, 1.9, 1.3), Color(0.10, 0.12, 0.18), "r"); var L := ""; for q in MALL: L += q[1] + "\n"
+	_b.box("gloss", Vector3(-1.3, 0.55, z - 3.6), Vector3(0.10, 1.1, 1.2), Color(0.85, 0.85, 0.86), "fblrt", true); _solid(Vector3(-1.3, 0.55, z - 3.6), Vector3(0.1, 1.1, 1.2)); _b.box("signpaint", Vector3(-3.42, 1.7, z - 1.6), Vector3(0.05, 1.9, 1.3), Color(0.10, 0.12, 0.18), "r"); var L := ""; for q in deal[0]: L += q[1] + "\n"
 	_text(L.strip_edges(), Vector3(-3.38, 1.7, z - 1.6), PI / 2, 1.1, 1.6, Color(1, 0.93, 0.80)); _text(Life.title(f), Vector3(0, 4.3, z - 0.03), PI, 5.4, 0.6, Color(0.45, 0.10, 0.18)); for s in [-1, 1]: _solid(Vector3(s * 3.45, 1.6, z - 3.0), Vector3(0.1, 3.3, 6.0)); _who(Vector3(2.4, 0, z - 1.4), -PI / 2 - 0.5, "man_shirt", "", 0, {"top": Color(0.20, 0.24, 0.40), "bottom": Color(0.10, 0.10, 0.14)}); staff.reverse()
 func _court(w: float, d: float) -> void:
 	_counter(Vector3(0, 0, -d / 2 + 1.6), w - 1.4, Color(0.55, 0.18, 0.10), "Order food"); _b.box("room_light", Vector3(0, 2.4, -d / 2 + 0.04), Vector3(w - 1.0, 1.0, 0.03), Color(0.36, 0.10, 0.06), "f"); _text("MEALS 80    DOSA 50    IDLI 30\nBIRYANI 140    COFFEE 15", Vector3(0, 2.4, -d / 2 + 0.07), 0, w - 1.6, 0.7, Color(1, 0.88, 0.60)); for i in 4: _pot(Vector3(-1.8 + i * 1.2, 0.90, -d / 2 + 0.42), 0.24, 0.32)
@@ -297,12 +299,13 @@ func _court(w: float, d: float) -> void:
 func _cinema(S: Vector3) -> void:
 	var x := S.x / 2; var z := S.z / 2; var W := 11.5; var h := 5.0; _b.box("paint", Vector3(0, 3.35, -z + 0.10), Vector3(W + 0.5, h + 0.5, 0.12), Color(0.01, 0.01, 0.012), "fblrtd"); var tv := TvSet.make(Vector2(W, h), 800); tv.position = Vector3(0, 3.35, -z + 0.20); add_child(tv); tvs.append(tv); tv.show_channel(3); tv._glow.omni_range = 16; tv._glow.light_energy = 1.6; tv._glow.position = Vector3(0, 0, 3.5); tv._snd.unit_size = 14
 	for s in [-1, 1]:
-		_b.box("linen", Vector3(s * (W / 2 + 0.75), 3.3, -z + 0.35), Vector3(1.1, 6.2, 0.30), Color(0.50, 0.04, 0.07), "fblr", true); for i in 5: _b.box("room_light", Vector3(s * (x - 0.03), 2.6, -z + 3.5 + i * 3.1), Vector3(0.04, 0.45, 0.14), Color(1, 0.62, 0.28), "fblrtd"); _b.box("linen", Vector3(s * (x - 0.05), 2.2, -z + 2.0 + i * 3.1), Vector3(0.08, 3.2, 1.6), Color(0.30, 0.07, 0.10), "fblrtd", true)
+		_b.box("linen", Vector3(s * (W / 2 + 0.75), 3.3, -z + 0.35), Vector3(1.1, 6.2, 0.30), mood.cloth, "fblr", true); for i in 5: _b.box("room_light", Vector3(s * (x - 0.03), 2.6, -z + 3.5 + i * 3.1), Vector3(0.04, 0.45, 0.14), mood.lamp, "fblrtd"); _b.box("linen", Vector3(s * (x - 0.05), 2.2, -z + 2.0 + i * 3.1), Vector3(0.08, 3.2, 1.6), (mood.cloth as Color).darkened(0.35), "fblrtd", true)
 		_light(Vector3(s * (x - 1.2), 2.4, 1.5), 0.45, 7.0)
+	Variety.deco(_b, mood.deco, x, z, S.y, mood.lamp)
 	for r in 5:
 		var rz := -z + 6.2 + r * 1.65; for i in 14:
 			if i in [6, 7]: continue
-			var sx := -5.2 + i * 0.8; var c := Vector3(sx, 0, rz); var col := Color(0.55, 0.06, 0.08); _b.box("linen", c + Vector3(0, 0.40, 0), Vector3(0.56, 0.14, 0.52), col, "fblrtd", true); _b.box("linen", c + Vector3(0, 0.78, 0.28), Vector3(0.58, 0.72, 0.12), col, "fblrtd", true); for s in [-1, 1]: _b.box("wood", c + Vector3(s * 0.36, 0.35, 0.05), Vector3(0.07, 0.70, 0.52), DARK, "fblrt")
+			var sx := -5.2 + i * 0.8; var c := Vector3(sx, 0, rz); var col: Color = mood.seat; _b.box("linen", c + Vector3(0, 0.40, 0), Vector3(0.56, 0.14, 0.52), col, "fblrtd", true); _b.box("linen", c + Vector3(0, 0.78, 0.28), Vector3(0.58, 0.72, 0.12), col, "fblrtd", true); for s in [-1, 1]: _b.box("wood", c + Vector3(s * 0.36, 0.35, 0.05), Vector3(0.07, 0.70, 0.52), DARK, "fblrt")
 			if _r.randf() < 0.28 and not (r == 2 and i in [4, 5, 8, 9]): _who(c + Vector3(0, 0, -0.02), PI, ["man_shirt", "woman_kurta", "man_tee", "woman_sari", "woman_tee"][_r.randi() % 5], "", 1.0)
 		for s in [-1, 1]: _solid(Vector3(s * 3.2, 0.4, rz + 0.05), Vector3(4.75, 0.8, 0.62))
 	sofa = Vector3(1.2, 0, -z + 6.2 + 2 * 1.65 - 0.02); _spot(Vector3(0.35, 0, sofa.z), "seat", "Watch the film · ₹120")

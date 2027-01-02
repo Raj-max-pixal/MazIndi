@@ -2,7 +2,7 @@ class_name Phone extends CanvasLayer
 ## The mobile phone: a home screen of apps that all do something in the game. The street goes on while it is open.
 const W := 330.0
 const H := 660.0
-const APPS := [["map", "Maps", Color(0.16, 0.55, 0.30)], ["shop", "Shop", Color(0.89, 0.26, 0.18)], ["food", "Food", Color(0.92, 0.45, 0.10)], ["cab", "Cab", Color(0.95, 0.72, 0.12)], ["bank", "Bank", Color(0.10, 0.35, 0.62)], ["bill", "Bills", Color(0.86, 0.58, 0.06)], ["mail", "Messages", Color(0.20, 0.62, 0.85)], ["call", "Phone", Color(0.18, 0.66, 0.32)], ["cam", "Camera", Color(0.28, 0.28, 0.32)], ["pics", "Photos", Color(0.72, 0.30, 0.62)],
+const APPS := [["book", "Notebook", Color(0.46, 0.12, 0.16)], ["map", "Maps", Color(0.16, 0.55, 0.30)], ["shop", "Shop", Color(0.89, 0.26, 0.18)], ["food", "Food", Color(0.92, 0.45, 0.10)], ["cab", "Cab", Color(0.95, 0.72, 0.12)], ["bank", "Bank", Color(0.10, 0.35, 0.62)], ["bill", "Bills", Color(0.86, 0.58, 0.06)], ["mail", "Messages", Color(0.20, 0.62, 0.85)], ["call", "Phone", Color(0.18, 0.66, 0.32)], ["cam", "Camera", Color(0.28, 0.28, 0.32)], ["pics", "Photos", Color(0.72, 0.30, 0.62)],
 	["music", "Music", Color(0.85, 0.18, 0.42)], ["sky", "Weather", Color(0.28, 0.52, 0.86)], ["cal", "Calendar", Color(0.80, 0.24, 0.20)], ["things", "My things", Color(0.55, 0.36, 0.20)], ["jobs", "Jobs", Color(0.36, 0.30, 0.68)], ["tasks", "Tasks", Color(0.85, 0.55, 0.08)], ["biz", "Business", Color(0.10, 0.42, 0.30)], ["garage", "Garage", Color(0.32, 0.34, 0.40)], ["home", "Homes", Color(0.12, 0.56, 0.54)], ["trip", "Travel", Color(0.20, 0.42, 0.72)], ["race", "Events", Color(0.14, 0.14, 0.17)], ["snake", "Snake", Color(0.40, 0.62, 0.14)], ["set", "Settings", Color(0.45, 0.46, 0.50)], ["folk", "People", Color(0.70, 0.28, 0.46)], ["kin", "Family", Color(0.78, 0.22, 0.36)], ["wall", "Wall", Color(0.90, 0.36, 0.30)], ["news", "News", Color(0.62, 0.10, 0.12)], ["feed", "Paaru", Color(0.52, 0.16, 0.62)], ["times", "Timetable", Color(0.08, 0.38, 0.50)], ["seen", "Collection", Color(0.58, 0.44, 0.10)], ["me", "Me", Color(0.16, 0.50, 0.60)], ["inai", "Inai", Color(0.80, 0.16, 0.36)], ["help", "Help", Color(0.80, 0.55, 0.05)], ["out", "Bring me out", Color(0.12, 0.50, 0.22)]]
 const PHOTOS := "user://photos/"
 var main: Node
@@ -98,6 +98,7 @@ func _home() -> void:
 	var t := Style.label("%02d:%02d" % [int(GameState.hour), int(fmod(GameState.hour, 1) * 60)], 38, Color.WHITE, true, 700); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; _page.add_child(t); t.custom_minimum_size.y = 44; var d := Style.label("Day %d   ·   ₹%s" % [GameState.day + 1, Store.money(main.life.have())], 15, Color(1, 1, 1, 0.8)); d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; _page.add_child(d)
 	var g := GridContainer.new(); g.columns = 5; g.add_theme_constant_override("h_separation", 4); g.add_theme_constant_override("v_separation", 0); _page.add_child(g)
 	for q in APPS:
+		if q[0] == "book" and not main.saga.on: continue      # it belongs to the story
 		var b := Button.new(); b.custom_minimum_size = Vector2(54, 64); b.flat = true; b.add_theme_stylebox_override("focus", Style.box(Color(1, 1, 1, 0.10), 12, 0, Style.MARI, 2)); b.add_theme_stylebox_override("hover", Style.box(Color(1, 1, 1, 0.16), 12, 0)); b.pressed.connect(func(): Sfx.play("click", -12, 1.2); show_app(q[0])); g.add_child(b)
 		var i := Control.new(); i.position = Vector2(6, 3); i.scale = Vector2.ONE * 0.84; i.size = Vector2(50, 50); i.mouse_filter = Control.MOUSE_FILTER_IGNORE; i.draw.connect(_icon.bind(i, q[0], q[2])); b.add_child(i); var l := Style.label(q[1], 11, Color.WHITE, false, 600); l.position = Vector2(-4, 45); l.size = Vector2(62, 18); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(l)
 		if q[0] == "mail" and GameState.mail.size() > 0 and GameState.mail[0][0] != "": var n := ColorRect.new(); n.color = Style.VERM; n.size = Vector2(10, 10); n.position = Vector2(45, 2); b.add_child(n)
@@ -109,6 +110,7 @@ func _icon(c: Control, k: String, col: Color) -> void:
 		"shop": c.draw_rect(Rect2(13, 19, 24, 20), w); c.draw_arc(Vector2(25, 19), 7, PI, TAU, 12, w, 3)
 		"food": c.draw_arc(Vector2(25, 24), 13, 0, PI, 20, w, 3); c.draw_line(Vector2(10, 24), Vector2(40, 24), w, 3); for x in [19, 25, 31]: c.draw_line(Vector2(x, 12), Vector2(x, 19), w, 2.5)
 		"cab": c.draw_rect(Rect2(10, 23, 30, 11), w); c.draw_colored_polygon(PackedVector2Array([Vector2(14, 23), Vector2(18, 14), Vector2(32, 14), Vector2(36, 23)]), w); for x in [17, 33]: c.draw_circle(Vector2(x, 35), 4.5, Color(0.1, 0.1, 0.1))
+		"book": c.draw_rect(Rect2(14, 10, 24, 31), w); c.draw_rect(Rect2(14, 10, 4, 31), Color(1, 0.72, 0.10)); for i in 4: c.draw_line(Vector2(22, 18 + i * 5), Vector2(34, 18 + i * 5), col, 2.0)
 		"bill": c.draw_colored_polygon(PackedVector2Array([Vector2(28, 9), Vector2(14, 28), Vector2(23, 28), Vector2(20, 42), Vector2(36, 21), Vector2(26, 21)]), w)
 		"bank":
 			c.draw_colored_polygon(PackedVector2Array([Vector2(10, 20), Vector2(25, 11), Vector2(40, 20)]), w); for x in [14, 22, 30]: c.draw_rect(Rect2(x, 22, 5, 12), w)
@@ -194,6 +196,13 @@ func _app_cab() -> void:
 	for t in ["mall", "clothes", "cinema", "bus", "rail", "hospital", "food", "market", "airport", "ferry"]: var f := L.nearest(t, P); if not f.is_empty(): to.append([Life.title(f), Life.front(f, 2.0)])
 	for l in World.P.head.landmarks.slice(0, 8): if l.get("name", "") != "": to.append([l.name, World.P.roadside(Vector3(l.p[0], 0, l.p[2]), 1.0, 0.9)])
 	for q in to: var km: float = Vector2(q[1].x - P.x, q[1].z - P.z).length() * 1.3 / 1000; if km > 0.06: var fare := int((40 + km * 18) * float(CABS[_cab_kind][1])); _btn(v, q[0], _call_cab.bind(q[1], q[0], km, fare), "%.1f km    ₹%d" % [km, fare])
+## Rushan's notebook: what is to do, who trusts him, what came in and went out, and what he found.
+func _app_book() -> void:
+	var S: Saga = main.saga; var B := S.book(); var v := _title("Notebook", S.name_of(B.ch)[2]); var c := _card_(v); _text(c, "To do", 13, Style.MARI); _text(c, S.aim if S.aim != "" else "Go on. It will show itself.", 17)
+	var h := _card_(v); _text(h, "How they stand to me", 13, Style.MARI)
+	for n in B.trust: var x := float(B.trust[n]); _text(h, "%s   %s" % [n, "a wall between us" if x < 0.15 else ("careful" if x < 0.35 else ("friends" if x < 0.55 else ("close" if x < 0.8 else "would go through fire")))], 15)
+	var m := _card_(v); _text(m, "Money: ₹%s" % Store.money(GameState.coins), 17); var p := _card_(v); _text(p, "Written down", 13, Style.MARI); var N: Array = B.notes; if N.is_empty(): _text(p, "The first page is empty.", 15, Style.DIM)
+	for i in range(N.size() - 1, maxi(-1, N.size() - 31), -1): var q: Array = N[i]; _text(p, "%s%s" % [q[1], "" if int(q[2]) == 0 else "   %s₹%s" % ["+" if int(q[2]) > 0 else "−", Store.money(absi(int(q[2])))]], 15)
 ## Electricity and water: what it costs so far, what is open, and pay with one touch.
 func _app_bill() -> void:
 	var v := _title("Bills", "Electricity and water"); if GameState.home.is_empty(): _text(v, "You have no home yet, so nobody sends you a bill.", 16); return

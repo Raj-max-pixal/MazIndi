@@ -161,3 +161,17 @@ func v9_visit() -> void:
 		ok(seen.size() >= 4, id + ": different places to begin", seen.keys()); ok(bad == 0, id + ": one stands on free ground at each", bad)
 	main.saga.on = false; main.visit = true; GameState.place = "nagercoil"; GameState.position = Vector3.ZERO; main._enter(); var t := 0.0; while main.state != main.PLAY and t < 90.0: await secs(0.5); t += 0.5
 	ok(main.state == main.PLAY and main.player.global_position.distance_to(main.spawn_point()) > 15.0, "a real visit starts away from the station", main.player.global_position.distance_to(main.spawn_point()))
+## Six malls and five theatres: you can walk from the door to every counter.
+func v9_variety() -> void:
+	await town("nagercoil"); var P: Player = main.player; var seen := {}; var i := 0
+	while seen.size() < 11 and i < 120:
+		i += 1; for k in ["mall", "cinema"]:
+			var h: Dictionary = main.life.homes()[0]; var f := {"t": k, "rk": k, "n": "Place %d" % i, "p": [h.p[0] + i * 0.01, h.p[1], h.p[2]], "yaw": h.yaw}; var id: String = (Variety.mall(f) if k == "mall" else Variety.film(f)).values()[-2 if k == "mall" else -1]; if seen.has(k + id): continue
+			seen[k + id] = true; main.life.go_in(f); await secs(1.2); var R: Interior = main.life.room; ok(R != null and P.is_on_floor(), "%s %s: you stand inside" % [k, id]); if R == null: continue
+			var bad := []; var n := 0; var sp: PhysicsDirectSpaceState3D = P.get_world_3d().direct_space_state; for q in R.spots:
+				if q[1] in ["exit", "seat"]: continue
+				n += 1; var z := PhysicsShapeQueryParameters3D.new(); var c := CapsuleShape3D.new(); c.radius = 0.24; c.height = 1.5; z.shape = c; z.collision_mask = 17; z.transform = Transform3D(Basis(), R.position + q[0] + Vector3.UP * 0.95); if not sp.intersect_shape(z, 1).is_empty(): bad.append([q[1], q[2], q[0]])
+			ok(n > 0 and bad.is_empty(), "  %d places to use, all free" % n, bad)
+			var T := {}; if k == "mall": for q in R.deal[0] + R.deal[1]: T[q[0]] = true
+			if k == "mall": ok(T.size() == 17, "  seventeen different shops", T.keys())
+			main.life.go_out(); await secs(0.8); ok(main.life.room == null, "  and out again")
