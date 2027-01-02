@@ -41,7 +41,9 @@ const L := [
 	["crest", "luxury", 2, [["Royal Crest Phantasm", 1900000, 1.1, 1.05, "At a hundred, the loudest thing is the clock.", "+^d"], ["Royal Crest Ghostly", 1400000, 1.14, 1.1, "The smaller palace.", "+d"]]], ["crest", "suv", 2, [["Royal Crest Kohinoor", 1700000, 1.2, 1.15, "A palace that climbs stairs.", "+^d"]]], ["wingham", "luxury", 2, [["Wingham Continent", 980000, 1.2, 1.22, "Leather sewn by people who have time.", "_"]]],
 	["furioso", "sport", 2, [["Furioso Huracane", 1100000, 1.2, 1.24, "An angry wedge with a voice like thunder.", "_"], ["Furioso Aventura", 1650000, 1.28, 1.3, "Twelve cylinders, doors that point at the sky in the picture.", "_s"]]], ["furioso", "suv", 2, [["Furioso Uruz", 920000, 1.5, 1.6, "A bull among the cows.", "_s"]]], ["rossa", "sport", 2, [["Veloce Rossa 488", 1250000, 1.22, 1.26, "Red is not a colour here, it is a promise.", "_l"], ["Veloce Rossa Otto", 1550000, 1.27, 1.3, "Turn the key and the pigeons leave.", "s"]]], ["tempesta", "sport", 2, [["Tempesta 720", 1350000, 1.26, 1.3, "Lighter than its price.", "_"]]], ["stuttg", "sport", 2, [["Falkenried Neunelf", 640000, 1.14, 1.2, "The same shape for sixty years, because it was right.", "o"]]], ["stuttg", "suv", 2, [["Falkenried Pfeffer", 480000, 1.36, 1.4, "Takes the children to school in four seconds.", ""]]],
 	["volta", "sedan", 2, [["Volta Drei", 210000, 1.3, 1.6, "Updates itself at night.", ""]]], ["volta", "suv", 2, [["Volta Why", 240000, 1.26, 1.55, "No engine, no keys, no buttons.", "_"]]], ["volta", "luxury", 2, [["Volta Ess", 410000, 1.3, 1.7, "Your stomach arrives later.", ""]]], ["bavani", "suv", 2, [["Bavani Marutham", 360000, 1.22, 1.2, "Our own answer to all of them.", "+r"]]], ["bavani", "sedan", 2, [["Bavani 3", 165000, 1.2, 1.2, "Made by the river it is named after.", ""]]],
-	["ashwa", "bus", 3, [["Ashwa Viking 54", 185000, 1.05, 1.05, "The green one from your school days.", ""]]], ["ashwa", "lorry", 3, [["Ashwa Dost 16", 205000, 1.05, 1.08, "Two drivers, one radio.", ""]]], ["ashwa", "tipper", 3, [["Ashwa Boss 25", 265000, 1.1, 1.15, "Brings half a hill at once.", ""]]], ["bharath", "van", 3, [["Bharath Winger", 74000, 1.1, 1.05, "Twelve tourists and a guide.", "+"]]], ["bharath", "pickup", 3, [["Bharath Yodha", 56000, 1.15, 1.2, "Carries a field on its back.", ""]]], ["thozhan", "pickup", 3, [["Thozhan Jeeto", 30000, 0.95, 0.95, "Turns inside a tea shop.", "-"]]], ["thozhan", "auto", 3, [["Thozhan CNG Auto", 15500, 0.98, 1.0, "The green stripe means clean air.", ""]]]]
+	["ashwa", "bus", 3, [["Ashwa Viking 54", 185000, 1.05, 1.05, "The green one from your school days.", ""]]], ["ashwa", "lorry", 3, [["Ashwa Dost 16", 205000, 1.05, 1.08, "Two drivers, one radio.", ""]]], ["ashwa", "tipper", 3, [["Ashwa Boss 25", 265000, 1.1, 1.15, "Brings half a hill at once.", ""]]], ["bharath", "van", 3, [["Bharath Winger", 74000, 1.1, 1.05, "Twelve tourists and a guide.", "+"]]], ["bharath", "pickup", 3, [["Bharath Yodha", 56000, 1.15, 1.2, "Carries a field on its back.", ""]]], ["thozhan", "pickup", 3, [["Thozhan Jeeto", 30000, 0.95, 0.95, "Turns inside a tea shop.", "-"]]], ["thozhan", "auto", 3, [["Thozhan CNG Auto", 15500, 0.98, 1.0, "The green stripe means clean air.", ""]]],
+	["hinode", "asura", 2, [["Hinode Asura R", 980000, 1.0, 1.0, "Wide as a bus stop, with a wing for the washing.", ""]]], ["bavani", "vaanam", 2, [["Bavani Vaanam Turbo", 620000, 1.0, 1.0, "The engine sits behind. So do the other drivers.", ""]]], ["canyon", "kuthirai", 2, [["Iron Canyon Kuthirai 500", 740000, 1.0, 1.0, "Two stripes, eight cylinders, no patience.", ""]]],
+	["canyon", "minvetta", 2, [["Iron Canyon Minvetta", 890000, 1.0, 1.0, "Seven gears, two seats, one long bonnet.", ""]]], ["furioso", "kaatru", 2, [["Furioso Kaatru", 1850000, 1.0, 1.0, "The wind had to ask for the way.", ""]]]]
 static var _models := {}
 static var _by := {}                 # body -> ids
 static var _maker := {"Kuyil Cycles": "", "Thangam Motors": "thunai", "Vaigai Bikes": "vaigai", "Kombu": "kombu", "Minnal": "minnal", "Nawab Motorcycles": "nawab", "Kuruvi Motors": "kuruvi", "Oktava": "oktava", "Yaanai": "yaanai", "Bavani Automobil": "bavani", "Thozhan": "thozhan", "Bharath Commercial": "bharath", "Oli Electric": "oli", "Bharath Heritage": ""}
@@ -83,22 +85,23 @@ static func wear(m: Node3D, id: String) -> void:
 	if id == "" or not Motors.CAT.has(id): return
 	var c: Array = Motors.CAT[id]; var k: String = c[2]; var who := maker(id); var x := extras(id); var base: Vector3 = m.get_meta("base_scale", m.scale); m.set_meta("base_scale", base)
 	m.scale = base * Vector3(1.0 + (0.015 if "+" in x else 0.0), 1.0 + (0.045 if "^" in x else 0.0) - (0.045 if "_" in x else 0.0), 1.0 + (0.045 if "+" in x else 0.0) - (0.045 if "-" in x else 0.0))
+	profile(m, k); Shapes.wear(m, id)
 	if who == "" : return
-	var n := Node3D.new(); n.name = "maker"; m.add_child(n); var key := id; if not _made.has(key): _made[key] = _mesh(profile(m, k), k, who, x)
+	var n := Node3D.new(); n.name = "maker"; m.add_child(n); var key := id; if not _made.has(key): _made[key] = _mesh(profile(m, k), k, who, x, id)
 	var mi := MeshInstance3D.new(); mi.mesh = _made[key][0]; mi.visibility_range_end = 55.0 if Vehicle.SPECS[k].size.x > 1.0 else 26.0; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.add_child(mi)
 	if _made[key][1]: var big := MeshInstance3D.new(); big.mesh = _made[key][1]; big.visibility_range_end = 130.0; n.add_child(big)
 	if Vehicle.SPECS[k].size.x > 1.0 and k != "auto":
 		var q: Vector3 = _made[key][2]; var l := Label3D.new(); l.text = String(c[0]).to_upper(); l.font = Style.font(true, 700); l.font_size = 40; l.pixel_size = 0.0016; l.outline_size = 0; l.modulate = Color(0.86, 0.87, 0.90); l.shaded = true; l.double_sided = false; l.position = q; l.rotation.y = PI; l.visibility_range_end = 13.0; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; n.add_child(l)
-static func _mesh(p: Dictionary, k: String, who: String, x: String) -> Array:
+static func _mesh(p: Dictionary, k: String, who: String, x: String, id := "") -> Array:
 	var S: Vector3 = Vehicle.SPECS[k].size; var two := S.x < 1.0; var b := MeshBuilder.new(); var g := MeshBuilder.new(); var any := false; var box: AABB = p.box; var chrome := Color(0.80, 0.82, 0.85); var R: Array = M[who]
 	if two:      # the sign on both sides of the tank
 		var z := 0.28 if k in ["bike", "cruiser", "streetbike", "racer", "trail"] else 0.42; var y := 0.86 if k in ["bike", "cruiser", "streetbike", "racer", "trail"] else 0.72
 		for sd in [1.0, -1.0]: b.xf = Transform3D(Basis(Vector3.UP, sd * PI / 2), Vector3(sd * (0.165 if k != "trail" else 0.135), y, z)); _badge(b, R[1], R[2], 0.050)
-		b.xf = Transform3D(); return [b.commit(), null, Vector3.ZERO]
+		b.xf = Transform3D(); Parts.two(b, k, id); return [b.commit(), null, Vector3.ZERO]
 	var big := S.y > 1.95; var gy: float = clampf(S.y * 0.44, 0.42, 1.05) if not big else S.y * 0.36; if k in ["hatch", "car", "sedan", "suv", "taxi", "luxury"]: gy += 0.13      # above the number plate
 	if k in ["sport", "raja", "rani", "begum"]: gy = 0.52
 	var fz: float = _at(p.f, gy, 0.08, S.z / 2) + 0.012; var w := minf(S.x * 0.40, 0.86); var h := clampf(S.y * 0.13, 0.12, 0.26); var dark := Color(0.02, 0.02, 0.024)
-	match R[3]:
+	match "" if k in Vehicle.OWN else R[3]:
 		"bars": b.box("gloss", Vector3(0, gy, fz), Vector3(w, h, 0.03), dark, "fblrtd"); for i in 3: b.box("metal", Vector3(0, gy - h / 2 + (i + 0.5) * h / 3, fz + 0.017), Vector3(w, 0.016, 0.01), chrome, "ftd")
 		"wide": b.box("gloss", Vector3(0, gy, fz), Vector3(w * 1.1, h * 0.8, 0.03), dark, "fblrtd"); b.box("metal", Vector3(0, gy, fz + 0.018), Vector3(w * 1.16, 0.034, 0.014), chrome, "ftdlr")
 		"mesh": b.box("gloss", Vector3(0, gy, fz), Vector3(w, h * 1.2, 0.03), dark, "fblrtd"); for i in 9: for j in 4: b.box("metal", Vector3((i - 4) * w / 9.2 + (j % 2) * 0.02, gy + (j - 1.5) * h * 0.28, fz + 0.016), Vector3(0.034, 0.014, 0.008), Color(0.42, 0.44, 0.47), "f")
@@ -128,14 +131,17 @@ static func _mesh(p: Dictionary, k: String, who: String, x: String) -> Array:
 	var top := 0.0; for q in p.t: if absf(q * 0.15 - mid) < S.z * 0.25: top = maxf(top, p.t[q])
 	if "r" in x:
 		any = true; for sd in [1.0, -1.0]: g.box("metal", Vector3(sd * S.x * 0.31, top + 0.045, mid - 0.25), Vector3(0.035, 0.03, S.z * 0.36), Color(0.62, 0.64, 0.68), "fblrtd"); for e in [-1.0, 1.0]: g.box("metal", Vector3(sd * S.x * 0.31, top + 0.01, mid - 0.25 + e * S.z * 0.165), Vector3(0.035, 0.07, 0.06), Color(0.3, 0.31, 0.33), "fblr")
+	var up := 0.014 if id == "" else 0.014 + 0.05 * absf(Shapes.plan(id).get("slope", 0.0))
 	if "d" in x:      # the roof in a second colour: a thin shell over it
 		any = true; var dc := Color(0.04, 0.04, 0.05) if who != "crest" else Color(0.72, 0.73, 0.76); var z := mid + S.z * 0.10
 		while z > mid - S.z * 0.26:
-			var a := _at(p.t, z, 0.15, 0.0); var c := _at(p.t, z - 0.15, 0.15, 0.0); if a > top - 0.16 and c > top - 0.16: var hw := S.x * 0.30; g.quad("paint", Vector3(-hw, a + 0.006, z), Vector3(hw, a + 0.006, z), Vector3(hw, c + 0.006, z - 0.15), Vector3(-hw, c + 0.006, z - 0.15), dc)
+			var a := _at(p.t, z, 0.15, 0.0); var c := _at(p.t, z - 0.15, 0.15, 0.0); if a > top - 0.16 and c > top - 0.16: var hw := S.x * 0.30; g.quad("paint", Vector3(-hw, a + up, z), Vector3(hw, a + up, z), Vector3(hw, c + up, z - 0.15), Vector3(-hw, c + up, z - 0.15), dc)
 			z -= 0.15
 	if "s" in x:
 		any = true; var ty := _at(p.t, z0 + 0.25, 0.15, 0.8); g.box("gloss", Vector3(0, ty + 0.20, z0 + 0.20), Vector3(S.x * 0.84, 0.03, 0.26), Color(0.04, 0.04, 0.045), "fblrtd"); for sd in [1.0, -1.0]: g.box("gloss", Vector3(sd * S.x * 0.28, ty + 0.10, z0 + 0.22), Vector3(0.03, 0.20, 0.14), Color(0.04, 0.04, 0.045), "fblr"); g.box("gloss", Vector3(sd * S.x * 0.42, ty + 0.20, z0 + 0.20), Vector3(0.02, 0.11, 0.28), Color(0.04, 0.04, 0.045), "fblrtd")
-	return [b.commit(), g.commit() if any else null, Vector3(S.x * 0.25, ry + 0.005, rz - 0.006)]
+	any = Parts.fit(g, p, k, id, top, S, func(d: Dictionary, q: float, st: float, far: float) -> float: return _at(d, q, st, far)) or any
+	var tag := Vector3(S.x * 0.25, ry + 0.005, rz - 0.006); if id != "" and Shapes.facts(k).size() > 0: Shapes.carry(b, id); Shapes.carry(g, id); tag = Shapes.bend(tag, Shapes.plan(id), Shapes.facts(k))
+	return [b.commit(), g.commit() if any else null, tag]
 ## The signs, drawn flat in the x-y plane and looking to +z. r is the radius.
 static func _badge(b: MeshBuilder, k: String, c: Color, r: float) -> void:
 	var ch := Color(0.86, 0.87, 0.90); var disc := func(rad: float, z: float, col: Color, mat := "gloss") -> void: for i in 18: var a := i * TAU / 18; var d := (i + 1) * TAU / 18; b.quad(mat, Vector3(0, 0, z), Vector3(cos(a) * rad, sin(a) * rad, z), Vector3(cos((a + d) / 2) * rad, sin((a + d) / 2) * rad, z), Vector3(cos(d) * rad, sin(d) * rad, z), col)

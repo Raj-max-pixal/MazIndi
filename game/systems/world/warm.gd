@@ -1,7 +1,7 @@
 class_name Warm extends Node
 ## Loads and draws every kind of thing once while the loading screen is up. Without this the game stopped for a moment
 ## whenever the first animal, tree, dress or vehicle of a kind came into view: read from the disk, sent to the graphics chip, shader built.
-const DIRS := ["res://assets/vehicles/", "res://assets/characters/", "res://assets/animals/", "res://assets/nature/", "res://assets/people/"]
+const DIRS := ["res://assets/vehicles/", "res://assets/characters/", "res://assets/animals/", "res://assets/nature/", "res://assets/people/", "res://assets/guests/", "res://assets/guests/cars/"]
 static var kept := {}                   # path -> resource; holding them keeps them in memory
 static var asked: Array[String] = []
 var main: Node
@@ -49,7 +49,7 @@ func show_all(at: Transform3D) -> void:
 	for n in ["neem", "rain", "palm", "oak", "jack", "bougain", "scooter", "auto", "car", "chair", "crate", "tank", "pole", "lamp", "stall", "trash", "tyre", "cement", "fern", "banana", "bollard", "hibiscus", "marigold", "jasmine", "shrub_a", "shrub_b", "rock", "boulder_a", "box_a", "box_b", "wood_crate", "far_neem", "far_palm"]:
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true; mm.mesh = Props.mesh(n); mm.instance_count = 1; mm.set_instance_transform(0, Transform3D()); mm.set_instance_color(0, Color.WHITE); var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; L.append(mi)
 		if n in Props.LITE: var m2 := MultiMeshInstance3D.new(); var o := MultiMesh.new(); o.transform_format = MultiMesh.TRANSFORM_3D; o.use_colors = true; o.mesh = Props.lite(n); o.instance_count = 1; o.set_instance_transform(0, Transform3D()); o.set_instance_color(0, Color.WHITE); m2.multimesh = o; L.append(m2)
-	for k2 in Vehicle.SPECS: if ResourceLoader.exists("res://assets/vehicles/%s.glb" % k2): var vm := Vehicle.model(k2); Plates.ready_for(k2, vm); L.append(vm)
+	for k2 in Vehicle.SPECS: if ResourceLoader.exists(Vehicle.path(k2)): var vm := Vehicle.model(k2); Plates.ready_for(k2, vm); L.append(vm)
 	for o in Plates.texts(): L.append(o)
 	for k2 in Animal.KINDS: var a := Animal.make(k2, 1); if a: L.append(a)
 	for p in kept: if kept[p] is PackedScene and p.begins_with(DIRS[1]): L.append(CharacterRig.make(p.get_file().trim_suffix(".glb")))

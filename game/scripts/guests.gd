@@ -20,7 +20,7 @@ const ALL := {
 	"woman4": {"looks": ["woman_tee"], "jobs": [], "share": 8, "cloth": {"top": [Color.WHITE, Color(1.0, 0.60, 0.56), Color(0.66, 0.74, 1.0)], "bottom": [Color.WHITE]}, "skin": [1, 6]},
 	"marina": {"looks": ["woman_tee"], "jobs": ["tourist", "office worker"], "share": 6, "cloth": {"top": [Color.WHITE, Color(0.78, 0.86, 1.0)]}, "skin": [1, 5]},
 	"euro": {"looks": ["woman_tee", "woman_kurta"], "jobs": [], "share": 8, "cloth": {"top": [Color.WHITE, Color(1.0, 0.72, 0.72), Color(0.72, 0.84, 1.0)]}, "skin": [1, 7]},
-	"afro": {"looks": ["woman_tee"], "jobs": ["office worker", "tourist", "teacher"], "share": 5, "cloth": {"top": [Color.WHITE, Color(0.75, 0.82, 1.0)]}, "skin": [3, 8]},
+	"afro": {"looks": ["woman_tee"], "jobs": ["office worker", "tourist", "teacher"], "share": 5, "cloth": {"top": [Color.WHITE, Color(0.75, 0.82, 1.0)], "shoes": [Color(0.14, 0.16, 0.22), Color(0.10, 0.12, 0.15)]}, "skin": [3, 8]},
 	"asian": {"looks": ["woman_tee", "woman_kurta"], "jobs": ["office worker", "student", "bank clerk"], "share": 8, "cloth": {"top": [Color.WHITE, Color(1.0, 0.76, 0.70), Color(0.72, 0.90, 0.82)]}, "skin": [1, 6]},
 	"soldier": {"looks": [], "jobs": [], "share": 0, "cloth": {}, "skin": [2, 7]},
 }

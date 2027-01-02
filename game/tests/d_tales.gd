@@ -701,3 +701,23 @@ func _guests(who: String) -> void:
 	for r: CharacterRig in R: r.sit = 0.0; r.act = ""; for f in 20: r.animate(0.03)
 	for i in R.size(): await _look(R[i].global_position - d * 0.85 + Vector3.UP * 1.66 + w * 0.12, R[i].global_position + Vector3.UP * 1.60, 38.0); await shot("d_g%sf%d" % [tag, i])
 	for r in R: r.queue_free()
+
+## Every named model on sheets of twelve, and the five cars the owner brought from near by.
+func p_owncars() -> void:
+	await _start("chennai", 10.0); Settings.v.traffic = 0; Settings.v.npcs = 0; var P := World.P; var at: Vector3 = main.player.global_position; var e: Array = P.nearest(at, 7, 2); var a := P.along(e[0], P.elen[e[0]] * 0.5); var side: Vector3 = a[1].cross(Vector3.UP).normalized(); await _w(1.0)
+	var n := 0; for q in [["asura", Color(0.03, 0.09, 0.40)], ["vaanam", Color(0.55, 0.20, 0.03)], ["kuthirai", Color(0.60, 0.03, 0.04)], ["minvetta", Color(0.86, 0.66, 0.04)], ["kaatru", Color(0.80, 0.34, 0.02)]]:
+		n += 1; var v := Vehicle.make(q[0], Transform3D(Basis(Vector3.UP, atan2(a[1].x, a[1].z)), a[0] + Vector3.UP * 0.1), q[1]); main.add_child(v); var d := TrafficCar.driver(q[0], n * 7); v.add_child(d); v.set_physics_process(false); v.global_position.y = World.ground(a[0] + Vector3.UP * 2) + 0.03; await _w(0.3)
+		await _look(a[0] + a[1] * 5.2 + side * 3.2 + Vector3.UP * 1.5, a[0] + Vector3.UP * 0.5, 46.0); await shot("d_car%da" % n); await _look(a[0] - a[1] * 4.6 - side * 3.4 + Vector3.UP * 1.9, a[0] + Vector3.UP * 0.5, 46.0); await shot("d_car%db" % n); await _look(a[0] - side * 2.3 + a[1] * 0.7 + Vector3.UP * 1.25, a[0] + Vector3.UP * 0.75 - a[1] * 0.2, 60.0); await shot("d_car%dc" % n); v.free()
+func p_fleet1() -> void: await _fleet(0)
+func p_fleet2() -> void: await _fleet(1)
+func _fleet(part: int) -> void:
+	main.hud.visible = false
+	await _start("chennai", 10.0); Settings.v.traffic = 0; Settings.v.npcs = 0; var P := World.P; var at: Vector3 = main.player.global_position; var e: Array = P.nearest(at, 7, 2); var a := P.along(e[0], P.elen[e[0]] * 0.5); var side: Vector3 = a[1].cross(Vector3.UP).normalized(); await _w(1.0)
+	var L := Motors.CAT.keys().filter(func(i): return Motors.CAT[i][2] in Shapes.CARS); var rooms := Vector3(0, 3200, 0); var g := MeshInstance3D.new(); var pl := PlaneMesh.new(); pl.size = Vector2(60, 60); g.mesh = pl; var gm := StandardMaterial3D.new(); gm.albedo_color = Color(0.36, 0.37, 0.39); g.material_override = gm; main.add_child(g); g.global_position = rooms
+	var sheets := ceili(L.size() / 12.0); print("NOTE ", L.size(), " models, ", sheets, " sheets")
+	for s in range(part, sheets, 2):
+		var all := []; for i in 12:
+			if s * 12 + i >= L.size(): break
+			var id: String = L[s * 12 + i]; var m := Vehicle.model(Motors.CAT[id][2], Tasks.PAINT[(s * 5 + i * 3) % Tasks.PAINT.size()][1], false); Makers.wear(m, id); main.add_child(m); all.append(m); m.global_position = rooms + Vector3((i % 4 - 1.5) * 4.1, 0.0, (i / 4 - 1) * 4.6); m.rotation.y = 0.62
+			var l := Label3D.new(); l.text = Motors.CAT[id][0]; l.font_size = 52; l.pixel_size = 0.006; l.position = m.global_position + Vector3(0, 0.25, 2.3); l.rotation.x = -0.9; l.modulate = Color.BLACK; l.outline_size = 0; main.add_child(l); all.append(l)
+		await _w(1.2); await _look(rooms + Vector3(0, 9.5, 12.5), rooms + Vector3(0, 0, 0.9), 50.0); await shot("d_fleet%02d" % (s + 1)); for m in all: m.queue_free()

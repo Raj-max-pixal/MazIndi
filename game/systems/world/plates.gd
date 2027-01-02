@@ -36,7 +36,7 @@ static func put(o: Node3D) -> void:
 	for s in spots(o.kind, m):
 		var w: float = s[1]; var h: float = s[2]; var p := MeshInstance3D.new(); var g := QuadMesh.new(); g.size = Vector2(w, h); p.mesh = g; p.name = "np_%d" % n; n += 1
 		if not _mats.has(q[0]): var a := StandardMaterial3D.new(); a.albedo_color = q[0]; a.roughness = 0.55; _mats[q[0]] = a
-		p.material_override = _mats[q[0]]; p.transform = s[0]; p.visibility_range_end = FAR; p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.add_child(p)
+		p.material_override = _mats[q[0]]; p.transform = s[0]; p.position = Shapes.moved(m, p.position); p.visibility_range_end = FAR; p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.add_child(p)
 		var l := Label3D.new(); l.text = t; l.font = f; l.font_size = 48; l.outline_size = 0; l.shaded = true; l.double_sided = false; l.modulate = q[1]; l.pixel_size = minf(w * 0.90 / maxf(1.0, f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 48).x), h * 0.92 / 48.0); l.position.z = 0.004; l.visibility_range_end = FAR; p.add_child(l)
 # --- words painted on the back, as every driver has his own ---------------------------------------
 ## kind: [height of the words, width, height of the letters, colour]

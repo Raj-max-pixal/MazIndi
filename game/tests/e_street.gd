@@ -1817,3 +1817,17 @@ func v9_leaves() -> void:
 	for q in F._got: var p: Vector3 = q[0].origin; bad += int(Nav.at(W, p) >= 0); hang += int(absf(p.y - World.surface(p, 1.0, 3.0)) > 0.05)
 	ok(bad == 0 and hang < w / 50 + 1, "on the ground, outside the houses", [bad, hang]); GameState.day = 15; F.arrive(); for i in 300: await get_tree().process_frame; if F.count > 0: break
 	ok(F.count < w * 0.4, "few in the monsoon", F.count)
+
+## The body shop and the guests: every model a shape of its own, still standing on its wheels; the guests are seen in a real crowd.
+func v9_shapes() -> void:
+	await town("chennai"); var was := Lite.later; Lite.later = false; var seen := {}; var bad := []; var cars := 0; var parts := {}
+	for id in Motors.CAT:
+		var k: String = Motors.CAT[id][2]; var p := Shapes.plan(id); var key := "%s %s %s %s" % [k, p, Parts.list(id), Makers.extras(id) + Makers.maker(id)]; seen[key] = id; for q in Parts.list(id): parts[q] = parts.get(q, 0) + 1
+		if p.is_empty(): continue
+		cars += 1; var m := Vehicle.model(k, Color.WHITE, false); var n0 := Shapes.pieces(m).size(); Makers.wear(m, id); var S: Vector3 = Vehicle.SPECS[k].size; var b := AABB(); for mi: MeshInstance3D in Shapes.pieces(m): b = b.merge(mi.transform * mi.mesh.get_aabb())
+		if absf(b.size.z - S.z) > 0.75 or b.end.y > S.y + 0.55 or Shapes.pieces(m).size() != n0: bad.append([id, b.size, S])
+		if Shapes._wheels(m).size() != 4 or Shapes._wheels(m).any(func(w): return w.get_node_or_null("rim") == null): bad.append([id, "wheels", Shapes._wheels(m).size()])
+		m.free()
+	ok(seen.size() >= 150, "vehicles that differ in body, wheels or parts", [seen.size(), cars]); ok(bad.is_empty(), "each on four wheels with a sane size", bad.slice(0, 6)); print("NOTE ", parts); Lite.later = was
+	for k in Vehicle.OWN:
+		var v := Vehicle.make(k, Transform3D(Basis(), main.player.global_position + Vector3(3, 1, 0)), Color.RED); main.add_child(v); main.vehicles.append(v); await secs(0.4); main.player.enter_vehicle(v); await secs(0.5); ok(main.player.vehicle == v and v._wheels.size() == 4, k + ": sits at the wheel"); main.player.leave_vehicle(); await secs(0.3); v.queue_free(); main.vehicles.erase(v)

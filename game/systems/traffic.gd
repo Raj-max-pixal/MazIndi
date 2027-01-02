@@ -272,9 +272,11 @@ func _along(p: Vector3) -> int:
 		if best < 0: return -1
 		e = best / 2; d = 1 if best % 2 == 0 else -1; s = 0.0 if d > 0 else P.elen[e]
 	return -1
+## The dear ones: one in twenty-five, and one of these only now and then.
+const RICH := ["luxury", "luxury", "luxury", "luxury", "sport", "sport", "vaanam", "kuthirai", "minvetta", "asura", "hyper", "kaatru"]
 func _add_car(p: Vector3) -> void:
 	Watchdog.mark("a vehicle")
-	var P := World.P; var k: String = MIX[_rng.randi() % MIX.size()]; var e := _edge(p, 170); if e < 0 or P.elen[e] < 12: return
+	var P := World.P; var k: String = MIX[_rng.randi() % MIX.size()] if _rng.randf() > 0.04 or cars.any(func(c): return c.kind in RICH) else RICH[_rng.randi() % RICH.size()]; var e := _edge(p, 170); if e < 0 or P.elen[e] < 12: return
 	if _signals.hand.size() > 0: var near := P.nearest(P.npos[_signals.hand.k] + Vector3(_rng.randf_range(-1, 1), 0, _rng.randf_range(-1, 1)) * 110.0, 6, 3); if near[0] >= 0 and P.elen[near[0]] > 12: e = near[0]      # whoever comes near a crossing that is directed by hand wants to cross it
 	var d := 0 if P.eoneway(e) or _rng.randf() < 0.5 else 1; if not TrafficCar.usable(P, e * 2 + d, k): return
 	var f := _rng.randf(); var at := P.along(e, P.elen[e] * f, 1 if d == 0 else -1); var far: float = at[0].distance_to(p); if far < (30 if cars.size() < 4 or _signals.hand.size() > 0 else (65 if _in_view(at[0]) else 45)) or far > 185: return
