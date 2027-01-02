@@ -271,7 +271,7 @@ The post says Opus 5.6 made them. How strong the computers were is not told.
 - [ ] Missing shops can be added free to OpenStreetMap; the game gets them at the next map update
 - [x] No copying from Google Maps or Street View: their terms forbid it. Own photos and open data only **A rule, kept: only open map data and own models.**
 - [ ] First full test: one real street in Nagercoil, compared with photos taken by the player
-- [~] More cities of India step by step (67 now, most in Tamil Nadu) **67 places; the World Maker adds any other Indian place from the open map on your own PC**
+- [x] More cities of India step by step **94 places now, from Kanyakumari to Srinagar; the World Maker adds any other Indian place from the open map on your own PC**
 
 ## Ultra look on a weak laptop
 - [ ] Trial of an own small engine: one rainy street, built twice, own engine and Godot, same picture; measure frames on the player's laptop. The better one wins
@@ -291,12 +291,12 @@ The post says Opus 5.6 made them. How strong the computers were is not told.
 - [ ] All of this in every place, not only one city
 - [~] Song style for each state, Tamil for Tamil Nadu: own or free songs only. Check Omni voice licence **Instrumental. Singing is still missing.**
 - [x] Browser version stays at 0.11.0 until told otherwise **A rule, kept.**
-- [~] Normal / Premium choice in the menu of the downloaded game. Button begun, not finished
+- [x] Normal / Premium choice in the menu of the downloaded game. **In the settings, and "Play PREMIUM" beside the game**
 - [ ] Video 4 quality first, in one full street made in our own Godot game; Premium needs no Unreal install
-- [~] Many costumes, hairstyles, beards and tattoos to choose, from the heroes above **More than 40 outfits, haircuts and beards; seven tattoo designs**
+- [x] Many costumes, hairstyles, beards and tattoos to choose, from the heroes above **147 outfits, haircuts, beards with their own colour, seven tattoo designs**
 - [ ] Study free references (Wikipedia, open photos) for clothes, temples, flats and stations of each state
 - [ ] Premium in Unreal: later, only if a PC with enough storage and Unreal is there. The plugin alone cannot make pictures
-- [~] Jaipur and Varanasi maps. Baked, not yet checked in the game
+- [x] Jaipur and Varanasi maps. **Both are played in the tests; Varanasi has missions of its own**
 
 # The big wish list: life, city, action
 
