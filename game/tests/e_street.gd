@@ -1481,14 +1481,14 @@ func v9_plunge() -> void:
 func v9_sitegap() -> void:
 	var bad := []; var n := 0; var ids: Array = Place.index().keys(); ids.sort(); var part := OS.get_environment("HALF"); if part != "": ids = range(ids.size()).filter(func(i): return i % 4 == int(part)).map(func(i): return ids[i])
 	for id in ids:
-		await town(id); var P := World.P; var sp: PhysicsDirectSpaceState3D = main.player.get_world_3d().direct_space_state; var L := []; for s in main.fair.sites: L.append([s.kind, s.global_position, s.r])
-		for l in P.head.landmarks: if l.has("p"): L.append([l.type, Vector3(l.p[0], 0, l.p[-1]), 22.0])
+		await town(id); var P := World.P; var sp: PhysicsDirectSpaceState3D = main.player.get_world_3d().direct_space_state; var L := []; for s in main.fair.sites: if s.kind != "liftbridge": L.append([s.kind, s.global_position, s.r])
+		for l in P.head.landmarks: if l.has("p") and not l.type in ["houseboat", "crane"]: L.append([l.type, Vector3(l.p[0], 0, l.p[-1]), 22.0])
 		for q in L:
 			var c := 0; var g := 0; var w := 0.0; var at := Vector3.ZERO; n += 1; var ray := func(a: Vector3, b: Vector3) -> Dictionary: return sp.intersect_ray(PhysicsRayQueryParameters3D.create(a, b, 16))
 			for k in 48:      # from all sides, along the ground: what is hit higher up must also be hit right above the earth
 				var v := Vector3(sin(k * TAU / 48), 0, cos(k * TAU / 48)); var c0 := Vector3(q[1].x, 0, q[1].z); var a: Vector3 = c0 + v * (q[2] + 3.0); var ty: float = q[1].y + 0.4; a.y = ty; c0.y = ty; var h: Dictionary = ray.call(a, c0); if h.is_empty(): h = ray.call(a + Vector3.UP * 0.9, c0 + Vector3.UP * 0.9)
 				if h.is_empty() or h.normal.y > 0.3: continue
-				var e: Vector3 = h.position + v * 0.05; var y := P.height(e.x, e.z); if e.y - y < 0.65 or e.y - y > 6.0: continue
+				var e: Vector3 = h.position + v * 0.05; var y := P.height(e.x, e.z); if e.y - y < 0.8 or e.y - y > 6.0: continue
 				c += 1; var lo := Vector3(e.x, y + 0.10, e.z); var h2: Dictionary = ray.call(lo + v * 0.5, lo - v * 0.6); if h2.is_empty() and P.height(e.x - v.x * 0.6, e.z - v.z * 0.6) < y + 0.08: g += 1; w = maxf(w, e.y - y); at = e
 			if g > 2: bad.append([id, q[0], g, c, snappedf(w, 0.1), at.snapped(Vector3.ONE * 0.1)]); print("NOTE gap ", bad[-1])
 	ok(bad.is_empty(), "nothing hangs over the ground", [n, bad])

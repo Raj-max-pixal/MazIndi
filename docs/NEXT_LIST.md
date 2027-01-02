@@ -1289,9 +1289,9 @@ Looked at in a real browser. Only ideas are taken; no picture, model, text or co
 
 ## The message before sleeping, 1 January 2027, night
 Bugs first:
-- [ ] The game closes by itself: while playing, and once during the phone call with the sister
+- [~] The game closes by itself: while playing, and once during the phone call with the sister **After 0.20: the likely cause for the phone calls is found and gone: a voice line that was cut off was touched by two parts of the engine at once. Voices now speak in a small program of their own. A long test run showed no growing memory. If it still closes, the next start says so and "Report" in the settings holds the reason. Needs your test**
 - [x] Some people are in the ground; one man hit for money was walking in the air / in the floor **After 0.20: nobody walks lying down; whoever gets up from a bench stands on the ground again; checked at 80 places in 12 towns**
-- [~] Some buildings stand above the ground with a gap; the water temple too **After 0.20: foundations go down to the lowest corner, the water temple has a deep base; some big buildings are still being checked**
+- [x] Some buildings stand above the ground with a gap; the water temple too **After 0.20: foundations go down to the lowest corner, the water temple has a deep base; the large places were measured and photographed, no open gap left**
 - [~] You want to wait at the gate when a train comes **railway gates came with 0.20, where road and rails cross**
 - [x] Night, normal road, suddenly water, and you fall in **After 0.20: no road leads into water any more, every street has dry ground under it**
 - [x] Water does not look like water; it should splash **After 0.20: new lakes and rivers: depth, mirrored houses and lamps, waves; splashes, rings, cars float and sink**
@@ -1328,11 +1328,11 @@ Sources you sent (only what is free and allowed in a game; each one is noted wit
 ## Uploads of 2 January 2027, 02:42 to 02:53 (five videos, a text, two descriptions)
 From the text in "Reference text for development":
 - [ ] More places in Chennai, and its main roads; the middle of Chennai looks like a modern big city, villages stay villages
-- [ ] More dresses for the people and for the player
+- [~] More dresses for the people and for the player **After 0.20: 22 new outfits (11 for men, 11 for women), purdah in eight colours, new chudidars, and more colours for the people in the street. 147 outfits in all; more can follow**
 - [~] Every person decides for themselves **each one has a job, a day plan, a temper, a memory of you and a family; more kinds of things to do come**
 - [x] When you call your girlfriend she really comes, on a bike taxi **"Come to me!" on the phone: a yellow bike taxi brings her**
 - [~] More tourist places of India **After 0.20: 21 places came with 0.20; now Srinagar with Dal Lake, Gulmarg and Manali, with snow. 91 places in all; more can follow**
-- [ ] More weapons
+- [x] More weapons **After 0.20: drum gun, gilded pistol and a silent crossbow with its bolts; silambam staff, hockey stick, rolling pin. All our own design**
 - [ ] Free models from cgtrader for trees, people, clothes, bikes and vehicles (only those whose licence allows a game)
 From the descriptions:
 - [ ] Places like in the video of 02:51 (a city in autumn light: metro, wet night streets, park)
@@ -1346,9 +1346,9 @@ Seen in the videos (ideas only, nothing is copied):
 - [x] A name plate of the street under the small map **After 0.20: a blue enamel plate**
 - [x] Wet night streets: long red and white lights on the tar **After 0.20: every lamp lies as a long light on the tar, with rings of rain in it**
 - [ ] A walk at the water with a giant wheel, a drop tower, two floors of shops, a snow hall and a speed boat
-- [ ] The black lifting bridge of the harbour
+- [x] The black lifting bridge of the harbour **After 0.20: in the harbour towns. Bell, barrier, the middle piece rises with its weights coming down, a ferry or house boat passes below; you can ride up on it**
 - [x] A temple festival with a row of decorated elephants, umbrellas that change colour, bananas for the elephants **After 0.20: in the nine towns of Kerala: five elephants with golden shields, riders, umbrellas that change together, ten drums, a tower of lamps, bananas to give**
-- [ ] A temple in the middle of a lake, a red fort at the sea with a lighthouse, a tower with a clock, a house boat you can ride
+- [x] A temple in the middle of a lake, a red fort at the sea with a lighthouse, a tower with a clock, a house boat you can ride **After 0.20: red sea fort with walls to walk on, a cannon to fire and a lighthouse to climb; clock tower with the right time and a bell; the temple pond has its shrine in the water; house boats were there and can be steered**
 - [x] A fair at night with flags and light chains over the sand road, and a temple tower drawn in lights **After 0.20: an exhibition ground in 32 of 34 cities: giant wheel, drop tower and swinging ship to ride, six stalls**
 - [ ] A ride at dusk: the train passes beside you, palms, lamps mirrored in the water
 

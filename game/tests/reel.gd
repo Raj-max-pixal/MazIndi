@@ -71,9 +71,11 @@ func r_stadium() -> void:
 	await start("bengaluru", 2.5, false); var D := Stadium.here(main); var g := func(v: Vector3) -> Vector3: return D.to_global(v + Vector3.UP * D.y0)
 	D.book()["day"] = GameState.day; P.teleport(g.call(Vector3(6, 0.4, D.out + 14.0)), D.global_rotation.y + PI); await ready_here(); await wait(8.0); P.hide(); D._open(); await wait(3.0); D._cheer = 6.0
 	await roll(func(t: float): var k := soft(t); var a := lerpf(0.25, 1.15, k); look(g.call(Vector3(sin(a), 0, cos(a)) * lerpf(D.out + 46.0, D.out * 0.55, k) + Vector3.UP * lerpf(52.0, 15.0, k)), g.call(Vector3(0, 3, 0)), 66))
-func r_crowd() -> void:
-	await start("nagercoil", 17.0); await ready_here(); await wait(14.0); var h: float = P.heading; var f := Vector3(sin(h), 0, cos(h)); GameInput.virtual = {"forward": 1.0}; await wait(1.5)
-	await roll(func(t: float): var c := P.global_position; var fw := Vector3(sin(P.heading), 0, cos(P.heading)); var r := fw.cross(Vector3.UP); var k := soft(t); look(c + fw * lerpf(2.6, 3.4, k) + r * lerpf(1.3, -0.9, k) + Vector3.UP * lerpf(1.5, 1.7, k), c + Vector3.UP * 1.35, 52)); GameInput.virtual = {}
+func r_crowd() -> void:      # where most people are together
+	Settings.v.npcs = 90; await start("madurai", 17.0); await ready_here(); await wait(16.0); P.hide(); var L: Array = main.traffic.people.filter(func(q): return is_instance_valid(q) and q.visible).map(func(q): return q.global_position); var best := P.global_position; var most_ := -1
+	for p in L: var k := 0; for q in L: if p.distance_to(q) < 9.0: k += 1; if k > most_: most_ = k; best = p
+	var fw := Vector3.BACK; var far := 0.0; for i in 16: var d := Vector3(sin(i * TAU / 16), 0, cos(i * TAU / 16)); var q := PhysicsRayQueryParameters3D.create(best + Vector3.UP * 1.6, best + Vector3.UP * 1.6 + d * 14.0, 17); var h := P.get_world_3d().direct_space_state.intersect_ray(q); var l: float = 14.0 if h.is_empty() else best.distance_to(h.position); var see := 0; for p in L: if d.dot((best - p).normalized()) > 0.3: see += 1; if l + see > far: far = l + see; fw = d
+	print("NOTE people ", L.size(), " together ", most_); var c := best + fw * 7.5; var r := fw.cross(Vector3.UP); await roll(func(t: float): var k := soft(t); look(c + r * lerpf(-1.6, 1.4, k) + Vector3.UP * lerpf(1.5, 1.9, k) - fw * 1.5 * k, best + Vector3.UP * 1.2, 58))
 func r_city() -> void:
 	await start("chennai", 5.9); await ready_here(); await wait(6.0); var c: Vector3 = main.spawn_point(); await roll(func(t: float): var k := soft(t); GameState.hour = lerpf(6.0, 6.9, k); main.sky.update(); look(c + Vector3(lerpf(-90.0, 40.0, k), lerpf(26.0, 62.0, k), lerpf(-110.0, -150.0, k)), c + Vector3(20, lerpf(18.0, 10.0, k), 60), 66))
 func r_goa() -> void:

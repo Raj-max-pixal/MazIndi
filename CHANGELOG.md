@@ -1,6 +1,11 @@
 # Changelog
 
 ## Next
+- New: an old red fort at the sea. Walk on the walls, fire the cannon, climb 112 steps to the lamp of the lighthouse; at night its beam goes round.
+- New: the black lifting bridge of the harbour. Bell, barrier, the middle goes up and a ferry passes below. Stand on it and you go up too.
+- New: a clock tower in the towns. All four clocks show the time of the game and the bell counts the hours. Sit below it and wait for somebody.
+- New: drum gun, gilded pistol, silent crossbow, silambam staff, hockey stick, and the rolling pin.
+- New: 22 outfits: ikat and batik shirts, a black kurta with zari, long dresses, skirts, kurtis, a lehenga and three saris.
 - New: the temple festival in every town of Kerala. Elephants in a row with golden shields, riders with silk umbrellas that all change their colour at once, two rows of drums with their own rolling beat, a tower of lamps behind them, and bananas for you to give.
 - Fixed: in the snow towns the snow lies on the ground, no longer in the middle of high foundations.
 - New: an exhibition ground in 32 cities. Ride the giant wheel, the drop tower and the swinging ship, eat hot bajji under the light chains, and watch a temple tower draw itself in bulbs at night.
