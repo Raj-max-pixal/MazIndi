@@ -1352,3 +1352,7 @@ Seen in the videos (ideas only, nothing is copied):
 - [x] A fair at night with flags and light chains over the sand road, and a temple tower drawn in lights **After 0.20: an exhibition ground in 32 of 34 cities: giant wheel, drop tower and swinging ship to ride, six stalls**
 - [~] A ride at dusk: the train passes beside you, palms, lamps mirrored in the water **trains run on the real lines, palms and mirrored lamps are there; not yet one road where all of it comes together**
 
+## Message of 2 January 2027, morning
+- [ ] Make everything faster: starting, changing towns and frames on the player's PC; measure again with 0.21 against the 0.18.3 result
+- [~] Low picture as clear as in the FPS measuring run while playing **0.21 draws Low in 1920x1080; the player's PC has to confirm it**
+- [~] Finish what is open in this list
