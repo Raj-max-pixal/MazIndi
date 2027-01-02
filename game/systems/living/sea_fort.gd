@@ -72,8 +72,9 @@ func _cannons(b: MeshBuilder) -> void:
 func tell() -> void: main.hud.caption("Watchman", TALES[_told % TALES.size()], 5.0); _told += 1; if _told == TALES.size(): GameState.count("fortlore")
 func climb() -> void:
 	main.life.close(); if not main.life.pay(10, "Lighthouse"): return
-	main.hud.fade_to(func(): main.player.teleport(to_global(Vector3(LIGHT.x, y + LH + 0.15, LIGHT.z + 1.75)), global_rotation.y); main.player.cam.yaw = global_rotation.y + PI; up = true; GameState.energy = maxf(0.05, GameState.energy - 0.06); GameState.count("lighthouse"); GameState.toast.emit("112 steps", "Your knees say no, your eyes say yes. [E] takes you down again.")) if main.hud.has_method("fade_to") else _top()
-	if get_node_or_null("down") == null: var q := Fair.Spot.new(); q.name = "down"; q.label = "Down the stairs"; q.f = func(): main.life.close(); up = false; main.player.teleport(to_global(Vector3(LIGHT.x, y + 0.2, LIGHT.z + 4.2)), global_rotation.y); q.position = Vector3(LIGHT.x, y + LH + 0.1, LIGHT.z + 1.75); add_child(q)
+	_top()
+	if get_node_or_null("down") == null: var q := Fair.Spot.new(); q.name = "down"; q.label = "Down the stairs"; q.f = _back_down; q.position = Vector3(LIGHT.x, y + LH + 0.1, LIGHT.z + 1.75); add_child(q)
+func _back_down() -> void: main.life.close(); up = false; main.player.teleport(to_global(Vector3(LIGHT.x, y + 0.2, LIGHT.z + 4.2)), global_rotation.y)
 func _top() -> void: main.player.teleport(to_global(Vector3(LIGHT.x, y + LH + 0.15, LIGHT.z + 1.75)), global_rotation.y); main.player.cam.yaw = global_rotation.y + PI; up = true; GameState.energy = maxf(0.05, GameState.energy - 0.06); GameState.count("lighthouse"); GameState.toast.emit("112 steps", "Your knees say no, your eyes say yes.")
 func fire() -> void:
 	main.life.close(); if not ball.is_empty() or not main.life.pay(50, "Old cannon"): return

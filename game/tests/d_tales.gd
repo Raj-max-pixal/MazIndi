@@ -647,3 +647,10 @@ func p_seafort() -> void:
 func p_clock() -> void:
 	await _start("nagercoil", 16.35); var A := ClockTower.at(main); if A == null: print("FAIL none"); return
 	main.player.teleport(A.to_global(Vector3(0, A.y + 0.4, 9)), 0.0); await _w(7.0); main.hud.visible = false; main.player.hide(); var o := A.y; _look(A.to_global(Vector3(6.5, o + 1.7, 16)), A.to_global(Vector3(0, o + 7.6, 0)), 66); await _w(1.0); await shot("d_clock1"); GameState.hour = 3.2; await _w(2.0); _look(A.to_global(Vector3(-4, o + 1.7, 11)), A.to_global(Vector3(0, o + 7.0, 0)), 70); await _w(1.0); await shot("d_clock2")
+func p_dress21() -> void:
+	await _start("nagercoil", 10.0); var P: Player = main.player; await _w(4.0); main.hud.visible = false; var n := Goods.OUTFITS.size(); var k := 0
+	for i in range(n - 22, n): HeroChoice.be("woman" if HeroChoice.hers(i) else "", P); GameState.more.erase("legs"); GameState.outfit = i; Goods.dress(P); await _w(0.5); var f := P.global_basis.z; var o := P.global_position; _look(o + Vector3.UP * 1.25 + f.rotated(Vector3.UP, 0.35) * 3.0, o + Vector3.UP * 0.92, 40); await _w(0.3); await shot("d_dr%02d" % k); k += 1
+
+func p_liftbridge() -> void:
+	await _start(OS.get_environment("TOWN") if OS.get_environment("TOWN") != "" else "kochi", 1.4); var A := LiftBridge.at(main); if A == null: print("FAIL none"); return
+	main.player.teleport(A.to_global(Vector3(0, A.deck + 0.3, 4)), 0.0); await _w(7.0); main.hud.visible = false; main.player.hide(); A.t = LiftBridge.ROUND - 20.0; await _w(0.6); _look(A.to_global(Vector3(-26, A.deck + 4.5, 2)), A.to_global(Vector3(0, A.deck + 5.0, 28)), 62); await _w(0.5); await shot("d_lift1"); A.t = 0.0; await _w(1.0); _look(A.to_global(Vector3(0.5, A.deck + 1.75, 2)), A.to_global(Vector3(0, A.deck + 4.2, 26)), 66); await _w(0.5); await shot("d_lift2")
