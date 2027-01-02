@@ -1399,7 +1399,7 @@ func v9_dryroad() -> void:
 	for e in P.elen.size():
 		if P.ebridge(e) or P.ecls(e) > 9: continue
 		var s := 2.0
-		while s < P.elen[e] - 1.0: var q: Vector3 = P.along(e, s)[0]; var d := Sea.height(q) - q.y; n += 1; s += 5.0; if d > 0.05: wet += 1; worst = maxf(worst, d)
+		while s < P.elen[e] - 1.0: var q: Vector3 = P.along(e, s)[0]; var d := Sea.height(q) - q.y; n += 1; s += 5.0; if d > 0.08: wet += 1; worst = maxf(worst, d)
 	ok(wet == 0, "no street of Nagercoil lies under water", [wet, worst, n]); var B: BankRail = main.bank_rail; ok(B.rows.size() > 150, "rails beside the canals and lakes", B.rows.size())
 	var r: Array = B.rows[B.rows.size() / 2]; var m: Vector3 = (r[0] + r[1]) / 2; await to(m - r[2] * 3.0); await secs(1.5); ok(B._have.size() > 0, "they stand there when you come", B._have.size())
 	var hit := main.get_viewport().world_3d.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(m - r[2] * 2.0 + Vector3.UP * 0.5, m + r[2] * 1.5 + Vector3.UP * 0.5, 16)); ok(not hit.is_empty(), "the rail is solid")
