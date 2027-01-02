@@ -127,6 +127,10 @@ func _hang(c: Vector3, w: float, yaw := 0.0) -> void:         # a rail of shirts
 func _dummy(c: Vector3, yaw: float, look: String, tint: Dictionary) -> void:
 	var p := _who(c + Vector3(0, 0.12, 0), yaw, look, "", 0, tint); p.rig.act = "akimbo" if _r.randf() < 0.4 else ""; for i in 30: p.rig.animate(0.05)
 	p.set_process(false); staff.erase(p); _b.lathe("gloss", c, [Vector2(0.36, 0), Vector2(0.36, 0.10), Vector2(0.34, 0.12), Vector2(0, 0.12)], 24, Color(0.92, 0.91, 0.88)); _solid(c + Vector3(0, 0.9, 0), Vector3(0.5, 1.8, 0.5)); _shade(c, Vector2(0.6, 0.6))
+## A doll with real cut clothes, made from a downloaded figure (docs/GUESTS.md). Without the file our own figure stands there.
+func _doll(id: String, c: Vector3, yaw: float, look: String, tint: Dictionary) -> void:
+	var f := "res://assets/guests/dolls/%s.glb" % id; if Web.on() or not ResourceLoader.exists(f): _dummy(c, yaw, look, tint); return
+	var n: Node3D = load(f).instantiate(); add_child(n); n.transform = _at * Transform3D(Basis(Vector3.UP, yaw), c + Vector3(0, 0.12, 0)); _b.lathe("gloss", c, [Vector2(0.36, 0), Vector2(0.36, 0.10), Vector2(0.34, 0.12), Vector2(0, 0.12)], 24, Color(0.92, 0.91, 0.88)); _solid(c + Vector3(0, 0.9, 0), Vector3(0.5, 1.8, 0.5)); _shade(c, Vector2(0.6, 0.6))
 func _ball(m: String, c: Vector3, r: float, col: Color, seg := 12) -> void:
 	var P := []; for i in 7: var a := PI * i / 6.0; P.append(Vector2(sin(a) * r, -cos(a) * r))
 	_b.lathe(m, c + Vector3(0, r, 0), P, seg, col)
@@ -206,7 +210,7 @@ func _unit(t: String, w: float, d: float, name_ := "") -> void:
 	var b := -d / 2 + 0.24; var cx := w / 2 - 1.55; var cz := 0.35; var types: Array = [t]; var who: String = ["man_formal", "woman_kurta", "woman_sari", "man_shirt", "woman_tee", "man_tee"][_r.randi() % 6]; var left := Transform3D(Basis(Vector3.UP, PI / 2), Vector3(-w / 2 + 0.24, 0, 0)); var keep := _at; var counter := true
 	match t:
 		"clothes":
-			_shelves(Vector3(-0.2, 0, b), w - 1.0, 5, _folded); _at = keep * left; _b.xf = _at; _hang(Vector3(0.2, 0, 0.35), 2.3); _at = keep; _b.xf = _at; _hang(Vector3(-0.7, 0, -0.35), 1.7); who = "woman_sari"; _dummy(Vector3(-w / 2 + 1.0, 0, d / 2 - 1.1), 0.25, "woman_kurta", {"skin": Color(1.1, 1.0, 0.9), "top": Color(0.62, 0.10, 0.30), "bottom": Color(0.92, 0.80, 0.45)}); _dummy(Vector3(-w / 2 + 2.2, 0, d / 2 - 0.9), 0.1, "man_formal", {"skin": Color(1.1, 1.0, 0.9), "top": Color(0.55, 0.68, 0.85), "bottom": Color(0.15, 0.16, 0.22)}); _b.box("mirror", Vector3(w / 2 - 0.04, 1.15, -d / 2 + 1.5), Vector3(0.02, 1.9, 0.8), Color(0.80, 0.85, 0.87), "l"); _b.box("wood", Vector3(w / 2 - 0.03, 1.15, -d / 2 + 1.5), Vector3(0.03, 2.0, 0.9), DARK, "l")
+			_shelves(Vector3(-0.2, 0, b), w - 1.0, 5, _folded); _at = keep * left; _b.xf = _at; _hang(Vector3(0.2, 0, 0.35), 2.3); _at = keep; _b.xf = _at; _hang(Vector3(-0.7, 0, -0.35), 1.7); who = "woman_sari"; _doll("dress", Vector3(-w / 2 + 1.0, 0, d / 2 - 1.1), 0.25, "woman_kurta", {"skin": Color(1.1, 1.0, 0.9), "top": Color(0.62, 0.10, 0.30), "bottom": Color(0.92, 0.80, 0.45)}); _doll("suit", Vector3(-w / 2 + 2.2, 0, d / 2 - 0.9), 0.1, "man_formal", {"skin": Color(1.1, 1.0, 0.9), "top": Color(0.55, 0.68, 0.85), "bottom": Color(0.15, 0.16, 0.22)}); _b.box("mirror", Vector3(w / 2 - 0.04, 1.15, -d / 2 + 1.5), Vector3(0.02, 1.9, 0.8), Color(0.80, 0.85, 0.87), "l"); _b.box("wood", Vector3(w / 2 - 0.03, 1.15, -d / 2 + 1.5), Vector3(0.03, 2.0, 0.9), DARK, "l")
 		"shoes":
 			var f1 := _put.bind("shoes", 0.34)
 			_shelves(Vector3(-0.2, 0, b), w - 1.0, 6, f1); _at = keep * left; _b.xf = _at; _shelves(Vector3(0.3, 0, 0), 2.6, 6, f1); _at = keep; _b.xf = _at; _box("hide", Vector3(-0.7, 0.22, 0.35), Vector3(1.6, 0.44, 0.50), Color(0.30, 0.36, 0.40), true); for i in 3: _pair(Vector3(-1.2 + i * 0.45, 0.0, 0.80), 0.2, BRIGHT[i])

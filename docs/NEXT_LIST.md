@@ -1363,8 +1363,8 @@ Seen in the videos (ideas only, nothing is copied):
 - [x] The free rigged man chosen on cgtrader ("Survivalist", Royalty Free): into the game as a second kind of body, several looks by clothes and colours. The raw files stay out of this public repository
 - [ ] Our own office man: fitted grey suit, white shirt, belt, brown shoes
 - [x] The men at the wedding row hit you and it hurts **tested 13 of 13**
-- [ ] No moving vehicle drives into a parked one
-- [~] Everything sent is used: **after 0.21: 19 people and 5 cars; still to do: the woman in the evening dress, the mechanic, one outfit without pictures**
+- [x] No moving vehicle drives into a parked one **after 0.21: two causes found; five towns tested three times, none left**
+- [~] Everything sent is used: **after 0.21: 19 people and 5 cars; the woman in the evening dress and the suit had no bones or pictures, so they stand as dolls in the clothes shops; not used: the mechanic (no pictures, bare chest)**
 - [x] 150 and more really different vehicles **after 0.21: 183, tested for body, wheels and parts; about 20 basic bodies, so some are still close relatives, and two-wheelers differ by what is mounted on them**
 - [x] A program of their own for every person **after 0.21: 3000 people tested, no two programs the same**
 - [~] A professional video for YouTube of the next version

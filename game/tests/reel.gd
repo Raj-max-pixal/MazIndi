@@ -115,15 +115,19 @@ func r_five() -> void:
 		var s := 16.0 + (len - 50.0) * t * 0.8; for i in Q.size():
 			var q: Array = R.along(e, clampf(s + Q[i][2] + sin(t * 5.0 + i) * 1.2, 1.0, len - 1.0)); var m: Node3D = M[i][0]; var p: Vector3 = q[0] + r * Q[i][1]; m.global_position = Vector3(p.x, World.ground(p + Vector3.UP * 2.0) + 0.01, p.z); m.rotation.y = atan2(q[1].x, q[1].z); for w in M[i][1]: w.rotation.x = s / 0.34
 		var c: Vector3 = R.along(e, s + 2.0)[0]; var k := soft(t); var g := lerpf(0.35, 1.25, k); look(c + (t_ * cos(g) + r * sin(g)) * lerpf(17.0, 10.5, k) + Vector3.UP * lerpf(0.9, 2.4, k), c + t_ * 1.5 + Vector3.UP * 0.7, 50))
-## Faces, one after the other, in the evening light.
+## Faces: one short look at each of them, with the sun on the face and the street behind out of focus.
 func r_faces() -> void:
-	await start("chennai", 16.6, false); var e := _wide(7.0, 60.0); var R := World.P; var a: Array = R.along(e, 24.0); P.teleport(a[0] + Vector3.UP, 0.0); P.hide(); await ready_here(); await wait(3.0); var t_: Vector3 = a[1]; var r := t_.cross(Vector3.UP).normalized(); var L := ["euro", "college", "asian", "william", "marina", "coat", "afro", "woman3"]; var N := []
+	await start("chennai", 8.2); var e := _wide(7.0, 60.0); var R := World.P; var a: Array = R.along(e, 24.0); P.teleport(a[0] + Vector3.UP, 0.0); P.hide(); await ready_here(); await wait(8.0)
+	var sun := Vector3(0.5, 0, 0.8); for l: DirectionalLight3D in main.find_children("*", "DirectionalLight3D", true, false): if l.visible and l.light_energy > 0.2: sun = l.global_basis.z * Vector3(1, 0, 1); break
+	sun = sun.normalized(); var t_: Vector3 = a[1]; var f := t_ if t_.dot(sun) > 0 else -t_; f = (f + sun * 0.35).normalized(); var r := f.cross(Vector3.UP).normalized(); var yaw := atan2(f.x, f.z)
+	var L := ["college", "euro", "william", "afro", "survivor", "asian", "coat", "masked"]; var A := ["laugh", "talk", "", "laugh", "talk", "", "fold", "fold"]; var cuts := most / L.size()
+	C = Camera3D.new(); C.far = 4000.0; add_child(C); var at := CameraAttributesPractical.new(); at.dof_blur_far_enabled = true; at.dof_blur_far_distance = 3.4; at.dof_blur_far_transition = 9.0; at.dof_blur_amount = 0.09; C.attributes = at
 	for i in L.size():
-		var fem: bool = "woman_tee" in Guests.ALL[L[i]].looks; var g := CharacterRig.make("woman_tee" if fem else "man_tee", {"guest": Guests.wear(L[i], i * 5 + 2), "who": People.who("woman_tee" if fem else "man_tee", 3)}); main.add_child(g); var p: Vector3 = a[0] + r * (i - 3.5) * 0.92 + t_ * (0.35 if i % 2 else 0.0); p.y = World.ground(p + Vector3.UP * 2.0); g.global_position = p; g.rotation.y = atan2(t_.x, t_.z); N.append(g)
-	for i in N.size(): N[i].act = ["talk", "", "laugh", "fold", "", "talk", "laugh", "look"][i]; for f in 30 + i * 7: N[i].animate(0.03)
-	await roll(func(t: float):
-		for g in N: g.animate(1.0 / 24.0)
-		var k := lerpf(t, soft(t), 0.4); var x := lerpf(-3.4, 3.4, k); look(a[0] + r * x + t_ * lerpf(1.75, 1.9, k) + Vector3.UP * 1.60, a[0] + r * (x + 0.25) + Vector3.UP * 1.50, 33))
+		var fem: bool = "woman_tee" in Guests.ALL[L[i]].looks or "woman_kurta" in Guests.ALL[L[i]].looks; var look_ := "woman_tee" if fem else "man_tee"; var g := CharacterRig.make(look_, {"guest": Guests.wear(L[i], i * 5 + 2), "who": People.who(look_, 3)}); main.add_child(g); var p: Vector3 = a[0]; p.y = World.ground(p + Vector3.UP * 2.0); g.global_position = p; g.rotation.y = yaw + (0.25 if i % 2 else -0.2); g.act = A[i]
+		for k in 40: g.animate(0.03)
+		await get_tree().process_frame; var eye := p + Vector3.UP * (1.50 if fem else 1.60); var sd := 1.0 if i % 2 else -1.0
+		await roll(func(t: float): g.animate(1.0 / 24.0); look(eye + f * lerpf(1.75, 1.45, t) + r * sd * lerpf(0.55, 0.35, t) + Vector3.UP * 0.04, eye + r * sd * 0.16 - Vector3.UP * 0.05, 31), cuts)
+		g.queue_free()
 ## One man and his program: the rules stand beside him while he walks.
 func r_ways() -> void:
 	Settings.v.npcs = 50; await start("madurai", 16.0); await ready_here(); await wait(6.0); P.hide(); var who: Npc = null; var bd := 1e9

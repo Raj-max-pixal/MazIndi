@@ -8,6 +8,7 @@ Where the files are missing, the game still runs: everybody keeps our own figure
 |---|---|---|
 | People | `tools/guest_people.py` with `guest_joints.py`, `guest_rig.py`, `guest_raster.py` | `game/assets/guests/<name>.glb` |
 | Cars | `tools/guest_car.py` | `game/assets/guests/cars/<name>.glb` |
+| Dolls in the clothes shop (an evening dress, a suit): figures without bones or painted faces | `tools/guest_doll.py` | `game/assets/guests/dolls/<name>.glb` |
 | Who wears which | `game/scripts/guests.gd` | |
 
 - Every person is put on our own skeleton, so that it walks, talks, sits and fights like everybody else. Skin and cloth change their colour.
