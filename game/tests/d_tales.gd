@@ -821,6 +821,12 @@ func p_work() -> void:
 	for g in [["cargoauto", "shareauto", "icecream", "parcel"], ["container", "garbage", "gaslorry"], ["hydra", "roller", "towtruck", "harvester"], ["foodtruck", "limo", "minibus"], ["ebus", "vajra", "canelorry"]]:
 		var q := []; var x := -5.0; for n in g: var z: Vector3 = Vehicle.SPECS[n].size; x += z.x / 2; var v := Vehicle.make(n, Transform3D(B, o + B * Vector3(x, 0.3, -z.z / 2)), Tasks.PAINT[(j * 3 + q.size() * 2) % Tasks.PAINT.size()][1]); main.add_child(v); q.append(v); x += z.x / 2 + 0.9
 		await _w(1.2); _look(o + B * Vector3(-4.5, 2.6, 8.5), o + B * Vector3(x / 2 - 2.9, 1.0, -2.0), 60); await shot("d_wk%da" % j); _look(o + B * Vector3(x + 3.0, 3.0, -14.0), o + B * Vector3(x / 2 - 2.9, 1.1, -3.0), 60); await shot("d_wk%db" % j); j += 1; for v in q: v.queue_free()
+## The notebook of the story with its album.
+func p_album() -> void:
+	await _start("chennai", 10.0); var G: Saga = main.saga; G.on = true; var b := G.book(); b.ch = "1b"; b.step = 0; b.erase("album"); G._album(); print("  ok  " if Saga.album() == 3 else "  FAIL  ", "three pictures after the first part: ", Saga.album())
+	G._album(); print("  ok  " if Saga.album() == 3 else "  FAIL  ", "none is given twice"); main.phone.open(); await _w(0.8); main.phone.show_app("book"); await _w(0.8); await shot("d_album1")
+	for s in main.phone.find_children("*", "ScrollContainer", true, false): (s as ScrollContainer).scroll_vertical = 620
+	await _w(0.5); await shot("d_album2")
 ## The four of the story side by side, as they are dressed in it.
 func p_four() -> void:
 	await _start("chennai", 10.0); main.hud.hide(); var P: Player = main.player; P.rig.hide(); var O := FilmScene.open_spot(main, P.global_position, 10.0, 3.0); var i := 0

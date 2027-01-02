@@ -1419,12 +1419,12 @@ Seen in the videos (ideas only, nothing is copied):
 - [x] Upload everything to GitHub again
 - [x] Use the pictures of Rushan, Yalini, Arjun and Surya in the opening, in the notebook of the story and in the README
 - [x] The heroine is written Yalini everywhere
-- [ ] Yalini, Rushan, Arjun and Surya in the game dressed as in the pictures (burgundy top and scarf with jeans; olive shirt; burgundy shirt; navy mechanic shirt with red towel)
+- [x] Yalini, Rushan, Arjun and Surya in the game dressed as in the pictures (burgundy top and scarf with jeans; olive shirt; burgundy shirt; navy mechanic shirt with red towel)
 - [ ] Faces of the four as in the pictures (needs 3D models made from the pictures: front, side, back)
 - [ ] Rushan: more dresses from the sheet (kurta, denim jacket, black jacket, dark suit), beards, hair styles, farming clothes
 - [ ] Arjun: more dresses from the sheet (suit, veshti, leather jacket); the boards that say "Suriya" with his face show Arjun
 - [ ] Surya: more dresses from the sheet (check shirt, lungi, racer)
-- [ ] A professional video for Instagram, upright, not a trailer, made to be shared
+- [x] A professional video for Instagram, upright, not a trailer, made to be shared
 - [ ] Pictures and moving pictures of the new version in the README each time
 - [ ] Story mode finished: chapters 3 to 9 and the three endings
 
@@ -1435,3 +1435,8 @@ Seen in the videos (ideas only, nothing is copied):
 - [ ] Green hills, foggy highway, waterfall, city at night from the sea, sunset at the harbour
 - [ ] Kerala legend: hero in mundu in a foggy forest, water buffalo, Theyyam dancer with the big red crown
 - [ ] Walk through a market sector: big corner building with balconies, glass office, wide pavement
+
+**From the pictures "Images of yalini and time together"**
+- [x] The twelve moments as an album in the notebook; three new pictures with every part of a chapter
+- [ ] The moments playable: talk on the roof, pinwheel at the beach, dance at the festival, feeding at the street stall, care for a wound, comfort in the rain, bike ride together, cleaning, TV evening, film set (Yalini directs), buying jasmine, boat ride
+- [ ] Yalini: more dresses from the sheet (college, festive, travel, interview), faces for her moods

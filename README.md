@@ -90,6 +90,10 @@ Many people in India would love to play the big open-world games and cannot: a c
 
 <img src="assets%202/0.23/people.jpg" width="100%" alt="Rushan, Yalini, Arjun and Surya">
 
+**Yalini and Rushan.** Twelve moments (pictures made by the author); in the game they fill an album in the notebook as the story goes on:
+
+<img src="assets%202/0.23/moments.jpg" width="100%" alt="Twelve moments of Yalini and Rushan">
+
 <table>
 <tr><td width="50%"><img src="assets%202/0.23/vehicles.jpg" width="100%" alt="New working vehicles"><br><b>17 new working vehicles</b> (pictures of the models)</td><td width="50%"><img src="assets%202/0.23/malls.jpg" width="100%" alt="Six kinds of malls"><br><b>Every mall is different</b> (pictures from the game)</td></tr>
 </table>

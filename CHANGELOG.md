@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.24.0 (in work)
+- Opening: the author's own pictures of Rushan, Yalini, Arjun and Surya.
+- Notebook: pictures of the four, and an album of Yalini and Rushan that grows with the story (12 pictures).
+- The four of the story are dressed as in the pictures. The heroine is written Yalini.
+- An upright film for phones (tools/trailer/upright.py).
+
 ## 0.23.0
 - New: story mode "The lost file": chapters 1 and 2 (four parts) with film scenes, choices that are remembered and a saved game of its own. Main menu, Story. English text; Tamil voices of the story are still missing.
 - New: a notebook on the phone inside the story: what is to do, who trusts you, money, what you wrote down.

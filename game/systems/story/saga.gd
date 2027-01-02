@@ -153,8 +153,15 @@ func _scene(q: Dictionary) -> void:
 	var s: Dictionary = q.scene.call(); FilmScene.show_(main, s.o, s.who, s.beats, done, s.get("hide", []))
 func done() -> void:
 	if not on: return
-	book().step = at + 1 if at >= 0 else int(book().step) + 1; near = false; target = Vector3.INF; main.missions._beam.hide(); main.way = PackedVector3Array()
+	book().step = at + 1 if at >= 0 else int(book().step) + 1; _album(); near = false; target = Vector3.INF; main.missions._beam.hide(); main.way = PackedVector3Array()
 	if main.life.room == null or main.life.room.f.t == "home": main.save()
+## The album of the two: every part of a chapter brings three pictures (made by the author of the game). What is in it stays in it.
+const ALBUM := ["On the roof, talking until the sun was gone", "The pinwheel at the beach", "We danced, badly", "She says I eat like a thief", "She cleaned the wound and said nothing", "The day it rained on everything", "Her scarf in the wind", "Cleaning day", "A film we did not watch", "Her first day as a director", "Jasmine, twenty rupees", "The boat"]
+static func album() -> int: return clampi(int(GameState.more.get("saga", {}).get("album", 0)), 0, ALBUM.size())
+func _album() -> void:
+	var b := book(); var i := 0; for q in LIST: if q[0] == b.ch: i = LIST.find(q)
+	var n := clampi(i * 3 + int(b.step * 3.0 / maxi(1, L.size())), 0, ALBUM.size())
+	if n > album(): b.album = n; GameState.toast.emit("A new picture in the album", ALBUM[n - 1])
 var aim := ""                    # the goal as it stands on the screen, also in the notebook
 func goal(t: String) -> void: aim = t; main.missions.objective.emit(t, name_of(book().ch)[2])
 ## The mission beam and the way on the map show the place.
