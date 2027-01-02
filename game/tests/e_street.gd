@@ -1872,3 +1872,15 @@ func v9_guests() -> void:
 		R.sit = 0.0; R.speed = 0.0; R.act = ""; for f in 90: R.animate(0.03)
 		R.hold("phone"); var held := R._held != null; var head: float = (R.skel.global_transform * R.skel.get_bone_global_pose(R._b.head)).origin.y - R.global_position.y
 		ok(bad == "" and held and head > 1.2 and head < 1.9, "guest " + id, [bad, held, snappedf(head, 0.01)]); c.queue_free()
+## Who was where just before two vehicles stood in each other.
+func v9_who() -> void:
+	for id in ["chennai", "mumbai", "munnar"]:
+		await town(id); Settings.v.npcs = 10; Settings.v.traffic = 24; var T: Traffic = main.traffic; GameState.hour = 9.5; await secs(0.3); var was := {}; var said := {}
+		for i in 300:
+			await secs(0.1); var V := get_tree().get_nodes_in_group("drivable").filter(func(c): return c is Vehicle and not c.water_() and c.is_visible_in_tree())
+			for c in T.cars: for v in V:
+				if c.global_position.distance_to(v.global_position) > 14.0: continue
+				var k := "%d %d" % [c.get_instance_id(), v.get_instance_id()]; var d := _into(c, v, c.size, v.size); var now := [d, c.global_position, v.global_position, c.rotation.y, v.rotation.y, c.e, c._curve.size()]
+				if d > 0.18 and not said.has(k): said[k] = 1; print("NOTE who ", id, " ", i, " ", c.kind, " ", v.kind, " ", v.name, " d ", snappedf(d, 0.01), " before ", was.get(k, "-"), " now ", now, " v ", snappedf(c.speed, 0.1), " lat ", snappedf(c.lat, 0.1), " w ", World.P.ewidth(c.e), " by ", c._by.has(v), " parent ", v.get_parent().name, " player ", snappedf(v.global_position.distance_to(main.player.global_position), 1), " kerb ", main.kerb.parked.any(func(m): return m[0] == v), " age ", main.kerb.get("t"))
+				was[k] = now
+	ok(true, "looked")

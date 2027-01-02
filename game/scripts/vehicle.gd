@@ -149,7 +149,7 @@ static func model(k: String, tint := Color.WHITE, glow := true) -> Node3D:
 			var n: String = mi.mesh.surface_get_material(i).resource_name
 			if n in ["glass", "paint"]: mi.set_surface_override_material(i, Mats.car(n, tint)); continue
 			if n == "signs": mi.set_surface_override_material(i, Mats.get_mat("signs"))
-			elif n in ["lamp", "tail"]: mi.set_surface_override_material(i, Mats.get_mat(n))
+			elif n in ["lamp", "tail"]: mi.set_surface_override_material(i, Mats.get_mat("headlamp" if n == "lamp" and k in Shapes.CARS else n))
 			else:
 				var key := n + (tint.to_html() if n == "paint" else "")
 				if not _paint.has(key): var q: StandardMaterial3D = mi.mesh.surface_get_material(i).duplicate(); q.vertex_color_use_as_albedo = true; q.vertex_color_is_srgb = true; q.albedo_color = tint if n == "paint" else Color.WHITE; _paint[key] = q

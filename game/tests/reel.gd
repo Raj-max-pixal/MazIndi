@@ -127,9 +127,11 @@ func r_faces() -> void:
 ## One man and his program: the rules stand beside him while he walks.
 func r_ways() -> void:
 	Settings.v.npcs = 50; await start("madurai", 16.0); await ready_here(); await wait(6.0); P.hide(); var who: Npc = null; var bd := 1e9
-	for q: Npc in main.traffic.people: if is_instance_valid(q) and q.named == "" and q.e >= 0 and q.state in ["act", "commute"] and q.rig.speed > 0.5: var d := q.global_position.distance_to(P.global_position); if d < bd: bd = d; who = q
+	for q: Npc in main.traffic.people: if is_instance_valid(q) and q.named == "" and q.e >= 0 and q.state in ["act", "commute"] and q.rig.speed > 0.5 and World.P.ewidth(q.e) > 6.0 and not Ways.ROADS.is_empty():
+		var o := q.global_position + Vector3.UP * 1.5; var b0 := Basis(Vector3.UP, q.rotation.y); var sp := P.get_world_3d().direct_space_state; if not [Vector3(1.4, 0.2, 3.2), Vector3(0, 6, 0), Vector3(-2, 0, 3), Vector3(0, 0, 6)].all(func(z): return sp.intersect_ray(PhysicsRayQueryParameters3D.create(o, o + b0 * z, 17)).is_empty()): continue
+		var d := q.global_position.distance_to(P.global_position); if d < bd: bd = d; who = q
 	if who == null: print("NOTE nobody walks"); return
-	var W := who.brain.ways; var cl := CanvasLayer.new(); main.add_child(cl); var box := PanelContainer.new(); var sb := StyleBoxFlat.new(); sb.bg_color = Color(0.02, 0.03, 0.05, 0.78); sb.border_color = Color(1.0, 0.72, 0.15); sb.border_width_left = 5; sb.set_content_margin_all(22); box.add_theme_stylebox_override("panel", sb); cl.add_child(box); box.position = Vector2(930, 120); var l := Label.new(); l.add_theme_font_size_override("font_size", 23); l.add_theme_constant_override("line_spacing", 7); box.add_child(l)
+	var W := who.brain.ways; var cl := CanvasLayer.new(); main.add_child(cl); var box := PanelContainer.new(); var sb := StyleBoxFlat.new(); sb.bg_color = Color(0.02, 0.03, 0.05, 0.78); sb.border_color = Color(1.0, 0.72, 0.15); sb.border_width_left = 5; sb.set_content_margin_all(22); box.add_theme_stylebox_override("panel", sb); cl.add_child(box); box.position = Vector2(700, 110); box.scale = Vector2.ONE * 0.9; var l := Label.new(); l.add_theme_font_size_override("font_size", 23); l.add_theme_constant_override("line_spacing", 7); box.add_child(l)
 	var T := "%s, %s
 his own program no. %d
 

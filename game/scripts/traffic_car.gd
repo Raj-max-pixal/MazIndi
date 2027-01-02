@@ -149,7 +149,7 @@ func _physics_process(dt: float) -> void:
 		if not red and left < 14 and P.nodes[node].size() > 2 and (_gap < left - 1.0 or not mgr.claim(node, self)):      # only the first in the queue asks for the crossing
 			want = minf(want, maxf(0, left - 0.6) * 0.8)
 		if left <= 0.2 and not red and (P.nodes[node].size() <= 2 or mgr.claim(node, self)):
-			var p0 := global_position; var w: Array = _bend(nxt) if size.z > 5.0 else SWING[0]; e = nxt / 2; dirn = 1 if nxt % 2 == 0 else -1; s = _trim(); var a := at(s); var L := p0.distance_to(a[0]); _curve = [p0, p0 + f * L * w[0], a[0] - a[1] * L * w[1], a[0], node]; _len = maxf(L * 1.1, 0.5); _u = 0; lat = 0; _lat_to = 0
+			var p0 := global_position; var w: Array = _bend(nxt) if size.z > 5.0 else SWING[0]; e = nxt / 2; dirn = 1 if nxt % 2 == 0 else -1; s = _trim(); lat = 0.0; _lat_to = 0.0; was = 0.0; var a := at(s); var L := p0.distance_to(a[0]); _curve = [p0, p0 + f * L * w[0], a[0] - a[1] * L * w[1], a[0], node]; _len = maxf(L * 1.1, 0.5); _u = 0      # the curve ends on the normal line: with the old side line it jumped there at the end
 	else: want = minf(want, 5.0)
 	_aside -= dt
 	if _back_t > 0.0: want = 0.0; speed = 0.0
@@ -158,7 +158,7 @@ func _physics_process(dt: float) -> void:
 	if _curve.is_empty(): s += mv; var a := at(s); global_position = a[0]; d = a[1] + Vector3.UP.cross(a[1]) * clampf((lat - was) / maxf(mv, 0.02), -0.35, 0.35)
 	else:
 		_u += mv / _len; var u := minf(_u, 1.0); global_position = _bez(u); d = _bez(u + 0.03) - _bez(u - 0.03)
-	var hit := mv != 0.0 and _clash(before, d, dt)
+	var hit := (mv != 0.0 or Vector2(global_position.x - before.x, global_position.z - before.z).length_squared() > 0.0004) and _clash(before, d, dt)
 	if hit and lat != was and _curve.is_empty(): lat = was; var b := at(s); global_position = b[0]; d = b[1]; hit = _clash(before, d, dt)      # no room beside: straight on then
 	if hit: s = s0; _u = u0; lat = was; global_position = before; d = f; mv = 0.0; speed = 0.0
 	if not _curve.is_empty():

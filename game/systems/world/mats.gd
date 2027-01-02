@@ -52,6 +52,13 @@ static func use_place(p: Place) -> void:
 	_m["signcloth"] = shader(Fabric.code("signcloth"), {"tex": load(T + "signs_%s.jpg" % tongue), "weave": load(T + "linen_n.jpg")})
 static func set_loaded(c: Vector2i, on: bool) -> void: mask_img.set_pixel(c.x, c.y, Color(1, 0, 0) if on else Color(0, 0, 0)); mask.update(mask_img)
 
+## The lamps of a car: a clear cover, behind it a silver bowl with grooves and a lens in the middle; it turns with the eye, so that it looks deep.
+const HEADLAMP := """shader_type spatial; render_mode cull_disabled, specular_schlick_ggx; global uniform float night; varying vec3 p; varying vec3 e; varying vec3 n0;
+void vertex(){ p=VERTEX; n0=NORMAL; e=(inverse(MODELVIEW_MATRIX)*vec4(0.0,0.0,0.0,1.0)).xyz-VERTEX; }
+void fragment(){ vec3 v=normalize(e); vec2 q=p.xy-v.xy/max(abs(v.z),0.35)*0.045; q.x=abs(q.x); vec2 c=vec2(fract(q.x/0.115+0.15)-0.5,(fract(q.y/0.115+0.10)-0.5)); float r=length(c); float a=atan(c.y,c.x);
+ float bowl=smoothstep(0.50,0.44,r); float lens=smoothstep(0.215,0.185,r); float rim=smoothstep(0.05,0.0,abs(r-0.235)); float groove=0.5+0.5*sin(a*14.0); float sky=clamp(0.5+0.9*(c.y*2.0+v.y*0.6),0.0,1.0);
+ vec3 chrome=mix(vec3(0.10,0.11,0.13),vec3(0.78,0.82,0.88),sky*(0.62+0.38*groove)); vec3 col=mix(vec3(0.030,0.032,0.036),chrome,bowl); col=mix(col,vec3(0.16,0.20,0.26)+vec3(0.55,0.62,0.70)*smoothstep(0.16,0.0,length(c-vec2(-0.06,0.08))),lens); col=mix(col,vec3(0.55),rim*0.7);
+ float f=pow(1.0-abs(dot(normalize(NORMAL),normalize(VIEW))),4.0); ALBEDO=mix(col,COLOR.rgb*vec3(0.5),0.06); ROUGHNESS=0.05; METALLIC=0.0; SPECULAR=0.7+0.3*f; EMISSION=vec3(1.0,0.94,0.80)*(lens*4.2+bowl*0.9)*night+vec3(0.9,0.95,1.0)*lens*0.10; }"""
 ## Car body paint with a clear lacquer coat, and dark window glass you can see through.
 static func car(n: String, tint := Color.WHITE) -> Material:
 	var k := "car_" + n + (tint.to_html() if n == "paint" else ""); if _m.has(k): return _m[k]
@@ -73,6 +80,7 @@ static func get_mat(n: String) -> Material:
 		"grass": r = shader(GRASS)
 		"lawn": r = shader(LAWN, {"noise": tex("noise.png"), "blades": load(B + "ground.jpg")})
 		"lamp": r = shader(GLOW, {"power": 2.6})
+		"headlamp": r = shader(HEADLAMP)
 		"tail": r = shader(GLOW, {"col": Color(1, 0.3, 0.2), "power": 1.6})
 		"trainwin": r = shader("shader_type spatial; global uniform float night; void fragment(){ ALBEDO=vec3(0.035,0.045,0.05); ROUGHNESS=0.10; SPECULAR=0.8; EMISSION=vec3(1.0,0.86,0.62)*night*0.55; }")
 		"carglass": r = shader("shader_type spatial; void fragment(){ ALBEDO=vec3(0.02,0.026,0.03); ROUGHNESS=0.06; SPECULAR=0.8; }")
