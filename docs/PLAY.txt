@@ -1,11 +1,11 @@
-MAZINDI v0.21.0
+MAZINDI v0.22.0
 
 START
 1. Put MAZINDI-FIX.bat, part 1 and part 4 into one folder and double-click MAZINDI-FIX.bat.
    MAZINDI 0.18 is on this PC already? Then these two parts are enough: the rest is taken from the installed game.
    On a new PC you also need part 2 and part 3 (the ones of 0.18 are still right).
    The .bat does not work? Close the game, open part 1 and drag MAZINDI.exe and MAZINDI-voice.exe into your game folder (D:\indie\MAZINDI), "Replace".
-   Do the same with the folder "places" of part 4. The menu must say v0.21.0 at the bottom right.
+   From part 4 drag people.pck next to MAZINDI.exe, and the files of its folder "places" into yours. The menu must say v0.22.0 at the bottom right.
    Everything new by hand: extract all four zips into the same place, part 4 last; vision-ai, world_maker and places must be next to MAZINDI.exe.
 2. Double-click MAZINDI.exe. Windows may warn about an unknown publisher because
    the file is not signed: "More info", then "Run anyway".
@@ -27,6 +27,13 @@ Q/R dodge, Y radio and Z passengers in a vehicle,
 B dance, wave, greet, M map, N your pet, T list of places, G sky view, J races and sea, L whistle for your pet,
 TAB or O phone, F1 the helper, V view through your eyes, F2 keyboard or webcam, Esc pause.
 Full list: Controls in the menu.
+
+NEW IN 0.22
+183 vehicles that differ in shape. Five sports cars from your downloads: search "red hall" on the map (M) for the dealer.
+19 people from your downloads live in the towns. Masked men belong to the gangs: keep away or be ready.
+Everybody walks by a program of their own: watch somebody for a while.
+Car lamps with real bowls and lenses. New dolls in the clothes shops.
+Without people.pck (part 4) the game runs too, but then the downloaded people and cars are missing.
 
 NEW IN 0.21
 94 places. Snow in Srinagar, Gulmarg, Manali, Leh and (in winter) Shimla: build a snowman. Carved house boats on Dal Lake.

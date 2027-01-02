@@ -33,6 +33,10 @@ var _drops := 0
 var _slow := 0.0
 var _fast := 0.0
 
+## People and cars that are not in the public source lie in a pack beside the game. It has to be there before anything looks for a model.
+func _init() -> void:
+	if OS.has_feature("web") or OS.has_feature("editor"): return
+	var f := OS.get_executable_path().get_base_dir() + "/people.pck"; if FileAccess.file_exists(f): ProjectSettings.load_resource_pack(f, false)
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var c := ConfigFile.new()

@@ -1,6 +1,6 @@
 # Changelog
 
-## Next
+## 0.22.0
 - New: 183 vehicles that differ in their shape, not only in name and colour: longer or shorter noses, higher roofs, other lamps, wheels, bumpers, spoilers, steps, racks and second colours. About 20 basic bodies stand behind them.
 - New: five sports cars from the models you downloaded: Asura R, Vaanam Turbo, Kuthirai 500, Minvetta and Kaatru. Buy them, drive them, or see one in the traffic now and then.
 - New: 19 people from the models you downloaded live in the towns. About one in four of the townspeople without uniform is one of them. Every third gang member hides the face.

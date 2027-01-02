@@ -65,6 +65,7 @@ if not exist "%NEW%\MAZINDI\vision-ai\runtime\python.exe" goto :noroom
 if not exist "%NEW%\MAZINDI\world_maker\maker.py" goto :noroom
 if not exist "%NEW%\MAZINDI\places\mumbai.place" goto :noroom
 if not exist "%NEW%\MAZINDI\places\@LAST4@" goto :noroom
+if not exist "%NEW%\MAZINDI\people.pck" goto :noroom
 
 echo  3 of 4  Changing old for new...
 if exist "%GAME%\" call :setaside

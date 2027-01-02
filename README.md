@@ -10,7 +10,7 @@
 <a href="CHANGELOG.md"><img src="assets%202/button-new.svg" height="52" alt="What is new"></a>
 <a href="docs/PLAY.txt"><img src="assets%202/button-keys.svg" height="52" alt="How to play"></a>
 
-![Godot 4.7](https://img.shields.io/badge/Godot-4.7-478cbf) ![Windows](https://img.shields.io/badge/Windows-0.21.0-f5a623) ![Browser](https://img.shields.io/badge/Browser-0.11.0-c0392b) ![Price](https://img.shields.io/badge/Price-free-2e8b57) ![Places](https://img.shields.io/badge/Places-94-8e44ad)
+![Godot 4.7](https://img.shields.io/badge/Godot-4.7-478cbf) ![Windows](https://img.shields.io/badge/Windows-0.22.0-f5a623) ![Browser](https://img.shields.io/badge/Browser-0.11.0-c0392b) ![Price](https://img.shields.io/badge/Price-free-2e8b57) ![Places](https://img.shields.io/badge/Places-94-8e44ad)
 
 **[Play now](https://rajasaranya.me/MazIndi/)** · [See it move](#see-it-move) · [Why](#why-this-game-exists) · [What you can do](#what-you-can-do) · [Pictures](#pictures) · [Keys](#keys) · [All features](docs/FEATURES.md) · [The list](docs/NEXT_LIST.md) · [Build it](#build-it-yourself)
 
@@ -53,7 +53,7 @@ Many people in India would love to play the big open-world games and cannot: a c
 
 | | |
 |---|---|
-| 🛺 **Drive** | 29 original vehicles in the showroom, from cycles to supercars. Start them with the key, fill petrol, use belt, lights and wipers. Buy, paint, tune, insure. Crashes dent, tyres wear, rain makes roads slippery |
+| 🛺 **Drive** | 183 vehicles of invented makers, each with its own shape, from cycles to supercars. Start them with the key, fill petrol, use belt, lights and wipers. Buy, paint, tune, insure. Crashes dent, tyres wear, rain makes roads slippery |
 | 🏁 **Race** | Autos, scooters, motorbikes, street cars and supercars against five rivals |
 | 🪂 **Fly and dive** | Fly a small plane or an airliner, skydive, open the parachute |
 | 🌊 **Go to sea** | Surf, swim, ride a water scooter, take out fishing boats and houseboats. Catch fish by hand, with a net or a rod, grill them or sell them on the sand |

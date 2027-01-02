@@ -3,8 +3,8 @@ python cut.py <folder with the shots> <folder with the voice .wav> out.mp4 [shot
 import sys, os, glob, subprocess, wave
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 here = os.path.dirname(os.path.abspath(__file__)); A = here + '/../../game/assets/'; shots, vo, out = sys.argv[1:4]; W, H, F = 1920, 1080, 24; FADE = 0.4
-ORDER = sys.argv[4:] or ['city', 'crowd', 'drive', 'hall', 'pooram', 'dal', 'manali', 'searoad', 'stadium', 'wet', 'fair']
-AIR = {'city': ('wind', .25), 'crowd': ('crowd', .35), 'drive': ('eng_eight_r', .40), 'pooram': ('../audio/melam', .75), 'dal': ('waves', .45), 'manali': ('wind', .6), 'searoad': ('waves', .8), 'stadium': ('cheer', .9), 'wet': ('rain', .8), 'fair': ('crowd', .7)}
+ORDER = sys.argv[4:] or ['city', 'crowd', 'faces', 'ways', 'fleet', 'five', 'drive', 'hall', 'pooram', 'dal', 'manali', 'searoad', 'stadium', 'wet', 'fair']
+AIR = {'faces': ('crowd', .3), 'ways': ('crowd', .35), 'fleet': ('wind', .3), 'five': ('eng_eight_r', .45), 'city': ('wind', .25), 'crowd': ('crowd', .35), 'drive': ('eng_eight_r', .40), 'pooram': ('../audio/melam', .75), 'dal': ('waves', .45), 'manali': ('wind', .6), 'searoad': ('waves', .8), 'stadium': ('cheer', .9), 'wet': ('rain', .8), 'fair': ('crowd', .7)}
 L = {}
 for l in open(here + '/lines.txt', encoding='utf8'):
     if l.count('|') == 2: k, t, e = l.strip().split('|'); L[k] = (t, e)
