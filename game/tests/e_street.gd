@@ -1831,3 +1831,16 @@ func v9_shapes() -> void:
 	ok(seen.size() >= 150, "vehicles that differ in body, wheels or parts", [seen.size(), cars]); ok(bad.is_empty(), "each on four wheels with a sane size", bad.slice(0, 6)); print("NOTE ", parts); Lite.later = was
 	for k in Vehicle.OWN:
 		var v := Vehicle.make(k, Transform3D(Basis(), main.player.global_position + Vector3(3, 1, 0)), Color.RED); main.add_child(v); main.vehicles.append(v); await secs(0.4); main.player.enter_vehicle(v); await secs(0.5); ok(main.player.vehicle == v and v._wheels.size() == 4, k + ": sits at the wheel"); main.player.leave_vehicle(); await secs(0.3); v.queue_free(); main.vehicles.erase(v)
+
+## A program of their own for everybody, and the programs really run in the street.
+func v9_habits() -> void:
+	var seen := {}; var said := {}; for i in 3000: var b := Brain.make(i * 31 + 7, "Tamil Nadu"); var t := b.ways.text(); seen[t.substr(t.find("\n"))] = 1; if i < 400: said[b.ways.tell()] = 1
+	ok(seen.size() == 3000, "3000 people, no two with the same program", seen.size()); ok(said.size() > 90, "they tell their habits in many ways", said.size()); print("NOTE ", Brain.make(42, "Tamil Nadu").ways.text().replace("\n", " | "))
+	await town("chennai"); Settings.v.npcs = 40; GameState.hour = 12.0; await secs(4.0); var M: Traffic = main.traffic; var t0 := Time.get_ticks_usec(); var people := {}; var st := {}; for i in 90: await secs(0.5); for n in M.people: if is_instance_valid(n) and n.brain: people[n.brain.id] = n.brain; st[n.state] = st.get(n.state, 0) + 1
+	var hits := 0; var who := 0; var kinds := {}; var roads := {}
+	for b in people.values(): roads[b.ways.road] = 1; if b.ways.fired.size() > 0: who += 1; for i in b.ways.fired: hits += b.ways.fired[i]; kinds[b.ways.rules[i][1]] = kinds.get(b.ways.rules[i][1], 0) + b.ways.fired[i]
+	ok(who >= 8 and kinds.size() >= 6, "rules at work in the street", [people.size(), who, hits, kinds, st])
+	var W := people.values()[0].ways as Ways; W.learn("tea", true); var up := W.weight("tea"); for i in 6: W.learn("tea", false)
+	ok(W.weight("tea") < up, "learns from what went wrong"); W.scared(5); ok(W.shy.has(5), "remembers a bad street")
+	t0 = Time.get_ticks_usec(); var c := 0; for n in M.people: if is_instance_valid(n) and n.state == "act": for i in 20: n.brain.ways._beat = 9.0; n.brain.ways.beat(n, 0.016, 100.0); c += 1
+	ok(c == 0 or (Time.get_ticks_usec() - t0) / float(c) < 60.0, "a program costs next to nothing", "%.1f us" % ((Time.get_ticks_usec() - t0) / maxf(1.0, c)))

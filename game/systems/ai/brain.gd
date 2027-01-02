@@ -84,6 +84,7 @@ var gone := false                    # dead, or locked up
 func away() -> bool: return gone or is_instance_valid(npc) or is_instance_valid(cab)      # somebody else moves them now
 var needs := {"hunger": 0.3, "thirst": 0.3, "tired": 0.2, "social": 0.3, "fun": 0.3, "faith": 0.2}
 var last: Array[String] = []
+var ways: Ways                       # the program only this person has
 var mind := Mind.new()               # feelings and the wish of the day
 var news: Array = []                 # what this person saw or was told: {what, text, you, bad, seen, t}
 var friends := {}                    # other people's id -> how well known, 0..1
@@ -107,7 +108,7 @@ static func make(seed_: int, state: String, job_ := "") -> Brain:
 	elif b.look == "man_shirt" and b.job in ["electrician", "mason", "plumber", "painter", "mechanic", "worker"] and k3 < 40: b.look = "man_work"
 	elif b.look == "man_shirt" and b.job in ["labourer", "street vendor", "farmer", "fisher", "driver"] and k3 < (30 if state in ["Tamil Nadu", "Kerala"] else 8): b.look = "man_lungi"
 	elif b.look == "man_shirt" and k3 > (70 if hindi or state in ["Telangana", "Maharashtra"] else 90): b.look = "man_kurta"
-	var n: Array = NAMES.get(state, NORTH[REGION.get(state, 0)]); b.name = n[[3, 4, 5, 7, 9][b.r.randi() % 5] if fem else [0, 1, 2, 6, 8][b.r.randi() % 5]]; Folk.settle(b, state); return b
+	var n: Array = NAMES.get(state, NORTH[REGION.get(state, 0)]); b.name = n[[3, 4, 5, 7, 9][b.r.randi() % 5] if fem else [0, 1, 2, 6, 8][b.r.randi() % 5]]; Folk.settle(b, state); b.ways = Ways.make(b); return b
 func tick(dt: float) -> void:
 	mind.tick(self, dt); for k in needs: needs[k] = minf(1.0, needs[k] + dt * {"hunger": 0.0030, "thirst": 0.0050, "tired": 0.0040, "social": 0.0050, "fun": 0.0050, "faith": 0.0015}[k])
 
@@ -132,7 +133,7 @@ func options(spots: Dictionary, partner: bool) -> Array:
 			"sit_ground", "sit_bench": s *= 1.3 if h > 11.5 and h < 15.5 else 1.0
 			"pray": s *= 2.0 if h < 9 or h > 17.5 and h < 20 else 0.8
 		if a in last: s *= 0.15
-		s *= mind.weight(a)
+		s *= mind.weight(a) * ways.weight(a)
 		if s > 0.001: o.append([a, s * r.randf_range(0.75, 1.25)])
 	o.sort_custom(func(x, y): return x[1] > y[1]); return o
 func choose(spots: Dictionary, partner: bool) -> String:
@@ -143,7 +144,7 @@ func choose(spots: Dictionary, partner: bool) -> String:
 	last.append(a); if last.size() > 3: last.pop_front()
 	return a
 func satisfied(a: String) -> void:
-	mind.did(self, a); var d: Array = DO.get(a, []); if d.size() > 0 and d[6] != "": needs[d[6]] = maxf(0.0, needs[d[6]] - d[7])
+	mind.did(self, a); ways.learn(a, true); var d: Array = DO.get(a, []); if d.size() > 0 and d[6] != "": needs[d[6]] = maxf(0.0, needs[d[6]] - d[7])
 
 ## What to do about something that just happened. ev: punch, crash, theft, scream, fight, horn, hurt
 ## Not everybody runs: about half the men and a third of the women hit back when somebody hits them.
@@ -166,6 +167,7 @@ func line() -> String:
 	var P := World.P; var hi: String = HELLO.get(P.head.state, "Namaste"); var h := GameState.hour
 	if opinion < -0.5: return pick(["You again? Stay away from me.", "I remember what you did. Go!", "One more step and I call the police."])
 	if opinion < -0.1: return pick(["I'm not talking to you.", "Mind your hands this time.", "Hmph."])
+	if r.randf() < 0.22: return ways.tell()
 	if plan.size() > 0 and r.randf() < 0.35: return today()
 	if opinion > 0.6: return pick(["%s, my friend! Good to see you again." % hi, "Ah, it's you! All well?", "I told my family about you. Come home for food one day."])
 	var L: Array = {"office worker": ["Late for office. Traffic like this every day!", "Meeting at %d. Must run." % (int(h) + 1)], "student": ["Exams next week. I haven't opened the book.", "Bunking? Me? Never.", "Did you see last night's match?"], "home maker": ["Tomato price went up again. Can you believe it?", "I must finish shopping before the sun gets hot."], "street vendor": ["Hot, hot! Fresh now only. What will you have?", "Business is slow in the heat, picks up by evening."], "labourer": ["Since six in the morning I am lifting. Good work, but heavy.", "One tea and I'm new again."], "sweeper": ["I clean, they throw. I clean again.", "Use the bin, please. That's all I ask."], "retired": ["In my days this road had two bicycles and one cow.", "Morning walk keeps the doctor away."], "tourist": ["Which way is %s, please?" % landmark(), "I took two hundred photos already!"], "driver": ["Need an auto? Coming, going, anywhere.", "Petrol price is killing us, boss."], "devotee": ["Come early, the queue is small at five.", "God is there. Everything will be fine."], "police": ["Drive slowly. No helmet, no mercy.", "Everything in order here. Move along."]}.get(job, ["Nice day."])

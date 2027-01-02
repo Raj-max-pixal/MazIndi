@@ -105,7 +105,7 @@ func _ahead() -> void:           # next point to walk to; at a corner, pick anot
 	if s >= P.elen[e]:
 		var o: Array[int] = []; for q in P.nodes[P.enode(e, 1 if dirn > 0 else 0)]: if q / 2 != e and P.ecls(q / 2) <= 11 and P.ecls(q / 2) > 0: o.append(q)
 		if o.is_empty(): dirn = -dirn; s = minf(3, P.elen[e]); side = -side
-		else: var q: int = o[_rng.randi() % o.size()]; e = q / 2; dirn = 1 if q % 2 == 0 else -1; s = minf(4.0 + 0.5 * P.ewidth(e), P.elen[e] * 0.5); if _rng.randf() < 0.3: side = -side
+		else: var q: int = brain.ways.corner(o, P, Vector3(sin(_heading), 0, cos(_heading)), global_position, brain.home); e = q / 2; dirn = 1 if q % 2 == 0 else -1; s = minf(4.0 + 0.5 * P.ewidth(e), P.elen[e] * 0.5); if _rng.randf() < 0.3: side = -side
 	goal = lane(P, e, s, dirn, side)
 	if s > 6 and s < P.elen[e] - 6 and P.on_road(goal, -0.3, e): var o := lane(P, e, s, dirn, -side); if not P.on_road(o, -0.3, e): side = -side; goal = o      # the kerb here belongs to another carriageway
 func _resume() -> void:          # back to the nearest street
@@ -207,6 +207,7 @@ func perceive(ev: String, at: Vector3, who: Node3D, victim: Npc = null) -> void:
 		var st := World.place_name(at); var word: String = Talk.NEWS_WORD.get(ev, "made trouble"); var you := who is Player
 		brain.learn({"what": word, "text": ("Somebody %s near %s." if you or ev in ["theft", "crash"] else "There was trouble near %s: somebody %s.") % ([word, st] if you or ev in ["theft", "crash"] else [st, word]), "you": you, "bad": true, "seen": true, "t": Talk.clock})
 	if victim: brain.opinion = maxf(-1, brain.opinion - 0.25) if who is Player else brain.opinion
+	if ev != "horn": brain.ways.scared(e); if state == "act" and not action in Brain.MOVING: brain.ways.learn(action, false)
 	_start(brain.react(ev, d, false), who, at, victim)
 func _start(k: String, who: Node3D, at: Vector3, victim: Npc = null) -> void:
 	if k == "arrest" and who is Player and mgr.law.stars() == 0: k = "shout"      # officers near only tell you to stop
@@ -319,7 +320,7 @@ func _physics_process(dt: float) -> void:
 	if d < 120 and brain.folk.size() > 0 and state in ["act", "go", "commute"] and named == "" and _rng.randf() < dt * 0.035: var wd := Folk.words(brain, _rng, rig.haul != "" and v == 0.0 and rig.speed > 0.5); if wd != "": bark(wd)
 	match state:
 		"task":
-			brain.tick(dt)
+			brain.tick(dt); if d < 3600.0: brain.ways.beat(self, dt, d)
 			if to.length() > 0.45 and not _task.is_empty() and not job.get("on", false):
 				if (_lod / every) % 3 == 0: _wait = mgr.car_near(global_position + to.normalized() * 2.5)
 				v = 0.0 if _wait else (1.9 if brain.job in ["delivery worker", "tea boy", "newspaper boy"] else speed) * (0.8 if _task[2] == "load" else 1.0); face = atan2(to.x, to.z) + _avoid(pp); if _t <= 0: job["on"] = false; _resume()
@@ -329,11 +330,12 @@ func _physics_process(dt: float) -> void:
 				if _t <= 0: job["on"] = false; rig.act = ""; if e >= 0 or brain.job == "fisher": _think()
 				else: _resume()
 		"act":
-			brain.tick(dt)
+			brain.tick(dt); if named == "" and d < 3600.0 and action != "chat" and not has_meta("robbed") and _hit <= 0.0:
+				var was := action; brain.ways.beat(self, dt, d); if action != was or state != "act": return
 			if action in Brain.MOVING:
 				if to.length() < 0.5: _ahead()
 				else:
-					v = {"jog": 3.0, "stroll": 0.8, "phone_walk": 1.0, "phone_game": 0.9, "carry_load": 0.9, "patrol": 1.1}.get(action, speed); face = atan2(to.x, to.z)
+					v = {"jog": 3.0, "stroll": 0.8, "phone_walk": 1.0, "phone_game": 0.9, "carry_load": 0.9, "patrol": 1.1}.get(action, speed) * brain.ways.speed(); face = atan2(to.x, to.z)
 					if (_lod / every) % 3 == 0: _wait = to.length() > 7 and mgr.car_near(global_position + to.normalized() * 3.5)
 					if _wait and to.length() > 7: v = 0.0
 				if (_lod / every) % 4 == 0: _dodge = _avoid(pp if action != "phone_game" or _sorry > 0.0 else pp + Vector3.UP * 50.0)
@@ -384,11 +386,12 @@ func _physics_process(dt: float) -> void:
 			else: var g := C.step(self, dt); var q: Vector3 = (g[0] - global_position) * Vector3(1, 0, 1); v = g[1]; if q.length() > 0.2: face = atan2(q.x, q.z)
 		"go":
 			if to.length() < 0.35: state = "act"; global_position.x = goal.x; global_position.z = goal.z; rig.act = Brain.DO[action][0]
-			else: v = speed * brain.mind.pace(); face = atan2(to.x, to.z) + _avoid(pp)
+			else: v = speed * brain.mind.pace() * brain.ways.pace; face = atan2(to.x, to.z) + _avoid(pp)
 			if _t < -25: _resume()
 		"commute":
+			if named == "" and d < 3600.0: brain.ways.beat(self, dt, d)
 			if (_lod / every) % 3 == 0: _wait = mgr.car_near(global_position + to.normalized() * 3.0)
-			v = 0.0 if _wait else speed * 1.15 * brain.mind.pace(); face = atan2(to.x, to.z) + _avoid(pp)
+			v = 0.0 if _wait else speed * 1.15 * brain.mind.pace() * brain.ways.speed(); face = atan2(to.x, to.z) + _avoid(pp)
 			if brain.needs.social > 0.30 and _rng.randf() < dt * 0.22 * brain.social: var pal := _pal(); if pal: _do("chat", {}, pal); return      # stops for a word on the way
 			if to.length() < 0.7:
 				_more(); if legs.is_empty(): mgr.at_work(self); return
@@ -540,7 +543,7 @@ func _gaming(dt: float, d: float, pp: Vector3, v: float) -> float:
 	elif d < 40.0 and o.normalized().dot(Vector3(sin(_heading), 0, cos(_heading))) > 0.86 and brain.id % 3 == 0: goal = goal.lerp(pp + o.normalized(), minf(1.0, dt * 1.5))      # the thumb wins, the feet drift
 	return v
 func _avoid(pp: Vector3) -> float:   # side-step the player and each other instead of walking through
-	var f := Vector3(sin(_heading), 0, cos(_heading)); var o := pp - global_position; var best := 1.35
+	var f := Vector3(sin(_heading), 0, cos(_heading)); var o := pp - global_position; var best: float = 1.35 * brain.ways.room
 	if o.length() > best or o.dot(f) < 0.2:
 		for q in mgr.people: if q != self and q != partner: var z: Vector3 = q.global_position - global_position; if z.length_squared() < 1.1 and z.dot(f) > 0.2: o = z; break
 	if o.length() > best or o.dot(f) < 0.2 or absf(o.y) > 1.5: return 0.0
