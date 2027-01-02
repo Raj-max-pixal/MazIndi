@@ -711,7 +711,7 @@ func p_owncars() -> void:
 func p_fleet1() -> void: await _fleet(0)
 func p_fleet2() -> void: await _fleet(1)
 func _fleet(part: int) -> void:
-	await _start("chennai", 10.0); Settings.v.traffic = 0; Settings.v.npcs = 0; main.hud.visible = false
+	await _start("chennai", 10.0); Settings.v.traffic = 0; Settings.v.npcs = 0; main.hud.visible = false; Lite.later = false
 	var L := Motors.CAT.keys().filter(func(i): return Motors.CAT[i][2] in Shapes.CARS); var rooms := Vector3(0, 3200, 0); var g := MeshInstance3D.new(); var pl := PlaneMesh.new(); pl.size = Vector2(60, 60); g.mesh = pl; var gm := StandardMaterial3D.new(); gm.albedo_color = Color(0.36, 0.37, 0.39); g.material_override = gm; main.add_child(g); g.global_position = rooms
 	var sheets := ceili(L.size() / 12.0); print("NOTE ", L.size(), " models, ", sheets, " sheets")
 	for s in range(part, sheets, 2):

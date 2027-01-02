@@ -14,7 +14,7 @@ static func plan(id: String) -> Dictionary:
 	var c: Array = Motors.CAT[id]; var k: String = c[2]; var r := RandomNumberGenerator.new(); r.seed = hash("body " + id); var x := Makers.extras(id); var low := "_" in x; var tall := "^" in x
 	if not k in CARS: return {}
 	var soft: float = {"hyper": 0.45, "sport": 0.75, "raja": 0.5, "rani": 0.6, "begum": 0.5, "van": 0.5, "jeep": 0.5, "pickup": 0.5}.get(k, 1.0)
-	var p := {"nose": r.randf_range(-0.13, 0.17) * soft, "tail": r.randf_range(-0.15, 0.20) * soft, "roof": (r.randf_range(-0.055, 0.075) + (0.03 if tall else 0.0) - (0.025 if low else 0.0)) * soft, "slope": r.randf_range(-0.30, 0.34) * soft, "hood": r.randf_range(-0.035, 0.055) * soft,
+	var p := {"nose": r.randf_range(-0.19, 0.24) * soft, "tail": r.randf_range(-0.20, 0.27) * soft, "roof": (r.randf_range(-0.07, 0.10) + (0.03 if tall else 0.0) - (0.025 if low else 0.0)) * soft, "slope": r.randf_range(-0.30, 0.34) * soft, "hood": r.randf_range(-0.035, 0.055) * soft,
 		"hip": r.randf_range(0.0, 0.045) * soft, "waist": r.randf_range(-0.025, 0.02) * soft, "rim": r.randi() % RIMS.size(), "metal": r.randi() % METAL.size(), "lid": r.randf_range(-0.03, 0.05) * soft}
 	if k in ["sedan", "car", "luxury", "suv", "hatch"]:      # some are estates with the roof drawn to the tail, some are coupes
 		var t := r.randf(); if t < 0.26 and k != "suv" and k != "hatch": p.slope = r.randf_range(0.55, 0.72); p.roof += 0.02; p.tail = maxf(p.tail, 0.05)
@@ -24,21 +24,27 @@ static func plan(id: String) -> Dictionary:
 	if c.size() > 8 and c[8] == "volta": style = ["disc", "turned"]
 	p.rim = RIMS.find(style[r.randi() % style.size()]); if RIMS[p.rim] in ["steel", "wire"]: p.metal = 5 if RIMS[p.rim] == "wire" else [0, 3, 2][r.randi() % 3]
 	return p
+## The colour of the roof if it has one of its own.
+static func tone(id: String) -> Color:
+	if not Motors.CAT[id][2] in ["car", "hatch", "sedan", "suv", "luxury", "kutti"]: return Color(0, 0, 0, 0)
+	if "d" in Makers.extras(id): return Color(0.04, 0.04, 0.05) if Motors.CAT[id].size() < 9 or Motors.CAT[id][8] != "crest" else Color(0.62, 0.63, 0.66)
+	return Color(0.02, 0.022, 0.028) if "pano" in Parts.list(id) else Color(0, 0, 0, 0)
 ## What is known of a kind: axles, where the glass begins, how high the roof is.
 static func facts(k: String) -> Dictionary: return _facts.get(k, {})
 static func _look(m: Node3D, k: String) -> void:
 	if _raw.has(k): return
 	var L := []; var F := {"fa": 1.2, "ra": -1.2, "r": 0.32, "belt": 1.0, "top": 1.4, "z1": 2.0, "z0": -2.0, "g0": -1.2, "g1": 0.8, "half": 0.8}; var body := []; var hull := AABB(); var glass := AABB(); var any := false; var ga := false
-	for mi: MeshInstance3D in pieces(m):
+	for mi: MeshInstance3D in pieces(m):      # doors, bonnet and windows are pieces with a place of their own
+		var T := mi.transform; var up := mi.get_parent(); while up != m and up is Node3D: T = up.transform * T; up = up.get_parent()
 		var S := []; for i in mi.mesh.get_surface_count():
 			var a := mi.mesh.surface_get_arrays(i); var mat := mi.mesh.surface_get_material(i); S.append([a, Props.simpler(mi.mesh, i), mat]); var n: String = mat.resource_name; if n not in ["paint", "glass"]: continue
-			var b := AABB(a[Mesh.ARRAY_VERTEX][0], Vector3.ZERO); for v: Vector3 in a[Mesh.ARRAY_VERTEX]: b = b.expand(v)
+			var b := AABB(T * a[Mesh.ARRAY_VERTEX][0], Vector3.ZERO); for v: Vector3 in a[Mesh.ARRAY_VERTEX]: b = b.expand(T * v)
 			hull = hull.merge(b) if any else b; any = true; if n == "glass": glass = glass.merge(b) if ga else b; ga = true
-		body.append(S)
+		body.append([S, T])
 	for w: Node3D in m.find_children("wheel*", "Node3D", true, false):
 		if String(w.get_parent().name).begins_with("wheel"): continue
 		F.r = w.position.y; F["fa" if w.position.z > 0 else "ra"] = w.position.z
-	F.z1 = hull.end.z; F.z0 = hull.position.z; F.top = hull.end.y; F.half = hull.end.x
+	F.z1 = hull.end.z; F.z0 = hull.position.z; F.top = hull.end.y; F.half = minf(hull.end.x, Vehicle.SPECS[k].size.x * 0.5)
 	if ga: F.belt = glass.position.y; F.g0 = glass.position.z; F.g1 = glass.end.z
 	if k in ["jeep", "van", "pickup"]: F.belt = lerpf(F.r, F.top, 0.5); F.g0 = F.z0 + 0.2
 	L = body; _raw[k] = L; _facts[k] = F
@@ -58,11 +64,26 @@ static func bend(v: Vector3, p: Dictionary, f: Dictionary) -> Vector3:
 	return o
 class Job:
 	var id := ""; var k := ""; var p := {}; var f := {}; var raw := []; var out := []; var wheels := []; var task := -1; var nodes := []; var made := []; var step := 0
+	var tone := Color(0, 0, 0, 0); var gloss: Material; var top := []
+	func _part(I: PackedInt32Array, V: PackedVector3Array, T: Transform3D) -> Array:
+		var a := PackedInt32Array(); var b := PackedInt32Array()
+		for i in range(0, I.size() - 2, 3):
+			var p0 := T * V[I[i]]; var p1 := T * V[I[i + 1]]; var p2 := T * V[I[i + 2]]; var n := (p2 - p0).cross(p1 - p0); var up: bool = minf(p0.y, minf(p1.y, p2.y)) > f.top - 0.15 and n.y > 0.72 * n.length()
+			if up: b.append_array([I[i], I[i + 1], I[i + 2]])
+			else: a.append_array([I[i], I[i + 1], I[i + 2]])
+		return [a, b]
 	func work() -> void:
-		for S in raw:
-			var O := []; for s in S:
-				var a: Array = s[0].duplicate(); var V: PackedVector3Array = a[Mesh.ARRAY_VERTEX].duplicate(); for i in V.size(): V[i] = Shapes.bend(V[i], p, f)
-				a[Mesh.ARRAY_VERTEX] = V; O.append([a, s[1], s[2]])
+		for piece in raw:
+			var S: Array = piece[0]; var T: Transform3D = piece[1]; var B := T.affine_inverse(); var O := []; for s in S:
+				var a: Array = s[0].duplicate(); var V: PackedVector3Array = a[Mesh.ARRAY_VERTEX].duplicate(); for i in V.size(): V[i] = B * Shapes.bend(T * V[i], p, f)
+				var R := PackedInt32Array(); var rl := {}; var lod: Dictionary = s[1]
+				if tone.a > 0.0 and s[2].resource_name == "paint":      # the roof in a second colour: its triangles become a surface of their own
+					var V0: PackedVector3Array = s[0][Mesh.ARRAY_VERTEX]; var two := _part(a[Mesh.ARRAY_INDEX], V0, T); a[Mesh.ARRAY_INDEX] = two[0]; R = two[1]; var keep := {}
+					for d in lod: var x := _part(lod[d], V0, T); if x[0].size() > 0: keep[d] = x[0]; if x[1].size() > 0: rl[d] = x[1]
+					lod = keep
+				a[Mesh.ARRAY_VERTEX] = V; O.append([a, lod, s[2]])
+				if R.size() > 0: var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = V; A[Mesh.ARRAY_NORMAL] = a[Mesh.ARRAY_NORMAL]; A[Mesh.ARRAY_INDEX] = R; top = [A, rl, gloss]
+			if top.size() > 0: O.append(top); top = []
 			out.append(O)
 		for sd in [-1.0, 1.0]: wheels.append(Shapes.rim(int(p.rim), Shapes.METAL[p.metal], f.rim, f.wide, sd))
 ## Gives the model the body of its plan. Comes some moments later when the game is running, at once behind the loading screen.
@@ -78,16 +99,22 @@ static func wear(m: Node3D, id: String) -> void:
 				var b := AABB(); for v: Vector3 in w.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]: b = b.expand(v)
 				f.rim = b.end.y * 0.725; f.wide = b.end.x * 0.80
 	if _done.has(id): _put(m, _done[id]); return
-	if _jobs.has(id): _jobs[id].nodes.append(m); return
-	var j := Job.new(); j.id = id; j.k = k; j.p = p; j.f = f; j.raw = _raw[k]; j.nodes = [m]
+	if _jobs.has(id):
+		var w: Job = _jobs[id]; w.nodes.append(m); if Lite.later: return
+		if w.step == 0: WorkerThreadPool.wait_for_task_completion(w.task)
+		_jobs.erase(id); while not _step(w): pass
+		return
+	var j := Job.new(); j.id = id; j.k = k; j.p = p; j.f = f; j.raw = _raw[k]; j.nodes = [m]; j.tone = tone(id)
+	if j.tone.a > 0.0: var g := StandardMaterial3D.new(); g.resource_name = "roof"; g.albedo_color = j.tone; g.roughness = 0.16; g.metallic_specular = 0.6; j.gloss = g
 	if not Lite.later: j.work(); while not _step(j): pass
 	else:
 		_jobs[id] = j; j.task = WorkerThreadPool.add_task(j.work, false, "body of a car"); var T := Engine.get_main_loop() as SceneTree; if not T.process_frame.is_connected(_poll): T.process_frame.connect(_poll)
-static func _poll() -> void:      # one surface per frame: a whole car at once would be felt
+static func _poll() -> void:      # a little per frame: a whole car at once would be felt
 	for id in _jobs.keys():
 		var j: Job = _jobs[id]; if j.step == 0 and not WorkerThreadPool.is_task_completed(j.task): continue
 		if j.step == 0: WorkerThreadPool.wait_for_task_completion(j.task)
-		Watchdog.mark("body of " + id); if _step(j): _jobs.erase(id)
+		Watchdog.mark("body of " + id); var t := Time.get_ticks_usec()
+		while Time.get_ticks_usec() - t < 1300: if _step(j): _jobs.erase(id); break
 		return
 	if _jobs.is_empty(): (Engine.get_main_loop() as SceneTree).process_frame.disconnect(_poll)
 static func _step(j: Job) -> bool:
@@ -162,3 +189,7 @@ static func carry(b: MeshBuilder, id: String) -> void:
 static func moved(m: Node3D, at: Vector3) -> Vector3:
 	var id: String = m.get_meta("shape", ""); if id == "": return at
 	return bend(at, plan(id), _facts[Motors.CAT[id][2]])
+## Nothing may still be drawn when the game closes: the engine waits for its helpers and would wait for ever.
+static func finish() -> void:
+	for id in _jobs: var j: Job = _jobs[id]; if j.step == 0 and j.task >= 0: WorkerThreadPool.wait_for_task_completion(j.task)
+	_jobs.clear()

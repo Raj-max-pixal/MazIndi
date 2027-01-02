@@ -71,6 +71,10 @@ static var _none := ArrayMesh.new()
 static func _poll() -> void:      # some milliseconds per frame for what is finished
 	var t := Time.get_ticks_usec(); for k in _open.keys(): if WorkerThreadPool.is_task_completed(_open[k].id): _done(_open[k]); if Time.get_ticks_usec() - t > 2500: return
 	if _open.is_empty(): (Engine.get_main_loop() as SceneTree).process_frame.disconnect(_poll)
+## The game closes: nothing may be left with the helpers.
+static func finish() -> void:
+	for j: Job in _open.values(): if j.id >= 0: WorkerThreadPool.wait_for_task_completion(j.id)
+	_open.clear()
 static func _done(j: Job) -> void:
 	Watchdog.mark("far figure " + j.key.left(30))
 	if j.id >= 0: WorkerThreadPool.wait_for_task_completion(j.id)

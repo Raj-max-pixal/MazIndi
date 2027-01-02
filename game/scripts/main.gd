@@ -345,6 +345,7 @@ func _keep(dt: float) -> void:
 	var d := player.pace() * dt if player.vehicle == null else absf(player.vehicle.speed) * dt; if life.room == null and d < 5.0 and d > 0.001: var k := "wheels" if player.vehicle else "foot"; GameState.tally[k] = float(GameState.tally.get(k, 0.0)) + d
 	_kept += dt; if _kept > 150.0 and Settings.persist and player.air == null and not race.active() and GameState.health > 20 and traffic.law.stars() == 0 and not life.asking() and not player.vehicle: save()
 func _notification(w: int) -> void:
+	if w == NOTIFICATION_EXIT_TREE: Shapes.finish(); Lite.finish()
 	if w == NOTIFICATION_WM_CLOSE_REQUEST and state in [PLAY, PAUSED]: save()
 	if w == NOTIFICATION_APPLICATION_FOCUS_OUT and state == PLAY and Settings.persist and not (garage_page.on or sky_wheel.on or store.on or phone.on or bag.on or typing.on or helper.ui.on): pause()
 

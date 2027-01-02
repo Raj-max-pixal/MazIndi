@@ -1159,7 +1159,7 @@ func v9_makers() -> void:
 	for id in Motors.CAT:
 		var c: Array = Motors.CAT[id]; if not Vehicle.SPECS.has(c[2]) or names.has(c[0]): bad.append(id)
 		names[c[0]] = 1; var m := Vehicle.model(c[2], Color.WHITE, false); Makers.wear(m, id); var k := m.get_node_or_null("maker"); var who := Makers.maker(id); if who != "" and (k == null or k.get_child_count() == 0 or not Makers.M.has(who)): bad.append(id)
-		if k and c[2] in ["hatch", "sedan", "suv", "luxury", "sport"]: var z: float = (k.get_child(0) as MeshInstance3D).mesh.get_aabb().end.z; var S: float = Vehicle.SPECS[c[2]].size.z / 2; if z < S - 0.75 or z > S + 0.25: bad.append([id, z, S])
+		if k and c[2] in ["hatch", "sedan", "suv", "luxury", "sport"]: var z: float = (k.get_child(0) as MeshInstance3D).mesh.get_aabb().end.z; var S: float = Vehicle.SPECS[c[2]].size.z / 2; if z < S - 0.75 or z > S + 0.60: bad.append([id, z, S])
 		m.free()
 	ok(bad.is_empty(), "every model has a body, a name and its sign on the nose", bad)
 	var seen := {}; for i in 200: seen[Makers.street("sedan", i * 13 + 5)] = seen.get(Makers.street("sedan", i * 13 + 5), 0) + 1
@@ -1825,10 +1825,18 @@ func v9_shapes() -> void:
 		var k: String = Motors.CAT[id][2]; var p := Shapes.plan(id); var key := "%s %s %s %s" % [k, p, Parts.list(id), Makers.extras(id) + Makers.maker(id)]; seen[key] = id; for q in Parts.list(id): parts[q] = parts.get(q, 0) + 1
 		if p.is_empty(): continue
 		cars += 1; var m := Vehicle.model(k, Color.WHITE, false); var n0 := Shapes.pieces(m).size(); Makers.wear(m, id); var S: Vector3 = Vehicle.SPECS[k].size; var b := AABB(); for mi: MeshInstance3D in Shapes.pieces(m): b = b.merge(mi.transform * mi.mesh.get_aabb())
-		if absf(b.size.z - S.z) > 0.75 or b.end.y > S.y + 0.55 or Shapes.pieces(m).size() != n0: bad.append([id, b.size, S])
+		if absf(b.size.z - S.z) > 0.95 or b.end.y > S.y + 0.55 or Shapes.pieces(m).size() != n0: bad.append([id, b.size, S])
 		if Shapes._wheels(m).size() != 4 or Shapes._wheels(m).any(func(w): return w.get_node_or_null("rim") == null): bad.append([id, "wheels", Shapes._wheels(m).size()])
 		m.free()
-	ok(seen.size() >= 150, "vehicles that differ in body, wheels or parts", [seen.size(), cars]); ok(bad.is_empty(), "each on four wheels with a sane size", bad.slice(0, 6)); print("NOTE ", parts); Lite.later = was
+	ok(seen.size() >= 150, "vehicles that differ in body, wheels or parts", [seen.size(), cars]); ok(bad.is_empty(), "each on four wheels with a sane size", bad.slice(0, 6)); print("NOTE ", parts)
+	var roofs := 0; var want := 0
+	for id in Motors.CAT:
+		if Shapes.tone(id).a == 0.0: continue
+		want += 1; var m := Vehicle.model(Motors.CAT[id][2], Color.RED, false); Makers.wear(m, id); var has := false
+		for mi: MeshInstance3D in Shapes.pieces(m): for i2 in mi.mesh.get_surface_count(): if mi.mesh.surface_get_material(i2).resource_name == "roof": has = true
+		if want == 1: print("NOTE ", id, Shapes.facts(Motors.CAT[id][2])); for mi: MeshInstance3D in Shapes.pieces(m): for i2 in mi.mesh.get_surface_count(): print("NOTE ", mi.name, " ", mi.mesh.surface_get_material(i2).resource_name, " ", mi.mesh.surface_get_array_len(i2), " ", mi.mesh.get_aabb())
+		roofs += int(has); m.free(); if not has: bad.append([id, Motors.CAT[id][2], Shapes._done.has(id)])
+	Lite.later = was; ok(want > 3 and roofs == want, "roofs in a second colour", [roofs, want, bad])
 	for k in Vehicle.OWN:
 		var v := Vehicle.make(k, Transform3D(Basis(), main.player.global_position + Vector3(3, 1, 0)), Color.RED); main.add_child(v); main.vehicles.append(v); await secs(0.4); main.player.enter_vehicle(v); await secs(0.5); ok(main.player.vehicle == v and v._wheels.size() == 4, k + ": sits at the wheel"); main.player.leave_vehicle(); await secs(0.3); v.queue_free(); main.vehicles.erase(v)
 

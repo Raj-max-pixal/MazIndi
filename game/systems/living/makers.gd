@@ -131,12 +131,6 @@ static func _mesh(p: Dictionary, k: String, who: String, x: String, id := "") ->
 	var top := 0.0; for q in p.t: if absf(q * 0.15 - mid) < S.z * 0.25: top = maxf(top, p.t[q])
 	if "r" in x:
 		any = true; for sd in [1.0, -1.0]: g.box("metal", Vector3(sd * S.x * 0.31, top + 0.045, mid - 0.25), Vector3(0.035, 0.03, S.z * 0.36), Color(0.62, 0.64, 0.68), "fblrtd"); for e in [-1.0, 1.0]: g.box("metal", Vector3(sd * S.x * 0.31, top + 0.01, mid - 0.25 + e * S.z * 0.165), Vector3(0.035, 0.07, 0.06), Color(0.3, 0.31, 0.33), "fblr")
-	var up := 0.014 if id == "" else 0.014 + 0.05 * absf(Shapes.plan(id).get("slope", 0.0))
-	if "d" in x:      # the roof in a second colour: a thin shell over it
-		any = true; var dc := Color(0.04, 0.04, 0.05) if who != "crest" else Color(0.72, 0.73, 0.76); var z := mid + S.z * 0.10
-		while z > mid - S.z * 0.26:
-			var a := _at(p.t, z, 0.15, 0.0); var c := _at(p.t, z - 0.15, 0.15, 0.0); if a > top - 0.16 and c > top - 0.16: var hw := S.x * 0.30; g.quad("paint", Vector3(-hw, a + up, z), Vector3(hw, a + up, z), Vector3(hw, c + up, z - 0.15), Vector3(-hw, c + up, z - 0.15), dc)
-			z -= 0.15
 	if "s" in x:
 		any = true; var ty := _at(p.t, z0 + 0.25, 0.15, 0.8); g.box("gloss", Vector3(0, ty + 0.20, z0 + 0.20), Vector3(S.x * 0.84, 0.03, 0.26), Color(0.04, 0.04, 0.045), "fblrtd"); for sd in [1.0, -1.0]: g.box("gloss", Vector3(sd * S.x * 0.28, ty + 0.10, z0 + 0.22), Vector3(0.03, 0.20, 0.14), Color(0.04, 0.04, 0.045), "fblr"); g.box("gloss", Vector3(sd * S.x * 0.42, ty + 0.20, z0 + 0.20), Vector3(0.02, 0.11, 0.28), Color(0.04, 0.04, 0.045), "fblrtd")
 	any = Parts.fit(g, p, k, id, top, S, func(d: Dictionary, q: float, st: float, far: float) -> float: return _at(d, q, st, far)) or any

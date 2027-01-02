@@ -15,7 +15,8 @@ static func list(id: String) -> Array:
 	for q in L: if r.randf() < q[1]: o.append(q[0])
 	if k in ["racer"]: o.erase("carrier"); o.erase("bags"); o.erase("box"); o.erase("bars"); o.erase("screen")
 	if "rack" in o: o.erase("fin"); o.erase("pano")
-	if "r" in Makers.extras(id) or "d" in Makers.extras(id): o.erase("pano"); o.erase("rack")
+	if "r" in Makers.extras(id) : o.erase("rack")
+	if "d" in Makers.extras(id): o.erase("pano")
 	if "s" in Makers.extras(id): o.erase("lip")
 	if "sill" in o or k == "pickup": o.erase("steps")
 	return o
@@ -23,13 +24,8 @@ static func fit(g: MeshBuilder, p: Dictionary, k: String, id: String, top: float
 	if id == "" or not SORT.has(k): return false
 	var L := list(id); var f := Shapes.facts(k); if L.is_empty() or f.is_empty(): return false
 	var box: AABB = p.box; var z0: float = box.position.z; var z1: float = box.end.z; var mid := (z0 + z1) / 2; var chrome := Color(0.80, 0.82, 0.85); var black := Color(0.035, 0.035, 0.04); var X := S.x / 2; var len: float = f.fa - f.ra - f.r * 2.6; var mz: float = (f.fa + f.ra) / 2
-	var up := 0.014 + 0.05 * absf(Shapes.plan(id).slope)
 	for n in L:
 		match n:
-			"pano":
-				var z := mid + S.z * 0.09; while z > mid - S.z * 0.20:
-					var a: float = at.call(p.t, z, 0.15, 0.0); var c: float = at.call(p.t, z - 0.15, 0.15, 0.0); if a > top - 0.07 and c > top - 0.07: g.quad("gloss", Vector3(-X * 0.50, a + up, z), Vector3(X * 0.50, a + up, z), Vector3(X * 0.50, c + up, z - 0.15), Vector3(-X * 0.50, c + up, z - 0.15), Color(0.015, 0.018, 0.022))
-					z -= 0.15
 			"fin": var z := mid - S.z * 0.19; var y: float = at.call(p.t, z, 0.15, top); g.box("gloss", Vector3(0, y + 0.028, z), Vector3(0.03, 0.06, 0.13), black, "fblrt")
 			"sill": for sd in [-1.0, 1.0]: g.box("gloss", Vector3(sd * (X - 0.012), f.r * 0.86, mz), Vector3(0.05, 0.13, len), black, "fblrtd")
 			"strip": for sd in [-1.0, 1.0]: g.box("metal", Vector3(sd * (X + 0.004), f.r * 1.75, mz), Vector3(0.018, 0.028, len * 0.97), chrome, "fblrtd")
