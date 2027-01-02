@@ -19,7 +19,9 @@ def caption(k):
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); t, e = L[k]; sh = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     for pas in (sh, im):
         d = ImageDraw.Draw(pas); c = (0, 0, 0, 210) if pas is sh else None
-        d.text((110, H - 196), t, font=font('AnekTamil.ttf', 54, 700), fill=c or (255, 255, 255, 255)); d.text((112, H - 122), e, font=font('AnekTamil.ttf', 34, 500), fill=c or (255, 214, 120, 255)); d.rectangle((84, H - 186, 90, H - 84), fill=c or (255, 190, 60, 255))
+        z = 54      # a long line gets smaller letters, so that it stays in the picture
+        while d.textlength(t, font=font('AnekTamil.ttf', z, 700)) > W - 230: z -= 1
+        d.text((110, H - 196 + (54 - z)), t, font=font('AnekTamil.ttf', z, 700), fill=c or (255, 255, 255, 255)); d.text((112, H - 122), e, font=font('AnekTamil.ttf', 34, 500), fill=c or (255, 214, 120, 255)); d.rectangle((84, H - 186, 90, H - 84), fill=c or (255, 190, 60, 255))
     im = Image.alpha_composite(sh.filter(ImageFilter.GaussianBlur(9)), im); im.save(f'{tmp}/c_{k}.png')
 def card(name, big, small, tamil):
     im = Image.new('RGB', (W, H), (7, 8, 14)); g = Image.new('RGB', (W, H), (7, 8, 14)); d = ImageDraw.Draw(g); d.ellipse((W/2-760, H/2-420, W/2+760, H/2+380), fill=(58, 30, 12)); im = g.filter(ImageFilter.GaussianBlur(170))
