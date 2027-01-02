@@ -1261,8 +1261,8 @@ Looked at in a real browser. Only ideas are taken; no picture, model, text or co
 - [x] Take a photo of somebody, they tell you later how many likes it got **After 0.20**
 - [x] Ask the same thing twice: "the answer did not change" **was there already**
 - [x] Ask for water at a door; the next day the old woman calls you herself **After 0.20: Amma at the gate, in every town**
-- [~] Somebody you gave a lift rings at your home for a tea **they meet you on the street for now**
-- [~] Forget a birthday and the guests are cold **birthdays, cake and guests are there; being cold is not**
+- [x] Somebody you gave a lift rings at your home for a tea **After 0.20: the next day, when you sit at home, or they meet you on the street**
+- [x] Forget a birthday and the guests are cold **After 0.20: your family and partner stay cold until you say sorry; excuses make it worse**
 - [~] The car video (a tool that makes cars with sliders, many shapes, wheels that steer) **we have our own car maker that builds all 172 from numbers; doors, interior and wheels move already. Finer bodies for the sports cars come next**
 
 ## From the three videos uploaded on 1 January 2027, night ("Mumbai style", "Kerala, mountain and temple places")
@@ -1335,7 +1335,7 @@ From the text in "Reference text for development":
 - [x] More weapons **After 0.20: drum gun, gilded pistol and a silent crossbow with its bolts; silambam staff, hockey stick, rolling pin. All our own design**
 - [ ] Free models from cgtrader for trees, people, clothes, bikes and vehicles (only those whose licence allows a game)
 From the descriptions:
-- [ ] Places like in the video of 02:51 (a city in autumn light: metro, wet night streets, park)
+- [~] Places like in the video of 02:51 (a city in autumn light: metro, wet night streets, park) **After 0.20: metro hall with its picture wall, wet night streets with long lights, families in the park, glass towers in the newer quarters; no autumn leaves**
 - [ ] The README shows moving pictures (GIF) of every update, not only still ones
 - [ ] A premium video with a voice for YouTube
 - [ ] The new year video as an idea: everything in it, but in high quality
@@ -1350,5 +1350,5 @@ Seen in the videos (ideas only, nothing is copied):
 - [x] A temple festival with a row of decorated elephants, umbrellas that change colour, bananas for the elephants **After 0.20: in the nine towns of Kerala: five elephants with golden shields, riders, umbrellas that change together, ten drums, a tower of lamps, bananas to give**
 - [x] A temple in the middle of a lake, a red fort at the sea with a lighthouse, a tower with a clock, a house boat you can ride **After 0.20: red sea fort with walls to walk on, a cannon to fire and a lighthouse to climb; clock tower with the right time and a bell; the temple pond has its shrine in the water; house boats were there and can be steered**
 - [x] A fair at night with flags and light chains over the sand road, and a temple tower drawn in lights **After 0.20: an exhibition ground in 32 of 34 cities: giant wheel, drop tower and swinging ship to ride, six stalls**
-- [ ] A ride at dusk: the train passes beside you, palms, lamps mirrored in the water
+- [~] A ride at dusk: the train passes beside you, palms, lamps mirrored in the water **trains run on the real lines, palms and mirrored lamps are there; not yet one road where all of it comes together**
 

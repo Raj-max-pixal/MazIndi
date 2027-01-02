@@ -43,15 +43,26 @@ func page() -> void:
 	rows.append({"n": "Invite friends home", "d": "Snacks, music, two hours", "f": invite}); main.board.open("Family", "People who ask whether you have eaten.", rows)
 static func _heart(n: String) -> String: return "♥".repeat(1 + int(love(n) * 4.0))
 func call_(n: String) -> void:
+	if cold(n): main.board.close(); _sorry(n); return
 	main.board.close(); var B := book(); var key := "%s%d" % [n, GameState.day]; var first: bool = not (key in B.seen); if first: B.seen.append(key); B.seen = B.seen.slice(-20); warm(n, 0.05)
 	var t: String = {"Amma": ["Did you eat? What did you eat? That is not food.", "Your father sold the old scooter and is sad about it.", "Wear a dry shirt. I can hear that it is wet."], "Appa": ["Hm. All well? Good. Here is your mother.", "Do not buy land without asking me.", "I read about your city in the paper. Be careful."], "Nila": ["I passed! Don't tell them, I want to tell them.", "Send me money and I will send you gossip.", "When are you coming? The dog looks at the door."]}[n][GameState.day % 3]
 	main.life.ask(n, t, [["Send ₹500 home", _send.bind(n)], ["Come and visit me!", visit.bind(n)], ["I will call tomorrow", main.life.close]])
 func _send(n: String) -> void:
 	if main.life.pay(500, "For " + n): warm(n, 0.10); GameState.toast.emit("Sent", "Three voice messages of thanks.")
 	main.life.close()
+func _wished(n: String) -> void: (book().get_or_add("wished", {}) as Dictionary)[n] = GameState.day
+## Nobody thought of it: the one whose birthday it was is cold until you say something.
+static func cold(n: String) -> bool: return (book().get("cold", {}) as Dictionary).has(n)
+func _forgot() -> void:
+	if GameState.day < 2: return
+	var B := book(); var W: Dictionary = B.get_or_add("wished", {}); var C: Dictionary = B.get_or_add("cold", {}); var d := (GameState.day - 1) % MONTH
+	for n in PALS.map(func(q): return q[0]) + ([mate().n] if mate().size() > 0 else []):
+		if birthday(n) == d and int(W.get(n, -9)) < GameState.day - 1 and not C.has(n): C[n] = GameState.day; warm(n, -0.15); Phone.msg(n, "Yesterday was my birthday. You were busy, I hear.")
+func _sorry(n: String) -> void:
+	main.life.ask(n, ["Hm.", "I am fine. It was only a birthday.", "The cake was good. There was a lot left."][absi(hash(n)) % 3], [["I forgot it. I am sorry", func(): (book().cold as Dictionary).erase(n); warm(n, 0.10); main.life.close(); GameState.toast.emit(n, "\"Next year I call you first, one day before.\"")], ["I had so much to do", func(): warm(n, -0.05); main.life.close(); GameState.toast.emit(n, "\"Yes. So you said last year.\"")]])
 func wish(n: String) -> void:
-	main.board.close(); var g: Array = GameState.bag.keys().filter(func(id): return Goods.info(id).get("slot", "") == "gift" and Goods.count(id) > 0); var o := [["Sing on the phone", func(): warm(n, 0.08); Sfx.play("complete", -8); main.life.close(); GameState.toast.emit(n, "You remembered!")]]
-	if g.size() > 0: o.append(["Give: " + Goods.info(g[0]).n, func(): Goods.take(g[0]); warm(n, 0.25); main.life.close(); GameState.toast.emit(n, "It is still wrapped and already loved.")])
+	main.board.close(); var g: Array = GameState.bag.keys().filter(func(id): return Goods.info(id).get("slot", "") == "gift" and Goods.count(id) > 0); var o := [["Sing on the phone", func(): _wished(n); warm(n, 0.08); Sfx.play("complete", -8); main.life.close(); GameState.toast.emit(n, "You remembered!")]]
+	if g.size() > 0: o.append(["Give: " + Goods.info(g[0]).n, func(): _wished(n); Goods.take(g[0]); warm(n, 0.25); main.life.close(); GameState.toast.emit(n, "It is still wrapped and already loved.")])
 	main.life.ask(n, "Today of all days!", o)
 func visit(n: String) -> void: book()["guest"] = {"n": n, "day": GameState.day + 1}; main.life.close(); GameState.toast.emit(n, "Tomorrow evening, then. Buy vegetables.")
 
@@ -122,6 +133,7 @@ func fee(n: String) -> void: var k: Dictionary = book().kids.filter(func(q): ret
 
 # --- every morning ----------------------------------------------------------------------------
 func morning() -> void:
+	_forgot()
 	var B := book(); if B.has("wait") and GameState.day >= int(B.wait.day): arrive_child()
 	for n in today(): Phone.msg("Calendar", "Today is your birthday. There is an app for cake, but a party at home is better." if n == "you" else "Birthday: %s." % n)
 	if GameState.day > 0 and mate().size() > 0:
@@ -162,7 +174,8 @@ static func small(r: CharacterRig, size: float) -> void:
 	r.scale = Vector3.ONE * size; var b := r.skel.find_bone("head"); if b >= 0: r.skel.set_bone_pose_scale(b, Vector3.ONE * lerpf(1.45, 1.0, clampf((size - 0.4) / 0.6, 0, 1)))
 func at_spot(q: Array) -> bool:
 	if q[1] != "kin": return false
-	var n: String = q[3][0]; match q[3][1]:
+	var n: String = q[3][0]; if cold(n): _sorry(n); return true
+	match q[3][1]:
 		"along": main.buddy._talk()
 		"mate": main.life.ask(n, ["There is sambar on the stove. Eat, then talk.", "The tap drips again. I named it.", "You were in the news? No? Good.", "Sit with me for five minutes."][(GameState.day + int(GameState.hour)) % 4], [["Eat together", func(): main.life.close(); main.life.eat(0.6, 15); warm(n, 0.03); main.life.skip(0.7)], ["Plan the evening", func(): main.life.close(); together()], ["A hug, and out", func(): main.life.close(); warm(n, 0.01)]])
 		"child": main.life._do("kneel", 2.0, func(): warm(n, 0.02); GameState.toast.emit(n, "\"Carry me!\"" if not book().kids.any(func(k): return k.n == n and baby(k)) else "A very small hand holds your finger.")); main.board.close()
@@ -180,7 +193,7 @@ func party_word() -> String:
 	if cake == "" and Goods.count("balloons") == 0: GameState.toast.emit("No cake", "Cake shops sell them. A birthday needs one."); return "First a cake."
 	if cake != "": Goods.take(cake)
 	if Goods.count("balloons") > 0: Goods.take("balloons")
-	var who := today(); _guests(4); Sfx.play("cheer", -6); Sfx.play("song_beat", -14); for n in who: if n != "you": warm(n, 0.3)
+	var who := today(); _guests(4); Sfx.play("cheer", -6); Sfx.play("song_beat", -14); for n in who: if n != "you": _wished(n); warm(n, 0.3)
 	for k in book().kids: warm(k.n, 0.1)
 	if "you" in who and int(book().get("feast", -1)) != GameState.day: book()["feast"] = GameState.day; main.dwell._paid(1500, "Birthday envelopes"); Dwell.win("Birthday, day %d" % (GameState.day + 1), "a cake and friends")
 	return "Everybody sings, nobody in the same key."

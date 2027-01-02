@@ -1,6 +1,7 @@
 # Changelog
 
 ## Next
+- Somebody you helped can ring at your home the next day. Forget a birthday of your family and they are cold until you say sorry.
 - New in Mumbai: the great town hall opposite the old terminus, dark stone with a tower 72 m high, on its real outline from the map. You can walk under its arches.
 - Fixed: a tucked shirt with trousers of another set left a hole at the waist.
 - New: five songs of our own on the radio: Mazhai Thuli, Aaraaro, Pongalo Pongal, Vallam Kali and Shaam ki Baat. 19 in all.

@@ -58,6 +58,7 @@ func _process(dt: float) -> void:
 		var d := who.global_position.distance_to(me); who.yaw = lerp_angle(who.yaw, atan2(me.x - who.global_position.x, me.z - who.global_position.z), 1.0 - exp(-4.0 * dt))
 		if d < 13.0 and not _called: _called = true; who.act = "shout" if now.k in ["hit", "beat"] else "hail"; _say(who, WORDS[now.k][0], int(now.id)); GameState.toast.emit(now.n, "\"%s\"" % WORDS[now.k][0])
 		elif d > 75.0: now.tries = int(now.tries) + 1; _free(); _t = 40.0
+	if main.life.room: _home(dt); return
 	if is_instance_valid(amma):
 		var d := amma.global_position.distance_to(me); if d > 110.0 or GameState.hour > 20.5: _free_amma()
 		elif d < 9.0 and not _amma_called and knows() and _calm(): _amma_called = true; var w: String = CALLS[GameState.day % CALLS.size()]; amma.act = "hail"; _say(amma, w, 70); GameState.toast.emit(AMMA, "\"%s\"" % w)
@@ -71,6 +72,22 @@ func meet(q: Dictionary) -> bool:
 	var at: Vector3 = main.street_life.place_old(main.player.global_position); if at == Vector3.INF: return false
 	_free(); now = q; var t := {}; for c in q.tints: t[c] = Color(String(q.tints[c])) if q.tints[c] is String and String(q.tints[c]).begins_with("#") else q.tints[c]
 	who = Cast.person(self, main, q.look, at, 0.0, "", q.n, t); who.set_meta("look", q.look); who.player = null; _spot = Fair.Spot.new(); _spot.label = "Talk to %s" % q.n; _spot.f = talk; add_child(_spot); _spot.global_position = at + Vector3.UP * 0.3; return true
+## You sit at home, and the bell rings: it is the one you helped yesterday.
+var _ring := 14.0
+var _room: Node = null
+func at_home() -> bool: var R = main.life.room; return R != null and R.f.t == "home" and main.life.is_mine(R.f)
+func _home(dt: float) -> void:
+	if main.life.room != _room: _room = main.life.room; _ring = 14.0; return
+	if who != null or not at_home() or not main.life.busy.is_empty() or main.life.asking() or GameState.hour < 9.0 or GameState.hour > 21.0 or not (Settings.persist or main.street_life.auto): return
+	_ring -= dt; if _ring > 0.0: return
+	_ring = 30.0; var q := due(); if q.size() > 0 and not q.k in ["hit", "beat"]: ring(q)
+func ring(q: Dictionary) -> void:
+	_free(); main.life.room_spots_off("again"); now = q; var R: Interior = main.life.room; var at := R.enter * Vector3(1, 0, 1) + Vector3(0.7, 0, -0.5); var t := {}; for c in q.tints: t[c] = Color(String(q.tints[c])) if q.tints[c] is String and String(q.tints[c]).begins_with("#") else q.tints[c]
+	who = Cast.person(self, main, q.look, R.position + at, PI, "", q.n, t); who.set_meta("look", q.look); who.set_meta("float", 1); who.player = null; who.global_position = R.position + at; _called = true; Sfx.play("bell", -6); GameState.toast.emit("The bell rings", "%s stands at your door." % q.n); R.spots.append([at + Vector3(0, 0, 0.4), "again", "Talk to " + q.n, [], 0.0])
+func at_spot(q: Array) -> bool:
+	if q[1] != "again": return false
+	if is_instance_valid(who): talk()
+	return true
 func talk() -> void:
 	if now.is_empty(): return
 	var W: Array = WORDS[now.k]; who.act = "argue" if now.k in ["hit", "beat"] else "talk"; _say(who, W[1], int(now.id)); var o := []; for a in W[2]: o.append([a[0] + ("  (₹%d)" % -int(a[3]) if int(a[3]) < -9 else ""), answer.bind(a)])
@@ -82,7 +99,7 @@ func answer(a: Array) -> void:
 	if m == -1: who.rig.hold("glass"); L.eat(0.06, 2.0); main.living.drink(0.35)
 	if m == -2: main.player._emote = "selfie"; get_tree().create_timer(2.5, false).timeout.connect(func(): if main.player._emote == "selfie": main.player._emote = ""); Sfx.play("click", -2, 1.4)
 	if float(a[2]) > 0.5: Deeds.add(2)
-	who.act = {-1: "drink", -2: "selfie"}.get(m, "greet" if float(a[2]) > 0.0 else "fold"); _say(who, a[1], int(now.id)); GameState.toast.emit(now.n, "\"%s\"" % a[1]); GameState.count("remembered"); book().list.erase(now); now = {"k": "other", "id": now.id, "n": now.n, "tries": 9}; _called = true; if is_instance_valid(_spot): _spot.queue_free(); _spot = null
+	who.act = {-1: "drink", -2: "selfie"}.get(m, "greet" if float(a[2]) > 0.0 else "fold"); _say(who, a[1], int(now.id)); GameState.toast.emit(now.n, "\"%s\"" % a[1]); GameState.count("remembered"); book().list.erase(now); now = {"k": "other", "id": now.id, "n": now.n, "tries": 9}; _called = true; main.life.room_spots_off("again"); if is_instance_valid(_spot): _spot.queue_free(); _spot = null
 # --- water at the gate ----------------------------------------------------------------------------------------------
 func knows() -> bool: return int(book().water.get(World.P.id, 999999)) < GameState.day
 func water_gate() -> bool:

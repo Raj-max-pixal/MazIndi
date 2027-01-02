@@ -63,6 +63,7 @@ func _new_day() -> void:
 # --- talking to a counter --------------------------------------------------------
 ## Easy, normal, real life.
 static func hard() -> float: return [0.45, 1.0, 1.9][clampi(int(Settings.v.life), 0, 2)]
+func room_spots_off(k: String) -> void: if room: room.spots = room.spots.filter(func(s): return s[1] != k)
 func asking() -> bool: return not _dlg.is_empty()
 func ask(who: String, text: String, opts: Array) -> void: _dlg = opts.slice(0, 5); main.hud.set_dialogue(who, text); main.hud.set_choices(_dlg.map(func(q): return q[0]))
 func close() -> void: if asking(): _dlg = []; main.hud.set_dialogue("", ""); main.hud.set_choices([])
@@ -175,7 +176,7 @@ func _inside() -> bool:
 		"study":
 			if main.learn.best_laptop() > 0: _do("type", 1.4, func(): main.learn.at_desk(), Vector3.INF, INF, "The laptop starts"); at_desk("type"); return true
 			_do("read", 3.0, func(): player.rig.hold(""); skip(1.0); GameState.skill += 1; GameState.toast.emit("One hour of study", "Study level %d. Each level adds 2%% to every salary, up to 20%%." % GameState.skill), best[0], PI); at_desk("read"); player.rig.hold("paper")
-		_: Neighbours.at_spot(main, best) or Villa.at_spot(main, best) or RoomsRich.at_spot(main, best) or main.culture.dining.at_spot(best) or main.petcare.at_spot(best) or main.civic.at_spot(best) or main.living.at_spot(best) or main.dwell.at_spot(best) or main.trade.at_spot(best) or main.shows.at_spot(best) or main.motors.at_spot(best) or main.learn.at_spot(best) or main.kin.at_spot(best) or main.vault.use(best)
+		_: main.again.at_spot(best) or Neighbours.at_spot(main, best) or Villa.at_spot(main, best) or RoomsRich.at_spot(main, best) or main.culture.dining.at_spot(best) or main.petcare.at_spot(best) or main.civic.at_spot(best) or main.living.at_spot(best) or main.dwell.at_spot(best) or main.trade.at_spot(best) or main.shows.at_spot(best) or main.motors.at_spot(best) or main.learn.at_spot(best) or main.kin.at_spot(best) or main.vault.use(best)
 	return true
 func _barber() -> void:
 	ask(title(room.f), "Sit, sit. Your %s. What shall we do?" % ("beard has its own opinions" if Body.book().beard > 0.4 else "hair is winning"), [["Change face, hair or beard", _mirror], ["Shave · ₹40", _cut.bind(40, "Shave", main.body.shave)], ["Haircut · ₹90", _cut.bind(90, "Haircut", main.body.trim)], ["Shave, cut and head massage · ₹180", _cut.bind(180, "The full service", func(): main.body.shave(); main.body.trim(); player.stamina = 1; GameState.energy = minf(1, GameState.energy + 0.1))], ["Not today", close]])

@@ -1760,3 +1760,14 @@ func v9_waistmix() -> void:
 	ok(bad.is_empty(), "no hole at the waist in %d mixtures" % n, bad)
 	ok(n > 20, "sets looked at", n)
 ## The power line: towers in a row on free land, never in a house, on a road or in the water.
+## Somebody you gave a lift rings at your home, and a forgotten birthday makes your people cold until you say sorry.
+func v9_bellhome() -> void:
+	await town("nagercoil"); var A: Again = main.again; var L: Life = main.life; GameState.more.erase("folk_again"); GameState.hour = 11.0; GameState.day = 9; var B: Array = main.traffic.residents.filter(func(b): return Npc.LOOKS.has(b.look) and not b.job in ["police", "traffic police"])
+	Again.note("lift", B[0]); GameState.day += 1; var o: Vector3 = P.global_position; GameState.home = {"place": World.P.id, "x": o.x, "z": o.z}; L.go_in({"t": "home", "n": "", "p": [o.x, o.y, o.z], "yaw": 0.0}); await secs(1.0); ok(A.at_home(), "at home", L.room != null)
+	var was: bool = main.street_life.auto; main.street_life.auto = true; for i in 50: await secs(0.5); if A.who: break
+	main.street_life.auto = was; ok(A.who != null, "the bell rings by itself"); if A.who == null: return
+	ok(A.who.global_position.distance_to(P.global_position) < 6.0 and absf(A.who.global_position.y - L.room.position.y) < 0.4, "stands in your door", A.who.global_position - L.room.position); var q: Array = L.room.spots.filter(func(s): return s[1] == "again"); ok(q.size() == 1, "one place to talk")
+	ok(A.at_spot(q[0]) and L.asking(), "speaks about the lift"); var e: float = GameState.hunger if "hunger" in GameState else 0.0; A.answer(Again.WORDS.lift[2][1]); ok(Again.book().list.is_empty() and L.room.spots.all(func(s): return s[1] != "again"), "said once", e); L.go_out(); await secs(6.0); ok(A.who == null, "gone when you leave", A.who)
+	var K: Kin = main.kin; Kin.book()["cold"] = {}; Kin.book()["wished"] = {}; Kin.book().love["Amma"] = 0.7; GameState.day = Kin.birthday("Amma") + Kin.MONTH; ok("Amma" in Kin.today(), "her birthday"); GameState.day += 1; K.morning(); ok(Kin.cold("Amma") and Kin.love("Amma") < 0.6, "forgotten: cold", Kin.love("Amma"))
+	K.call_("Amma"); ok(L.asking(), "answers shortly"); L._dlg[1][1].call(); ok(Kin.cold("Amma"), "an excuse does not help"); K.call_("Amma"); L._dlg[0][1].call(); ok(not Kin.cold("Amma"), "sorry does")
+	GameState.day = Kin.birthday("Appa") + Kin.MONTH; K.wish("Appa"); L._dlg[0][1].call(); GameState.day += 1; K.morning(); ok(not Kin.cold("Appa"), "who remembers is not punished"); ok(JSON.parse_string(JSON.stringify(Kin.book())) is Dictionary, "fits into a saved game")
