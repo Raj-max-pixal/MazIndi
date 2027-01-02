@@ -1716,3 +1716,14 @@ func v9_hillblocks() -> void:
 		ok(bad == 0, "no block on a road or in a house in " + id, bad)
 	ok(L.values().all(func(q): return q[0] > 20), "blocks on the valley side", L); ok(L.values().all(func(q): return q[2] < 60.0 and q[3] < 6000), "a short start, the rest beside the game", L)
 	await town("nagercoil"); ok(main.hill_blocks.count == 0, "none in the plains")
+
+func v9_snowhall() -> void:
+	var have := []; for id in ["chennai", "madurai", "coimbatore", "mumbai", "bengaluru"]: await town(id); if SnowHall.at(main): have.append(id)
+	ok(have.size() >= 3, "a snow hall in the cities", have); if have.is_empty(): return
+	await town(have[0]); var A := SnowHall.at(main); ok(A.bar.collision_layer == 16, "closed without a ticket"); GameState.coins = 500; main.player.teleport(A.to_global(Vector3(-3.4, A.y + 0.3, 9.0)), A.global_rotation.y + PI); await secs(1.5); ok(absf(A.to_local(main.player.global_position).y - A.y) < 0.9, "one stands before the door", A.to_local(main.player.global_position).y - A.y)
+	A.ticket(); ok(GameState.coins == 420 and A.bar.collision_layer == 0, "the ticket opens the gate", GameState.coins)
+	main.player.teleport(A.to_global(Vector3(-3.4, A.y + 0.2, 3.0)), 0.0); await secs(1.0); ok(A.inside(main.player.global_position) and A.flakes.emitting, "inside it snows")
+	# up the steps on foot
+	main.player.teleport(A.to_global(Vector3(-5.9, A.y + 0.3, -8.7)), A.global_rotation.y + PI / 2); main.player.cam.yaw = A.global_rotation.y + PI / 2 + PI; await secs(0.5); GameInput.virtual = {"forward": 1.0}; await secs(6.0); GameInput.virtual = {}; var q := A.to_local(main.player.global_position); ok(q.y > A.y + 4.2 and q.x > 2.0, "the steps lead to the top", q)
+	A.slide(); await secs(2.0); q = A.to_local(main.player.global_position); ok(q.y < A.y + 4.3 and q.y > A.y + 0.2 and A.sled.position.distance_to(q) < 0.6, "on the sled, on the run", q); await secs(4.0); q = A.to_local(main.player.global_position); ok(A.runs == 1 and absf(q.y - A.y) < 0.6 and q.z > 4.0, "down below, on the feet", q)
+	A.igloo(); await secs(1.0); ok(main.life.busy.has("sit"), "sits in the igloo"); main.life._stop_busy(); await secs(0.5); A.hug(); await secs(6.0); ok(main.life.busy.is_empty(), "free again")

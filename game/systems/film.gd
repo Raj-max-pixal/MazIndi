@@ -83,7 +83,9 @@ func chat_end() -> void:
 	if _chat != null: _chat = null; stop()
 	if _who == null: _quiet()
 func _quiet() -> void:
-	if is_instance_valid(_face): _face.off()
+	if is_instance_valid(_face):
+		if _face in main.faces.live: _face.feel = ""      # somebody near keeps the living face
+		else: _face.off()
 	if is_instance_valid(_my): _my.off()
 	_face = null; _my = null
 static func eyes(n: Node3D) -> Vector3: var s: Skeleton3D = n.rig.skel; return (s.global_transform * s.get_bone_global_pose(s.find_bone("head"))).origin + Vector3.UP * 0.07

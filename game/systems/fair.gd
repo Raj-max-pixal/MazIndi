@@ -13,7 +13,7 @@ class Spot extends Node3D:
 class Site extends Node3D:
 	var kind := ""; var folk: Array = []; var beasts: Array = []; var r := 10.0; var name_ := ""; var call_ := ""; var _t := randf_range(3, 9); var bub: Bubble; var fair: Fair; var _awake := -1
 	func _process(dt: float) -> void:
-		var d: float = fair.main.player.global_position.distance_to(global_position); visible = d < ({"liftbridge": 700, "clock": 700, "seafort": 900, "funfair": 430, "pooram": 430, "palace": 700, "stadium": 900, "redhall": 420, "campus": 430, "mist": 260, "rockhill": 470, "cavetemple": 390, "lux_water": 380, "lux_curve": 380, "lux_court": 380, "kulam": 640, "terminus": 320, "bazaar": 190, "fishfarm": 190, "holysteps": 430, "grove": 200, "garden": 210, "white": 260, "porch": 220, "glass": 260, "tharavad": 260, "crane": 420, "mansion": 320, "tilehouse": 230, "nightfood": 190}.get(kind, 150)) and not fair.main.life.room
+		var d: float = fair.main.player.global_position.distance_to(global_position); visible = d < ({"snowhall": 260, "liftbridge": 700, "clock": 700, "seafort": 900, "funfair": 430, "pooram": 430, "palace": 700, "stadium": 900, "redhall": 420, "campus": 430, "mist": 260, "rockhill": 470, "cavetemple": 390, "lux_water": 380, "lux_curve": 380, "lux_court": 380, "kulam": 640, "terminus": 320, "bazaar": 190, "fishfarm": 190, "holysteps": 430, "grove": 200, "garden": 210, "white": 260, "porch": 220, "glass": 260, "tharavad": 260, "crane": 420, "mansion": 320, "tilehouse": 230, "nightfood": 190}.get(kind, 150)) and not fair.main.life.room
 		if not visible:      # nobody can see them: they rest, and so do those of a place that was built far away
 			if _awake != 0: _awake = 0; for q in folk: q.visible = false; q.set_process(false)
 			return
@@ -94,7 +94,7 @@ func open(P: Place) -> void:
 		if at == Vector3.INF and q[0] in ["stable", "camp"]: at = free_land(q[1], 60, 1300, 0.34)      # hill towns have no level ground, and a camp needs none
 		if at == Vector3.INF: continue
 		var s := Site.new(); s.kind = q[0]; s.r = q[1]; s.fair = self; s.position = at; s.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(s); sites.append(s); _level(s); call("_make_" + q[0], s)
-	Palace.place(self); Terminus.place(self); Bazaar.place(self); Hire.place(self); StandEat.place(self); RestStop.place(self); FunFair.place(self); Pooram.place(self); SeaFort.place(self); LiftBridge.place(self); ClockTower.place(self)
+	Palace.place(self); Terminus.place(self); Bazaar.place(self); Hire.place(self); StandEat.place(self); RestStop.place(self); FunFair.place(self); Pooram.place(self); SeaFort.place(self); LiftBridge.place(self); ClockTower.place(self); SnowHall.place(self)
 ## Every city has a temple. It is called when all others have their land (Culture.arrive), and it leaves the dice as they were: everything else keeps the place it had.
 func _temple() -> void:
 	if World.P == null or site("temple"): return
@@ -124,7 +124,7 @@ func _place_temple() -> void:
 func _level(s: Site) -> void:
 	var P := World.P; var o := s.position; var r := s.r - 0.5; for i in range(0, P.trees.size(), 5): if absf(P.trees[i] - o.x) < r and absf(P.trees[i + 2] - o.z) < r and Vector2(P.trees[i] - o.x, P.trees[i + 2] - o.z).length() < r: P.trees[i + 4] = 0.0
 	if s.r >= 5.0 and s.kind != "beach": Plot.level(P, o, s.r); s.position.y = Plot.highest(P, o, 0.0, s.r * 0.6, s.r * 0.6); s.reset_physics_interpolation()
-	if not s.kind in ["love", "court", "custom", "shed", "colony", "auction", "palace", "broker", "bazaar", "terminus", "temple", "church", "mosque", "gurdwara", "villa", "manor", "cycles", "redhall", "campus", "mist", "rockhill", "cavetemple", "lux_water", "lux_curve", "lux_court", "kulam", "stadium", "standeat", "reststop", "funfair", "pooram", "clock", "seafort", "liftbridge"] and not (s.kind == "cart" and Ventures.level() >= 2): return
+	if not s.kind in ["love", "court", "custom", "shed", "colony", "auction", "palace", "broker", "bazaar", "terminus", "temple", "church", "mosque", "gurdwara", "villa", "manor", "cycles", "redhall", "campus", "mist", "rockhill", "cavetemple", "lux_water", "lux_curve", "lux_court", "kulam", "stadium", "standeat", "reststop", "funfair", "pooram", "clock", "seafort", "liftbridge", "snowhall"] and not (s.kind == "cart" and Ventures.level() >= 2): return
 	var n := int(s.r / P.G) + 1; var cx := roundi((o.x + P.R) / P.G); var cz := roundi((o.z + P.R) / P.G); for x in range(-n, n + 1): for z in range(-n, n + 1): if Vector2(x, z).length() * P.G < s.r and cx + x >= 0 and cz + z >= 0 and cx + x < P.N and cz + z < P.N: P.hard[(cz + z) * P.N + cx + x] = 16
 ## Everything stands: from here on the street builder keeps the ground of the sites and the ways from their gates free, and each gate gets its sign.
 func settle() -> void:

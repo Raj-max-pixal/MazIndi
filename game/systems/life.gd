@@ -301,9 +301,9 @@ func _bag(on_: bool) -> void:
 	for a in player.rig.skel.get_children(): if a.has_meta("worn") and a.get_meta("worn") is String and a.get_meta("worn") in ["messenger", "sling"]: a.visible = on_
 func _hold_player() -> void:
 	_bag(float(busy.get("sit", 0.0)) < 0.5); player.set_physics_process(false); player.velocity = Vector3.ZERO; player.global_position = busy.at; player.heading = busy.yaw; player.rig.rotation = Vector3(0, busy.yaw, 0); player.reset_physics_interpolation()
-## Does something for a few seconds at a spot (given inside the room), facing yaw, and then f.
+## Does something for a few seconds at a spot (inside the room; outdoors a place of the world), facing yaw, and then f.
 func _do(act: String, secs: float, f: Callable, at_ := Vector3.INF, yaw := INF, line := "") -> void:
-	busy = {"act": act, "left": secs, "done": f, "at": player.global_position if at_ == Vector3.INF else room.position + at_ + Vector3.UP * 0.02, "yaw": player.heading if yaw == INF else yaw, "line": line}; _hold_player()
+	busy = {"act": act, "left": secs, "done": f, "at": player.global_position if at_ == Vector3.INF else (room.position if room else Vector3.ZERO) + at_ + Vector3.UP * 0.02, "yaw": player.heading if yaw == INF else yaw, "line": line}; _hold_player()
 ## Whatever is being done now is done on a chair at a desk, if the room has one; afterwards you stand where you stood.
 func at_desk(act: String) -> bool:
 	if room == null or busy.is_empty(): return false

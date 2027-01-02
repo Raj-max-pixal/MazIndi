@@ -50,8 +50,10 @@ func r_manali() -> void:
 	await start("manali", 10.0); var e: Array = World.P.nearest(P.global_position, 7, 3); var a: Array = World.P.along(e[0], World.P.elen[e[0]] * 0.5); P.teleport(a[0] + Vector3.UP, 0.0); await ready_here(); await wait(5.0)
 	await roll(func(t: float): var k := soft(t); look(a[0] + Vector3.UP * lerpf(2.2, 30.0, k) - a[1] * lerpf(4.0, 34.0, k), a[0] + a[1] * 40.0 + Vector3.UP * lerpf(4.0, 9.0, k), 66))
 func r_wet() -> void:
-	await start("chennai", 4.0); main.weather.set_rain(true, true); var R := World.P; var q := R.nearest(P.global_position, 60.0, 4); var v := Vehicle.make("bike", Transform3D(Basis(), P.global_position + Vector3(2, 0.3, 0)), Color(0.72, 0.05, 0.05)); main.add_child(v); main.vehicles.append(v); await wait(4.0)
-	var e: int = q[0]; var L: float = R.elen[e]; await _ride(v, e, 1, minf(L * 0.15, 30.0), 11.0, func(t: float): var c := v.global_position; var f := v.global_basis.z; var r := v.global_basis.x; look(c - f * lerpf(5.0, 4.2, t) + r * lerpf(1.6, -0.8, t) + Vector3.UP * lerpf(1.1, 1.7, t), c + f * 6.0 + Vector3.UP * 0.9, 66))
+	dark(true); Settings.v.traffic = 0; await start("chennai", 4.0); main.weather.set_rain(true, true); var R := World.P; var e := -1
+	for i in R.elen.size(): if R.ecls(i) <= 5 and R.elen[i] > 95.0 and not R.ebridge(i) and R.ewidth(i) >= 7.0 and R.along(i, 10.0)[0].distance_to(main.spawn_point()) < 900.0 and (e < 0 or R.elen[i] * minf(R.ewidth(i), 12.0) > R.elen[e] * minf(R.ewidth(e), 12.0)) and R.along(i, 20.0)[1].dot(R.along(i, 80.0)[1]) > 0.97: e = i
+	P.teleport(R.along(e, 20.0)[0] + Vector3.UP, 0.0); await wait(4.0); var v := Vehicle.make("bike", Transform3D(Basis(), P.global_position + Vector3(2, 0.3, 0)), Color(0.72, 0.05, 0.05)); main.add_child(v); main.vehicles.append(v)
+	await _ride(v, e, 1, 20.0, 11.0, func(t: float): var c := v.global_position; var f := v.global_basis.z; var r := v.global_basis.x; look(c - f * lerpf(5.0, 4.2, t) + r * lerpf(1.6, -0.8, t) + Vector3.UP * lerpf(1.1, 1.7, t), c + f * 6.0 + Vector3.UP * 0.9, 66))
 ## The player really drives along a street of the map; the camera goes with it.
 func _ride(v: Vehicle, e: int, dirn: int, s0: float, speed: float, f: Callable) -> void:
 	var R := World.P; var at := func(s: float) -> Array: return R.along(e, clampf(s, 0.5, R.elen[e] - 0.5), dirn) if dirn > 0 else R.along(e, clampf(s, 0.5, R.elen[e] - 0.5), dirn)

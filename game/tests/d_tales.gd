@@ -658,3 +658,7 @@ func p_liftbridge() -> void:
 func p_hillblocks() -> void:
 	await _start("munnar", 9.0); var H: HillBlocks = main.hill_blocks; var P := World.P; var best: Vector3 = H.at[0]; var k := 0; for p in H.at: var n := 0; for q in H.at: if p.distance_to(q) < 30.0: n += 1; if n > k: k = n; best = p
 	var e := P.nearest(best, 8, 2); var a := P.along(e[0], e[1]); main.player.teleport(a[0] + Vector3.UP * 0.5, 0.0); await _w(7.0); main.hud.visible = false; main.player.hide(); var d: Vector3 = a[1]; _look(a[0] - d * 9.0 + Vector3.UP * 1.7, a[0] + d * 14.0 + Vector3.UP * 0.3, 66); await _w(0.6); await shot("d_blocks1"); _look(a[0] + d * 9.0 + Vector3.UP * 1.7, a[0] - d * 14.0 + Vector3.UP * 0.3, 66); await _w(0.6); await shot("d_blocks2")
+
+func p_snowhall() -> void:
+	await _start("chennai", 11.0); var A := SnowHall.at(main); var o := A.y; A.paid = GameState.day; A._gate(); main.player.teleport(A.to_global(Vector3(-3.4, o + 0.3, 13.0)), A.global_rotation.y + PI); await _w(9.0); main.hud.visible = false; main.player.hide()
+	for q in [["1", Vector3(-7, 2.6, 24), Vector3(0.5, 3.8, 6)], ["2", Vector3(-3.4, 1.9, 6.4), Vector3(1.5, 2.2, -5)], ["3", Vector3(5.3, 6.1, -9.0), Vector3(-1.5, 0.6, 4)], ["4", Vector3(-3.6, 1.6, 2.8), Vector3(-6.2, 0.9, -4)]]: _look(A.to_global(q[1] + Vector3.UP * o), A.to_global(q[2] + Vector3.UP * o), 72); await _w(1.5); await shot("d_snowh" + q[0])

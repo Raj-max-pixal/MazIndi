@@ -1,6 +1,9 @@
 # Changelog
 
 ## Next
+- New: a snow hall in the cities. Ticket at the counter, a run for the sled, an igloo to sit in, a snowman and falling snow.
+- Fixed: "sit here" at the clock tower stopped with an error, because it only worked inside houses.
+- Fixed: people near you kept losing their living face for a moment when a talk ended.
 - New: yellow and black blocks along the valley side of the hill roads, and a low wall in the sharp bends. They hold a car back.
 - Fixed: on winter mornings the fog hid the whole city. In the south it is a thin haze now; thick fog stays in the north and the hills, and the sky fades with it.
 - New: three more parts of Chennai: Adyar with the beach of Besant Nagar, Anna Nagar and Velachery. 94 places in all.

@@ -166,7 +166,8 @@ func v9_film() -> void:      # faces, shots, music, sounds of the town
 	for i in 40:
 		await secs(0.5); var L: Array = main.traffic.people.filter(func(o): return is_instance_valid(o) and o.rig.head and o.brain.job != "police"); if L.size() > 0: n = L[0]; break
 	ok(n != null, "somebody is there"); if n == null: return
-	n._leave(); n.state = "talk"; n._t = 60; P.teleport(n.global_position + Vector3(sin(n._heading), 0.1, cos(n._heading)) * 1.7, n._heading + PI); await secs(0.4)
+	main.faces.set_process(false); for f in main.faces.live.duplicate(): f.off()
+	main.faces.live.clear(); await secs(0.1); n._leave(); n.state = "talk"; n._t = 60; P.teleport(n.global_position + Vector3(sin(n._heading), 0.1, cos(n._heading)) * 1.7, n._heading + PI); await secs(0.4)
 	var plain: Mesh = n.rig.head.mesh; F.chat(n, "Aah, welcome my friend! Come, have some tea."); var most := 0.0; var smile := 0.0
 	for i in 30: await secs(0.05); most = maxf(most, n.rig.head.get_blend_shape_value(0)); smile = maxf(smile, n.rig.head.get_blend_shape_value(1))
 	ok(most > 0.3 and smile > 0.4, "the lips move and there is a smile", [most, smile]); main.faces.set_process(false); F.chat_end(); await secs(0.2); ok(n.rig.head.mesh == plain and n.rig.find_children("*", "Face", false, false).is_empty(), "afterwards the light face is back")
