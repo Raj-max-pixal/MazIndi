@@ -87,7 +87,7 @@ func _span(c: Color) -> void:
 func _rails2(b: MeshBuilder) -> void:
 	for x in [-1.75, 1.75]: for h in [0.55, 1.05]: TempleKit._limb(b, Vector3(x, deck + h, Z0 + 0.1), Vector3(x, deck + h, Z1 - 0.1), 0.026, 0.026, 6, INK, "metal")
 func _boat() -> void:      # the town's own ferry, or a house boat in Kerala
-	var m: Node3D = (load("res://assets/vehicles/%s.glb" % ("houseboat" if World.P.head.get("state", "") == "Kerala" else "ferry")) as PackedScene).instantiate(); boat.add_child(m); boat.visible = false; add_child(boat)
+	boat.add_child(Vehicle.model("houseboat" if World.P.head.get("state", "") == "Kerala" else "ferry", Color(0.93, 0.92, 0.88))); boat.visible = false; add_child(boat)
 func _pose() -> void:
 	span.position.y = high; for w in weights: w.position.y = deck + 12.4 - high
 func state() -> String: return "down" if t < ROUND - 42.0 else ("bell" if t < ROUND - 36.0 else ("up" if t < ROUND - 26.0 else ("open" if t < ROUND - 11.0 else "sink")))

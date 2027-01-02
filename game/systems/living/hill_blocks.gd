@@ -28,9 +28,9 @@ func _process(_dt: float) -> void:
 	while not _todo.is_empty() and count < MOST and Time.get_ticks_usec() - t < WORK: _step(_todo[-1])
 	if count >= MOST: _todo.clear()
 	if not _todo.is_empty() or Time.get_ticks_usec() - t > WORK: return
+	if not _cells.is_empty(): var c = _cells.keys()[0]; _cell(_cells[c]); _cells.erase(c); return      # the ones near the town were measured first, so they stand first
 	if _next < World.P.elen.size(): _look_for_bends(t); return
-	if _cells.is_empty(): set_process(false); return
-	var c = _cells.keys()[0]; _cell(_cells[c]); _cells.erase(c)
+	set_process(false)
 func _step(q: Array) -> void:
 	var P := World.P; var e: int = q[1]; var s: float = q[2]; var a := P.along(e, s); var d: Vector3 = a[1]; var n := d.cross(Vector3.UP).normalized(); var w: float = P.ewidth(e) / 2; var turn := -1.0
 	for side: float in [1.0, -1.0]:

@@ -1484,7 +1484,7 @@ func v9_sitegap() -> void:
 		await town(id); var P := World.P; var sp: PhysicsDirectSpaceState3D = main.player.get_world_3d().direct_space_state; var L := []; for s in main.fair.sites: if s.kind != "liftbridge": L.append([s.kind, s.global_position, s.r])
 		for l in P.head.landmarks: if l.has("p") and not l.type in ["houseboat", "crane"]: L.append([l.type, Vector3(l.p[0], 0, l.p[-1]), 22.0])
 		for q in L:
-			var c := 0; var g := 0; var w := 0.0; var at := Vector3.ZERO; n += 1; var ray := func(a: Vector3, b: Vector3, m := 16) -> Dictionary: return sp.intersect_ray(PhysicsRayQueryParameters3D.create(a, b, m))
+			var c := 0; var g := 0; var w := 0.0; var at := Vector3.ZERO; n += 1; var ray := func(a: Vector3, b: Vector3, m := 16) -> Dictionary: var rq := PhysicsRayQueryParameters3D.create(a, b, m); rq.hit_from_inside = m == 17; return sp.intersect_ray(rq)
 			for k in 48:      # from all sides, along the ground: what is hit higher up must also be hit right above the earth
 				var v := Vector3(sin(k * TAU / 48), 0, cos(k * TAU / 48)); var c0 := Vector3(q[1].x, 0, q[1].z); var a: Vector3 = c0 + v * (q[2] + 3.0); var ty: float = q[1].y + 0.4; a.y = ty; c0.y = ty; var h: Dictionary = ray.call(a, c0); if h.is_empty(): h = ray.call(a + Vector3.UP * 0.9, c0 + Vector3.UP * 0.9)
 				if h.is_empty() or h.normal.y > 0.3: continue
