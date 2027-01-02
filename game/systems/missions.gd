@@ -70,6 +70,7 @@ func spot(v) -> Vector3:
 func again(i: int) -> void: GameState.more["again"] = data.missions[i].id; GameState.mission = i; GameState.step = 0; GameState.tally.erase("step_" + data.missions[i].id); begin()
 func enough() -> void: GameState.more.erase("again"); GameState.mission = -1; begin()
 func settle() -> void:
+	if not GameState.more.get("again", "") is String: GameState.more.erase("again")      # left by an older version
 	var id: String = GameState.more.get("again", ""); if id != "":
 		for i in data.missions.size():
 			if data.missions[i].id == id: if i != GameState.mission: GameState.mission = i; GameState.step = int(GameState.tally.get("step_" + id, 0))

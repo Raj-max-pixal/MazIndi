@@ -354,10 +354,11 @@ func _near_at(p: Vector3) -> MeshBuilder:
 	return near[c]
 ## A tall picture over the shop: models that are our own figures, names that nobody has. Numbers: fields of assets/posters.jpg.
 const POSTER := {"silks": [0, 2, 1], "readymade": [5, 4, 2], "jewel": [1], "salon": [3], "tailor": [6], "mobile": [7], "bags": [2, 6], "footwear": [5, 7], "books": [7]}
+## It hangs on brackets in front of the sunshades, which reach out half a metre.
 func _poster(x: float, t: String, sd: int) -> void:
 	var n: int = POSTER[t][absi(sd) % POSTER[t].size()]; var w := 1.86; var h := 2.48; var y := FH + 0.60
-	detail.box("metal", Vector3(x, y + h / 2, 0.36), Vector3(w + 0.10, h + 0.10, 0.07), Color(0.16, 0.16, 0.17), "ftdlr"); for s in [-1.0, 1.0]: detail.box("metal", Vector3(x + s * w * 0.36, y + h * 0.85, 0.17), Vector3(0.04, 0.04, 0.34), Color(0.25, 0.25, 0.26), "tdlr")
-	base.quad("posters", Vector3(x - w / 2, y, 0.40), Vector3(x + w / 2, y, 0.40), Vector3(x + w / 2, y + h, 0.40), Vector3(x - w / 2, y + h, 0.40), Color.WHITE, Color(0, 0, 0, 0), Rect2((n % 4) * 0.25, (n / 4) * 0.5, 0.25, 0.5)); posters.append([O + base.xf * Vector3(x, y, 0.4), n])
+	detail.box("metal", Vector3(x, y + h / 2, 0.53), Vector3(w + 0.10, h + 0.10, 0.07), Color(0.16, 0.16, 0.17), "ftdlr"); for s in [-1.0, 1.0]: detail.box("metal", Vector3(x + s * w * 0.36, y + h * 0.85, 0.25), Vector3(0.04, 0.04, 0.50), Color(0.25, 0.25, 0.26), "tdlr")
+	base.quad("posters", Vector3(x - w / 2, y, 0.57), Vector3(x + w / 2, y, 0.57), Vector3(x + w / 2, y + h, 0.57), Vector3(x - w / 2, y + h, 0.57), Color.WHITE, Color(0, 0, 0, 0), Rect2((n % 4) * 0.25, (n / 4) * 0.5, 0.25, 0.5)); posters.append([O + base.xf * Vector3(x, y, 0.57), n])
 ## One shop: its trade follows from the map, and is never the one of the shop next door. f: the shop you can enter here, if any.
 func _shop(W: float, sd: int, col: Color, D: float, f: Dictionary) -> String:
 	var here := base.xf.origin; var t: String = Shops.trade_of(f) if not f.is_empty() else ""; var village: bool = P.head.kind in ["village", "hill", "ruins"]
