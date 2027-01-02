@@ -83,6 +83,22 @@ func switch_premium(yes: bool, top := false) -> bool:
 	_mark("trying" if yes else "off"); var a := premium_args(yes, top); if OS.has_feature("editor"): a = PackedStringArray(["--path", ProjectSettings.globalize_path("res://")]) + a
 	if OS.create_process(OS.get_executable_path(), a) <= 0: _mark("off"); return false
 	get_tree().quit(); return true
+## The normal picture can be drawn through OpenGL or through Direct3D 11. Some AMD drivers end a game in the middle of OpenGL; Direct3D goes another way through the driver.
+## The choice lies in override.cfg beside the game, which the engine reads before the window opens.
+static func _override() -> String: return OS.get_executable_path().get_base_dir() + "/override.cfg"
+static func direct() -> bool: return RenderingServer.get_current_rendering_driver_name() == "opengl3_angle"
+static func can_direct() -> bool: return OS.has_feature("windows") and not OS.has_feature("editor") and not DayNight.rich()
+static func amd(n: String) -> bool: n = n.to_lower(); return "radeon" in n or "amd" in n or "vega" in n or n.begins_with("ati ")
+## Writes the choice down. False when the folder is not ours to write in.
+static func put_driver(d3d: bool, path := "") -> bool:
+	if path == "": path = _override()
+	var c := ConfigFile.new(); c.load(path); c.set_value("rendering", "gl_compatibility/driver", "opengl3_angle" if d3d else "opengl3"); c.set_value("rendering", "gl_compatibility/driver.windows", "opengl3_angle" if d3d else "opengl3"); return c.save(path) == OK
+## Starts again with the other way of drawing.
+func switch_driver(d3d: bool) -> bool:
+	if not can_direct() or d3d == direct() or not persist: return false
+	put_driver(d3d); var a := PackedStringArray(["--rendering-method", "gl_compatibility", "--rendering-driver", "opengl3_angle" if d3d else "opengl3", "--", "--normal"])
+	if OS.create_process(OS.get_executable_path(), a) <= 0: return false
+	get_tree().quit(); return true
 func _mark(t: String) -> void: if persist: var f := FileAccess.open("user://premium.txt", FileAccess.WRITE); if f: f.store_string(t)
 func _premium_check(c: ConfigFile, args: PackedStringArray) -> void:
 	var was := FileAccess.get_file_as_string("user://premium.txt") if FileAccess.file_exists("user://premium.txt") else ""

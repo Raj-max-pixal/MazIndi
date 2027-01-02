@@ -18,7 +18,7 @@ func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; var b := MeshBuilder.new()
 	b.quad("cloth", Vector3(-0.045, 0.012, 0), Vector3(0, 0, -0.075), Vector3(0, 0, 0.065), Vector3(0, 0, 0.065), Color.WHITE); b.quad("cloth", Vector3(0, 0, -0.075), Vector3(0.045, 0.014, 0), Vector3(0, 0, 0.065), Vector3(0, 0, 0.065), Color.WHITE)
 	var me := b.commit(); var k: BaseMaterial3D = me.surface_get_material(0).duplicate() as BaseMaterial3D if me.surface_get_material(0) is BaseMaterial3D else StandardMaterial3D.new(); k.cull_mode = BaseMaterial3D.CULL_DISABLED; k.vertex_color_use_as_albedo = true; k.roughness = 0.85; material_override = k
-	var m := MultiMesh.new(); m.transform_format = MultiMesh.TRANSFORM_3D; m.use_colors = true; m.mesh = me; m.instance_count = MOST; m.visible_instance_count = 0; multimesh = m; _next = m.duplicate(); custom_aabb = AABB(Vector3(-70, -30, -70), Vector3(140, 60, 140))
+	var m := MultiMesh.new(); m.transform_format = MultiMesh.TRANSFORM_3D; m.use_colors = true; m.mesh = me; m.instance_count = MOST; m.visible_instance_count = 0; multimesh = m; _next = MultiMesh.new(); _next.transform_format = m.transform_format; _next.use_colors = true; _next.mesh = me; _next.instance_count = MOST; _next.visible_instance_count = 0; custom_aabb = AABB(Vector3(-70, -30, -70), Vector3(140, 60, 140))
 func arrive() -> void: _from = Vector3.INF; _todo.clear(); _got.clear(); _put = -1; count = 0; multimesh.visible_instance_count = 0; position = Vector3.ZERO
 func _process(dt: float) -> void:
 	if main.state != main.PLAY or World.P == null: return

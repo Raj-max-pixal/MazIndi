@@ -1884,3 +1884,11 @@ func v9_who() -> void:
 				if d > 0.18 and not said.has(k): said[k] = 1; print("NOTE who ", id, " ", i, " ", c.kind, " ", v.kind, " ", v.name, " d ", snappedf(d, 0.01), " before ", was.get(k, "-"), " now ", now, " v ", snappedf(c.speed, 0.1), " lat ", snappedf(c.lat, 0.1), " w ", World.P.ewidth(c.e), " by ", c._by.has(v), " parent ", v.get_parent().name, " player ", snappedf(v.global_position.distance_to(main.player.global_position), 1), " kerb ", main.kerb.parked.any(func(m): return m[0] == v), " age ", main.kerb.get("t"))
 				was[k] = now
 	ok(true, "looked")
+
+func v9_driver() -> void:
+	var a := "x  0.22.0  gl_compatibility opengl3  AMD Radeon(TM) RX Vega 11 Graphics\nin chennai, playing, doing play"
+	ok(Watchdog.other_driver(a, false, true) == 1, "cut off in OpenGL on an AMD chip: Direct3D next"); ok(Watchdog.other_driver(a, true, true) == 0, "already on Direct3D: nothing changes")
+	ok(Watchdog.other_driver(a, false, false) == 0, "not on Windows: nothing"); ok(Watchdog.other_driver(a.replace("AMD Radeon(TM) RX Vega 11 Graphics", "NVIDIA GeForce GTX 1650"), false, true) == 0, "other cards stay")
+	var b := a.replace("opengl3", "opengl3_angle"); ok(Watchdog.other_driver(b.replace("playing", "starting"), true, true) == -1, "Direct3D never reached the street: back to OpenGL"); ok(Watchdog.other_driver(b, true, true) == 0, "cut off while playing on Direct3D: no going round in circles")
+	var f := ProjectSettings.globalize_path("user://o_test.cfg"); var w := FileAccess.open(f, FileAccess.WRITE); w.store_string("[display]\n\nwindow/size/mode=2\n"); w.close(); ok(Settings.put_driver(true, f), "written"); var c := ConfigFile.new(); c.load(f); ok(c.get_value("rendering", "gl_compatibility/driver.windows") == "opengl3_angle" and c.get_value("display", "window/size/mode") == 2, "the choice stands there, other lines stay"); print(FileAccess.get_file_as_string(f)); DirAccess.remove_absolute(f)
+	ok(not Settings.switch_driver(true), "a test or the editor never starts again")

@@ -1,7 +1,7 @@
 extends "res://tests/look9.gd"
 ## Which pictures fill the memory of the graphics chip? --script=texuse
 func _ready() -> void:
-	process_mode = Node.PROCESS_MODE_ALWAYS; Settings.use_preset("MEDIUM"); Settings.v.auto = false; P = main.player; while main.state != 0: await get_tree().process_frame
+	process_mode = Node.PROCESS_MODE_ALWAYS; Settings.use_preset("LOW"); Settings.v.auto = false; P = main.player; while main.state != 0: await get_tree().process_frame
 	show_("menu"); main.new_game("chennai"); while main.state != 2: await get_tree().process_frame
 	await secs(1.0); show_("chennai"); get_tree().quit()
 func show_(n: String) -> void:

@@ -6,7 +6,7 @@ class_name Watchdog extends Node
 const DIR := "user://report/"
 const SLOW := 250.0                 # ms
 const WAIT := 8                      # half seconds without a picture: written down, so that even an end by the task manager teaches the next start
-const DEAD := 24                    # half seconds without a picture: nobody waits longer
+const DEAD := 60                    # half seconds without a picture: nobody waits longer
 static var at := "start"            # what the game is doing now; set by the heavy parts
 static var _trail: Array = []       # the last things done
 static func mark(t: String) -> void:
@@ -51,8 +51,17 @@ func _closed() -> void:
 	if was != "" and not froze:
 		var f := DIR + "closed_by_itself.txt"; var o := FileAccess.open(f, FileAccess.READ_WRITE if FileAccess.file_exists(f) else FileAccess.WRITE)
 		if o and o.get_length() < 300000: o.seek_end(); o.store_string("%s  found at the next start:\n%s\n%s\n\n" % [Time.get_datetime_string_from_system(false, true), was, _tail()]); o.close()
-		said = after_end(was)
+		var d := other_driver(was, Settings.direct(), Settings.can_direct()); said = after_end(was) if d == 0 else ""
+		if d != 0: if FileAccess.file_exists(RUN): DirAccess.remove_absolute(RUN)
+		if d != 0 and Settings.switch_driver(d == 1): return
+	elif not froze and FileAccess.file_exists(DIR + "closed_by_itself.txt") and not FileAccess.file_exists(Settings._override()) and Settings.amd(RenderingServer.get_video_adapter_name()):      # it happened with an older version
+		if Settings.switch_driver(true): return
 	_running()
+## Which way of drawing to take after the game was cut off: 1 Direct3D, -1 back to OpenGL, 0 as it is.
+static func other_driver(was: String, now_direct: bool, can: bool) -> int:
+	if not can or was.contains("forward_plus"): return 0
+	if was.contains("opengl3_angle") and was.contains("starting"): return -1 if now_direct else 0      # it never came as far as the street
+	return 1 if not now_direct and not was.contains("opengl3_angle") and Settings.amd(was) else 0
 func after_end(was: String) -> String:
 	if was.contains("starting") and not was.contains("forward_plus"): return ""      # ended by hand while loading: nothing to change
 	if was.contains("forward_plus"): return "Premium was too much for this computer. This is the normal picture, with all people and places." if not Settings.premium() else ""
@@ -62,7 +71,7 @@ func after_end(was: String) -> String:
 	return "Last time it closed by itself. Your last save is safe."
 func _running() -> void:
 	if not Settings.persist or Web.on(): return
-	_run_t = 0.0; var f := FileAccess.open(RUN, FileAccess.WRITE); if f: f.store_string("%s  %s  %s  %s\nin %s, %s, doing %s, before %s\n%s, free memory %d MB, %d min played" % [Time.get_datetime_string_from_system(false, true), ProjectSettings.get_setting("application/config/version"), RenderingServer.get_current_rendering_method(), RenderingServer.get_video_adapter_name(), World.P.id if World.P else "-", "playing" if _armed and main.state == main.PLAY else "starting", at, " > ".join(PackedStringArray(_trail.slice(-5))), room(), int(OS.get_memory_info().free) / 1048576, Time.get_ticks_msec() / 60000])
+	_run_t = 0.0; var f := FileAccess.open(RUN, FileAccess.WRITE); if f: f.store_string("%s  %s  %s  %s\nin %s, %s, doing %s, before %s\n%s, free memory %d MB, %d min played" % [Time.get_datetime_string_from_system(false, true), ProjectSettings.get_setting("application/config/version"), RenderingServer.get_current_rendering_method() + " " + RenderingServer.get_current_rendering_driver_name(), RenderingServer.get_video_adapter_name(), World.P.id if World.P else "-", "playing" if _armed and main.state == main.PLAY else "starting", at, " > ".join(PackedStringArray(_trail.slice(-5))), room(), int(OS.get_memory_info().free) / 1048576, Time.get_ticks_msec() / 60000])
 static func _tail() -> String:      # the last lines the engine wrote before it ended
 	var d := "user://logs/"; var best := ""; for n in DirAccess.get_files_at(d): if n != "godot.log" and n.ends_with(".log") and n > best: best = n
 	if best == "": return ""
@@ -107,7 +116,7 @@ func _guard() -> void:
 		n += 1
 		if n == WAIT and not told: told = true; _tell("The game stood still for 4 seconds"); _leave_word()
 		if n == DEAD:
-			_tell("The game stood still for 12 seconds and was started again")
+			_tell("The game stood still for 30 seconds and was started again")
 			_leave_word()
 			if _again and not OS.has_feature("editor"): OS.create_process(OS.get_executable_path(), Settings.premium_args(false)); OS.kill(OS.get_process_id())
 func _leave_word() -> void: var g := FileAccess.open(_path.path_join("started_again.txt"), FileAccess.WRITE); if g: g.store_string(at); g.close()
