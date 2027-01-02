@@ -1712,10 +1712,11 @@ func v9_hillblocks() -> void:
 	var L := {}; for id in ["munnar", "ooty", "manali", "darjeeling", "kodaikanal", "shimla"]:
 		if not Place.index().has(id): continue
 		await town(id); var t := Time.get_ticks_usec(); main.hill_blocks.arrive(); t = Time.get_ticks_usec() - t; var n := 0; while main.hill_blocks.busy() and n < 6000: n += 1; await get_tree().process_frame
-		L[id] = [main.hill_blocks.count, main.hill_blocks.bends, t / 1000.0, n]; var bad := 0; for p in main.hill_blocks.at: if World.P.on_road(p, -0.05) or Arrive.inside(World.P, p): bad += 1
+		L[id] = [main.hill_blocks.count, main.hill_blocks.bends, t / 1000.0, n, main.hill_blocks.slabs]; var bad := 0; for p in main.hill_blocks.at: if World.P.on_road(p, -0.05) or Arrive.inside(World.P, p): bad += 1
 		ok(bad == 0, "no block on a road or in a house in " + id, bad)
 	ok(L.values().all(func(q): return q[0] > 20), "blocks on the valley side", L); ok(L.values().all(func(q): return q[2] < 60.0 and q[3] < 6000), "a short start, the rest beside the game", L)
-	await town("nagercoil"); ok(main.hill_blocks.count == 0, "none in the plains")
+	ok(L.values().filter(func(q): return q[4] > 0).size() >= 3 and L.values().all(func(q): return q[4] < 900), "concrete in the hairpins", L.values().map(func(q): return q[4]))
+	await town("nagercoil"); ok(main.hill_blocks.count == 0 and main.hill_blocks.slabs == 0, "none in the plains")
 
 func v9_snowhall() -> void:
 	var have := []; for id in ["chennai", "madurai", "coimbatore", "mumbai", "bengaluru"]: await town(id); if SnowHall.at(main): have.append(id)
@@ -1779,3 +1780,17 @@ func v9_moon() -> void:
 	GameState.hour = 3.5; var e := []; for d in [3, 17]: GameState.day = d; for n in main.find_children("*", "DirectionalLight3D", true, false): await secs(0.5); e.append(snappedf(n.light_energy, 0.01)); break
 	ok(e.size() == 2 and e.min() > 0.25 and e.max() > e.min() + 0.05, "brighter at full moon, never black", e)
 	GameState.day = 3; ok(Almanac.of(3).any(func(q): return q[1] == "Full moon"), "in the calendar of the phone", Almanac.of(3))
+## Leaves lie below the trees near you, many in winter, few in the monsoon, on the ground and never in a house.
+func v9_leaves() -> void:
+	await town("bengaluru"); var F: LeafFall = main.leaf_fall; var W := World.P; var best := Vector3.ZERO; var most := 0; var me := P.global_position
+	for i in range(0, mini(W.trees.size(), 20000), 35):
+		if W.trees[i + 4] <= 0.0 or int(W.trees[i + 3]) == 2: continue
+		var c := Vector3(W.trees[i], W.trees[i + 1], W.trees[i + 2]); var n := 0; if c.distance_to(me) > 900.0: continue
+		for j in range(0, W.trees.size(), 5): if W.trees[j + 4] > 0.0 and absf(W.trees[j] - c.x) < 30.0 and absf(W.trees[j + 2] - c.z) < 30.0: n += 1
+		if n > most: most = n; best = c
+	GameState.day = 1; await to(best + Vector3(3, 0.5, 0)); F.arrive(); var worst := 0
+	for i in 400: await get_tree().process_frame; var t := Time.get_ticks_usec(); F._process(0.016); worst = maxi(worst, Time.get_ticks_usec() - t); if F.count > 0: break
+	var w := F.count; ok(w > 120, "winter leaves below %d trees" % most, w); ok(worst < 6000, "no stop while they are laid", worst); var bad := 0; var hang := 0
+	for q in F._got: var p: Vector3 = q[0].origin; bad += int(Nav.at(W, p) >= 0); hang += int(absf(p.y - World.surface(p, 1.0, 3.0)) > 0.05)
+	ok(bad == 0 and hang < w / 50 + 1, "on the ground, outside the houses", [bad, hang]); GameState.day = 15; F.arrive(); for i in 300: await get_tree().process_frame; if F.count > 0: break
+	ok(F.count < w * 0.4, "few in the monsoon", F.count)

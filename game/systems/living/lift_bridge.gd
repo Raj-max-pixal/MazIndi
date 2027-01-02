@@ -18,7 +18,7 @@ var bell := AudioStreamPlayer3D.new()
 var _ting := 0.0
 static func place(f: Fair) -> void:
 	if World.P == null or not World.P.sea or Sea.kind <= 0: return
-	var P := World.P; var dice := f._r.state; f._r.seed = hash(P.id) + 6607; var c: Vector3 = f.main.spawn_point(); var best := Vector3.INF; var dir := Vector3.ZERO
+	var P := World.P; var dice := f._r.state; f._r.seed = hash(P.id) + 6607; var c: Vector3 = f.main.spawn_point(); var best := Vector3.INF; var dir := Vector3.ZERO; var tries := 0
 	for i in 2600:
 		var a := f._r.randf() * TAU; var d := lerpf(60.0, 2400.0, float(i) / 2600); var p := c + Vector3(cos(a), 0, sin(a)) * d; if maxf(absf(p.x), absf(p.z)) > P.R - 90.0: continue
 		p.y = P.height(p.x, p.z); if p.y < 0.35 or p.y > 3.2: continue
@@ -27,9 +27,15 @@ static func place(f: Fair) -> void:
 		var ok := not Arrive.inside(P, p) and not P.on_road(p, 1.0) and not f.sites.any(func(s_): return Vector2(s_.position.x - p.x, s_.position.z - p.z).length() < s_.r + 14.0); var side := Vector3.UP.cross(o)
 		for z in [14.0, 22.0, 30.0, 38.0, 46.0, 54.0, 60.0]: for x in [-9.0, 0.0, 9.0]: if ok and Sea.depth(p + o * z + side * x) < 0.5: ok = false
 		for z in [-9.0, -5.0, 0.0]: for x in [-2.5, 2.5]: if ok and (Arrive.inside(P, p + o * z + side * x) or P.height(p.x + o.x * z, p.z + o.z * z) < w + 0.2): ok = false
-		if ok: best = p; dir = o; break
+		if ok and (tries > 14 or _reach(P, p, f)): best = p; dir = o; break
+		if ok: tries += 1
 	f._r.state = dice; if best == Vector3.INF: return
 	var t_ := Fair.Site.new(); t_.kind = "liftbridge"; t_.r = 4.0; t_.fair = f; t_.name_ = "Harbour bridge"; t_.position = best; t_.rotation.y = atan2(dir.x, dir.z); t_.process_mode = Node.PROCESS_MODE_PAUSABLE; f.add_child(t_); f.sites.append(t_); var n := LiftBridge.new(); n.main = f.main; n.s = t_; t_.add_child(n); n._build()
+## Can people walk there from the next street?
+static func _reach(P: Place, p: Vector3, f: Fair) -> bool:
+	var e := P.nearest(p, 8, 3); if e[0] < 0: return false
+	var m: Vector3 = P.along(e[0], e[1])[0]; var d := (Vector2(m.x, m.z) - Vector2(p.x, p.z)).normalized() * 4.4
+	return not Plot.way(P, p + Vector3(d.x, 0, d.y), f.sites.map(func(z): return [Vector2(z.position.x, z.position.z), z.r]), 1500).is_empty()
 static func at(m: Node) -> LiftBridge:
 	var q: Fair.Site = m.fair.site("liftbridge"); if q == null: return null
 	for c in q.get_children(): if c is LiftBridge: return c

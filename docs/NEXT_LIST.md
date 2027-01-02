@@ -1236,7 +1236,7 @@ Looked at in a real browser. Only ideas are taken; no picture, model, text or co
 - [~] Look at the videos which the player uploads to GitHub and build places like that **two videos of 1 January looked at. Built in 0.20: the station hall with light through the roof and a full platform. Only the ideas are taken, nothing of those games**
 - [x] From the first video: come into town by train, hang at the door, jump down on the platform and walk out into the market **After 0.20: every train journey to a town with a platform on the map ends like this (Chennai, Madurai, Mumbai, Delhi and more). In towns where the map has no platform you still arrive in front of the station**
 - [x] From the first video: one market street that goes from gold to purple to rain and string lights at night **After 0.20: the sky turns purple after sunset everywhere, the market lane has strings of coloured lights, paper lanterns and warm lamps**
-- [~] From the second video: a real town from the open map, driven with the next turn on the screen **we have both; its fallen leaves and wet night streets are worth a second look**
+- [x] From the second video: a real town from the open map, driven with the next turn on the screen **we have both; After 0.20: fallen leaves below the trees and long lights on the wet night streets are in now**
 - [ ] Installing with the .bat file did not work (the player looks at it)
 
 ## From the third video (a game about Bengaluru, uploaded 1 January 2027; the file is damaged, 70 of its 117 seconds could be seen)
@@ -1275,7 +1275,7 @@ Looked at in a real browser. Only ideas are taken; no picture, model, text or co
 - [x] A carriage chase: auto-rickshaw with a round speedometer **was there**
 - [~] Tea hills in the morning mist, jeeps on a red stone track **tea, mist and the jeep tour are there; no red stone track**
 - [~] Rice fields, palms, a winding road and a wall of mountains with thin waterfalls **seen from the Orange Express; not yet from the road**
-- [~] Hairpin bends with concrete in the bend and a wall around it **the real roads of the hill towns have them; the concrete surface is missing**
+- [x] Hairpin bends with concrete in the bend and a wall around it **After 0.20: on the real hairpins of Munnar, Ooty and the other hill towns**
 - [~] Stone quarry with a tipper on a road along the cliff **the quarry with its loads is there; not yet on a cliff road**
 - [x] Railway gate with the train going by **0.20**
 - [x] Van on the beach sand **was there**
@@ -1335,7 +1335,7 @@ From the text in "Reference text for development":
 - [x] More weapons **After 0.20: drum gun, gilded pistol and a silent crossbow with its bolts; silambam staff, hockey stick, rolling pin. All our own design**
 - [ ] Free models from cgtrader for trees, people, clothes, bikes and vehicles (only those whose licence allows a game)
 From the descriptions:
-- [~] Places like in the video of 02:51 (a city in autumn light: metro, wet night streets, park) **After 0.20: metro hall with its picture wall, wet night streets with long lights, families in the park, glass towers in the newer quarters; no autumn leaves**
+- [x] Places like in the video of 02:51 (a city in autumn light: metro, wet night streets, park) **After 0.20: metro hall with its picture wall, wet night streets with long lights, families in the park, glass towers in the newer quarters, leaves on the ground below the trees by season**
 - [ ] The README shows moving pictures (GIF) of every update, not only still ones
 - [ ] A premium video with a voice for YouTube
 - [ ] The new year video as an idea: everything in it, but in high quality

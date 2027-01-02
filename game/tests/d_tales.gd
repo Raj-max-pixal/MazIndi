@@ -658,6 +658,8 @@ func p_liftbridge() -> void:
 func p_hillblocks() -> void:
 	await _start("munnar", 9.0); var H: HillBlocks = main.hill_blocks; var P := World.P; var best: Vector3 = H.at[0]; var k := 0; for p in H.at: var n := 0; for q in H.at: if p.distance_to(q) < 30.0: n += 1; if n > k: k = n; best = p
 	var e := P.nearest(best, 8, 2); var a := P.along(e[0], e[1]); main.player.teleport(a[0] + Vector3.UP * 0.5, 0.0); await _w(7.0); main.hud.visible = false; main.player.hide(); var d: Vector3 = a[1]; _look(a[0] - d * 9.0 + Vector3.UP * 1.7, a[0] + d * 14.0 + Vector3.UP * 0.3, 66); await _w(0.6); await shot("d_blocks1"); _look(a[0] + d * 9.0 + Vector3.UP * 1.7, a[0] - d * 14.0 + Vector3.UP * 0.3, 66); await _w(0.6); await shot("d_blocks2")
+	var bs: MeshInstance3D = null; for c in H.get_children(): if c.has_meta("slab") and (bs == null or c.mesh.get_aabb().size.y > bs.mesh.get_aabb().size.y): bs = c
+	if bs: var q := P.nearest(bs.position, 8, 2); var z := P.along(q[0], q[1] - 13.0); main.player.teleport(z[0] + Vector3.UP * 0.5, 0.0); await _w(5.0); _look(z[0] + Vector3.UP * 3.2, bs.position, 70); await _w(1.0); await shot("d_blocks4")
 
 func p_snowhall() -> void:
 	await _start("chennai", 11.0); var A := SnowHall.at(main); var o := A.y; A.paid = GameState.day; A._gate(); main.player.teleport(A.to_global(Vector3(-3.4, o + 0.3, 13.0)), A.global_rotation.y + PI); await _w(9.0); main.hud.visible = false; main.player.hide()
@@ -666,3 +668,15 @@ func p_snowhall() -> void:
 func p_townhall() -> void:
 	await _start("mumbai", 15.0); var l: Dictionary = World.P.head.landmarks.filter(func(q): return q.type == "townhall")[0]; var o := Transform3D(Basis(Vector3.UP, l.yaw), Vector3(l.p[0], l.p[1], l.p[2])); main.player.teleport(o * Vector3(0, 1.0, 30.0), 0.0); await _w(10.0); main.hud.visible = false; main.player.hide()
 	_look(o * Vector3(14, 3.0, 68), o * Vector3(0, 25, 0), 66); await _w(1.5); await shot("d_hall1"); var w := o * TownHall.wing(1.0); _look(w * Vector3(4.0, 1.75, -2.2), w * Vector3(40.0, 2.4, -1.9), 66); await _w(1.5); await shot("d_hall2"); _look(w * Vector3(36.0, 2.0, 16.0), w * Vector3(14.0, 9.0, 0.0), 70); await _w(1.0); await shot("d_hall3")
+
+func p_leaves() -> void:
+	GameState.day = 1; await _start("bengaluru", 8.6); GameState.day = 1; main.hud.hide(); var W := World.P; var best := Vector3.ZERO; var most := 0; var me: Vector3 = main.player.global_position
+	for i in range(0, W.trees.size(), 35):
+		if W.trees[i + 4] <= 0.0 or int(W.trees[i + 3]) == 2: continue
+		var c := Vector3(W.trees[i], W.trees[i + 1], W.trees[i + 2]); if c.distance_to(me) > 700.0: continue
+		var e := W.nearest(c, 8, 3); if e[0] < 0 or e[2] > 9.0: continue
+		var n := 0; for j in range(0, W.trees.size(), 5): if W.trees[j + 4] > 0.0 and int(W.trees[j + 3]) != 2 and absf(W.trees[j] - c.x) < 24.0 and absf(W.trees[j + 2] - c.z) < 24.0: n += 1
+		if n > most: most = n; best = c
+	var e := W.nearest(best, 8, 3); var r: Array = W.along(e[0], e[1]); main.player.teleport(r[0] + Vector3.UP * 0.3, 0.0); await _w(5.0); print("LEAVES ", main.leaf_fall.count, " trees ", most); _look(r[0] - r[1] * 7.0 + Vector3.UP * 1.5, r[0] + r[1] * 9.0 + Vector3.UP * 0.9, 62); await _w(1.5); await shot("d_leaves1"); _look(best + (r[0] - best).normalized() * 3.5 + Vector3.UP * 1.3, best + Vector3.UP * 0.2, 55); await _w(1.0); await shot("d_leaves2")
+func p_moon() -> void:
+	await _start("chennai", 3.0); GameState.day = 1; main.hud.hide(); var D := DayNight.moon_way(3.0); var e := World.P.nearest(main.player.global_position, 9, 3); var r: Array = World.P.along(e[0], e[1]); main.player.teleport(r[0] + Vector3.UP * 0.3, 0.0); await _w(3.0); _look(r[0] + Vector3.UP * 2.0, r[0] + Vector3.UP * 2.0 + (D + Vector3(0, -0.16, 0)) * 50.0, 42); await _w(1.5); await shot("d_moon1")

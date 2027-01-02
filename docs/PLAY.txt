@@ -28,6 +28,15 @@ B dance, wave, greet, M map, N your pet, T list of places, G sky view, J races a
 TAB or O phone, F1 the helper, V view through your eyes, F2 keyboard or webcam, Esc pause.
 Full list: Controls in the menu.
 
+NEW IN 0.21
+94 places. Snow in Srinagar, Gulmarg, Manali, Leh and (in winter) Shimla: build a snowman. Carved house boats on Dal Lake.
+Search on the map (M): "stadium", "giant wheel", "elephant" (Kerala), "sea fort", "harbour bridge", "clock tower", "snow hall".
+Town bus: get in with F at the stop, or be the driver. "Go there" on the map: by bus, train or plane, sitting inside.
+At home, at the wardrobe: shirt, trousers, shoes, hair, hair colour, beard and beard colour, each by itself.
+U on a bike: stand on the saddle. U on foot: 24 poses. Z in a vehicle: the yellow ride app.
+Two steps away from the bike and the helmet comes off.
+The game closed by itself? Please send closed_by_itself.txt again (Pause > Test robot). The cause found for phone calls is repaired.
+
 NEW IN 0.20
 Big cities: travel (T) to Mumbai Bandra, Bengaluru, Gurugram or HITEC City and look up.
 171 vehicle models of invented makers in the streets. Railway gates: wait for the train, or pay.
